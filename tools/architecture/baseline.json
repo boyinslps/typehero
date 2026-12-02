@@ -1,0 +1,176 @@
+{
+  "note": "現況允許清單；數字只准下降。由 check-boundaries.mjs --update-baseline 產生。",
+  "commit": "f086e3d+",
+  "lines": {
+    "index.html": 8550,
+    "newworld.js": 2397,
+    "nw-academy.js": 368,
+    "nw-access.js": 9,
+    "nw-battle.js": 776,
+    "nw-board-rot.js": 369,
+    "nw-board.js": 318,
+    "nw-card.js": 65,
+    "nw-data.js": 1373,
+    "nw-elite.js": 90,
+    "nw-events.js": 411,
+    "nw-forge.js": 380,
+    "nw-notice.js": 107,
+    "nw-preview.js": 422,
+    "nw-rank.js": 266,
+    "nw-rankboard.js": 137,
+    "nw-shop.js": 191,
+    "nw-side.js": 114,
+    "nw-ui.js": 33,
+    "nw-village.js": 421,
+    "pixel.js": 1178,
+    "teacher.html": 150,
+    "teacher/bug-calc.js": 87,
+    "teacher/data.js": 139,
+    "teacher/ev-calc.js": 79,
+    "teacher/export-bugs.js": 363,
+    "teacher/export-speed.js": 229,
+    "teacher/fb.js": 38,
+    "teacher/gift-ui.js": 57,
+    "teacher/gifts.js": 160,
+    "teacher/ids.js": 3,
+    "teacher/main.js": 95,
+    "teacher/migrate.js": 60,
+    "teacher/nw.js": 20,
+    "teacher/pc.js": 142,
+    "teacher/rank-calc.js": 442,
+    "teacher/rank-io.js": 201,
+    "teacher/tab-bugs.js": 380,
+    "teacher/tab-events.js": 483,
+    "teacher/tab-feedback.js": 68,
+    "teacher/tab-mail.js": 229,
+    "teacher/tab-news.js": 105,
+    "teacher/tab-overview.js": 79,
+    "teacher/tab-rank.js": 357,
+    "teacher/tab-settings.js": 121,
+    "teacher/tab-students.js": 239,
+    "teacher/tabs.js": 17,
+    "teacher/title-ui.js": 80,
+    "teacher/util.js": 141
+  },
+  "metrics": {
+    "index.html": {
+      "firestoreCalls": 24,
+      "mgStrings": 21
+    },
+    "newworld.js": {
+      "firestoreCalls": 19,
+      "mgStrings": 17,
+      "deleteKey": 3,
+      "flagReads": 9
+    },
+    "nw-battle.js": {
+      "flagReads": 3
+    },
+    "nw-card.js": {
+      "deleteKey": 1
+    },
+    "nw-data.js": {
+      "envAccess": 23,
+      "dateNow": 4,
+      "deleteKey": 7,
+      "flagReads": 7
+    },
+    "nw-events.js": {
+      "firestoreCalls": 4,
+      "mgStrings": 6,
+      "deleteKey": 2
+    },
+    "nw-notice.js": {
+      "firestoreCalls": 4,
+      "mgStrings": 3
+    },
+    "nw-preview.js": {
+      "firestoreCalls": 7,
+      "mgStrings": 2,
+      "deleteKey": 4
+    },
+    "nw-rank.js": {
+      "firestoreCalls": 1,
+      "mgStrings": 1,
+      "deleteKey": 1
+    },
+    "teacher/data.js": {
+      "firestoreCalls": 7,
+      "mgStrings": 7,
+      "deleteKey": 1
+    },
+    "teacher/export-bugs.js": {
+      "deleteKey": 3
+    },
+    "teacher/export-speed.js": {
+      "deleteKey": 2
+    },
+    "teacher/fb.js": {
+      "firestoreCalls": 1
+    },
+    "teacher/gift-ui.js": {
+      "deleteKey": 1
+    },
+    "teacher/main.js": {
+      "firestoreCalls": 1,
+      "mgStrings": 1
+    },
+    "teacher/rank-calc.js": {
+      "mgStrings": 2,
+      "dateNow": 1,
+      "deleteKey": 7
+    },
+    "teacher/rank-io.js": {
+      "firestoreCalls": 7,
+      "mgStrings": 10
+    },
+    "teacher/tab-bugs.js": {
+      "firestoreCalls": 10,
+      "mgStrings": 16
+    },
+    "teacher/tab-events.js": {
+      "firestoreCalls": 8,
+      "mgStrings": 9
+    },
+    "teacher/tab-feedback.js": {
+      "firestoreCalls": 1,
+      "mgStrings": 1
+    },
+    "teacher/tab-mail.js": {
+      "firestoreCalls": 2,
+      "mgStrings": 2,
+      "deleteKey": 1
+    },
+    "teacher/tab-news.js": {
+      "firestoreCalls": 4,
+      "mgStrings": 4
+    },
+    "teacher/tab-rank.js": {
+      "firestoreCalls": 2,
+      "mgStrings": 3,
+      "deleteKey": 1
+    },
+    "teacher/tab-settings.js": {
+      "firestoreCalls": 4,
+      "mgStrings": 7
+    },
+    "teacher/tab-students.js": {
+      "firestoreCalls": 2,
+      "mgStrings": 4
+    },
+    "teacher/title-ui.js": {
+      "firestoreCalls": 2,
+      "mgStrings": 2
+    },
+    "teacher/util.js": {
+      "firestoreCalls": 1,
+      "mgStrings": 1
+    }
+  },
+  "edges": [
+    "teacher/ev-calc.js>teacher/nw.js",
+    "teacher/gifts.js>nw-data.js",
+    "teacher/main.js>nw-ui.js",
+    "teacher/rank-calc.js>nw-data.js"
+  ]
+}

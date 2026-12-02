@@ -44,7 +44,7 @@ bash tools/run-tests.sh nw12 t1          # 只跑指定的
 node tools/architecture/impact.mjs nw-shop.js   # 改了這個檔，該跑哪幾支？
 bash tools/golden/check.sh               # 模擬器黃金輸出（改了數值或 nw-data.js 函式後跑）
 ```
-- 全跑約 25～30 分鐘；跑的時候不要改檔案（測試直接讀工作目錄）。**結尾有「FAIL 0」不代表有失敗**，那是通過時的總結行。
+- 全跑約 40 分鐘；跑的時候不要改檔案（測試直接讀工作目錄）。**結尾有「FAIL 0」不代表有失敗**，那是通過時的總結行。
 - `seg0` 看有沒有 `no page errors`；`nw4` 偶發逾時，單獨重跑過即可。
 
 ## 8. 安全限制（違反會出事）

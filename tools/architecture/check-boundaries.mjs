@@ -1,0 +1,116 @@
+#!/usr/bin/env node
+/* 依 docs/architecture/TARGET-ARCHITECTURE.md §3 的規則檢查「現況」，只報告、不讓測試失敗。
+   做法：現況已經不符合目標規則的地方，記在 baseline.json（＝先允許清單）；之後只要「超過 baseline」就算新增違規並警告。
+   這樣 P2～P6 搬家時，違規只會減少（棘輪）。baseline 變少是好事：用 --update-baseline 重存。
+   用法：
+     node tools/architecture/check-boundaries.mjs                  報告（永遠 exit 0）
+     node tools/architecture/check-boundaries.mjs --strict         有新增違規就 exit 1（P2 起才會用）
+     node tools/architecture/check-boundaries.mjs --update-baseline  把現況存成新的允許清單
+     node tools/architecture/check-boundaries.mjs --json */
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { ROOT, scan, listSources } from './dependency-scan.mjs';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const BASELINE = path.join(HERE, 'baseline.json');
+const a = process.argv.slice(2);
+
+/* 現況分層（TARGET §1 的「現在在哪一層」）。數字越小越底層：只能 import 同層或更底層。 */
+const LAYER = f => {
+  if (f === 'nw-data.js') return { name: 'data', n: 0 };
+  if (['nw-board-rot.js', 'nw-elite.js', 'nw-side.js', 'nw-events.js', 'nw-access.js'].includes(f)) return { name: 'core', n: 1 };
+  if (['teacher/rank-calc.js', 'teacher/ev-calc.js', 'teacher/bug-calc.js', 'teacher/ids.js', 'teacher/export-speed.js'].includes(f)) return { name: 'tcore', n: 1 };
+  if (['pixel.js', 'nw-ui.js'].includes(f)) return { name: 'art', n: 1 };
+  if (f === 'teacher/fb.js') return { name: 'svc', n: 1 };
+  if (f === 'index.html' || f === 'teacher.html') return { name: 'shell', n: 4 };
+  if (f.startsWith('teacher/')) return { name: 'teacher', n: 3 };
+  if (f === 'newworld.js') return { name: 'screens', n: 3 };
+  return { name: 'screens', n: 2 };
+};
+/* 這幾層是「純邏輯」候選，目標是之後搬進 core/：不該碰瀏覽器全域或 Firestore。 */
+const PURE = new Set(['nw-data.js', 'nw-board-rot.js', 'nw-elite.js', 'nw-side.js', 'teacher/rank-calc.js', 'teacher/ev-calc.js', 'teacher/bug-calc.js']);
+/* 學生端不能 import teacher/ 的例外（R8：已知，P6 解除） */
+const STUDENT_TO_TEACHER_OK = new Set(['index.html>teacher/rank-io.js']);
+
+const strip = s => s.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' ')).replace(/^\s*\/\/.*$/gm, '');
+const count = (t, re) => (t.match(re) || []).length;
+const METRICS = {
+  firestoreCalls: [/\b(?:setDoc|getDoc|getDocs|writeBatch|updateDoc|deleteDoc|addDoc|onSnapshot|runTransaction)\s*\(/g, '只有 svc/ 可以直接呼叫 Firestore'],
+  mgStrings: [/['"`]mg_/g, '只有 svc/ 可以寫 mg_* 集合名'],
+  envAccess: [/\b(?:window|document|localStorage|sessionStorage|location)\b|\bfetch\s*\(/g, '純邏輯不碰瀏覽器全域（時間與環境由參數傳入）'],
+  dateNow: [/\bDate\.now\s*\(/g, '純邏輯不呼叫 Date.now()（時間由參數傳入）'],
+  deleteKey: [/\bdelete\s+[A-Za-z_$][\w$]*(?:\.[\w$]+|\[[^\]]+\])+/g, '刪鍵陷阱：merge 寫入不會把刪除傳到雲端（歸 0 不刪，或送 deleteField()）'],
+  flagReads: [/\bwindow\.__[A-Za-z0-9_]+__/g, '測試旗標只在一處讀（目標：config/flags.js）']
+};
+const PURE_ONLY = new Set(['envAccess', 'dateNow']);   // 這兩項只對純邏輯檔計算
+
+const g = scan();
+const files = listSources();
+const cur = { lines: {}, metrics: {}, edges: [] };
+for (const f of files) {
+  const raw = fs.readFileSync(path.join(ROOT, f), 'utf8');
+  const t = strip(raw);
+  cur.lines[f] = raw.split('\n').length;
+  const m = {};
+  for (const [k, [re]] of Object.entries(METRICS)) {
+    if (PURE_ONLY.has(k) && !PURE.has(f)) continue;
+    // firestoreCalls／mgStrings／deleteKey 的目標是「不在 svc／core 之外出現」，現況都算
+    const n = count(t, re); if (n) m[k] = n;
+  }
+  if (Object.keys(m).length) cur.metrics[f] = m;
+}
+/* 只有「新增的違規」需要靠邊界：import 方向 */
+const dirViolations = [];
+for (const e of g.edges) {
+  if (!g.nodes[e.to]) continue;
+  const key = e.from + '>' + e.to;
+  const L1 = LAYER(e.from), L2 = LAYER(e.to);
+  if (!e.from.startsWith('teacher/') && e.from !== 'teacher.html' && e.to.startsWith('teacher/') && !STUDENT_TO_TEACHER_OK.has(key)) dirViolations.push({ key, why: '學生端 import 了 teacher/' });
+  else if (L2.n > L1.n && L1.name !== 'shell') dirViolations.push({ key, why: `${L1.name} 往上 import ${L2.name}` });
+  else if (L1.name === 'art' && L2.name !== 'data' && L1.n === L2.n && e.from !== e.to) dirViolations.push({ key, why: 'art 只能依賴 data' });
+  if (e.from.startsWith('teacher/') && !e.to.startsWith('teacher/') && !['teacher/nw.js'].includes(e.from)) dirViolations.push({ key, why: '教師頁應只透過 teacher/nw.js 取學生端程式（唯一入口）' });
+  if (e.from === 'nw-data.js') dirViolations.push({ key, why: 'nw-data.js 應該是最底層，不 import 別人' });
+}
+cur.edges = [...new Set(dirViolations.map(v => v.key))].sort();
+const whyOf = Object.fromEntries(dirViolations.map(v => [v.key, v.why]));
+
+if (a.includes('--update-baseline')) {
+  fs.writeFileSync(BASELINE, JSON.stringify({ note: '現況允許清單；數字只准下降。由 check-boundaries.mjs --update-baseline 產生。', commit: 'f086e3d+', ...cur }, null, 2) + '\n');
+  console.log('[check-boundaries] 已更新 ' + path.relative(ROOT, BASELINE));
+  process.exit(0);
+}
+if (!fs.existsSync(BASELINE)) { console.log('[check-boundaries] 沒有 baseline.json；先執行 --update-baseline'); process.exit(0); }
+const base = JSON.parse(fs.readFileSync(BASELINE, 'utf8'));
+
+const fresh = [];    // 新增違規
+const known = {};    // 現況（已允許）統計
+const add = (kind, file, msg) => fresh.push({ kind, file, msg });
+for (const [f, n] of Object.entries(cur.lines)) {
+  const b = base.lines[f];
+  if (b === undefined) { if (n > 400) add('lines', f, `新檔 ${n} 行，超過 400 行上限`); }
+  else if (n > b) add('lines', f, `行數 ${b} → ${n}（舊大檔只減不增）`);
+}
+for (const [f, m] of Object.entries(cur.metrics)) for (const [k, n] of Object.entries(m)) {
+  const b = (base.metrics[f] || {})[k] || 0;
+  if (n > b) add(k, f, `${METRICS[k][1]}：${b} → ${n}`);
+  known[k] = (known[k] || 0) + Math.min(n, b);
+}
+for (const e of cur.edges) if (!base.edges.includes(e)) add('import', e, whyOf[e]);
+for (const c of g.cycles) add('cycle', c.join(' ⇄ '), '循環依賴');
+for (const b of g.broken) add('import-name', b.from, `import 了 ${b.to} 沒有的 ${b.name}`);
+const newFiles = Object.keys(cur.lines).filter(f => base.lines[f] === undefined);
+
+if (a.includes('--json')) console.log(JSON.stringify({ known, knownEdges: cur.edges.length, fresh }, null, 2));
+else {
+  const kn = Object.entries(known).map(([k, n]) => `${k} ${n}`).join('、');
+  const knownTotal = Object.values(known).reduce((s, n) => s + n, 0) + cur.edges.length;
+  console.log(`[check-boundaries] 現況不符目標規則（已列入 baseline，不算新增）：${knownTotal} 處；越層 import ${cur.edges.length} 條；${kn}`);
+  for (const e of cur.edges) console.log(`  ・ import ${e}（${whyOf[e]}）`);
+  console.log(`[check-boundaries] 新增違規：${fresh.length}` + (newFiles.length ? `（新檔 ${newFiles.length} 個：${newFiles.join('、')}）` : ''));
+  for (const v of fresh) console.log(`  ⚠ [${v.kind}] ${v.file}：${v.msg}`);
+  const shrunk = [];
+  for (const [f, n] of Object.entries(cur.lines)) if (base.lines[f] !== undefined && n < base.lines[f]) shrunk.push(f);
+  if (shrunk.length) console.log(`[check-boundaries] 行數比 baseline 少的檔：${shrunk.join('、')}（可用 --update-baseline 收緊）`);
+}
+if (a.includes('--strict') && fresh.length) process.exit(1);

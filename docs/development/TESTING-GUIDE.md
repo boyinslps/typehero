@@ -8,14 +8,22 @@
 | 瀏覽器測試（假 Firebase） | `tools/browser-test/*.test.js` | 46 支（含 P1 新增的 `nw36`） | Playwright（`NODE_PATH=$(npm root -g)`）、靜態伺服器 8765 |
 | 純 node 測試 | `nw13`、`nw18`、`nw24`（全程）；`nw8 nw9 nw11 nw16 nw17 nw26 nw27`（前半） | — | 只要 node |
 | 規則測試 | `tools/rules-test/rules.test.mjs` | 145 條 | Java 11+、`cd tools/rules-test && npm install` |
+| 存檔往返／刪鍵特徵測試 | `tools/browser-test/nw36.test.js`（P1 新增，屬於瀏覽器測試） | 36 項 | 同瀏覽器測試 |
 | 模擬器黃金輸出 | `tools/golden/`（P1 新增） | 5 組 | 只要 node |
+| 架構守門（只報告） | `tools/architecture/`（P1 新增） | 4 支 | 只要 node |
 
 ## 2. 跑法
 ```bash
 bash tools/run-tests.sh                 # 全部瀏覽器測試＋規則測試（P1 新增的單一指令）
 bash tools/run-tests.sh nw12 nw14 t5    # 只跑指定的
-bash tools/run-tests.sh --list          # 列出名稱
+bash tools/run-tests.sh --list          # 列出名稱（含 rules、golden、arch）
+bash tools/run-tests.sh --no-rules      # 不跑規則測試
+bash tools/run-tests.sh --golden --arch # 另外跑黃金輸出比對、架構守門報告
+bash tools/run-tests.sh --retry 1       # 失敗的自動重跑 N 次（nw4 預設就重跑 1 次，表格備註會標「重跑」）
 ```
+- 它會自己啟動 8765 伺服器（已經有在跑就沿用，結束只關自己起的）；每支測試的完整輸出在 `/tmp/typehero-test-logs/<名稱>.log`（可用 `TH_LOGS` 改），截圖放 `TH_OUT`（預設 `/tmp`）。
+- 輸出一張表（名稱／結果／PASS 行數／真正的 FAIL 行數／秒數／備註）和一行總結；**任何失敗退出碼 1**；沒有 Java 時規則測試標 `SKIP`（不算失敗）。
+- 沒給參數＝全部瀏覽器測試＋規則測試；只給 `rules`＝只跑規則測試。
 手動跑單支：
 ```bash
 cd /path/to/typehero && python3 -m http.server 8765 &              # 靜態伺服器（測試走 localhost:8765）
@@ -56,6 +64,15 @@ cd tools/rules-test && npm test                                      # 規則測
 | `firestore-rules.txt` | 規則測試；學生端流程 `nw5 nw15` |
 | 舊世界（`index.html` 舊世界部分） | `seg0 nw3 nw3b nw6`（覆蓋很少，要手動玩） |
 
+## 4b. 存檔往返與刪鍵特徵測試（`nw36`）
+- **A. 存檔往返**：假資料（`gear eq mats items zone dex quest side elite shop unl unlV…` 都有值）→ 打一場（觸發存檔）→ 「換電腦」（只讀雲端）與「同一台重新整理」兩種重新載入 → 主要欄位逐欄相同、雲端存的跟本機記憶體相同、存檔裡沒有 `undefined`／巢狀陣列。
+- **B. 刪鍵（特徵測試）**：材料（打造用光）、`NW.esc`（打贏）、`NW.ev`（30 天清除）、`NW.bugLog`（只留 20 筆）各一項。**現況：全部重現**——本機鍵被 `delete`，雲端還留著，重新載入又回來（`ev` 的雲端舊紀錄一直留著；材料復活時成品也在，等於複製）。
+- 這些項目名稱帶 `KNOWN-ISSUE`，**斷言的是目前（有問題的）行為，所以現在會 PASS**，並印出 `⚠⚠ 已知問題：…` 警示。修好之後（歸 0 不刪或 `deleteField()`）那幾項會變 FAIL，這是預期的：把斷言反過來、名稱拿掉 `KNOWN-ISSUE`。
+- 不改遊戲程式；用 `window.__NWG.finishHunt()`（`nw34` 同款）觸發存檔，用鐵匠鋪畫面打造，用「回報問題」表單送回報。
+
+## 4c. 黃金輸出（`tools/golden/`）
+`bash tools/golden/check.sh` 跑 5 支確定性的模擬器（`gear.mjs --n 300 --md`、`unlock-route.mjs`、`elite.mjs --n 30 --fights 14`、`events.mjs`、`v2-afk.mjs --n 200`），輸出跟 `tools/golden/*.txt` 逐字比對；有差異就顯示 diff、exit 1。**搬 `nw-data.js` 或改數值前後都跑**：行為不變的整理必須全部相同；刻意改數值才 `check.sh --update` 並在 commit 說明原因。這些腳本沒有 `Math.random`／時間，連跑兩次相同。沒列入：`board.mjs`（最後一行是耗時、要 28 秒）、`curves.mjs`（約 80 秒）、`tiers.mjs`（現況會丟例外）。`gear.mjs`／`unlock-route.mjs` 有 `data-private/profiles.json` 時會改用它（輸出就會不同，腳本會警告）。
+
 ## 5. 寫新測試的慣例
 - 編號接在最大的後面（現在下一個是 `nw37`；教師頁是 `t8`）；開頭註解寫「測什麼、對應哪份規格」。
 - 用假姓名；開 `window.__RULES = true`；階段與旗標用 `window.__NW_STAGES__` 等覆寫；`localStorage.clear()` 後自己設需要的 key。
@@ -64,4 +81,5 @@ cd tools/rules-test && npm test                                      # 規則測
 - 特徵測試（記錄「現在的行為」）：名稱帶 `KNOWN-ISSUE`，註解寫「修好後要把斷言改成什麼」。範例 `nw36`。
 
 ## 6. 實測時間
-（P1 完成後填入）
+2026-12-02 在雲端環境（同時還有別的測試在跑）用 `bash tools/run-tests.sh --golden --arch` 全跑：**46 支瀏覽器測試＋規則測試 145 條＋黃金輸出 5 組＋架構守門，全部通過，共 2499 秒（約 42 分鐘）**。最慢的：`nw23` 186 秒、`nw2` 175 秒、`nw3` 126 秒、`nw7` 123 秒；`nw13`、`nw18`、`nw24` 不到 1 秒；規則測試 12 秒；`nw36` 約 48 秒。機器較快或沒有同時跑別的東西時會短很多。
+`run-tests.sh` 的判斷邏輯另外用故意失敗的假測試驗過：退出碼 1＋FAIL 行、退出碼 0 但有 FAIL 行、`FAIL 0` 總結行、不存在的名稱（退出碼 2）。
