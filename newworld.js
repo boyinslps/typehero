@@ -268,12 +268,14 @@ export function initNewWorld(C) {
   }
 
   function gate() {
-    /* 打完標點符號挑戰＝新世界門票；跟輸入通關密語一樣算「搶先體驗」 */
-    if (access || (C.punctDone && C.punctDone())) return { ok: true, early: true };
+    /* 預設全開（老師 2026-12-02 決定）；教師控制台明確關閉才關。
+       early 只管「搶先體驗禮物」：以前打完標點挑戰或有密語的人才拿得到，新進來的人不補發 */
+    const early = !!(access || (C.punctDone && C.punctDone()));
     const mode = C.nwMode();
-    if (mode === 'off') return { ok: false, closed: true, why: '打完「標點符號挑戰」就能進新世界！' };
-    if (mode === 'all' || unlocked()) return { ok: true };
-    return { ok: false, why: `把打字練到 LV ${C.unlockLevel}（解鎖史詩）才能穿過傳送門！你目前最高 LV ${C.bestLevel()}。` };
+    if (access) return { ok: true, early };
+    if (mode === 'closed') return { ok: false, closed: true, why: '新世界現在先關起來了，等老師通知！' };
+    if (mode === 'epic' && !unlocked()) return { ok: false, why: `把打字練到 LV ${C.unlockLevel}（解鎖史詩）才能穿過傳送門！你目前最高 LV ${C.bestLevel()}。` };
+    return { ok: true, early };
   }
 
   function openCodeSheet(after) {

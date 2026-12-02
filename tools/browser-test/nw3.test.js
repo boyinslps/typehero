@@ -79,7 +79,7 @@ async function finishDrill(p, onLesson) {
 
   {
     const p = await run(b, false);
-    ok(await p.$eval('#nw-door', e => e.dataset.state) === 'locked', '練習前：新世界之門是鎖著的');
+    ok(await p.$eval('#nw-door', e => e.dataset.state) === 'open', '練習前：新世界之門就是開的（不用先打完標點挑戰）');
     await p.click('[data-battle="punct"]'); await p.waitForSelector('#pt-lesson:not(.hidden)');
     let quote = null;
     const { seen, sentences } = await finishDrill(p, async name => {

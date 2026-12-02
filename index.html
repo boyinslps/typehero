@@ -870,7 +870,7 @@ select option{background:var(--panel2);color:var(--ink)}
     </div>
   </div>
 
-  <div class="lobby-sec">
+  <div class="lobby-sec" id="nw-door-sec">
     <button id="nw-door" data-state="locked" class="px-panel w-full text-left" style="display:flex;align-items:center;gap:16px;padding:6px 18px;cursor:pointer;font-family:inherit">
       <canvas id="nw-door-cv" width="40" height="56" style="width:80px;height:112px;image-rendering:pixelated;flex:none"></canvas>
       <div><div class="px-title" style="font-size:22px">新世界之門</div><div id="nw-door-sub" class="px-text" style="font-size:15px;margin-top:4px"></div></div>
@@ -1513,13 +1513,13 @@ select option{background:var(--panel2);color:var(--ink)}
         <div class="md:col-span-2">
           <label class="label block mb-2">新世界</label>
           <select id="tc-nwmode" class="w-full p-3 rounded-lg bg-transparent border text-sm" style="border-color:var(--line)">
-            <option value="off">一般（打完標點符號挑戰、或有通關密語的同學能進）</option>
-            <option value="epic">開放給歷史最高 LV8 以上的同學</option>
-            <option value="all">全部開放</option>
+            <option value="all">全部開放（預設）</option>
+            <option value="epic">只開放給歷史最高 LV8 以上的同學</option>
+            <option value="closed">關閉（只有拿到通關密語的同學能進）</option>
           </select>
           <input id="tc-nwcode" type="text" autocomplete="off" placeholder="想換通關密語就在這裡輸入新的（留空＝不改）"
                  class="w-full mt-2 p-3 rounded-lg bg-transparent border text-sm" style="border-color:var(--line)">
-          <p class="mt-2 text-sm" style="color:var(--dim)">打完「標點符號挑戰」的同學會自動拿到「新世界門票」、開放新世界，不用在這裡設定。</p>
+          <p class="mt-2 text-sm" style="color:var(--dim)">新世界預設全開，登入的同學都能進；這裡可以關閉。</p>
         </div>
         <div class="md:col-span-2">
           <label class="label block mb-2">🎁 序號禮物（學生在新世界按「🎁 序號」兌換）</label>
@@ -5529,12 +5529,13 @@ async function paintNwButton() {
   if (!NWG) return;
   await NWG.refresh();
   const g = NWG.gate();
-  const pending = g.ok && g.early && NWG.giftPending();
-  if (g.ok) paintNwDoor('open', pending ? '🎁 有禮物等你領！穿過去看看。' : g.early ? '搶先體驗！穿過去，開始冒險。' : '穿過去，開始冒險。');
+  /* 老師關閉或還沒到等級的人不顯示入口，免得點了才被擋 */
+  show('nw-door-sec', !!g.ok);
+  if (!g.ok) return;
+  const pending = g.early && NWG.giftPending();
+  paintNwDoor('open', pending ? '🎁 有禮物等你領！穿過去看看。' : '獵人村開張了！來打魔物、打造裝備。');
   if (pending && NW_GIFT_TOASTED !== ME.docId) { NW_GIFT_TOASTED = ME.docId; toast('🎁 新世界有一份禮物等你領取！到「新世界之門」穿過去看看', 5000); }
-  if (g.ok) { $('nw-door').dataset.gift = pending ? '1' : '0'; return; }
-  else if (g.closed) paintNwDoor('locked', '打完「標點符號挑戰」就能進！有通關密語的同學，點一下門輸入。');
-  else paintNwDoor('locked', `打完「標點符號挑戰」，或打到 LV ${BALANCE.unlockLevel.epic} 才能進（你目前最高 LV ${myBestLevel()}）。`);
+  $('nw-door').dataset.gift = pending ? '1' : '0';
 }
 
 /* 「結算」鍵：提早結束這一場，但**成績照算照存**。
@@ -7477,7 +7478,8 @@ function wireEvents() {
     getHist: () => MY_HIST,
     bestLevel: myBestLevel,
     unlockLevel: BALANCE.unlockLevel.epic,
-    nwMode: () => CFG.nwMode || 'off',
+    /* 舊設定存過 'off'（當時的「一般」）；新規則沒設定＝開，只有 'closed'、'epic' 才限制 */
+    nwMode: () => (CFG.nwMode === 'closed' || CFG.nwMode === 'epic') ? CFG.nwMode : 'all',
     nwCodeHash: () => CFG.nwCodeHash || '',
     punctDone: () => !!(MY_HIST && MY_HIST.punctDone),
     classNames: () => CFG.classes.slice(),
@@ -7488,7 +7490,7 @@ function wireEvents() {
   if (location.hostname === 'localhost') window.__NWG = NWG;   // 瀏覽器測試用（讀 nameLocked()、now()）
   $('nw-door').addEventListener('click', () => {
     const g = NWG.gate();
-    if (g.ok) NWG.enter(); else if (g.closed) NWG.openCode(paintNwButton); else toast(g.why, 3200);
+    if (g.ok) NWG.enter(); else toast(g.why, 3200);
   });
   $('btn-enter').addEventListener('click', doLogin);
   $('in-name').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
@@ -7660,7 +7662,7 @@ async function tryAuth() {
   $('tc-ranklimit').value  = CFG.rankLimit;
   $('tc-grades').value     = CFG.grades.join(',');
   $('tc-classes').value    = CFG.classes.join(',');
-  $('tc-nwmode').value     = CFG.nwMode || 'off';
+  $('tc-nwmode').value     = (CFG.nwMode === 'closed' || CFG.nwMode === 'epic') ? CFG.nwMode : 'all';
   $('tc-nwcode').value     = '';
   tgLoad();
   updateTeacherBanner();
