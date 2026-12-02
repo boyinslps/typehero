@@ -20,6 +20,8 @@
 | `rules-v2.mjs` | **平衡 V2 規則包**（`SPEC-BALANCE-V2`）：`NW_V2`、`FLOWS`、`ATTACK_FROM`、`ATTACK_DMG`、`ATTACKS_V2`。`nw-data.js` 有就讀、沒有用同名同值的後備值；`v2Rules({ flow })` 產生給 `sim.mjs` 的 `A.rules` |
 | `v2-validate.mjs` | 逐場模擬 vs 解析模型（`curves.mjs v2`）的勝率與秒數對照；`--ablate` 拆解差異從哪來 |
 | `v2-afk.mjs` | 掛機策略的獎勵比例（防掛機 §3.4，新舊規則對照） |
+| `quest-route.mjs` | **主線第 2、3 章的時間估計**（`docs/SPEC-QUESTS-ELITE.md` §1.5）：用 `bal2b-term.mjs --route` 的代理人「照主線做」，印每個任務到第幾節完成。`NOELITE=1` 不打菁英 |
+| `elite.mjs` | **菁英魔物階梯模擬**（`docs/SPEC-QUESTS-ELITE.md` §4.5）：`node tools/nw-sim/elite.mjs [--n 80 --fights 14]`、`--real` 用 284 人逐人；驗收 55～75%／綠全身 ≤88%／P90 ≤540 秒 |
 | `v2-real.mjs` | 真實名單逐人跑 V2 規則：各組、各魔物、各星級的勝率（一般／守護／藤蔓／最好） |
 
 裝備數值：`gear.mjs` 的 `statsOf()` 直接用 `nw-data.js` 的 `slotValue()`，改了裝備數字重跑 `gear.mjs` 就會跟著變，不用兩邊同步。

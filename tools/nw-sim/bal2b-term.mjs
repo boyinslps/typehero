@@ -20,11 +20,14 @@ import {
 } from '../../nw-data.js';
 import * as ND from '../../nw-data.js';
 import { simulate, DEFAULT_ASSUME } from './sim.mjs';
+import { applyQuestReward } from '../../nw-side.js';
 import { v2Rules, NW_V2 } from './rules-v2.mjs';
 import { parV2, P as CP, V2PRESET } from './curves.mjs';
 
 /* 讓 nw-data.js 的 stageOpen('2b') 為真（只在 node、只影響任務 1-5、1-6 的 hold） */
-globalThis.window = { __NW_STAGES__: ['1', '2b'] };
+/* --route（quest-route.mjs 用）：照主線做、要看第 2、3 章任務，所以打開 3s、關掉等級鎖、菁英開著 */
+const ROUTE = process.argv.includes('--route');
+globalThis.window = ROUTE ? { __NW_STAGES__: ['1', '2b', '3s'], __NW_LVGATE__: false, __NW_ELITE__: true } : { __NW_STAGES__: ['1', '2b'] };
 globalThis.location = { hostname: 'localhost' };
 
 const args = process.argv.slice(2);
@@ -83,9 +86,11 @@ const powerOfNew = c => gearPowerOf(c, 0);
 function checkQuests(nw, log) {
   for (const q of MAIN_QUESTS) {
     if (nw.quest.done.includes(q.id)) continue;
-    if (q.hold && q.hold()) continue;
+    if (!ROUTE && q.ch >= 2) break;   // 第 2、3 章的任務是之後加的：沒給 --route 時不算，舊指令的輸出才會逐字不變
+    if (q.hold && q.hold(ROUTE ? nw : undefined)) continue;
     if (!q.test(nw)) { if (q.soft) continue; break; }
     nw.quest.done.push(q.id);
+    if (ROUTE) { const c0 = nw.coins; applyQuestReward(nw, q.reward); log.coinsIn += nw.coins - c0; log.questCoins += nw.coins - c0; log.qdone[q.id] = log.session; continue; }
     const r = q.reward || {};
     if (r.coins) { nw.coins += r.coins; log.coinsIn += r.coins; log.questCoins += r.coins; }
     if (r.bp) r.bp.forEach(b => { if (!nw.bp.includes(b)) nw.bp.push(b); });
@@ -175,11 +180,43 @@ function pickTarget(nw, st, r, lossStreak) {
   return { rk, mk, star };
 }
 
+/* ── --route：「照主線做」的代理人（docs/SPEC-QUESTS-ELITE.md §1.4、§6.2）──
+   跟 term 一樣的打法，差在：①目標單跟著主線（2-2 打狼 ★2、3-2 打狼 ★5，其他打最高開放的星）；②花錢先存藍裝；③2-4、3-5 用得到的流派與四種武器各贏一場；
+   ④商店買一次（第 2 節起、有 40 字元）；⑤菁英：進森林之後每節第一場是菁英（規格是 1-4 之後就出現，但先去森林才是主線）（一節試 1～2 次、贏了就不再打），勝率與秒數照 elite.mjs 的結果（慢 .57／中 .6／快 .66，約 5～6 分鐘）。 */
+const ELITE_P = w => (w < 9 ? 0.57 : w < 18 ? 0.6 : 0.66);
+function routeStep(nw, st, log, r, s) {
+  if (!((nw.shop && nw.shop.n) || 0) && s >= 2 && nw.coins >= 40) { nw.shop.n = 1; nw.coins -= 40; log.coinsOut += 40; }   // 到商店買 1 個灰材料（40 字元）
+}
+/* 目標單跟著主線（跟 nw-board-rot.js 的 goalCards 同一個順序：做完、hold 的跳過、遇到第一個有 target 的就是它、不是 soft 又沒目標的就停） */
+function routeTarget(nw, t, r) {
+  for (const q of MAIN_QUESTS) {
+    if (nw.quest.done.includes(q.id) || (q.hold && q.hold(nw)) || (q.unlock && q.test(nw))) continue;
+    if (q.target) {
+      const g = q.target, rks = (g.rk ? [g.rk] : Object.keys(REGIONS).filter(x => !REGIONS[x].wip && REGIONS[x].mons.includes(g.mk))).filter(x => zoneOpen(nw, x));
+      const rk = rks[rks.length - 1]; if (!rk) break;
+      const star = Math.min(g.star || 1, Math.min(5, (nw.zone[rk] || 0) + 1)), mons = g.mk ? [g.mk] : REGIONS[rk].mons;
+      return { rk, mk: mons[Math.floor(r() * mons.length)], star };
+    }
+    if (!q.soft) break;
+  }
+  return t;
+}
+/* 3-5 還沒完成就輪流用沒贏過的武器；2-4 還沒完成就用守護流打 ★3 以上 */
+function routeWeapon(nw, t) {
+  if (nw.quest.done.includes('3-5') || (nw.zone.grass || 0) < 3) return null;
+  return ['staff', 'bow', 'dagger', 'crossbow'].find(k => !((nw.wwin || {})[k] > 0)) || null;
+}
+function routeWin(nw, t, wb, res, flowNow) {
+  nw.wwin[wb] = (nw.wwin[wb] || 0) + 1;
+  const fk = t.mk + ':' + t.star; if (!(nw.fastMk[fk] <= res.secs)) nw.fastMk[fk] = res.secs;
+  if (t.star >= 3 && flowNow !== 'none') nw.stat.flowWin = (nw.stat.flowWin || 0) + 1;
+}
+
 function runStudent(st, seed) {
   const r = rng(seed), nw = defaultNw();
   nw.tut = { dodge: 1, defend: 1, attack: 1 };
   setStarter(nw, st.weapon);
-  const log = { session: 0, coinsIn: 0, coinsOut: 0, questCoins: 0, huntCoins: 0, craftCoins: 0, upCoins: 0, matsIn: { gray: 0, green: 0, blue: 0 }, matsOut: { gray: 0, green: 0, blue: 0 }, crafted: 0, ups: 0, firstGreen: null, wins: 0, hunts: 0, forestWins: 0, downs: 0, bpGot: 0, firstForest: null, wp3: null, wp5: null, snap: {} };
+  const log = { qdone: {}, session: 0, coinsIn: 0, coinsOut: 0, questCoins: 0, huntCoins: 0, craftCoins: 0, upCoins: 0, matsIn: { gray: 0, green: 0, blue: 0 }, matsOut: { gray: 0, green: 0, blue: 0 }, crafted: 0, ups: 0, firstGreen: null, wins: 0, hunts: 0, forestWins: 0, downs: 0, bpGot: 0, firstForest: null, wp3: null, wp5: null, snap: {} };
   checkQuests(nw, log);
   let lossStreak = 0;
   /* V2：每個流派的近期獎勵（pick 策略用）、這個學生最近幾場實際花的秒數（預估一場要多久） */
@@ -188,12 +225,21 @@ function runStudent(st, seed) {
   for (let s = 1; s <= SESSIONS; s++) {
     log.session = s;
     let left = (BUDGET || 0) * 60, played = 0; const day = { n: 0, workT: 0, work: 0, stars: 0 };
+    if (ROUTE && !process.env.NOELITE && (nw.zone.forest || 0) >= 1 && (nw.elite.won || 0) < 3) {   // 菁英：一節試 1～2 次（一次約 5.5 分鐘＋外加時間；第二次要時間夠），贏了就收工
+      for (let k = 0; k < 2 && (k === 0 || left >= 330 + OVER * 60 + PAD); k++) { left -= 330 + OVER * 60; played++; recent.push(330); if (r() < ELITE_P(st.wpm)) { nw.elite.won++; break; } }
+      checkQuests(nw, log);
+    }
     for (let h = 0; ; h++) {
       if (BUDGET !== null) { const est = recent.length ? mean(recent.slice(-3)) : 0; if (played >= MAXPER || (played > 0 && left < est + PAD)) break; }
       else if (h >= PER) break;
       spend(nw, st, log);
-      const t = pickTarget(nw, st, r, lossStreak), lv = regionLv(t.rk, t.star), gs = gearStats(nw), w = equippedItem(nw, 'weapon');
-      const wb = w ? weaponBase(gearDef(w.k).wk) : st.weapon;
+      if (ROUTE) routeStep(nw, st, log, r, s);
+      let t = pickTarget(nw, st, r, lossStreak);
+      if (ROUTE) t = routeTarget(nw, t, r);
+      const lv = regionLv(t.rk, t.star), gs = gearStats(nw), w = equippedItem(nw, 'weapon');
+      if (ROUTE && RULES_ON && !nw.quest.done.includes('2-4') && t.star >= 3) flowNow = 'guard';   // 2-4「換個打法」
+      let wb = w ? weaponBase(gearDef(w.k).wk) : st.weapon;
+      if (ROUTE) { const o = routeWeapon(nw, t); if (o) wb = o; }
       const exp = Math.min(1, 0.2 + 0.05 * s);
       if (RULES_ON && FLOWPOL === 'pick' && lossStreak >= 2) {
         const untried = ['guard', 'vine'].find(f => fscore[f] === undefined);
@@ -206,6 +252,7 @@ function runStudent(st, seed) {
       if (BUDGET !== null) { left -= res.secs + OVER * 60; recent.push(res.secs); }
       log.hunts++; log.downs += res.downs;
       nw.stat.dodgeOk += res.dodgeOk; nw.stat.dodgeAll += res.dodgeAll; nw.stat.defOk += res.defOk; nw.stat.defAll += res.defAll;
+      if (ROUTE && win) routeWin(nw, t, wb, res, flowNow);
       if (win) { log.wins++; lossStreak = 0; nw.dex[t.mk] = (nw.dex[t.mk] || 0) + 1; if (t.star > (nw.zone[t.rk] || 0) && (STARS_DAY === null || day.stars < STARS_DAY)) { nw.zone[t.rk] = t.star; day.stars++; } if (t.rk === 'forest') { log.forestWins++; if (log.firstForest === null) log.firstForest = s; } }
       else lossStreak++;
       if (RULES_ON) {
@@ -255,6 +302,7 @@ function runStudent(st, seed) {
     if (s === Math.ceil(SESSIONS / 2) || s === SESSIONS) log.snap[s] = { coins: nw.coins, mats: matsBy(nw), pw: gearStats(nw).pw };
   }
   spend(nw, st, log);   // 最後一節下課前也能買
+  if (ROUTE) { const bq = MAIN_QUESTS.find(x => !nw.quest.done.includes(x.id) && !(x.hold && x.hold(nw))); log.block = bq ? bq.id : '-'; }
   const stt = gearStats(nw);
   const eq = Object.fromEntries(GEAR_SLOTS.map(([sl]) => [sl, equippedItem(nw, sl)]));
   return { st, log, nw, stt, eq, mats: matsBy(nw), zone: { ...nw.zone } };
@@ -272,6 +320,18 @@ const groupOf = w => GROUPS.findIndex(([, lo, hi]) => w >= lo && w <= hi);
 
 const runs = [];
 STUDENTS.forEach((st, i) => { for (let k = 0; k < REPS; k++) runs.push(runStudent(st, 100000 + i * 17 + k * 7919)); });
+
+if (ROUTE) {
+  /* 每個任務：幾%的人在 SESSIONS 節內完成、完成的人裡中位／P75 是第幾節（一節 15 分鐘） */
+  console.log(`## quest-route：${STUDENTS.length} 人 × ${REPS} 次、${SESSIONS} 節（每節 ${BUDGET} 分鐘），照主線做\n`);
+  console.log('| 任務 | ' + GROUPS.map(g => g[0]).join(' | ') + ' |'); console.log('|---|' + GROUPS.map(() => '---').join('|') + '|');
+  for (const mq of MAIN_QUESTS.filter(x => x.ch >= 2 && !x.unlock)) {
+    console.log(`| ${mq.id} ${mq.t} | ` + GROUPS.map((g, gi) => { const rs = runs.filter(r => groupOf(r.st.wpm) === gi), a = rs.map(r => r.log.qdone[mq.id]).filter(v => v !== undefined); return a.length ? `${pct(a.length / rs.length)}・第 ${f0(q(a, .5))} 節（P75 第 ${f0(q(a, .75))}）` : '0%'; }).join(' | ') + ' |');
+  }
+  const blk = {}; runs.forEach(r => { blk[r.log.block] = (blk[r.log.block] || 0) + 1; });
+  console.log('\n期末「目前任務」卡在哪（人次）：' + Object.entries(blk).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k}:${v}`).join('　'));
+  process.exit(0);
+}
 
 console.log(`## term：${STUDENTS.length} 個真實學生 × ${REPS} 次、${SESSIONS} 節 × 每節 ${PER} 場；挑魔物＝${POLICY}、花錢＝${SPEND}、速度下限＝${FLOOR == null ? 4 : FLOOR}、層級＝${TIERRULE}、閃避假設＝${SCEN}`);
 console.log(`（模擬打字速度不成長；每節只打這麼多場；以上都是假設）\n`);

@@ -8,7 +8,7 @@
 
    teacher/nw.js 是各分頁共用的入口、目前有別人在改；新加的幾個名稱先直接從 nw-data.js 拿（見下面第二個 import）。 */
 import { GIFT_WEAPONS, ITEM_DEFS, WORDS, WORD_GROUPS, MONSTERS, REGIONS, HR_MAX, weaponInfo, ownedWeapons } from './nw.js';
-import { MAT_INFO, isBpId, TUT_LESSONS, ZONE_STAR_MAX, COLOR_NAME, GEAR_DEFS, GEAR_SLOTS, GEAR_MAX_P, gearDef, defColors, giftGearOk, itemName, lvBuildings, stageOpen } from '../nw-data.js';
+import { MAIN_QUESTS, SIDE_QUESTS, CHAPTERS, SIDE_KINDS, MAT_INFO, isBpId, TUT_LESSONS, ZONE_STAR_MAX, COLOR_NAME, GEAR_DEFS, GEAR_SLOTS, GEAR_MAX_P, gearDef, defColors, giftGearOk, itemName, lvBuildings, stageOpen } from '../nw-data.js';
 
 /* 材料與圖紙的名稱（顯示用，含圖紙）；每次現查 MAT_INFO，資料表之後加東西不用重開 */
 const matName = id => (MAT_INFO[id] || [id])[0];
@@ -62,6 +62,9 @@ export const GIFT_TYPES = [
   /* 直接解鎖建築：不用等獵人等級。只能解開老師已經開放的段，施工中的不會因此打開；解開就不會再鎖回去。全班請在寄件對象選「班級」 */
   { type: 'unl', label: '🔓 直接解鎖建築', pick: () => [{ value: '*', label: '全部（已允許的）' }, ...lvBuildings().filter(b => b.act && (!b.wip || stageOpen(b.wip))).map(b => ({ value: b.id, label: b.name, hint: `獵人等級 ${b.lv}` }))], qty: false, mailOnly: true,
     note: '不用等獵人等級。只能解開老師已經開放的段；施工中的不會因此打開。解開就不會再鎖回去。學生要打開郵筒領信才生效。' },
+  /* 補發任務：沒做過的標完成並給獎勵、做過的不重給。主線的解鎖任務（等級到了自己會過）不列 */
+  { type: 'quest', label: '📌 補發任務', pick: () => [...MAIN_QUESTS.filter(q => !q.unlock).map(q => ({ value: q.id, label: `${q.id} ${q.t}`, group: `主線 第 ${q.ch} 章 ${CHAPTERS[q.ch]}` })), ...SIDE_QUESTS.map(q => ({ value: q.id, label: q.t, group: `支線 ${SIDE_KINDS[q.kind]}` }))], qty: false, mailOnly: true, search: true,
+    note: '補發用：沒做過的標成完成，並給那個任務的獎勵；已經做過的不會再給一次。主線的後面任務會自己往前。' },
   { type: 'tut', label: '🏫 教學課（標成學會）', pick: () => TUT_LESSONS.map(([k, n]) => ({ value: k, label: `${n}課` })), qty: false, mailOnly: true,
     note: '補發用：標成學會，不給那堂課的 200 字元（要給請另外放字元）。三堂都學會，主線任務與測試員任務會自己往前。' }
 ];

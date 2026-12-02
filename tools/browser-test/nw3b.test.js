@@ -125,7 +125,7 @@ const sub = p => p.textContent('#pt-sub');
       await p.fill('#pt-input', t); await p.press('#pt-input', 'Enter'); await p.waitForTimeout(40);
     }
     await p.waitForSelector('#nw-ticket', { timeout: 6000 });
-    ok((await p.textContent('#nw-ticket')).includes('新世界門票'), '第一次通關（接著上次進度打完）：新世界門票照樣跳出來');
+    ok((await p.textContent('#nw-ticket')).includes('標點挑戰通關'), '第一次通關（接著上次進度打完）：通關視窗照樣跳出來');
     ok(await p.evaluate(id => { const d = window.__FS['mg_scores/' + id]; return d.punctDone === true && d.punctStage === 3 && d.growthPts > 0; }, ID), '通關後雲端：punctDone 為真、進度是「已全部通過」、有拿到成長點數');
     ok(p.errs.length === 0, '沒有 JS 錯誤 ' + p.errs.join(' | '));
     await p.close();

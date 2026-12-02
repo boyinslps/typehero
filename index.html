@@ -5972,7 +5972,7 @@ function ptStageDone() {
 function ptPaintTicket() {
   const el = $('pt-ticket'); if (!el) return;
   el.innerHTML = ['Shift', 'Ctrl', '打怪'].map((t, i) => `<span class="st" data-i="${i}">${t}</span>`).join('') +
-    '<span class="tk">🎫 三關全過，拿「新世界門票」！</span>';
+    '<span class="tk">🏅 三關全過，標點挑戰通關！</span>';
 }
 function ptBurst(el, n = 22, icons = ['✨', '⭐', '🌟', '💫', '🎉']) {
   const r = (el || $('pt-stage')).getBoundingClientRect(), box = document.createElement('div'); box.className = 'pt-fx';
@@ -6061,11 +6061,11 @@ async function finishPunctDrill() {
   const total = pts + bonus;
 
   setTxt('ptm-text', perfect ? '全對！打倒牠了！' : '打倒牠了！');
-  ptStamp(2); ptBanner(first ? '🎫 新世界門票到手！' : '三關全過！'); setTimeout(() => ptBurst(null, 40), 250);
+  ptStamp(2); ptBanner(first ? '🏅 標點挑戰通關！' : '三關全過！'); setTimeout(() => ptBurst(null, 40), 250);
   setTxt('pt-sub', `打錯 ${PT.wrong} 次`);
   const fb = $('pt-feedback');
   fb.style.color = 'var(--gr)';
-  fb.textContent = `成長點數 +${total}` + (bonus ? `（全對再加 ${bonus}）` : '') + (first ? '　🎫 新世界門票！' : '');
+  fb.textContent = `成長點數 +${total}` + (bonus ? `（全對再加 ${bonus}）` : '') + (first ? '　🏅 標點挑戰通關！' : '');
   setTxt('pt-progress', `${PT_MON_HITS} / ${PT_MON_HITS}`);
 
   /* 寫回點數。訓練場不寫 plays、不寫任何 best*／last*——

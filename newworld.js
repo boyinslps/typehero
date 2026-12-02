@@ -8,6 +8,8 @@ import { buildingLocked, syncUnlocks, grantUnlock, nextLock, lvBuildings, qText,
 import { injectUi } from './nw-ui.js';
 import { setStarter, gearDef, gearItem, doEquip, equippedItem, rollBlueprints, giveGear, giftGearOk, itemName, itemText, forgeHint, stageOpen, GEAR_MAX, wordOpen, newGearId, syncLegacy, giveClothBps, craftList, BP_DUP_COINS, susCheck, SUS, NW_V2, v2On, rewardRatio, dayStep, stdSecs, twDay, newStarLocked, FLOWS, FLOW_INFO, flowOf, BAL, boardRotOn } from './nw-data.js';
 import { ensureBoard, afterRun, refillAll, swapState, boardView, band, frontier, parseId, hash32 } from './nw-board-rot.js';
+import { CHAPTERS, SIDE_KINDS, SIDE_QUESTS, sideOn, eliteOn, GEAR_MAX_P } from './nw-data.js';
+import { applyQuestReward, moveGreen, greenChoices, sideEvent, sideRoll, weeklyList, sideVisible, sideNeedsZone, sideProg } from './nw-side.js';
 import { openForge, gearTab, matsTab, bpTab } from './nw-forge.js';
 import { openShop } from './nw-shop.js';
 import { flowText, tierOf, EQUIP_LEFT, EQUIP_RIGHT, chibiOf, heroOf, titleBadgeHtml, darkDots, equipSlotHtml, mountSprites as mountSpritesPx, CARD_CSS } from './nw-card.js';
@@ -259,9 +261,9 @@ export function initNewWorld(C) {
     const sheet = document.createElement('div');
     sheet.id = 'nw-ticket'; sheet.className = 'nw-sheet fixed inset-0 z-[95] grid place-items-center p-4'; sheet.style.background = 'rgba(9,8,18,.9)';
     sheet.innerHTML = `<div class="px-panel text-center" style="max-width:420px;width:100%;padding:20px">
-      <div class="px-title" style="font-size:1.5em">${PX.badge(3, 4)} 🎫 新世界門票</div>
-      <p class="px-text mt-2">標點符號挑戰全部通關！你拿到「新世界門票」了！</p>
-      <p class="px-text mt-3" style="font-size:.95em">新世界已經幫你開通！回到大廳，點「新世界之門」就能進去。</p>
+      <div class="px-title" style="font-size:1.5em">${PX.badge(3, 4)} 🏅 標點挑戰通關！</div>
+      <p class="px-text mt-2">標點符號挑戰全部通關，你好棒！</p>
+      <p class="px-text mt-3" style="font-size:.95em">回到大廳，點「新世界之門」就能進去玩。</p>
       <div class="mt-4"><button class="px-btn gold" style="padding:8px 28px" data-x>知道了</button></div></div>`;
     sheet.addEventListener('click', e => { if (e.target === sheet || e.target.closest('[data-x]')) sheet.remove(); });
     document.body.appendChild(sheet);
@@ -308,8 +310,12 @@ export function initNewWorld(C) {
   const myHero = (weapon, gear) => heroOf(NW, weapon, gear);
 
   /* 等級夠、段有開的建築記成「解開了還沒慶祝」。任務獎勵的經驗也可能讓等級跳上去，所以每個任務前都算一次 */
+  /* 第 2、3 章的新任務：舊存檔第一次進來（questV 0→1）已經達成的，不要連跳一串通知，收進 pendingCatch 用一個視窗列出（獎勵照發）。
+     pendingGreen＝「自選綠材料」已經先自動給了庫存最少的，視窗讓孩子換成想要的 */
+  const NEW_MAIN = new Set(MAIN_QUESTS.filter(q => q.ch >= 2 && !q.unlock).map(q => q.id));
+  let pendingCatch = [], pendingGreen = [];
   function checkQuests() {
-    const got = [];
+    const got = [], first = !NW.questV;
     let unl = syncUnlocks(NW).length;
     for (const q of MAIN_QUESTS) {
       if (NW.quest.done.includes(q.id)) continue;
@@ -317,16 +323,58 @@ export function initNewWorld(C) {
       unl += syncUnlocks(NW).length;
       if (!q.test(NW)) { if (q.soft) continue; break; }
       NW.quest.done.push(q.id);
-      const r = q.reward || {};
-      if (r.items) for (const k in r.items) NW.items[k] = (NW.items[k] || 0) + r.items[k];
-      if (r.hrExp) addHrExp(NW, r.hrExp);
-      if (r.coins) NW.coins += r.coins;
-      if (r.bp) r.bp.forEach(b => { if (!NW.bp.includes(b)) NW.bp.push(b); });
-      got.push(q);
+      const r = applyQuestReward(NW, q.reward);
+      pendingGreen.push(...r.green);
+      if (first && NEW_MAIN.has(q.id)) pendingCatch.push(q); else got.push(q);
     }
     unl += syncUnlocks(NW).length;
-    if (got.length || unl) saveNw();
+    if (first) NW.questV = 1;
+    if (got.length || unl || first || pendingCatch.length) saveNw();
+    if (pendingCatch.length || pendingGreen.length) setTimeout(flushPending, 600);
     return got;
+  }
+  /* 支線／每週：事件送進 nw-side.js，完成的一次最多跳 2 則，其餘併成一句；自選綠材料排隊等視窗 */
+  function sideNotify(got) {
+    if (!got || !got.length) return;
+    saveNw();
+    got.slice(0, 2).forEach((g, i) => setTimeout(() => toast(`${g.id ? '支線完成：' : ''}${g.t}　獎勵：${g.rewardText}`, 3400), i * 3500));
+    if (got.length > 2) setTimeout(() => toast(`還有 ${got.length - 2} 個任務完成了，到背包的任務頁看看`, 3400), 7000);
+    got.forEach(g => pendingGreen.push(...g.green));
+    setTimeout(flushPending, 400);
+  }
+  function sideEv(type, e) { if (!NW || !sideOn()) return []; const got = sideEvent(NW, type, e, now()); sideNotify(got); return got; }
+  function flushPending() {
+    if (document.getElementById('nw-qcatch') || document.getElementById('nw-pickgreen')) return;
+    if (pendingCatch.length) {
+      const list = pendingCatch; pendingCatch = [];
+      const sheet = document.createElement('div');
+      sheet.id = 'nw-qcatch'; sheet.className = 'nw-sheet fixed inset-0 z-[96] grid place-items-center p-3'; sheet.style.zIndex = 96; sheet.style.background = 'rgba(9,8,18,.92)';
+      sheet.innerHTML = `<div class="px-panel" style="max-width:460px;width:100%;padding:16px;max-height:92vh;overflow-y:auto">
+        <div class="px-title" style="font-size:1.35em">📌 新的任務，你已經做到了！</div>
+        <p class="px-text mt-2">你之前就做到了這些，獎勵已經放進背包：</p>
+        <div class="grid gap-2 mt-2">${list.map(q => `<div class="px-panel in flex justify-between gap-2"><span>✅ ${escHtml(q.t)}</span><span class="text-sm" style="color:#ffd98a;text-align:right">${escHtml(q.rewardText)}</span></div>`).join('')}</div>
+        <div class="mt-4 text-center"><button class="px-btn gold" style="padding:8px 28px" data-x>知道了</button></div></div>`;
+      sheet.addEventListener('click', e => { if (e.target === sheet || e.target.closest('[data-x]')) { sheet.remove(); flushPending(); } });
+      document.body.appendChild(sheet);
+      return;
+    }
+    if (pendingGreen.length) {
+      const auto = pendingGreen.shift(), opts = greenChoices(NW);
+      if (!opts.length) return;
+      const sheet = document.createElement('div');
+      sheet.id = 'nw-pickgreen'; sheet.className = 'nw-sheet fixed inset-0 z-[96] grid place-items-center p-3'; sheet.style.zIndex = 96; sheet.style.background = 'rgba(9,8,18,.92)';
+      sheet.innerHTML = `<div class="px-panel" style="max-width:460px;width:100%;padding:16px">
+        <div class="px-title" style="font-size:1.35em">🟩 選一個綠色材料</div>
+        <p class="px-text mt-2">任務獎勵：想要哪一種？不選也可以，已經先幫你放了一個（<b>${escHtml(MAT_INFO[auto] ? MAT_INFO[auto][0] : '')}</b>）。</p>
+        <div class="grid gap-2 mt-3" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr))">${opts.map(o => `<button class="px-btn ${o.id === auto ? 'gold' : ''}" data-pick="${o.id}">${escHtml(MAT_INFO[o.id][0])}<small>　有 ${NW.mats[o.id] || 0}</small></button>`).join('')}</div>
+        <div class="mt-3 text-center"><button class="px-btn" data-x>就這樣</button></div></div>`;
+      sheet.addEventListener('click', e => {
+        const b = e.target.closest('[data-pick]');
+        if (b) { moveGreen(NW, auto, b.dataset.pick); saveNw(); toast(`拿到 ${MAT_INFO[b.dataset.pick][0]} ×1`, 2400); }
+        if (b || e.target === sheet || e.target.closest('[data-x]')) { sheet.remove(); flushPending(); }
+      });
+      document.body.appendChild(sheet);
+    }
   }
 
   function setView(name, html, mount) {
@@ -390,6 +438,7 @@ export function initNewWorld(C) {
     stopAnims();
     /* 任務改版前就上完教學課的人、或在別台電腦補到進度的人：存檔裡有進度，但任務沒人替他算，會一直卡在「到教學大樓」。進村時補算一次 */
     const caught = checkQuests();
+    sideEv('');   // 收集、探索、經濟這類「看存檔就知道」的支線，進村時補算一次
     const need = hrNeed(NW.hr), pct = NW.hr >= HR_MAX ? 100 : Math.min(100, NW.hrExp / need * 100);
     const matN = Object.values(NW.mats).reduce((a, b) => a + b, 0);
     const q = currentQuest(NW);
@@ -421,10 +470,11 @@ export function initNewWorld(C) {
         PX, look: myChibi(), open: VILLAGE.buildings.filter(b => buildingOpen(NW, b)).map(b => b.id),
         locked: VILLAGE.buildings.filter(b => buildingLocked(NW, b)).map(b => ({ id: b.id, lv: b.lv })),
         fresh: VILLAGE.buildings.filter(b => NW.unl && NW.unl[b.id] && !NW.intro[b.id] && buildingOpen(NW, b)).map(b => b.id),
-        start: NW.posV === POS_V && NW.pos ? NW.pos : VILLAGE.start, scroller: root, fast: FAST, onEnter: enterBuilding, guide: guideBuilding(), mailN: () => mailCount, noticeBang: () => nflags.any, forgeFx: () => craftList(NW).some(x => x.can)
+        start: NW.posV === POS_V && NW.pos ? NW.pos : VILLAGE.start, scroller: root, fast: FAST, onEnter: enterBuilding, onTp: () => sideEv('tp'), guide: guideBuilding(), mailN: () => mailCount, noticeBang: () => nflags.any, forgeFx: () => craftList(NW).some(x => x.can)
       });
       if (location.hostname === 'localhost') window.__NWV = village;   // 瀏覽器測試用（讀位置、傳送、走路）
       caught.forEach((q, i) => setTimeout(() => toast(`任務完成：${q.t}　獎勵：${q.rewardText}`, 3600), 600 + i * 3800));
+      setTimeout(flushPending, 500);
       hubStart();
     });
   }
@@ -638,7 +688,7 @@ export function initNewWorld(C) {
   const MAT = MAT_INFO;
   const matName = id => MAT[id] || [id, 'gray'];
   /* ── 鐵匠鋪、倉庫（2b，SPEC-STAGE2 §3.6、§3.7、§3.11）── */
-  const forgeCtx = () => ({ PX, NW: () => NW, save: saveNw, saveNow: saveNwNow, toast, esc: escHtml, now, fast: FAST, sync: syncGear, after: afterGear });
+  const forgeCtx = () => ({ PX, NW: () => NW, save: saveNw, saveNow: saveNwNow, toast, esc: escHtml, now, fast: FAST, sync: syncGear, after: afterGear, event: sideEv });
   /* 兩個分頁同時開：動作前先看雲端存檔有沒有比自己新，有就先換成雲端的，不然兩邊各扣一次材料、各做一件 */
   async function syncGear() {
     if (!C.online()) return false;
@@ -657,13 +707,14 @@ export function initNewWorld(C) {
   function afterGear() {
     const qs = checkQuests(), ws = checkWords(NW);
     if (qs.length || ws.length) saveNw();
+    sideEv('');
     const parts = [];
     if (qs.length) parts.push(`任務完成：${qs[0].t}　獎勵：${qs[0].rewardText}`);
     if (ws.length) parts.push(`新的稱號詞條：${ws.join('、')}`);
     return { note: parts.join('　') };
   }
   /* 商店（階段 '3s'）：買之前先比雲端存檔（比照 syncGear），上限與字元用買的那一刻最新的存檔判斷 */
-  const shopCtx = () => ({ PX, NW: () => NW, saveNow: saveNwNow, toast, esc: escHtml, now, sync: syncGear });
+  const shopCtx = () => ({ PX, NW: () => NW, saveNow: saveNwNow, toast, esc: escHtml, now, sync: syncGear, event: sideEv, after: afterGear });
   function openShopUI() { openShop(shopCtx(), { onClose: () => { if (view === 'hub') viewHub(); } }); }
   async function openForgeUI() {
     await introOnce('forge');
@@ -692,21 +743,45 @@ export function initNewWorld(C) {
     openBackpack('mats');
   }
 
+  /* 背包的任務頁：主線｜支線兩個分頁。支線只列已開放的段；每週任務放最上面 */
+  let questTab = 'main';
+  const qbar = (n, need) => `<div class="px-bar ok mt-1" style="max-width:260px"><i style="width:${Math.max(0, Math.min(100, need ? n / need * 100 : 0))}%"></i></div>`;
   function questBody() {
+    const tabs = `<div class="flex gap-2 mb-3">${[['main', '📌 主線'], ['side', '🗂 支線']].filter(x => x[0] === 'main' || sideOn()).map(([k, n]) => `<button class="px-btn ${questTab === k ? 'gold' : ''}" data-qtab="${k}">${n}</button>`).join('')}</div>`;
+    return tabs + (questTab === 'side' && sideOn() ? sideBody() : mainBody());
+  }
+  function mainBody() {
     const q = currentQuest(NW), done = MAIN_QUESTS.filter(x => NW.quest.done.includes(x.id));
+    /* 不擋後面的任務（soft）可以同時做：一起列出來，不然只看得到最前面那一個 */
+    const also = [];
+    if (q) for (const x of MAIN_QUESTS.slice(MAIN_QUESTS.indexOf(q) + 1)) { if (NW.quest.done.includes(x.id) || (x.hold && x.hold(NW))) continue; if (!q.soft && !x.soft) break; also.push(x); if (!x.soft) break; }
     return `
-      <div class="label mb-1">主線 第 1 章　新芽草原</div>
+      <div class="label mb-1">主線 第 ${q ? q.ch : 3} 章　${CHAPTERS[q ? q.ch : 3]}</div>
       ${q ? `<div class="text-2xl px-title">${escHtml(qText(NW, q))}</div>
         <p class="mt-2 px-text">${escHtml(q.hint)}</p>
         ${q.prog ? `<p class="mt-2 font-bold" style="color:#ffd98a">${q.prog(NW)}</p>` : ''}
         <p class="mt-2 text-sm px-text">獎勵：<b style="color:#ffd98a">${escHtml(q.rewardText)}</b></p>`
-      : '<div class="text-xl px-title">第 1 章完成了！之後的任務會陸續開放。</div>'}
-      ${done.length ? `<h3 class="text-lg mt-4 mb-2">完成了</h3><div class="grid gap-2">${done.map(d => `<div class="px-panel in flex justify-between"><span>✅ ${escHtml(d.t)}</span>
-        <span class="text-sm" style="color:#aab0d8">${escHtml(d.rewardText)}</span></div>`).join('')}</div>` : ''}
-      <p class="text-xs mt-3" style="color:#aab0d8">${stageOpen('2b') ? '' : '還有幾個任務要等鐵匠鋪開張才會出現。'}每日任務施工中。</p>`;
+      : '<div class="text-xl px-title">第 3 章完成了！新的地方開放時，會有新的任務。</div>'}
+      ${also.length ? `<h3 class="text-lg mt-4 mb-2">也可以先做</h3><div class="grid gap-2">${also.map(d => `<div class="px-panel in"><div class="flex justify-between gap-2"><span>⬜ ${escHtml(qText(NW, d))}</span><span class="text-sm" style="color:#ffd98a;text-align:right">${escHtml(d.rewardText)}</span></div>${d.prog ? `<div class="text-sm mt-1" style="color:#aab0d8">${d.prog(NW)}</div>` : ''}</div>`).join('')}</div>` : ''}
+      ${done.length ? `<h3 class="text-lg mt-4 mb-2">完成了</h3><div class="grid gap-2">${done.map(d => `<div class="px-panel in flex justify-between gap-2"><span>✅ ${escHtml(d.t)}</span>
+        <span class="text-sm" style="color:#aab0d8;text-align:right">${escHtml(d.rewardText)}</span></div>`).join('')}</div>` : ''}
+      <p class="text-xs mt-3" style="color:#aab0d8">${stageOpen('2b') ? '' : '還有幾個任務要等鐵匠鋪開張才會出現。'}</p>`;
+  }
+  function sideBody() {
+    if (sideRoll(NW, now())) saveNw();
+    const wl = weeklyList(NW), vis = SIDE_QUESTS.filter(sideVisible);
+    const item = q => {
+      const need = q.need, n = Math.min(need, +sideProg(NW, q) || 0), dn = !!NW.side.done[q.id], far = !dn && sideNeedsZone(NW, q);
+      return `<div class="px-panel in" data-side="${q.id}" style="${far ? 'opacity:.6' : ''}"><div class="flex justify-between gap-2"><span>${dn ? '✅' : '⬜'} ${escHtml(q.t)}</span><span class="text-sm" style="color:#ffd98a;text-align:right">${escHtml(q.rewardText)}</span></div>
+        ${dn ? '' : `<div class="text-sm" style="color:#aab0d8">${far ? `去過${REGIONS[q.zone].name}才能做` : escHtml(q.hint)}</div>${need > 1 ? `${qbar(n, need)}<div class="text-xs" style="color:#aab0d8">${n}／${need}</div>` : ''}`}</div>`;
+    };
+    return `<div class="label mb-1">每週任務</div>
+      <p class="text-sm px-text">每週一換新的 3 張，沒做完下週就換，不用天天來。每張可以拿灰色材料 ×2 和經驗，3 張都做完再多拿 1 個綠色材料。</p>
+      <div class="grid gap-2 mt-2" data-weekly>${wl.length ? wl.map(w => `<div class="px-panel in" data-wk="${w.id}"><div class="flex justify-between gap-2"><span>${w.done ? '✅' : '⬜'} ${escHtml(w.t)}</span><span class="text-sm" style="color:#ffd98a">${w.n}／${w.need}</span></div>${w.done ? '' : qbar(w.n, w.need)}</div>`).join('') : '<div class="px-text text-sm">這週還沒有任務。</div>'}</div>
+      ${Object.entries(SIDE_KINDS).map(([k, name]) => { const l = vis.filter(q => q.kind === k); return l.length ? `<h3 class="text-lg mt-4 mb-2">${name}</h3><div class="grid gap-2">${[...l.filter(q => !NW.side.done[q.id]), ...l.filter(q => NW.side.done[q.id])].map(item).join('')}</div>` : ''; }).join('')}`;
   }
 
-  let bagSort = 'color', bagSel = null, bagMat = null;
+  let bagSort = 'color', bagSel = null, bagMat = null, bagDex = '';
   function bagBody(tab) {
     if (tab === 'equip') {
       const cur = curWeapon(NW), w = weaponInfo(cur), swapLeft = Math.max(0, 3 - NW.hunts);
@@ -726,11 +801,13 @@ export function initNewWorld(C) {
     if (tab === 'mats') return matsTab(forgeCtx(), bagMat);
     if (tab === 'bp') return bpTab(forgeCtx());
     if (tab === 'quest') return questBody();
-    const mons = Object.entries(MONSTERS).map(([k, m]) => `<div class="px-panel in text-center" style="padding:6px"><div class="px-img" data-sprite="monster:${k}:3" style="${(NW.dex[k] || 0) ? '' : 'filter:grayscale(1) brightness(.35)'}"></div>
+    const mons = Object.entries(MONSTERS).map(([k, m]) => `<div class="px-panel in text-center" data-dex="${(NW.dex[k] || 0) ? k : ''}" style="padding:6px;${(NW.dex[k] || 0) ? 'cursor:pointer;' : ''}${bagDex === k ? 'outline:3px solid #e8b64c' : ''}"><div class="px-img" data-sprite="monster:${k}:3" style="${(NW.dex[k] || 0) ? '' : 'filter:grayscale(1) brightness(.35)'}"></div>
       <div class="text-sm font-bold">${(NW.dex[k] || 0) ? m.name : '？？？'}</div><div class="text-xs" style="color:#aab0d8">打過 ${NW.dex[k] || 0} 次</div></div>`).join('');
     const own = Object.entries(STARTERS).map(([k, st]) => `<div class="px-panel in text-center" style="padding:6px;${k === NW.starter ? 'outline:3px solid #e8b64c' : ''}"><div class="px-img" data-sprite="weapon:${k}:3"></div><div class="text-sm font-bold">${st.kind}</div></div>`).join('');
     const locked = LOCKED_WEAPONS.map(([k, n, seg]) => `<div class="px-panel in text-center" style="padding:6px"><div class="px-img" data-sprite="weapon:${k}:3" style="filter:grayscale(1) brightness(.4)"></div><div class="text-sm font-bold" style="color:#aab0b8">🔒 ${n}</div><div class="text-xs" style="color:#aab0d8">施工中</div></div>`).join('');
-    return `<h3 class="text-lg mb-2">魔物圖鑑</h3><div class="grid gap-2" style="grid-template-columns:repeat(auto-fill,minmax(110px,1fr))">${mons}</div>
+    const dm = bagDex && MONSTERS[bagDex] && (NW.dex[bagDex] || 0) ? MONSTERS[bagDex] : null;
+    const dinfo = dm ? `<div class="px-panel in mt-2" data-dexinfo><b>${dm.name}</b>　${ELEM[dm.elem]}<div class="text-sm mt-1">怕：${ELEM[dm.fear] || '—'}　不怕：${ELEM[dm.resist] || '—'}</div><div class="text-sm">${dm.sp}</div></div>` : '<p class="text-xs mt-2" style="color:#aab0d8">點一隻打倒過的魔物，看看牠怕什麼。</p>';
+    return `<h3 class="text-lg mb-2">魔物圖鑑</h3><div class="grid gap-2" style="grid-template-columns:repeat(auto-fill,minmax(110px,1fr))">${mons}</div>${dinfo}
       <h3 class="text-lg mt-4 mb-2">武器圖鑑</h3><div class="grid gap-2" style="grid-template-columns:repeat(auto-fill,minmax(110px,1fr))">${own}${locked}</div>`;
   }
 
@@ -887,6 +964,21 @@ export function initNewWorld(C) {
         return { icon: '🔓', title: got.length ? `${names}開張了` : '沒有新的地方要開', note: got.length ? '老師幫你打開了，快去看看！' : '這些地方你本來就進得去，或是還在施工中。' };
       },
       label: r => `🔓 直接解鎖：${r.key === '*' ? '全部（已允許的）' : ((VILLAGE.buildings.find(b => b.id === r.key) || { name: '新地方' }).name)}`
+    },
+    /* 老師補發任務（主線或支線）：沒做過的標完成並給該任務的獎勵，做過的不重給。領信後 stateGifted 讓任務往前、詞條跟著算 */
+    quest: {
+      known: r => typeof r.key === 'string' && (MAIN_QUESTS.some(q => q.id === r.key && !q.unlock) || SIDE_QUESTS.some(q => q.id === r.key)),
+      apply: r => {
+        const mq = MAIN_QUESTS.find(q => q.id === r.key && !q.unlock), sq = SIDE_QUESTS.find(q => q.id === r.key), q = mq || sq;
+        const had = mq ? NW.quest.done.includes(r.key) : !!NW.side.done[r.key];
+        if (!had) {
+          if (mq) NW.quest.done.push(r.key); else NW.side.done[r.key] = 1;
+          pendingGreen.push(...applyQuestReward(NW, q.reward).green);
+        }
+        stateGifted = true;
+        return { icon: '📌', title: `任務：${q.t}`, note: had ? '這個任務你已經完成了，獎勵不會再給一次。' : `老師幫你完成了這個任務。獎勵：${q.rewardText}。` };
+      },
+      label: r => `📌 補發任務：${((MAIN_QUESTS.find(q => q.id === r.key) || SIDE_QUESTS.find(q => q.id === r.key) || { t: '一個任務' }).t)}`
     },
     /* 只標「學會了」。不給那堂課的 200 字元（要給字元另外放）；任務與測試員任務會自己往前 */
     tut: {
@@ -1767,6 +1859,10 @@ export function initNewWorld(C) {
       const t = e.target.closest('[data-bag-tab]');
       if (t && t.dataset.bagTab === 'mail') { openMail(); return; }   // 信箱是獨立視窗，跟郵筒打開的是同一個
       if (t) { render(t.dataset.bagTab); return; }
+      const qt = e.target.closest('[data-qtab]');
+      if (qt) { questTab = qt.dataset.qtab; render('quest'); return; }
+      const dx = e.target.closest('[data-dex]');
+      if (dx && dx.dataset.dex) { bagDex = dx.dataset.dex; render('dex'); sideEv('dex', { mk: bagDex }); return; }
       if (e.target.closest('[data-name-edit]')) { openRename(renderCard, false); return; }
       if (e.target.closest('[data-title-edit]')) { openTitleEditor(renderCard); return; }
       const so = e.target.closest('[data-sort]');
@@ -1954,6 +2050,7 @@ export function initNewWorld(C) {
     showResult(res, sum, async () => {
       for (const g of sum.evGifts || []) await showGift(g);
       if (sum.quests.length) toast(`任務完成：${sum.quests[0].t}　獎勵：${sum.quests[0].rewardText}`, 3600);
+      sideNotify(sum.side);
       if (sum.win && TEST_TAGS[res.mk] && !NW.fb[res.mk]) await askFeedback(res);
       await awardMissions();
       viewBoard();
@@ -2022,6 +2119,7 @@ export function initNewWorld(C) {
       const zoneBefore = NW.zone[res.rk] || 0;   // 這場有沒有「開新星級」要看打贏前的最高紀錄
       /* 活動要在更新「自己最快」之前算：進步獎拿活動前的紀錄當 base */
       const fk = res.mk + ':' + res.star, prevBest = NW.fastMk[fk];
+      sum.prevBest = prevBest;
       const evr = EV.onRun(res, prevBest, res.t0, now());
       sum.boost = evr.boost; sum.evGifts = evr.gifts;
       if (sum.win && !(res.secs >= prevBest)) NW.fastMk[fk] = Math.round(res.secs * 10) / 10;
@@ -2081,6 +2179,13 @@ export function initNewWorld(C) {
         if (!sum.sus.length && res.cpm > 0) { hist.push(res.cpm); while (hist.length > SUS.jumpNeed) hist.shift(); }
         queueRun(res, sum);
       }
+    }
+    /* 支線、每週任務、主線 2-4：只算有效場、而且有在打字（u＝有在打字的秒數 ÷ max(秒數, 60) ≥ 0.6，站著不動沒用）。
+       分母用 60 不用 300：贏得快的人（2 分鐘打完）不然永遠湊不到 0.6；站著不動的場本來就打不贏 */
+    sum.side = [];
+    if (res.valid && (+res.live || 0) / Math.max(+res.secs || 0, 60) >= 0.6) {
+      if (sum.win && res.star >= 3 && (res.flow === 'guard' || res.flow === 'vine')) NW.stat.flowWin = (NW.stat.flowWin || 0) + 1;
+      if (sideOn()) sum.side = sideEvent(NW, 'run', { rk: res.rk, mk: res.mk, star: res.star, win: sum.win, flow: res.flow || 'normal', accuracy: +res.accuracy || 0, hits: Number.isFinite(+res.hits) && res.hits != null ? +res.hits : -1, secs: +res.secs || 0, prevBest: sum.prevBest, weapon: weaponBase(curWeapon(NW)), elite: !!res.elite }, now());
     }
     sum.quests = checkQuests();
     sum.unlocked = pendingUnl().map(b => b.name);
@@ -2220,5 +2325,5 @@ export function initNewWorld(C) {
   });
 
   const giftPending = () => { if (!gate().early) return false; try { const l = JSON.parse(localStorage.getItem(lkey()) || 'null'); return !(l && (l.giftedEarly || (l.gw || []).includes('testblade'))); } catch (e) { return true; } };
-  return { enter, gate, leave, now, events: EV, notice: NT, noticeFlags: () => nflags, noticeRefresh, eventsCheck, finishHunt, afterHunt, nameLocked: () => nameLock, nameBase: () => nameBase, ticket: showTicket, giftPending, refresh: refreshAccess, openCode: openCodeSheet, get nw() { return NW; }, isOpen: () => !root.classList.contains('hidden') };
+  return { enter, gate, leave, now, events: EV, notice: NT, noticeFlags: () => nflags, noticeRefresh, eventsCheck, finishHunt, afterHunt, checkQuests, sideEv, nameLocked: () => nameLock, nameBase: () => nameBase, ticket: showTicket, giftPending, refresh: refreshAccess, openCode: openCodeSheet, get nw() { return NW; }, isOpen: () => !root.classList.contains('hidden') };
 }

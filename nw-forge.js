@@ -195,6 +195,7 @@ export function openForge(ctx, opts = {}) {
       ctx.save(); ctx.saveNow();
       st.prefer = [];
       st.result = { it };
+      if (ctx.event) ctx.event('craft', { k: it.k });
       const fx = ctx.after ? ctx.after() : null;
       renderMake();
       if (fx && fx.note) ctx.toast(fx.note, 3600);
@@ -253,6 +254,7 @@ export function openForge(ctx, opts = {}) {
       st.msg = '';
       const it = doUpgrade(nw, it0.id, st.prefer);
       ctx.save(); ctx.saveNow(); st.prefer = [];
+      if (ctx.event) ctx.event('up', { p: it.p });
       const fx = ctx.after ? ctx.after() : null;
       renderUp();
       const big = host.querySelector('[data-big]');

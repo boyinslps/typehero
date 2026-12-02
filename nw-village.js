@@ -387,7 +387,7 @@ export function mountVillage(host, o) {
     c.addEventListener('click', e => {
       if (overlayOpen()) return;
       const b = bldAt(e);
-      if (b) teleport(b.id);
+      if (b && teleport(b.id) && o.onTp) o.onTp();
     });
     c.addEventListener('mousemove', e => { c.style.cursor = bldAt(e) ? 'pointer' : 'default'; });
     return {

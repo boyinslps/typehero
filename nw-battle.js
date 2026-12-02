@@ -141,7 +141,7 @@ export function startBattle(env, cfg, done) {
 
   const T0 = nowS();
   const S = {
-    over: false, T0, mon: { hp: nwMaxHp(cfg.mk, lv, tier, cfg.players || 1, V2), max: nwMaxHp(cfg.mk, lv, undefined, cfg.players || 1, V2), angry: false, flashUntil: 0, lungeAt: -9 },
+    over: false, hitsTaken: 0, T0, mon: { hp: nwMaxHp(cfg.mk, lv, tier, cfg.players || 1, V2), max: nwMaxHp(cfg.mk, lv, undefined, cfg.players || 1, V2), angry: false, flashUntil: 0, lungeAt: -9 },
     me: { hp: BAL.playerHp + GS.hp, max: BAL.playerHp + GS.hp, down: false, downUntil: 0, downs: 0, hitAt: -9, x: 0, atkAt: -9 },
     st: { burn: 0, poison: [], ice: 0, lastTick: T0 },
     cast: null, nextCast: T0 + 6, lane: 1, hx: LANE_C[1] - 2, shieldUntil: 0, laneFlash: [],
@@ -421,6 +421,7 @@ export function startBattle(env, cfg, done) {
 
   function hurt(dmg, status, label) {
     if (S.me.down) return;
+    S.hitsTaken++;
     S.me.hp -= dmg; S.me.hitAt = nowS();
     floatText(`-${dmg}`, 80 + S.me.x, 62, '#ff6a6a', true);
     if (label) floatText(label, 80, 50, '#fff');
@@ -757,7 +758,7 @@ export function startBattle(env, cfg, done) {
       /* 以下給 V2 的獎勵比例與 mg_nw_runs 遙測用（沒開 V2 時只是多帶著，不影響結算）。
          live＝有在打字的秒數（最後一次打對後再算 afkWin 秒）；frac＝打掉的血比例；fEff＝折過的 f（流派只算一半，贏＝1） */
       live, idle: Math.max(0, Math.round((secs - live) * 10) / 10), frac: Math.round(frac * 1000) / 1000, fEff: win ? 1 : Math.round(fEff * 1000) / 1000,
-      flow, dmgType: S.dmgType, dmgFlow: S.dmgFlow, guards: S.guards, vines: S.vines, dodgeReal: S.dodgeReal, react: S.react.slice(0, 40)
+      hits: S.hitsTaken, flow, dmgType: S.dmgType, dmgFlow: S.dmgFlow, guards: S.guards, vines: S.vines, dodgeReal: S.dodgeReal, react: S.react.slice(0, 40)
     };
     if (!res.valid) res.invalidWhy = '還沒打幾題就結束了，這場不算數。';
     setTimeout(() => { root.remove(); done(res); }, 1500);

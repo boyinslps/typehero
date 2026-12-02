@@ -99,9 +99,9 @@ async function finishDrill(p, onLesson) {
     ok(quote && quote.marks === 5 && quote.typed.includes('【') && quote.typed.includes('「') && quote.typed.includes('】') && quote.typed.includes('」'), 'Ctrl 組的動畫：上下引號先出現【再變成「，接著】再變成」');
     ok(quote && quote.caps.includes('選字框') && quote.caps.includes('Enter') && quote.cands.includes('『'), 'Ctrl 組的動畫：說明要從選字框選，畫出選字框');
     ok(sentences.length === 5 && sentences.every(t => [...t].length <= 8 && /[，。、？！~「」]/.test(t)), '打怪挑戰：打 5 句短句，字和標點混用，每句不超過 8 個字（' + sentences.join(' ') + '）');
-    ok((await p.$$('#pt-ticket .st.on')).length === 3 && await p.$('.pt-banner') !== null && (await p.textContent('#pt-ticket')).includes('新世界門票'), '三關各蓋一個章、跳出過關橫幅與星星特效，提示寫著新世界門票');
+    ok((await p.$$('#pt-ticket .st.on')).length === 3 && await p.$('.pt-banner') !== null && (await p.textContent('#pt-ticket')).includes('標點挑戰通關'), '三關各蓋一個章、跳出過關橫幅與星星特效，提示寫著標點挑戰通關');
     await p.waitForSelector('#nw-ticket', { timeout: 6000 });
-    ok((await p.textContent('#nw-ticket')).includes('新世界門票') && !(await p.textContent('#nw-ticket')).includes('號碼'), '全部練完（含打怪挑戰）：自動跳出新世界門票，不用老師設定');
+    ok((await p.textContent('#nw-ticket')).includes('標點挑戰通關') && !(await p.textContent('#nw-ticket')).includes('號碼'), '全部練完（含打怪挑戰）：自動跳出通關視窗，不用老師設定');
     await p.screenshot({ path: OUT + '/nw3-ticket.png' });
     await p.click('#nw-ticket [data-x]'); await p.waitForTimeout(2800);
     ok(await p.$('#nw-ticket') === null && await p.$eval('#nw-door', e => e.dataset.state) === 'open', '回到大廳：新世界之門已經是開的');
@@ -118,7 +118,7 @@ async function finishDrill(p, onLesson) {
     await p.click('[data-battle="punct"]'); await p.waitForSelector('#pt-lesson:not(.hidden)');
     await finishDrill(p);
     await p.waitForTimeout(3200);
-    ok(await p.$('#nw-ticket') === null, '重複練習：不會再跳一次新世界門票');
+    ok(await p.$('#nw-ticket') === null, '重複練習：不會再跳一次通關視窗');
     ok(p.errs.length === 0, '沒有 JS 錯誤 ' + p.errs.join(' | '));
     await p.close();
   }

@@ -365,6 +365,7 @@ function unlockQuest(id, bid, lv, stage, ch) {
   };
   return q;
 }
+const greenSlots = nw => GEAR_SLOTS.filter(([k]) => { const it = equippedItem(nw, k); return !!it && (it.c === 'green' || it.c === 'blue'); }).length;
 export const MAIN_QUESTS = [
   { id: '1-0', ch: 1, t: '選擇你的初心武器', hint: '在「裝備與造型」選一把武器', reward: { items: { potion: 3 } }, rewardText: '回復藥 ×3', test: nw => !!nw.starter },
   { id: '1-0a', ch: 1, soft: true, building: 'academy', t: '到教學大樓學會三堂課', hint: '村莊西邊的教學大樓：閃避、防禦、打字各一堂，跟著黃色箭頭走', rewardText: '字元 ×100', reward: { coins: 100 }, test: nw => !!(nw.tut && nw.tut.dodge && nw.tut.defend && nw.tut.attack) },
@@ -378,19 +379,85 @@ export const MAIN_QUESTS = [
   { id: '1-4', ch: 1, target: { rk: 'grass', star: 3 }, t: '討伐草原任何 ★3 的魔物', hint: '先打過 ★1、★2 才會開放 ★3', rewardText: '另外三把初心武器的圖紙', reward: { bp: ['bp_staff', 'bp_bow', 'bp_dagger', 'bp_crossbow'] }, test: nw => (nw.zone.grass || 0) >= 3 },
   { id: '1-6', ch: 1, soft: true, building: 'forge', hold: nw => !buildingOpen(nw, bldOf('forge')), t: '把一件裝備強化到 +1', hint: '鐵匠鋪的「強化」分頁：選一件裝備，按強化。一定會成功', rewardText: '字元 ×100', reward: { coins: 100 }, test: nw => ((nw.forge && nw.forge.ups) || 0) >= 1 },
   { id: '1-7', ch: 1, target: { rk: 'grass', star: 5 }, t: '討伐草原任何 ★5 的魔物', hint: '打倒 ★5 就會開放迷霧森林', rewardText: '開放迷霧森林', reward: {}, test: nw => (nw.zone.grass || 0) >= 5 },
-  /* 第 2、3 章的解鎖任務：對應的段現在都沒開（hold），段開了才會出現。第 2 章程式還沒有，先放在 1-7 後面 */
+  /* 第 2、3 章（docs/SPEC-QUESTS-ELITE.md §1.2）。解鎖任務對應的段沒開就 hold；新增的任務用「森林、藍裝、強化、菁英」等已開放的內容。
+     ELITE_ON 關著時，需要菁英的 2-6、3-4 也 hold（不然 3-4 是章末、會永遠擋住）。 */
   unlockQuest('2-0u', 'rank', 7, '2a', 2),
+  { id: '2-1', ch: 2, target: { rk: 'forest', star: 1 }, t: '走進迷霧森林', hint: '打倒草原 ★5 之後，委託板會多出迷霧森林的單子。選有 📌 的那張', rewardText: '獵人經驗 +40', reward: { hrExp: 40 }, test: nw => (nw.zone.forest || 0) >= 1 },
+  { id: '2-2', ch: 2, target: { rk: 'forest', mk: 'wolf', star: 2 }, t: '打倒炎牙狼（森林 ★2）', hint: '炎牙狼住在迷霧森林，生氣以後會變得很快。選有 📌 的那張', rewardText: '炎狼皮甲圖紙', reward: { bp: ['bp_wolf_mail'], dupCoins: true }, test: nw => [2, 3, 4, 5].some(k => (nw.fastMk || {})['wolf:' + k] > 0) },
   unlockQuest('2-1u', 'rooms', 8, '3a', 2),
+  { id: '2-3', ch: 2, soft: true, building: 'forge', hold: nw => !buildingOpen(nw, bldOf('forge')), t: '做出一件藍色裝備', hint: '藍色裝備要用炎牙和狼毛，到鐵匠鋪看看哪張圖紙做得出來。跟著黃色箭頭走', rewardText: '炎牙 ×2', reward: { mats: { wolf_fang: 2 } }, test: nw => (nw.gear || []).some(g => g.c === 'blue' && !g.s) },
+  { id: '2-4', ch: 2, soft: true, t: '換個打法打贏一場', hint: '出發前選「🛡 守護流」或「🌿 藤蔓流」，打贏一場 ★3 以上的委託', rewardText: '獵人經驗 +30', reward: { hrExp: 30 }, test: nw => (nw.stat.flowWin || 0) >= 1 },
+  { id: '2-5', ch: 2, soft: true, building: 'shop', hold: nw => !buildingOpen(nw, bldOf('shop')), t: '到商店買一次材料', hint: '市集的商店，用字元買材料。跟著黃色箭頭走', rewardText: '獵人經驗 +20', reward: { hrExp: 20 }, test: nw => ((nw.shop && nw.shop.n) || 0) >= 1 },
+  { id: '2-6', ch: 2, soft: true, building: 'board', hold: () => !eliteOn(), t: '打倒一隻 👑 菁英魔物', hint: '菁英魔物有時候會出現在委託板上。今天沒看到的話，先打一場看看！', rewardText: '稱號詞條「菁英獵人」', reward: { word: 'elite1' }, test: nw => ((nw.elite && nw.elite.won) || 0) >= 1 },
   unlockQuest('2-3u', 'armor', 10, '3b', 2),
-  unlockQuest('3-0u', 'star', 12, '5', 3)
+  { id: '2-8', ch: 2, target: { rk: 'forest', star: 5 }, t: '打倒森林任何 ★5 的魔物', hint: '森林的星要一顆一顆往上打，每天最多開 2 顆新的星', rewardText: '獵人經驗 +60、稱號詞條「迷霧行者」', reward: { hrExp: 60, word: 'mist' }, test: nw => (nw.zone.forest || 0) >= 5 },
+  { id: '3-1', ch: 3, soft: true, building: 'forge', hold: nw => !buildingOpen(nw, bldOf('forge')), t: '把一件裝備強化到 +5', hint: '鐵匠鋪的「強化」分頁，一次加 1。強化一定會成功', rewardText: '字元 ×100', reward: { coins: 100 }, test: nw => (nw.gear || []).some(g => g.p >= GEAR_MAX_P), prog: nw => `最高 +${Math.min(GEAR_MAX_P, Math.max(0, ...(nw.gear || []).map(g => g.p | 0)))}／+${GEAR_MAX_P}` },
+  { id: '3-2', ch: 3, target: { rk: 'forest', mk: 'wolf', star: 5 }, t: '打倒最強的炎牙狼（森林 ★5）', hint: '要先打過森林 ★4。裝備穿好、選合適的打法再去', rewardText: '炎牙刀圖紙', reward: { bp: ['bp_flame_dagger'], dupCoins: true }, test: nw => (nw.fastMk || {})['wolf:5'] > 0 },
+  /* 規格原本是五格全綠。quest-route.mjs 重算：到第 14 節只有 0～14% 的人做得到（綠色圖紙要靠掉落，收不齊），所以改成三格 */
+  { id: '3-3', ch: 3, soft: true, t: '三格穿上綠色以上的裝備', hint: '武器、頭盔、盔甲、護手、護腳裡，有三格是綠色或藍色就算', rewardText: '獵人經驗 +60', reward: { hrExp: 60 }, test: nw => greenSlots(nw) >= 3, prog: nw => `${Math.min(3, greenSlots(nw))}／3 格` },
+  { id: '3-5', ch: 3, soft: true, t: '4 種初心武器各打贏一場', hint: '法杖、長弓、雙刀、連弩都用過。要換武器的話，到背包的裝備格點一下', rewardText: '獵人經驗 +40', reward: { hrExp: 40 }, test: nw => ['staff', 'bow', 'dagger', 'crossbow'].every(k => ((nw.wwin || {})[k] || 0) >= 1), prog: nw => `${['staff', 'bow', 'dagger', 'crossbow'].filter(k => ((nw.wwin || {})[k] || 0) >= 1).length}／4 種` },
+  { id: '3-4', ch: 3, hold: () => !eliteOn(), t: '打倒 3 隻 👑 菁英魔物', hint: '菁英魔物每天最多拿一次獎勵。打贏的越多，牠們會越強', rewardText: '稱號詞條「菁英剋星」、綠色材料 ×1（自己選）', reward: { word: 'elite3', pickGreen: 1 }, test: nw => ((nw.elite && nw.elite.won) || 0) >= 3, prog: nw => `菁英 ${Math.min(3, (nw.elite && nw.elite.won) || 0)}／3` },
+  unlockQuest('3-0u', 'star', 12, '5', 4)
 ];
+/* 章名：第 4 章（海岸與火山）還沒做，3-0u 的 ch 先指到它（已存在的任務 id 一律不改） */
+export const CHAPTERS = { 1: '新芽草原', 2: '迷霧森林', 3: '獵人的試煉', 4: '海岸與火山' };
+
+/* ── 支線與每週任務、菁英的開關（docs/SPEC-QUESTS-ELITE.md §5.3）。關掉＝跟沒有這些功能時一樣 ── */
+export const SIDE_ON = true, ELITE_ON = false;
+const flag = (k, d) => (typeof location !== 'undefined' && location.hostname === 'localhost' && typeof window !== 'undefined' && typeof window[k] === 'boolean') ? window[k] : d;
+export const sideOn = () => flag('__NW_SIDE__', SIDE_ON);
+export const eliteOn = () => flag('__NW_ELITE__', ELITE_ON);
+
+
+/* ── 支線任務（docs/SPEC-QUESTS-ELITE.md §2）：文字給方向不給步驟；一次性的、隨時可做、不擋主線。
+   test＝看存檔就知道（收集、討伐、經濟、探索）；on.<事件>(e, nw) 回 true＝進度 +1、回 { bit: n }＝記一個位元（need 算幾個位元）、其他＝沒到。
+   事件由 newworld.js 的 sideEvent 送進來：run（只在有效場、有在打字才送）、buy、up、craft、tp、dex、elite。
+   stage＝要哪一段開放才列出；zone＝要先去過那個區域（沒去過顯示灰字，不是鎖住）。獎勵字元合計 230（上限 300，§2.7 字元通膨） ── */
+const popc = n => { let c = 0; for (n = n | 0; n; n &= n - 1) c++; return c; };
+export const SIDE_KINDS = { collect: '📦 收集', hunt: '⚔ 討伐', challenge: '🎯 挑戰', econ: '🪙 經濟', explore: '🧭 探索' };
+const mk4 = () => Object.keys(MONSTERS).filter(k => !MONSTERS[k].wip);
+const rareBps = () => Object.values(MONSTERS).flatMap(m => (m.rare || []).map(r => r[0]));
+const winRun = (e, min = 3) => !!e.win && e.star >= min;
+export const SIDE_QUESTS = [
+  { id: 'sc1', kind: 'collect', stage: '2b', t: '倉庫裡湊滿 6 個「柔軟絨毛」', hint: '咕咕鳥身上有。湊到 6 個就算，之後用掉也沒關係', need: 6, test: nw => (nw.mats.coo_down || 0) >= 6, prog: nw => Math.min(6, nw.mats.coo_down || 0), rewardText: '字元 ×40', reward: { coins: 40 } },
+  { id: 'sc2', kind: 'collect', stage: '2b', zone: 'forest', t: '倉庫裡湊滿 4 個「炎牙」', hint: '炎牙是藍色的材料，很稀有', need: 4, test: nw => (nw.mats.wolf_fang || 0) >= 4, prog: nw => Math.min(4, nw.mats.wolf_fang || 0), rewardText: '獵人經驗 +50', reward: { hrExp: 50 } },
+  { id: 'sc3', kind: 'collect', stage: '2b', t: '學會 3 張魔物掉的圖紙', hint: '打贏魔物，有機會掉出圖紙。學會就不會用掉', need: 3, test: nw => nw.bp.filter(b => rareBps().includes(b)).length >= 3, prog: nw => Math.min(3, nw.bp.filter(b => rareBps().includes(b)).length), rewardText: '稱號詞條「收藏家」', reward: { word: 'collector' } },
+  { id: 'sh1', kind: 'hunt', stage: '2b', t: '4 種魔物都打倒過', hint: '圖鑑裡的魔物，每一種都要打倒一次', need: 4, test: nw => mk4().every(k => (nw.dex[k] || 0) > 0), prog: nw => mk4().filter(k => (nw.dex[k] || 0) > 0).length, rewardText: '稱號詞條「小小圖鑑家」', reward: { word: 'dex4' } },
+  { id: 'sh2', kind: 'hunt', stage: '2b', zone: 'forest', t: '打倒 10 隻炎牙狼', hint: '炎牙狼住在迷霧森林', need: 10, test: nw => (nw.dex.wolf || 0) >= 10, prog: nw => Math.min(10, nw.dex.wolf || 0), rewardText: '狼毛 ×3', reward: { mats: { wolf_fur: 3 } } },
+  { id: 'sh3', kind: 'hunt', stage: '2b', zone: 'forest', t: '在森林打倒 3 種不同的魔物', hint: '迷霧森林裡住著好幾種魔物', need: 3, bits: true, on: { run: e => e.win && e.rk === 'forest' && REGIONS.forest.mons.includes(e.mk) ? { bit: REGIONS.forest.mons.indexOf(e.mk) } : false }, rewardText: '獵人經驗 +40', reward: { hrExp: 40 } },
+  { id: 'sx1', kind: 'challenge', stage: '2b', t: '一下都沒被打到，打贏 ★3 以上', hint: '看準紅線，閃開或擋住每一下', need: 1, on: { run: e => winRun(e) && attacksFor(e.mk, e.star).length > 0 && e.hits === 0 }, rewardText: '稱號詞條「無傷」', reward: { word: 'ghost' } },
+  { id: 'sx2', kind: 'challenge', stage: '2b', t: '打贏時比自己的最快紀錄還快', hint: '打過的魔物，這次要比以前更快打倒牠', need: 1, on: { run: e => !!e.win && e.prevBest > 0 && e.secs < e.prevBest }, rewardText: '獵人經驗 +40', reward: { hrExp: 40 } },
+  { id: 'sx3', kind: 'challenge', stage: '2b', t: '一個字都沒打錯，打贏 ★3 以上', hint: '慢一點沒關係，每個字都要打對', need: 1, on: { run: e => winRun(e) && e.accuracy >= 1 }, rewardText: '字元 ×60', reward: { coins: 60 } },
+  { id: 'sx4', kind: 'challenge', stage: '2b', t: '用 🛡 守護流、🌿 藤蔓流各打贏一場 ★3 以上', hint: '出發前可以選打法。兩種都要試試', need: 2, bits: true, on: { run: e => winRun(e) && (e.flow === 'guard' ? { bit: 0 } : e.flow === 'vine' ? { bit: 1 } : false) }, rewardText: '獵人經驗 +40', reward: { hrExp: 40 } },
+  { id: 'se1', kind: 'econ', stage: '3s', t: '在商店買 3 次灰色材料', hint: '商店在市集。灰色材料比較便宜', need: 3, on: { buy: e => e.c === 'gray' }, rewardText: '獵人經驗 +30', reward: { hrExp: 30 } },
+  { id: 'se2', kind: 'econ', stage: '3s', t: '在商店買 1 個綠色材料', hint: '綠色材料比較貴，一天只能買 1 個', need: 1, on: { buy: e => e.c === 'green' }, rewardText: '稱號詞條「精打細算」', reward: { word: 'thrift' } },
+  { id: 'se3', kind: 'econ', stage: '2b', t: '做出 3 個不同部位的裝備', hint: '頭盔、盔甲、護手、護腳、武器，是不同的部位', need: 3, test: nw => new Set((nw.gear || []).filter(g => !g.s).map(g => (gearDef(g.k) || {}).slot).filter(Boolean)).size >= 3, prog: nw => Math.min(3, new Set((nw.gear || []).filter(g => !g.s).map(g => (gearDef(g.k) || {}).slot).filter(Boolean)).size), rewardText: '字元 ×50', reward: { coins: 50 } },
+  { id: 'se4', kind: 'econ', stage: '2b', t: '把一件裝備強化到 +3', hint: '鐵匠鋪的「強化」分頁', need: 3, test: nw => (nw.gear || []).some(g => g.p >= 3), prog: nw => Math.min(3, Math.max(0, ...(nw.gear || []).map(g => g.p | 0))), rewardText: '字元 ×50', reward: { coins: 50 } },
+  { id: 'sv1', kind: 'explore', stage: '2b', t: '走進村裡每一棟開張的房子', hint: '門口的名牌亮起來，就可以進去', need: 1, test: nw => VILLAGE.buildings.filter(b => buildingOpen(nw, b)).every(b => nw.intro && nw.intro[b.id]), rewardText: '字元 ×30', reward: { coins: 30 } },
+  { id: 'sv2', kind: 'explore', stage: '2b', t: '用小地圖傳送一次', hint: '村莊右下角有小地圖，點一棟房子', need: 1, on: { tp: () => true }, rewardText: '獵人經驗 +20', reward: { hrExp: 20 } },
+  { id: 'sv3', kind: 'explore', stage: '2b', t: '打開圖鑑，看看哪隻魔物怕什麼', hint: '背包裡的圖鑑，點一隻魔物', need: 1, on: { dex: () => true }, rewardText: '獵人經驗 +20', reward: { hrExp: 20 } }
+];
+/* 每週任務：池子裡每週抽 3 張（全校同一組，沒做完下週就換、不累積、沒有斷掉的懲罰）。獎勵統一在 nw-side.js：每張灰材料 ×2＋經驗 +20，三張都做完再 +1 綠材料，不給字元。
+   t(ctx)＝畫面文字；need(nw, phi)＝要幾次（慢手的 w1 少一場，畫面直接寫數字）；stage／elite＝池子裡有沒有這張要看哪一段、菁英開了沒 */
+const WEAPON_BIT = ['staff', 'bow', 'dagger', 'crossbow'];
+export const SIDE_WEEKLY = [
+  { id: 'w1', t: c => `打贏 ${c.need} 場`, need: (nw, phi) => phi > 1.6 ? 2 : 3, on: { run: e => !!e.win } },
+  { id: 'w2', t: () => '打贏 1 場 ★3 以上，正確率 95% 以上', need: 1, on: { run: e => winRun(e) && e.accuracy >= .95 } },
+  { id: 'w3', t: () => '用 2 種不同的武器各打贏 1 場', need: 2, bits: true, on: { run: e => e.win ? { bit: Math.max(0, WEAPON_BIT.indexOf(e.weapon)) + (WEAPON_BIT.includes(e.weapon) ? 0 : 4) } : false } },
+  { id: 'w4', t: c => `打倒 2 隻「${c.mon}」（本週魔物）`, need: 2, mon: true, on: { run: (e, nw, c) => !!e.win && e.mk === c.monKey } },
+  { id: 'w5', stage: '3s', t: () => '在商店買 1 次東西', need: 1, on: { buy: () => true } },
+  { id: 'w6', stage: '2b', t: () => '到鐵匠鋪強化 1 次', need: 1, on: { up: () => true } },
+  { id: 'w7', t: () => '守護流或藤蔓流打贏 1 場', need: 1, on: { run: e => !!e.win && (e.flow === 'guard' || e.flow === 'vine') } },
+  { id: 'w8', elite: true, t: () => '打倒 1 隻 👑 菁英魔物', need: 1, on: { elite: e => !!e.win } }
+];
+export { popc };
 
 export const defaultNw = () => ({
   v: 1, savedAt: 0, look: null, starter: null, swaps: 0, hunts: 0,
   hr: 1, hrExp: 0, stars: 0, coins: 0, mats: {}, items: {}, bp: [],
   zone: { grass: 0, forest: 0 }, dex: {}, fastest: {},
   quest: { done: [] }, title: '', titleParts: [], words: [], used: {}, wwin: {},
-  stat: { dodgeOk: 0, dodgeAll: 0, defOk: 0, defAll: 0, accN: 0, accSum: 0, wins: 0, fails: 0 },
+  stat: { dodgeOk: 0, dodgeAll: 0, defOk: 0, defAll: 0, accN: 0, accSum: 0, wins: 0, fails: 0, flowWin: 0 },
   flags: 0, fb: {}, gw: [], equip: '', gifts: [], giftedEarly: false, tm: {}, bugLog: {}, bugs: 0, bugsSent: 0, tut: {}, intro: {}, awards: {}, seenNotice: '', seenNews: 0, seenEv: {}, seenBug: 0,
   name0: '', bugScore: 0, evDone: [], nameFlagged: {},
   mail: {}, nameLog: [], nameSet: 0, ev: {}, fastMk: {}, cpmHist: {}, runQ: [],
@@ -398,9 +465,25 @@ export const defaultNw = () => ({
   board: null,   // 委託板（BOARD_ROT 開著才用，格式見 normalizeBoard）
   shop: { day: 0, buy: {}, spent: 0, n: 0 },   // 商店（格式見 normalizeShop）
   unl: {}, unlV: 0,   // 解鎖路線（見 grantUnlock）；unlV＝舊存檔相容跑過了沒
+  side: { done: {}, p: {}, wk: 0, wq: '', wp: {}, wd: 0, wb: 0 },   // 支線與每週任務（normalizeSide；換週把 wp 每個鍵歸 0，不刪鍵）
+  elite: { d: 0, on: 0, b: '', hm: 1, am: 1, s: 0, sm: 1, n: 0, wk: 0, wn: 0, won: 0, ent: 0 },   // 菁英魔物（normalizeElite）
+  questV: 0,   // 1＝第 2、3 章新任務的舊存檔補發視窗已經處理過
   flow: '', esc: {}   // 上次選的流派（''＝一般打法）；esc＝「怪物:星級」逃走了幾次（打贏就清掉），結算提示藤蔓流用
 });
 
+const numObj = x => { const r = {}; if (x && typeof x === 'object' && !Array.isArray(x)) for (const k in x) { const v = Math.floor(+x[k]); if (Number.isFinite(v) && v >= 0) r[k] = v; } return r; };
+const nn = x => { const v = Math.floor(+x); return Number.isFinite(v) && v >= 0 ? v : 0; };
+export function normalizeSide(d) {
+  d = d && typeof d === 'object' && !Array.isArray(d) ? d : {};
+  const done = {}; for (const k in numObj(d.done)) done[k] = 1;
+  return { done, p: numObj(d.p), wk: nn(d.wk), wq: typeof d.wq === 'string' ? d.wq.slice(0, 40) : '', wp: numObj(d.wp), wd: nn(d.wd), wb: d.wb ? 1 : 0 };
+}
+export function normalizeElite(d) {
+  d = d && typeof d === 'object' && !Array.isArray(d) ? d : {};
+  const f = (x, lo, hi, def) => { const v = +x; return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : def; };
+  return { d: nn(d.d), on: Math.min(2, nn(d.on)), b: typeof d.b === 'string' ? d.b.slice(0, 40) : '', hm: f(d.hm, 1, 3, 1), am: f(d.am, 1, 4, 1),
+    s: Math.min(6, nn(d.s)), sm: Math.max(1, Math.min(6, nn(d.sm) || 1)), n: nn(d.n), wk: nn(d.wk), wn: nn(d.wn), won: nn(d.won), ent: d.ent ? 1 : 0 };
+}
 export function normalizeNw(d) {
   const b = defaultNw();
   if (!d || typeof d !== 'object') return b;
@@ -426,6 +509,7 @@ export function normalizeNw(d) {
   o.shop = normalizeShop(d.shop);
   /* 舊的詞庫暱稱不再使用，丟掉；nameLog＝用改名卡改過的名字（老師在學生卡看得到） */
   delete o.nick; delete o.nickAt;
+  o.side = normalizeSide(d.side); o.elite = normalizeElite(d.elite); o.questV = d.questV ? 1 : 0;
   o.flow = FLOWS[d.flow] ? d.flow : '';
   o.esc = (d.esc && typeof d.esc === 'object' && !Array.isArray(d.esc)) ? d.esc : {};
   o.nameSet = d.nameSet ? 1 : 0;
@@ -906,6 +990,10 @@ export function susCheck(r, hist) {
 /* 台灣時間的「第幾天」：活動剩幾天照日曆日算。固定 +8 小時而不用瀏覽器時區，電腦時區設錯也一樣；時間要用 C.now()（伺服器時間）。 */
 export const TW_OFFSET_MS = 8 * 3600 * 1000;
 export const twDay = ms => Math.floor((ms + TW_OFFSET_MS) / 86400000);
+/* 台灣時間的「週」：週一 00:00 換週（twDay 0＝1970-01-01 是週四，所以 +3） */
+export const twWeek = ms => Math.floor((twDay(ms) + 3) / 7);
+/* 小雜湊：每週任務、菁英「同一天選同一隻」要全校一致，所以不用亂數 */
+export function hash32(s) { let h = 0x811c9dc5; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 0x01000193) >>> 0; } return h >>> 0; }
 /* 榜單與人物卡顯示的名字＝登入名字（基準）；沒有名字才顯示「神秘獵人」 */
 export const displayName = name => (typeof name === 'string' && name.trim()) ? name.trim() : NICK_EMPTY;
 
@@ -953,6 +1041,14 @@ export const WORDS = [
   { id: 'smith1', w: '見習鐵匠', g: '成就', wip: '2b', how: '打造 1 件裝備', test: n => ((n.forge && n.forge.made) || 0) >= 1 },
   { id: 'smith5', w: '鐵匠', g: '成就', wip: '2b', how: '打造 5 件裝備', test: n => ((n.forge && n.forge.made) || 0) >= 5 },
   { id: 'shiny', w: '閃亮亮', g: '成就', wip: '2b', how: '把一件裝備強化到 +5', test: n => (n.gear || []).some(g => g.p >= GEAR_MAX_P) },
+  /* 任務與菁英的詞條（docs/SPEC-QUESTS-ELITE.md §5.1）。「殘影」已經是閃避 30 次的名字，一次打贏不被打到改叫「無傷」 */
+  { id: 'mist', w: '迷霧行者', g: '成就', how: '完成主線「打倒森林任何 ★5 的魔物」', test: n => n.quest.done.includes('2-8') },
+  { id: 'elite1', w: '菁英獵人', g: '成就', wip: '2b', how: '打倒 1 隻菁英魔物', test: n => ((n.elite && n.elite.won) || 0) >= 1 },
+  { id: 'elite3', w: '菁英剋星', g: '成就', wip: '2b', how: '打倒 3 隻菁英魔物', test: n => ((n.elite && n.elite.won) || 0) >= 3 },
+  { id: 'collector', w: '收藏家', g: '成就', wip: '2b', how: '支線「學會 3 張魔物掉的圖紙」', test: n => !!(n.side && n.side.done.sc3) },
+  { id: 'dex4', w: '小小圖鑑家', g: '成就', wip: '2b', how: '支線「4 種魔物都打倒過」', test: n => !!(n.side && n.side.done.sh1) },
+  { id: 'ghost', w: '無傷', g: '成就', wip: '2b', how: '支線「一下都沒被打到，打贏 ★3 以上」', test: n => !!(n.side && n.side.done.sx1) },
+  { id: 'thrift', w: '精打細算', g: '成就', wip: '3s', how: '支線「在商店買 1 個綠色材料」', test: n => !!(n.side && n.side.done.se2) },
   { id: 'fullset', w: '全副武裝', g: '成就', wip: '2b', how: '五格裝備都穿上', test: n => GEAR_SLOTS.every(([s]) => n.eq && n.eq[s]) }
 ];
 export const wordOpen = x => !x.wip || stageOpen(x.wip);
