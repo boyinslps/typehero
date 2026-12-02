@@ -1,0 +1,78 @@
+# Firestore 資料與規則現況
+
+> 專案 `school-4c9bf`。規則全文 `firestore-rules.txt`（200 行）、測試 `tools/rules-test/`（145 條）。**本文件只描述，不提議改欄位語意或規則**；要改要另案、老師貼規則。
+> 規則欄：🟢 有欄位／身分檢查　🟡 只檢查登入　🔴 任何登入者可寫任何文件　🔒 只有老師。
+
+## 1. 集合總表
+
+| 集合 | 文件 ID | 主要欄位 | 誰寫 | 誰讀 | 規則 |
+|---|---|---|---|---|---|
+| `mg_scores` | `{年級班級}_{座號}號`（例 `五年級4班_1號`） | 舊世界：`className seat name bestScore bestWpm bestAcc bestLevel tier plays byWeapon growthPts scoreVer balanceVer lastPlayedAt…`（`index.html:7100-7140`）；新世界：`nw`（整包存檔）、`nwTitle nwTitleN nwCls nwEvDone nwNick`（`newworld.js:230`） | 學生（舊世界 `index.html:6534,7137`；新世界 `newworld.js:230`）；老師刪除 | 所有登入者（學生端排行讀全集合 `index.html:5218`） | 🔴 `firestore-rules.txt:78-83`：create/update 只要登入，不檢查本人、不檢查欄位 |
+| `mg_config/settings` | 固定 | `nwMode`、題庫、班級人數、時長… | 老師（舊控制台 `index.html:7864`、`tab-settings`） | 登入者 | 🔒 寫 |
+| `mg_config/gift_codes` | 固定 | `codes.{hash}: {reward,max,label,t}` | 老師（`index.html:7840`） | 登入者 | 🔒 寫 |
+| `mg_config/nw_vote` | 固定 | `v`、`noms` | 學生 | 登入者 | 🟡 只限鍵名 |
+| `mg_rooms/{班級_座號}`＋`members/` | 開房者 docId | `t`、星級、魔物… | 學生 | 登入者 | 🔴 `:85-91` |
+| `mg_nw_runs/{docId}_{毫秒}` | 每場一筆 | 38 個白名單欄位；`q` 平陣列每 4 個一題、≤480；`ts==request.time`；`uid==auth.uid` | 學生 create（`newworld.js:2306`） | 🔒 | 🟢 `:98-129`，不能改不能刪 |
+| `mg_nw_flags/{type}_{…}` | `bug_*`、`feedback`、`namechg_{docId}_{hash8}`、`run_{rid}` | `type status docId cat text did what view mk star rate cls seat name oldName t runId why` | 學生 create（pending）、老師判決 | 🔒（含真名） | 🟢 `:135-153` 鍵名、長度、狀態 |
+| `mg_nw_board/{年級}` | `4`/`5`/`6` | 榜單（無 docId、無真名） | 老師端彙總 | 登入者 | 🔒 寫 |
+| `mg_nw_board_private/{年級}` | 同上 | 累積狀態、先不上榜 | 老師 | 🔒 | 🔒 |
+| `mg_mail/{id}` | 固定 ID 防重寄（`bug_{flag}`、`bugr_{flag}`…） | `aud`（陣列：`all`／班級／docId）、`type`、獎勵、`at`、`exp`、body ≤200 字 | 老師 | 登入者 | 🔒 寫 |
+| `mg_events/{id}` | 老師取 | `type`（boost/hunt/classwar/ranking）、`startAt endAt cls metric goalPct…` | 老師 | 登入者 | 🔒 寫 |
+| `mg_news/{id}` | — | 公告 `t`、置頂 | 老師 | 登入者 | 🔒 寫 |
+| `mg_bugboard/{docId}` | 學生 docId | `score n hideNick nameH…`（不放回報內容、不放真名） | 老師 | 登入者 | 🔒 寫 |
+| `mg_bugboard_private/{docId}` | 同上 | 理由、備註 | 老師 | 🔒 | 🔒 |
+| `mg_gift_used/{hash}_{docId}` | 一人一份 | `h id t` | 學生 create | 登入者 | 🟢 只能 create（伺服器端擋重領） |
+| `mg_clock/{…}` | — | `t`（serverTimestamp） | 學生 | 登入者 | 🟡 只限鍵 `t` |
+| `mg_round/current` | 固定 | 同步開戰狀態 | 老師 | 登入者 | 🔒 寫 |
+| `mg_bank/*` | — | — | 老師 | 登入者 | 🔒 寫 |
+| `mg_admins/{uid}` | 老師 uid | `ok` | 只能從主控台建 | 本人 get | 🔒 |
+| `mg_admin_log/{id}` | — | 操作紀錄 | 老師 create | 🔒 | 🔒 |
+| `competition/*`、`scores/*` | 舊站 | — | — | — | 🔴 `:40-46`（舊站遺留） |
+
+## 2. 存檔版本與相容（`nw` 欄位內）
+
+| 機制 | 位置 | 做什麼 |
+|---|---|---|
+| `v: 1` | `nw-data.js:465` | 從未遞增，**不是真的版本號** |
+| `normalizeNw(d)` | `nw-data.js:496-548` | 以 `defaultNw()` 為底 `Object.assign`，逐欄型別修正；丟 `nick/nickAt`；子物件各有 `normalizeBoard/Shop/Side/Elite` |
+| `gearV` | `cleanGear :903` | 0→1：`equip/gw/starter` 搬成 `gear/eq`；舊欄位繼續寫（`syncLegacy`）給舊分頁與教師頁 |
+| `unlV` | `:542-555 legacyUnlock` | 一次性：用過或等級夠的建築直接解開 |
+| `posV` | `:531` | 不是 2 就丟座標（地圖改大） |
+| `questV` | `:523`、`newworld.js:316` | 第 2、3 章新任務補發視窗只跑一次 |
+| `scoreVer`、`balanceVer` | `mg_scores` 頂層（舊世界） | 新舊公式分數並存、排行預設只列新公式（`seg0`） |
+| `savedAt` | `newworld.js:108` | 選雲端或本機（較新者；相等選雲端） |
+
+## 3. 合併寫入的刪鍵陷阱
+
+`pushCloud`＝`setDoc(ref, {…, nw: NW}, {merge:true})`（`newworld.js:228-231`）。Firestore 語意：
+
+| 本機動作 | 雲端結果 |
+|---|---|
+| 改值 | ✅ 更新 |
+| 新增鍵 | ✅ 新增 |
+| **`delete obj[k]`** | ❌ **雲端保留舊值**（物件往下合併） |
+| 陣列縮短 | ✅ 整個陣列換掉 |
+| 欄位改成 `undefined` | 💥 寫入失敗（Firestore 不收 undefined） |
+| 陣列裡放陣列 | 💥 寫入失敗（`mg_nw_runs.q` 因此是平陣列） |
+
+假 Firebase（`mock/fs.js:122 deepMerge`）有照這個語意做，但**沒有任何測試走「刪鍵→存→重新載入」**。受影響位置見 [CURRENT-STATE.md §3](CURRENT-STATE.md)。正確寫法二選一：歸 0 不刪（團隊慣例），或送 `deleteField()`。
+
+## 4. 客戶端不可信資料的影響
+
+| 結果 | 依據的資料 | 伺服器端保護 | 只靠客戶端 |
+|---|---|---|---|
+| 字元、材料、裝備、經驗、稱號 | `mg_scores.nw` | 無（🔴） | 全部 |
+| 信件只領一次 | `nw.mail[id]` | 無 | 是（改存檔可重領） |
+| 序號只領一次 | `mg_gift_used` | 🟢 只能 create | 否 |
+| 舊世界排行、戰績分 | `mg_scores` 頂層 | 無 | 是 |
+| 活動排行與發獎 | `mg_scores.nw.ev.{id}.s` | 無；查詢時 `saneScore` 過濾（`nw-events.js:143,384`） | 大部分 |
+| 2a 榮譽碑 | `mg_nw_runs` | 🟢 欄位範圍、`ts` 伺服器時間、`uid`、不可改刪；老師審核 | 每題數字仍是客戶端產生，靠 `susCheck` 與人工 |
+| 抓蟲榜 | `mg_bugboard` | 🔒 老師寫 | 否 |
+| 冒名 | `mg_nw_flags/namechg_*` | 🟢 | 判斷在客戶端 |
+| 別人的存檔被改 | 任何人可寫任何 `mg_scores/{id}` | 無 | — |
+
+結論：國小課堂情境下這是已知取捨（匿名登入、換電腦要能接著玩），**改規則一定牽動「學生換電腦」流程**，列入老師決定事項，不在架構遷移中處理。
+
+## 5. Firestore 限制（假 Firebase 不會擋）
+
+單文件 1 MB（`nw` 整包；`gear` 上限 60 件 `nw-data.js:591`、`runQ` 5 筆、`bugLog` 20 筆—但刪鍵不傳到雲端）；不能存 `undefined`；不能巢狀陣列；`in` 查詢最多 30 個值（`nw-events.js:391`、`nw-notice.js:90` 用 10 個）。
