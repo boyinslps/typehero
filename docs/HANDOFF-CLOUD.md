@@ -60,7 +60,7 @@
   1. repo 根目錄開靜態伺服器：`python3 -m http.server 8765 --bind 127.0.0.1`（**埠號 8765 寫死在測試裡**）。
   2. Tailwind 要先編成靜態 CSS：`npx tailwindcss@3.4.17 -c tools/browser-test/tw.config.js -i tools/browser-test/tw-in.css -o <OUT>/tw.css`。
   3. `NODE_PATH=$(npm root -g) node tools/browser-test/nw12.test.js <OUT>`。
-- 全部 24 個檔跑一輪約 25 分鐘；改動小就只跑相關的（`nw12`～`nw15` 是 2b、`t4`／`t5` 是教師頁）。跑的時候不要同時改檔案（測試直接讀工作目錄）；要邊改邊跑，就複製一份 repo、改埠號再跑。
+- 全部 46 個檔用 `bash tools/run-tests.sh` 跑一輪（時間見 `docs/development/TESTING-GUIDE.md`）；改動小就只跑相關的（`bash tools/run-tests.sh nw12 nw14`；`nw12`～`nw15` 是 2b、`t4`／`t5` 是教師頁；`node tools/architecture/impact.mjs <檔案>` 會列出該跑哪幾支）。跑的時候不要同時改檔案（測試直接讀工作目錄）；要邊改邊跑，就複製一份 repo、改埠號再跑。
 - `seg0.test.js` 沒有 `PASS` 字樣，成功的訊號是最後一行 `no page errors`。
 - 純函式用 node 直接測（`nw13.test.js` 完全不開瀏覽器）。
 - 模擬器：`node tools/nw-sim/gear.mjs --n 1000`（說明在 `tools/nw-sim/README.md`）。

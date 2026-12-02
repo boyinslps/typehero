@@ -100,18 +100,21 @@
 | 模擬器與遊戲數字一致 | 只有 `nw18` 比對 `GEAR_V2`；區域、魔物沒比 |
 | 沒有測試總指令 | `RELEASE-STAGES.md:47` 寫的 `run-tests.sh` **不存在** |
 
-## 7. 文件與實作不一致
+## 7. 文件與實作不一致（P0 已處理的標「已修」，2026-12-02）
 
-| 文件 | 寫的 | 實際 |
-|---|---|---|
-| `CLAUDE.md:20`、`RELEASE-STAGES.md:6` | `OPEN_STAGE` | 已改名 `OPEN_STAGES`（`nw-data.js:1098`） |
-| `tools/browser-test/README.md`（nw12 段） | 「預設 `OPEN_STAGES` 只有 `'1'`」 | 預設 `['1','2b','3s']` |
-| `HANDOFF-CLOUD.md:15` | 2b 沒開放 | 已開放（檔內自己加了更正橫幅） |
-| `HANDOFF.md`、`HANDOFF-CLOUD.md:§7` | 測試 24 個檔 | 45 個 |
-| `RELEASE-STAGES.md:47` | `bash run-tests.sh` | 檔案不存在 |
-| `RELEASE-STAGES.md` 第 1 段檢查 | 「輸入通關密語」 | 2026-12-02 起全開 |
-| `README.md:348` | 教師密碼是 `teacher` | 仍是，但寫入已改走 email 登入（`nw6`） |
-| `HANDOFF.md:32` | 「物品資料庫的規範還沒寫」 | 確實沒有；本文件 TARGET §5 納入 |
+| 文件 | 寫的 | 實際 | 處理 |
+|---|---|---|---|
+| `CLAUDE.md:20`、`RELEASE-STAGES.md:6` | `OPEN_STAGE` | 已改名 `OPEN_STAGES`（`nw-data.js:1098`） | **已修**（P0）；`SPEC-STAGE2.md:89`、`SPEC-TEACHER-ADMIN.md:22,206` 是當時規格的歷史文字，保留 |
+| `tools/browser-test/README.md`（nw12 段） | 「預設 `OPEN_STAGES` 只有 `'1'`」 | 預設 `['1','2b','3s']` | **已修**（P0）；同時補上 46 支的總數、`run-tests.sh` 用法、nw19～nw36 一覽 |
+| `HANDOFF-CLOUD.md:15` | 2b 沒開放 | 已開放（檔內自己加了更正橫幅） | 橫幅已足夠，未動 |
+| `HANDOFF.md:111`、`HANDOFF-CLOUD.md:63` | 測試 24 個檔 | 46 個（`seg0`、`nw`～`nw36`、`t1`～`t7`；P1 新增 `nw36`） | **已修**（P0） |
+| `RELEASE-STAGES.md:47` | `bash run-tests.sh` | 檔案不存在 | **已修**（P0 改成 `bash tools/run-tests.sh …`；腳本由 P1 新增） |
+| `RELEASE-STAGES.md` 第 1 段檢查 | 「輸入通關密語」 | 2026-12-02 起全開 | **已修**（P0） |
+| `README.md:348` | 教師密碼是 `teacher` | 仍是，但寫入已改走 email 登入（`nw6`） | 未動（要不要拿掉是老師的決定，見 OVERVIEW 決定 5） |
+| `HANDOFF.md:32` | 「物品資料庫的規範還沒寫」 | 確實沒有；TARGET §5 設計 | 未動（P2 實作） |
+| `tools/browser-test/nw29.test.js` 開頭註解 | 「平衡 V2 第 9 步：流派…編號 nw23」（跟 `nw23` 一字不差） | 實際測戰鬥反擊特效與停格 | **只報告**（P0／P1 不改既有測試檔）；README 已註明 |
+| `docs/architecture/MODULE-INDEX.md`（第一階段草案） | `nw-data.js` ~150 個 export、17 檔 import 它等 | 200 個、18 檔；教師頁幾個直接 import | **已修**（P0 重寫成依掃描的可用版，更正清單在其 §I） |
+| 缺：開發入口 | 沒有統一入口，AI 要讀 HANDOFF＋grep 大檔 | — | **已補**（P0 `docs/development/AI-CONTEXT.md`；`CLAUDE.md` 最前面指向它） |
 
 ## 8. 公開 repo 敏感資訊掃描（只列位置，不貼值）
 

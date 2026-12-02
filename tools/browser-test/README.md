@@ -1,5 +1,14 @@
 # 瀏覽器實測（假 Firebase）
 
+共 **46 支**瀏覽器測試（`seg0`、`nw`、`nw1`～`nw36`、`nw3b`、`t1`～`t7`；純 node 不開瀏覽器的有 `nw13`、`nw18`、`nw24`，前半純 node 的有 `nw8`、`nw9`、`nw11`、`nw16`、`nw17`、`nw26`、`nw27`），另有 `tools/rules-test` 145 條規則測試。
+**一個指令全跑**（自動起 8765 伺服器、判斷通過與否、輸出表格；可只跑指定的）：
+```bash
+bash tools/run-tests.sh                 # 全部＋規則測試
+bash tools/run-tests.sh nw12 t1 seg0    # 只跑這幾支
+bash tools/run-tests.sh --list
+```
+判斷方式、哪些測試對應哪些模組、`FAIL 0` 結尾行的說明在 [`docs/development/TESTING-GUIDE.md`](../../docs/development/TESTING-GUIDE.md)。下面是單支手動跑的方法。
+
 雲端開發環境連不到 CDN（Firebase、Tailwind 都會被擋），所以用 Playwright 攔截
 Firebase 的三個模組，換成 `mock/` 裡的記憶體版資料庫（`window.__FS`）。
 彩帶特效（confetti）與截圖（html2canvas）也換成空函式。
@@ -65,7 +74,7 @@ NODE_PATH=$(npm root -g) node tools/browser-test/seg0.test.js /tmp
 
 `nw6.test.js` 測舊控制台的老師登入：過「teacher」那道門後跳 email 登入、錯誤訊息、非老師帳號被擋並登出、記住這台電腦（Local／Session）、重開還在、取消後控制台只看不寫、開戰／設定／序號／清空成績都走 admin 身分、序號「用掉幾次」用 count、回饋按鈕連到 `teacher.html`。
 
-`nw12.test.js` 測第 2 段 2b 鐵匠鋪＋倉庫（`window.__NW_STAGES__ = ['1','2b']` 開放，預設 `OPEN_STAGES` 只有 `'1'`）：純函式（配方、任意材料先扣最多的、材料不夠的「還差」、強化成本、戰力、×1.32 上限、圖紙保底、結算提示）、2b 沒開放時鐵匠鋪是施工中且不冒煙、開放後鐵匠鋪冒火花＋「！」、第一次進去送 4 張布裝圖紙且只送一次、圖紙發亮排前面、材料不夠按鈕灰、點別種材料換掉要用的材料、打造敲三下→「要穿上嗎」→穿上、雙分頁（雲端存檔較新時先同步、不重複扣）、背包五格裝備格與裝備／材料／圖紙分頁、強化 +1～+5 一定成功、1-5／1-6 完成且不擋 1-7、60 件上限、Esc 關閉、手機 390 寬、倉庫建築、信箱 `gear`／`bp`（顏色上限、已經會的圖紙換 30 字元、滿 60 件整封不領）。截圖 `OUT/nw12-*.png`。
+`nw12.test.js` 測第 2 段 2b 鐵匠鋪＋倉庫（`window.__NW_STAGES__ = ['1','2b']` 指定開放階段；預設 `OPEN_STAGES` 是 `['1','2b','3s']`，2b、商店本來就開放）：純函式（配方、任意材料先扣最多的、材料不夠的「還差」、強化成本、戰力、×1.32 上限、圖紙保底、結算提示）、2b 沒開放時鐵匠鋪是施工中且不冒煙、開放後鐵匠鋪冒火花＋「！」、第一次進去送 4 張布裝圖紙且只送一次、圖紙發亮排前面、材料不夠按鈕灰、點別種材料換掉要用的材料、打造敲三下→「要穿上嗎」→穿上、雙分頁（雲端存檔較新時先同步、不重複扣）、背包五格裝備格與裝備／材料／圖紙分頁、強化 +1～+5 一定成功、1-5／1-6 完成且不擋 1-7、60 件上限、Esc 關閉、手機 390 寬、倉庫建築、信箱 `gear`／`bp`（顏色上限、已經會的圖紙換 30 字元、滿 60 件整封不領）。截圖 `OUT/nw12-*.png`。
 `nw13.test.js` 測舊存檔搬移與裝備資料（純 node，不開瀏覽器）：5 種舊存檔（只有初心武器、有測試者之刃且穿著、換過武器、還沒選武器、`equip` 指到沒有的武器）搬成裝備格式、跑兩次不重搬（`gearV`）、`gearV=1` 卻沒有 `gear` 只放初心武器並 `console.warn`、壞資料清掉、舊欄位 `equip`／`gw` 照寫、舊格式直接丟進純函式不會壞、圖紙來源、信箱 `gear`／`bp` 規則。
 `nw14.test.js` 測戰鬥吃裝備（`window.__NW_GEAR__` 直接指定）：攻擊力 ×屬性（打怕火 ×1.32、打不怕火 ×1.08）、測試者之刃攻擊力 112 不重複乘、存檔裡的炎牙刀、生命上限、盔甲減招式傷害但不減亂打反擊、護手舉盾秒數、護腳紅線早出現。
 `nw15.test.js` 測每場紀錄與可疑偵測：`susCheck` 四種標記（含 0 按鍵不判斷、2 字題目不判斷、超過 120 題不比題數）、`qBand`、2b 沒開放不寫、打完一場寫一筆（ID、`ts` 伺服器時間、欄位）、被標記寫 `mg_nw_flags/run_…` 且不扣獎勵、離線排隊最多 5 筆並補寫（用 `window.__FAIL_WRITES`）、重送遇到 permission-denied 當成已寫入、學生端不讀 `mg_nw_runs`、結算畫面不出現「作弊」「可疑」。
@@ -103,3 +112,25 @@ NODE_PATH=$(npm root -g) node tools/browser-test/nw.test.js /tmp
 node tools/nw-sim/load-real.mjs data-private/typehero-speed-YYYYMMDD.json --out data-private/profiles.json
 node tools/nw-sim/run.mjs data-private/profiles.json     # 年級不明的人可加 --unknown-as 五年級
 ```
+
+### nw19～nw36 一覽（上面的詳細說明停在 nw18；細節看各檔開頭註解）
+- `nw19.test.js`：V2 遙測欄位寫進 mg_nw_runs
+- `nw20.test.js`：V2 拿掉層級、攻擊表
+- `nw21.test.js`：V2 時間：倒下 3 次、600 秒逃走、獎勵比例
+- `nw22.test.js`：V2 獎勵：每日前 4 場、快手、勤勞
+- `nw23.test.js`：V2 流派：守護、藤蔓、防掛機、人物卡
+- `nw24.test.js`：委託板純函式與存檔格式（對照 tools/nw-sim/board.mjs）
+- `nw25.test.js`：委託板畫面、撤下、刷新、手機
+- `nw26.test.js`：商店 3s
+- `nw27.test.js`：委託板改版（打贏撤下、補滿 4 張、刷新付費）
+- `nw28.test.js`：預設開放階段下學生實際看到的畫面
+- `nw29.test.js`：戰鬥反擊特效與停格（開頭註解誤抄 nw23）
+- `nw30.test.js`：村莊縮小後走路／碰撞／小地圖
+- `nw31.test.js`：背包 60 格
+- `nw32.test.js`：解鎖路線：建築要獵人等級
+- `nw33.test.js`：新世界入口開關（nwMode）
+- `nw34.test.js`：主線第 2、3 章、支線、每週任務
+- `nw35.test.js`：菁英魔物
+- `nw36.test.js`：存檔往返與刪鍵特徵測試（KNOWN-ISSUE：材料刪鍵會復活）
+- `nw29.test.js` 開頭的註解是從 `nw23` 複製來的，沒改；實際測的是反擊特效與停格。
+- `nw36.test.js` 是**特徵測試**：刪鍵陷阱（材料、`NW.esc`、`NW.ev`、`NW.bugLog`）目前會復活，測試斷言「目前的行為」，名稱帶 `KNOWN-ISSUE`；修好之後那幾項會變 FAIL，要把斷言改成「不復活」。

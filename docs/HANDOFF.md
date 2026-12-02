@@ -108,7 +108,7 @@
 4. 寫信用上面的固定 ID，這樣重跑不會寄兩次；信件 body 上限 200 字。
 
 ### 測試環境（這台電腦）
-- 瀏覽器測試用 Playwright＋假 Firebase（`tools/browser-test/mock`），靜態伺服器 `python -m http.server 8765 --bind 127.0.0.1`；`tw.css` 在 Windows 上要手動用 `npx.cmd` 編。全部 24 個測試檔通過（nw～nw15、t1～t6、seg0）。
+- 瀏覽器測試用 Playwright＋假 Firebase（`tools/browser-test/mock`），靜態伺服器 `python -m http.server 8765 --bind 127.0.0.1`；`tw.css` 在 Windows 上要手動用 `npx.cmd` 編。全部 46 個測試檔通過（seg0、nw～nw36、t1～t7；一個指令 `bash tools/run-tests.sh` 跑完，規則測試另外 145 條，見 `docs/development/TESTING-GUIDE.md`）。
 - `nw4.test.js` 偶爾（約 1/3 次，同時跑多個瀏覽器時）逾時或「補算 100 字元」失敗，單獨重跑會過，判斷是時序問題；若要根治，去看補算 toast 與 `showGift` 的等待。
 - git 在這台電腦要加 `-c user.email=noreply@anthropic.com` 才能 commit。
 

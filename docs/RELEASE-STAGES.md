@@ -3,7 +3,7 @@
 > **開放＝允許解鎖（2026-11-27，老師決定）**：`OPEN_STAGES` 仍是老師**允許**的段；段開了以後，學生還要靠**獵人等級（`nw.hr`）＋主線**自己把建築打開（`nw-data.js` 的 `VILLAGE.buildings[].lv`、`lvOk()`／`buildingOpen(nw, b)`）。等級不夠的建築是正常顏色加 🔒 Lv N（跟灰色的「施工中」不同）。詳細在 [`SPEC-UNLOCK-ROUTE.md`](SPEC-UNLOCK-ROUTE.md)；數字用 `node tools/nw-sim/unlock-route.mjs` 重算。
 > 購買改名卡、委託板刷新**不綁等級**，只看商店有沒有開與老師的階段。開關：測試時 `window.__NW_LVGATE__ = false` 就跟沒有等級限制一樣。
 
-> **2026-11-17**：v3.14.0 做好了一批「營運功能」（信箱、暱稱與改名卡、活動、佈告欄與抓蟲榜、村莊變大與小地圖、教師管理頁）。它們**不算「段」**（不受 `OPEN_STAGE` 控制，跟第 1 段一起開），但**一定要先做完 [`LAUNCH-TEACHER.md`](LAUNCH-TEACHER.md) 的上線步驟**（正式規則、老師帳號、一次搬移）才能放上 main。見最下面「營運功能（v3.14.0）」。
+> **2026-11-17**：v3.14.0 做好了一批「營運功能」（信箱、暱稱與改名卡、活動、佈告欄與抓蟲榜、村莊變大與小地圖、教師管理頁）。它們**不算「段」**（不受 `OPEN_STAGES` 控制，跟第 1 段一起開），但**一定要先做完 [`LAUNCH-TEACHER.md`](LAUNCH-TEACHER.md) 的上線步驟**（正式規則、老師帳號、一次搬移）才能放上 main。見最下面「營運功能（v3.14.0）」。
 
 > 更新：2026-11-05。段數沿用 `GDD-NEWWORLD.md` §21.3（程式裡的 `wip: N`、畫面上的「第 N 段開放」都是這個數字），差別是**組隊酒館從原本的第 4 段提前成 3a**（老師 11/05 決定），原第 3 段的商店、防具店變 3b；第 4 段空出來，之後新增的東西可以放這裡。
 > **目前開放（v3.15.0，2026-11-25 老師決定）：第 1 段（討伐看板、武器背包、稱號）＋ 2b（鐵匠鋪、倉庫、V2 平衡）＋ 3s（商店），委託板新規則（`BOARD_ROT`）也一起開。** `OPEN_STAGES = ['1','2b','3s']`；2a 榮譽碑等其他段仍灰著，寫「施工中・第 N 段開放」。
@@ -44,8 +44,8 @@
 - 其他灰色建築、珊瑚海岸以後的區域、組隊加入。
 
 ### 第 1 段開放前檢查
-- [ ] `bash run-tests.sh seg0 nw nw1 nw2` 全過（見 `tools/browser-test/README.md`）。
-- [ ] 老師在真的 Firebase 上試一次：登入 → 輸入通關密語 → 打一場 → 看 `mg_scores/{id}.nw` 與 `nwTitle` 有寫入 → 開房間後 `mg_config/nwroom_{id}` 出現、離開後消失。
+- [ ] `bash tools/run-tests.sh seg0 nw nw1 nw2` 全過（單一指令、會自己起 8765 伺服器；說明見 `docs/development/TESTING-GUIDE.md`、`tools/browser-test/README.md`）。
+- [ ] 老師在真的 Firebase 上試一次：登入 → 點「新世界之門」（2026-12-02 起全開，不用通關密語；老師把 `nwMode` 改成關閉／LV8 才會限制）→ 打一場 → 看 `mg_scores/{id}.nw` 與 `nwTitle` 有寫入 → 開房間後 `mg_config/nwroom_{id}` 出現、離開後消失。
 - [ ] 手機寬度走一遍（村莊、委託板、背包、稱號編輯器）。
 - [ ] `index.html` 的 `APP_VERSION` 升版、`VERSION_LOG` 最前面加一筆、`CHANGELOG.md` 同步（只寫這三樣）。
 - [ ] 到 pcclass `games/index.html` 改 `TYPEHERO_UPDATES`（只寫已經上線的：例如「新世界：委託板開張」「可以自己拚稱號」，20 字內）。
