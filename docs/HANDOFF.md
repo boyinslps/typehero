@@ -29,6 +29,9 @@
 | 新世界預告＋提名投票頁 | **完成，v3.6.0（11 個關鍵字、16 頁、不捲動；投票有三步驟說明）** | `nw-preview.js`（頁面資料、投票）、`index.html` 的 `#nw-modal` 與 `.nwp-*` 樣式，見 [`../CHANGELOG.md`](../CHANGELOG.md) |
 | 第 1 段：獵人村開幕 | **大部分完成（搶先體驗中，用通關密語進）**：獵人村、造型、4 把初心武器、委託板、房間（只能開、不能加入）、戰鬥、HR、稱號、榮譽碑排行 | `newworld.js`、`nw-*.js`、`pixel.js` |
 
+## 2026-12-02 主線第 2、3 章、支線、每週任務、菁英魔物（程式做完、未發版）
+規格 `docs/SPEC-QUESTS-ELITE.md`。程式：`nw-side.js`（支線／每週／獎勵共用）、`nw-elite.js`（實力估計、刷出、階梯）、`newworld.js`（任務頁、補發視窗、finishHunt 菁英分支）、`nw-board.js`（菁英卡、👑 圖釘）、`nw-battle.js`（hm／am）、`pixel.js`（`PX.elite`）。測試 `nw34`（任務）、`nw35`（菁英）。模擬 `tools/nw-sim/quest-route.mjs`、`elite.mjs`（重算結果寫在規格 §1.5、§4.5）。與規格不同：3-3 改三格、「殘影」詞條改叫「無傷」、run 事件的 u 分母用 max(秒, 60)。尚未做：發版（`APP_VERSION`／`VERSION_LOG`／`CHANGELOG`／`NOTICES`／pcclass 訊息）。
+
 ## 2026-11-25 開放 2b、3s 與委託板新規則（v3.15.0）
 
 > 老師決定「全部完成不含挑戰卡」：`OPEN_STAGES＝['1','2b','3s']`、`BOARD_ROT＝true`、不開 2a。**分支 `claude/gracious-pasteur-773n2t`，沒推 main，要老師點頭。**

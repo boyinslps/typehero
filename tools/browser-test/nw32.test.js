@@ -23,7 +23,7 @@ async function open(browser, o = {}) {
     window.__FS = a.s; window.__RULES = true; localStorage.clear(); localStorage.setItem('mg_nw_fast', '1');
     window.__NW_CODE_HASH__ = a.hash; localStorage.setItem('mg_nw_code', a.hash); window.__NW_NOGIFT__ = true; window.__NW_NOINTRO__ = true;
     window.confetti = () => {}; window.html2canvas = async () => document.createElement('canvas');
-    window.__NW_STAGES__ = ['1', '2b', '3s']; window.__BOARD_ROT__ = true; window.__NW_LVGATE__ = a.gate;
+    window.__NW_STAGES__ = ['1', '2b', '3s']; window.__NW_ELITE__ = false; window.__BOARD_ROT__ = true; window.__NW_LVGATE__ = a.gate;
     window.__NW_ATTACKS__ = [];
   }, { s: Object.assign(seed, o.docs || {}), hash, gate: o.gate !== false });
   await p.route('**/*', r => {

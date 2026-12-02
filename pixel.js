@@ -1028,6 +1028,20 @@ function inkGrid(spr) {
   return s;
 }
 
+/* 菁英魔物（UI-ART-SPEC §1：同一張 40×32、同倍率，不放大）：主色壓深、輪廓改金色、頭頂 7×4 金冠；phase 1 時輪廓換亮金（待機閃一下）。
+   ink 版（委託卡）：單色圖加冠 */
+const CROWN = ['a.a.a.a', 'GaGGGaG', 'GGGGGGG', 'ooooooo'];
+function eliteGrid(key, phase, ink) {
+  const src = ink ? inkGrid(grid('monster', key)) : grid('monster', key), s = mk(src.w, src.h);
+  const gold = phase ? '#ffd98a' : '#e8b64c';
+  for (let i = 0; i < src.d.length; i++) { const v = src.d[i]; if (v) s.d[i] = ink ? v : (v === OL ? gold : dk(v, .25)); }
+  if (ink) for (let i = 0; i < src.d.length; i++) if (s.d[i] === '#1f1409') s.d[i] = gold;
+  let top = 0; outer: for (let y = 0; y < s.h; y++) for (let x = (s.w >> 1) - 4; x < (s.w >> 1) + 4; x++) if (get(s, x, y)) { top = y; break outer; }
+  const x0 = (s.w - 7) >> 1, y0 = Math.max(0, top - 2), col = { a: '#ffd98a', G: '#e8b64c', o: '#9a6a14' };
+  CROWN.forEach((row, dy) => [...row].forEach((ch, dx) => { if (ch !== '.') put(s, x0 + dx, y0 + dy, col[ch]); }));
+  return s;
+}
+
 function bigMapGrid(L) {
   const W = L.w, H = L.h, s = mk(W, H), R = rng(21);
   const sites = L.sites, names = Object.keys(sites);
@@ -1156,6 +1170,7 @@ return {
   paper: tint => blit(paperGrid(tint), 1, false),
   pin: c => blit(pinGrid(c), 1, false),
   ink: (kind, key, scale) => blit(inkGrid(grid(kind, key)), scale || 1, false),
+  elite: (key, scale, phase, ink, angry) => blit(eliteGrid(key, phase, ink), scale || 1, !!angry),
   bigMap: L => blit(bigMapGrid(L), 1, false),
   width: (kind, key) => grid(kind, key).w
 };

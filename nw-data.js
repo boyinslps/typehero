@@ -403,7 +403,7 @@ export const MAIN_QUESTS = [
 export const CHAPTERS = { 1: '新芽草原', 2: '迷霧森林', 3: '獵人的試煉', 4: '海岸與火山' };
 
 /* ── 支線與每週任務、菁英的開關（docs/SPEC-QUESTS-ELITE.md §5.3）。關掉＝跟沒有這些功能時一樣 ── */
-export const SIDE_ON = true, ELITE_ON = false;
+export const SIDE_ON = true, ELITE_ON = true;
 const flag = (k, d) => (typeof location !== 'undefined' && location.hostname === 'localhost' && typeof window !== 'undefined' && typeof window[k] === 'boolean') ? window[k] : d;
 export const sideOn = () => flag('__NW_SIDE__', SIDE_ON);
 export const eliteOn = () => flag('__NW_ELITE__', ELITE_ON);
@@ -451,6 +451,15 @@ export const SIDE_WEEKLY = [
   { id: 'w8', elite: true, t: () => '打倒 1 隻 👑 菁英魔物', need: 1, on: { elite: e => !!e.win } }
 ];
 export { popc };
+/* ── 菁英魔物的參數與名字（docs/SPEC-QUESTS-ELITE.md §4）。數字用 tools/nw-sim/elite.mjs 驗過：不要憑感覺改 ──
+   tt＝快的人打一場約幾秒（血量倍率 hm＝clamp(tt／預估秒數, 1, hmMax)）；tmax＝挑底時預估秒數的上限；
+   s0＝第一次的攻擊階（加 floor(防具戰力／40)），每階攻擊 +step、贏 +up、輸 −dn（不低於 sm）、最高 smax；
+   uMin＝輸了要有在打字（u≥0.6）才算；tries／perDay／perWeek＝一天試幾次、一天、一週最多拿幾次獎勵；pAppear＝每天第一次開板出現的機率 */
+export const ELITE = {
+  names: { coo: '暴風咕咕鳥', frog: '巨浪泡泡蛙', shroom: '毒霧跳跳菇', wolf: '烈焰炎牙狼' },
+  tt: 300, tmax: 450, hmMax: 3, s0: 2, step: 0.5, up: 1, dn: 2, smax: 6, uMin: 0.6, tries: 3, perDay: 1, perWeek: 3, pAppear: 0.6, expMul: 2, matMul: 1.5
+};
+export const eliteName = mk => ELITE.names[mk] || `菁英${((MONSTERS[mk] || {}).name || '魔物').replace(/（.*?）/g, '')}`;
 
 export const defaultNw = () => ({
   v: 1, savedAt: 0, look: null, starter: null, swaps: 0, hunts: 0,

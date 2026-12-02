@@ -65,6 +65,8 @@ export const GIFT_TYPES = [
   /* 補發任務：沒做過的標完成並給獎勵、做過的不重給。主線的解鎖任務（等級到了自己會過）不列 */
   { type: 'quest', label: '📌 補發任務', pick: () => [...MAIN_QUESTS.filter(q => !q.unlock).map(q => ({ value: q.id, label: `${q.id} ${q.t}`, group: `主線 第 ${q.ch} 章 ${CHAPTERS[q.ch]}` })), ...SIDE_QUESTS.map(q => ({ value: q.id, label: q.t, group: `支線 ${SIDE_KINDS[q.kind]}` }))], qty: false, mailOnly: true, search: true,
     note: '補發用：沒做過的標成完成，並給那個任務的獎勵；已經做過的不會再給一次。主線的後面任務會自己往前。' },
+  { type: 'elite', label: '👑 補發菁英獎勵', qty: true, def: 1, min: 1, max: 3, unit: '次', mailOnly: true,
+    note: '補發用：照學生現在的底，給打贏菁英的獎勵（經驗 ×2、字元、材料、圖紙），打贏數加上去（任務「菁英獵人」「菁英剋星」會算）。不動菁英的階梯。' },
   { type: 'tut', label: '🏫 教學課（標成學會）', pick: () => TUT_LESSONS.map(([k, n]) => ({ value: k, label: `${n}課` })), qty: false, mailOnly: true,
     note: '補發用：標成學會，不給那堂課的 200 字元（要給請另外放字元）。三堂都學會，主線任務與測試員任務會自己往前。' }
 ];

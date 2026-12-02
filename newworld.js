@@ -8,7 +8,8 @@ import { buildingLocked, syncUnlocks, grantUnlock, nextLock, lvBuildings, qText,
 import { injectUi } from './nw-ui.js';
 import { setStarter, gearDef, gearItem, doEquip, equippedItem, rollBlueprints, giveGear, giftGearOk, itemName, itemText, forgeHint, stageOpen, GEAR_MAX, wordOpen, newGearId, syncLegacy, giveClothBps, craftList, BP_DUP_COINS, susCheck, SUS, NW_V2, v2On, rewardRatio, dayStep, stdSecs, twDay, newStarLocked, FLOWS, FLOW_INFO, flowOf, BAL, boardRotOn } from './nw-data.js';
 import { ensureBoard, afterRun, refillAll, swapState, boardView, band, frontier, parseId, hash32 } from './nw-board-rot.js';
-import { CHAPTERS, SIDE_KINDS, SIDE_QUESTS, sideOn, eliteOn, GEAR_MAX_P } from './nw-data.js';
+import { CHAPTERS, SIDE_KINDS, SIDE_QUESTS, sideOn, eliteOn, GEAR_MAX_P, ELITE, eliteName } from './nw-data.js';
+import { eliteRoll, eliteCard, eliteAfter, eliteWinReward, eliteBase } from './nw-elite.js';
 import { applyQuestReward, moveGreen, greenChoices, sideEvent, sideRoll, weeklyList, sideVisible, sideNeedsZone, sideProg } from './nw-side.js';
 import { openForge, gearTab, matsTab, bpTab } from './nw-forge.js';
 import { openShop } from './nw-shop.js';
@@ -964,6 +965,25 @@ export function initNewWorld(C) {
         return { icon: '🔓', title: got.length ? `${names}開張了` : '沒有新的地方要開', note: got.length ? '老師幫你打開了，快去看看！' : '這些地方你本來就進得去，或是還在施工中。' };
       },
       label: r => `🔓 直接解鎖：${r.key === '*' ? '全部（已允許的）' : ((VILLAGE.buildings.find(b => b.id === r.key) || { name: '新地方' }).name)}`
+    },
+    /* 補發菁英獎勵：照學生現在的底給「打贏」的獎勵、打贏數 +n，不動階梯、不動今天的次數 */
+    elite: {
+      known: r => intIn(r.n, 1, 3),
+      apply: r => {
+        const b = eliteBase(NW, twDay(now()));
+        if (!b) return { icon: '👑', title: '菁英獎勵', note: '你還沒有打贏過的魔物，先去打幾隻再說。' };
+        const m = MONSTERS[b.mk], lv = regionLv(b.rk, b.star), ups0 = NW.hr, n = +r.n, got = [];
+        for (let i = 0; i < n; i++) {
+          const er = eliteWinReward(NW, b.mk, lv, m.drops.map(d => ({ id: d[0], name: d[1], color: d[2], n: Math.round((d[3] + d[4]) / 2) })), null);
+          addHrExp(NW, er.exp); NW.coins += er.coins;
+          er.mats.forEach(x => { NW.mats[x.id] = (NW.mats[x.id] || 0) + x.n; });
+          if (er.bonus) NW.mats[er.bonus.id] = (NW.mats[er.bonus.id] || 0) + er.bonus.n;
+          if (er.bp) { NW.bp.push(er.bp.id); got.push(er.bp.name); }
+        }
+        NW.elite.won += n; stateGifted = true;
+        return { icon: '👑', title: `菁英獎勵 ×${n}`, note: `老師補發了打倒${eliteName(b.mk)}的獎勵：經驗、字元、材料${got.length ? '、圖紙「' + got.join('、') + '」' : ''}。${NW.hr > ups0 ? `獵人等級升到 ${NW.hr}！` : ''}` };
+      },
+      label: r => `👑 補發菁英獎勵 ×${r.n}`
     },
     /* 老師補發任務（主線或支線）：沒做過的標完成並給該任務的獎勵，做過的不重給。領信後 stateGifted 讓任務往前、詞條跟著算 */
     quest: {
@@ -1925,10 +1945,34 @@ export function initNewWorld(C) {
     return out;
   }
   const boardSeed = () => hash32(ME.docId + ':board1');
+  /* 菁英卡的資料：開板就擲一次（今天第一次 60%）；主線目前是 2-6／3-4 或本週有 w8 時掛 📌 */
+  function eliteEnv() {
+    if (!eliteOn()) return {};
+    if (eliteRoll(NW, now(), Math.random, 'enter')) saveNw();
+    const c = eliteCard(NW), q = currentQuest(NW);
+    const goal = !!q && (q.id === '2-6' || q.id === '3-4') || (sideOn() && weeklyList(NW).some(w => w.id === 'w8' && !w.done));
+    return { elite: c ? Object.assign({ name: eliteName(c.mk), goal }, c) : null, eliteHint: !c && goal, onElite: c => askElite(c) };
+  }
+  function askElite(c) {
+    const sheet = document.createElement('div');
+    sheet.id = 'nw-elite-ask'; sheet.className = 'nw-sheet fixed inset-0 grid place-items-center p-3'; sheet.style.zIndex = 96; sheet.style.background = 'rgba(9,8,18,.9)';
+    sheet.innerHTML = `<div class="px-panel text-center" style="max-width:400px;width:100%;padding:18px;outline:3px solid #e8b64c">
+      <div class="px-title" style="font-size:1.3em">👑 ${escHtml(c.name)}</div>
+      <p class="px-text mt-2">${REGIONS[c.rk].name} ★${c.star}　這隻是照你的本事挑的！</p>
+      <p class="px-text mt-2" data-ask-line>打贏有很多獎勵；打輸沒關係，今天還能再試 ${c.left} 次。</p>
+      <div class="mt-4 flex gap-3 justify-center flex-wrap"><button class="px-btn gold" data-yes>⚔ 出發（Enter）</button><button class="px-btn" data-no>先不要（Esc）</button></div></div>`;
+    const close = () => { removeEventListener('keydown', key, true); sheet.remove(); };
+    const go = () => { close(); openRoom({ id: c.id, rk: c.rk, mk: c.mk, star: c.star, lv: c.lv, elite: true }); };
+    const key = e => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); go(); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } };
+    sheet.addEventListener('click', e => { if (e.target.closest('[data-yes]')) go(); else if (e.target === sheet || e.target.closest('[data-no]')) close(); });
+    addEventListener('keydown', key, true);
+    document.body.appendChild(sheet);
+    sheet.querySelector('[data-yes]').focus();
+  }
   function viewBoard(noSync) {
     if (!boardRotOn()) {
       setView('board', `${topbar('📜 冒險者公會', 'hub')}<div id="board"></div>`, el => {
-        village = mountBoard(el.querySelector('#board'), { PX, NW, today: twDay(now()), classLeft, goal: goalOf(NW), selected: boardSel, loadRooms, onSelect: id => { boardSel = id; }, onHunt: q => openRoom(q) });
+        village = mountBoard(el.querySelector('#board'), { PX, NW, today: twDay(now()), classLeft, goal: goalOf(NW), selected: boardSel, loadRooms, onSelect: id => { boardSel = id; }, onHunt: q => openRoom(q), ...eliteEnv() });
       });
       return;
     }
@@ -1941,7 +1985,7 @@ export function initNewWorld(C) {
     const bv = boardView(NW, NW.board, evs.list, T, twDay(now()));
     const keyOf = id => (bv.cards.find(c => c.id === id) || {}).key;
     setView('board', `${topbar('📜 冒險者公會', 'hub')}<div id="board"></div>`, el => {
-      village = mountBoard(el.querySelector('#board'), { PX, NW, today: twDay(now()), classLeft, goal: goalOf(NW), selected: boardSel, loadRooms, onSelect: id => { boardSel = id; }, onHunt: q => openRoom(q),
+      village = mountBoard(el.querySelector('#board'), { PX, NW, today: twDay(now()), classLeft, goal: goalOf(NW), selected: boardSel, loadRooms, onSelect: id => { boardSel = id; }, onHunt: q => openRoom(q), ...eliteEnv(),
         cards: bv.cards, locks: bv.locks, notes: bv.notes, cleared: bv.cleared, evAny: evs.any, changed,
         left: bv.left,
         swapInfo: () => { const st = swapState(NW, NW.board, now(), evs.list, T); return Object.assign({ coins: NW.coins }, st); },
@@ -1981,7 +2025,7 @@ export function initNewWorld(C) {
           <div class="px-panel in text-center" style="background:#e8d8b0!important;color:#3a2814;min-width:170px">
             <div style="color:#9a2a1a;font-weight:900">${'★'.repeat(q.star)}<span style="color:#b8a888">${'☆'.repeat(5 - q.star)}</span></div>
             <div class="px-img" data-ink style="display:inline-block;margin:4px 0"></div>
-            <div style="font-weight:900;font-size:1.15em">討伐 ${m.name}</div>
+            <div style="font-weight:900;font-size:1.15em">${q.elite ? '👑 ' + escHtml(eliteName(q.mk)) : '討伐 ' + m.name}</div>
             <div style="font-size:.85em">Lv ${q.lv}・${r.name}</div>
           </div>
           <div class="flex-1" style="min-width:260px">
@@ -1991,13 +2035,14 @@ export function initNewWorld(C) {
               ${[2, 3, 4].map(() => '<div class="px-panel in text-center" style="opacity:.5;display:grid;place-items:center;min-height:110px"><div>等待隊友</div></div>').join('')}
             </div>
             ${v2On() ? flowPickHtml() : ''}
+            ${q.elite ? `<p class="px-panel in px-text mt-3" data-elite-note style="color:#ffd98a">打贏有很多獎勵；打輸沒關係，今天還能再試 ${Math.max(0, ELITE.tries - NW.elite.n)} 次。</p>` : ''}
             <p class="text-sm mt-3 px-text">你的房間已經貼在公會的「房間」分頁，同學看得到。<span style="color:#ffd98a">組隊一起打還在施工中，現在先單人出發！</span></p>
             <div class="mt-4 flex gap-3 flex-wrap"><button class="px-btn gold" style="padding:12px 28px;font-size:1.15em" data-act="startroom">⚔ 出發</button>
               <button class="px-btn" data-act="leaveroom">離開房間</button></div>
           </div>
         </div>
       </div>`, el => {
-      el.querySelector('[data-ink]').replaceChildren(PX.ink('monster', q.mk, 4));
+      el.querySelector('[data-ink]').replaceChildren(q.elite ? PX.elite(q.mk, 4, 0, true) : PX.ink('monster', q.mk, 4));
       el.querySelector('[data-me]').replaceChildren(PX.chibi(myChibi(), 'down', 0, 5));
       const box = el.querySelector('[data-flows]');
       if (box) {
@@ -2033,11 +2078,17 @@ export function initNewWorld(C) {
   }
   function launch(q) {
     if (q.wait || newStarLocked(NW, q.rk, q.star, twDay(now()))) { toast('今天已經開了新的一星，明天再來挑戰吧！', 3000); return; }   // 已經在房間裡才發現（跨過午夜、雙分頁）也擋住
+    let elite = null;
+    if (q.elite) {
+      const c = eliteCard(NW);
+      if (!c || c.state !== 'on' || c.id !== q.id) { toast('今天的菁英打完了，下次上課再來！', 3000); closeRoom(); viewBoard(); return; }
+      elite = { hm: NW.elite.hm, am: NW.elite.am, s: NW.elite.s, name: eliteName(q.mk) };
+    }
     stopAnims();
     writeRoom({ state: 'fighting', t: Date.now() }, true);
     show('nw-root', false);
     const t0 = now();
-    startBattle(env(), { rk: q.rk, mk: q.mk, star: q.star, flow: flowOf(NW) }, res => {
+    startBattle(env(), { rk: q.rk, mk: q.mk, star: q.star, flow: flowOf(NW), elite }, res => {
       show('nw-root', true);
       closeRoom();
       res.t0 = t0;
@@ -2111,7 +2162,8 @@ export function initNewWorld(C) {
     const V2 = v2On();
     /* 挑戰單要在更新 zone「之前」算：打贏它之後那一星就不再是下一顆星了 */
     const rotOn = boardRotOn() && !!NW.board, boardId = `${res.rk}:${res.mk}:${res.star}`, wasHard = rotOn && band(NW, parseId(boardId), frontier(NW, boardT())) === 'hard';
-    const sum = { lv, win: res.result === 'win', exp: 0, coins: 0, drops: [], rare: [], ups: 0, quests: [], star: res.star };
+    const EL = !!res.elite;   // 菁英：血量與招式倍率不同，不更新 fastMk／fastest／zone／esc／新星（會弄壞 φ̂ 與委託板）
+    const sum = { elite: '', lv, win: res.result === 'win', exp: 0, coins: 0, drops: [], rare: [], ups: 0, quests: [], star: res.star };
     /* 獎勵比例：舊規則輸／撤退一律一半；V2 贏＝全額，其他照 0.3u＋0.7·f·min(1,2u)（u＝有在打字的秒數 ÷ max(秒數, 300)、f＝打掉的血，流派只算一半；v2.3，SPEC-BALANCE-V2 §1.2） */
     const ratio = !V2 ? (sum.win ? 1 : 0.5) : rewardRatio(sum.win, res.live, res.secs, res.fEff);
     sum.ratio = ratio; sum.v2 = V2;
@@ -2119,22 +2171,22 @@ export function initNewWorld(C) {
       const zoneBefore = NW.zone[res.rk] || 0;   // 這場有沒有「開新星級」要看打贏前的最高紀錄
       /* 活動要在更新「自己最快」之前算：進步獎拿活動前的紀錄當 base */
       const fk = res.mk + ':' + res.star, prevBest = NW.fastMk[fk];
-      sum.prevBest = prevBest;
+      sum.prevBest = EL ? undefined : prevBest;
       const evr = EV.onRun(res, prevBest, res.t0, now());
       sum.boost = evr.boost; sum.evGifts = evr.gifts;
-      if (sum.win && !(res.secs >= prevBest)) NW.fastMk[fk] = Math.round(res.secs * 10) / 10;
+      if (sum.win && !EL && !(res.secs >= prevBest)) NW.fastMk[fk] = Math.round(res.secs * 10) / 10;
       if (sum.win) {
         s.wins++;
         NW.wwin[weaponBase(curWeapon(NW))] = (NW.wwin[weaponBase(curWeapon(NW))] || 0) + 1;
         /* accuracy 是 0～1 的小數（畫面才乘 100）；以前寫 >= 100 永遠不成立，「一字不差」從來沒人拿到 */
         if (res.accuracy >= 1 && lv >= 10) NW.perfect = (NW.perfect || 0) + 1;
         NW.dex[res.mk] = (NW.dex[res.mk] || 0) + 1;
-        if (res.star > (NW.zone[res.rk] || 0)) NW.zone[res.rk] = res.star;
         const key = res.rk + ':' + res.star;
-        if (!NW.fastest[key] || res.secs < NW.fastest[key]) NW.fastest[key] = res.secs;
+        if (!EL && res.star > (NW.zone[res.rk] || 0)) NW.zone[res.rk] = res.star;
+        if (!EL && (!NW.fastest[key] || res.secs < NW.fastest[key])) NW.fastest[key] = res.secs;
       } else if (!(V2 && res.result === 'escape')) s.fails++;   // 逃走不記輸（§1.2）
       /* 同一星逃走 2 次，結算提示「試試藤蔓流」（§3.7）；打贏就清掉重算 */
-      if (V2) {
+      if (V2 && !EL) {
         const ek = res.mk + ':' + res.star;
         if (sum.win) delete NW.esc[ek];
         else if (res.result === 'escape') {
@@ -2148,17 +2200,18 @@ export function initNewWorld(C) {
       let dayR = null;
       if (V2) {
         const std = stdSecs(res.rk, res.mk, res.star);
-        dayR = dayStep(NW.day, twDay(now()), { live: res.live, fastWin: sum.win && std > 0 && res.secs < std, newStar: sum.win && res.star > zoneBefore });
-        NW.day = dayR.day; sum.full = dayR.full; sum.dayN = dayR.day.n; sum.newStar = sum.win && res.star > zoneBefore;
+        dayR = dayStep(NW.day, twDay(now()), { live: res.live, fastWin: !EL && sum.win && std > 0 && res.secs < std, newStar: !EL && sum.win && res.star > zoneBefore });
+        NW.day = dayR.day; sum.full = dayR.full; sum.dayN = dayR.day.n; sum.newStar = !EL && sum.win && res.star > zoneBefore;
       }
-      sum.exp = Math.round(huntExp(lv, true) * ratio * evr.boost.exp);
+      const eWin = EL && sum.win;
+      sum.exp = Math.round(huntExp(lv, true) * ratio * evr.boost.exp * (eWin ? ELITE.expMul : 1));
       sum.coins = Math.round(huntCoins(lv, true) * ratio * evr.boost.coins);   // 字元不隨一天場數減半：字元的出口等老師決定（SPEC-BALANCE-V2 §2.7）
       sum.hr0 = NW.hr; sum.exp0 = NW.hrExp;
       sum.ups = addHrExp(NW, sum.exp);
       NW.coins += sum.coins;
       const rolls = ratio * (dayR && !dayR.full ? NW_V2.dayHalf : 1);
       m.drops.forEach(([id, name, color, lo, hi]) => {
-        const n = Math.max(1, Math.round((lo + Math.floor(Math.random() * (hi - lo + 1))) * rolls));
+        const n0 = Math.max(1, Math.round((lo + Math.floor(Math.random() * (hi - lo + 1))) * rolls)), n = eWin ? Math.ceil(n0 * ELITE.matMul) : n0;
         NW.mats[id] = (NW.mats[id] || 0) + n; sum.drops.push({ id, name, color, n });
       });
       if (dayR) {
@@ -2170,9 +2223,21 @@ export function initNewWorld(C) {
           if (dayR.work) give('work', dayR.work);
         }
       }
-      if (sum.win) sum.rare = rollBlueprints(NW, res.mk);
+      if (eWin) {
+        /* 菁英打贏：那隻的綠材料 +1；圖紙那隻還有沒學會的就一定給 1 張，學完了再 +1 綠材料 */
+        const er = eliteWinReward(NW, res.mk, lv, [], null), g = er.bonus;
+        if (g) { NW.mats[g.id] = (NW.mats[g.id] || 0) + g.n; (sum.bonus = sum.bonus || []).push({ kind: 'elite', id: g.id, name: g.name, color: g.color, n: g.n }); }
+        sum.rare = [];
+        if (er.bp) { NW.bp.push(er.bp.id); sum.rare.push({ id: er.bp.id, name: er.bp.name, color: er.bp.color }); }
+      } else if (sum.win && !EL) sum.rare = rollBlueprints(NW, res.mk);
       /* 每場紀錄（2b-9）：算「可疑」、記進步用的速度、排進寫入佇列。2b 開放才開始寫（規則要先貼好，OPEN_STAGES 加 '2b' 就是那個時刻）；
          測試用的假結果沒有每題摘要（q），就略過 */
+      if (EL) {
+        const u = Math.min(1, (+res.live || 0) / Math.max(+res.secs || 0, 300));
+        const out = eliteAfter(NW, { valid: true, win: sum.win, result: res.result, u });
+        sum.elite = out; res.tier = 'E' + (res.eliteS || NW.elite.s);
+        if (out === 'win') sideEv('elite', { win: true });
+      }
       if (Array.isArray(res.q) && stageOpen('2b')) {
         const hist = NW.cpmHist[res.qb] || (NW.cpmHist[res.qb] = []);
         sum.sus = susCheck(res, hist);
@@ -2187,11 +2252,12 @@ export function initNewWorld(C) {
       if (sum.win && res.star >= 3 && (res.flow === 'guard' || res.flow === 'vine')) NW.stat.flowWin = (NW.stat.flowWin || 0) + 1;
       if (sideOn()) sum.side = sideEvent(NW, 'run', { rk: res.rk, mk: res.mk, star: res.star, win: sum.win, flow: res.flow || 'normal', accuracy: +res.accuracy || 0, hits: Number.isFinite(+res.hits) && res.hits != null ? +res.hits : -1, secs: +res.secs || 0, prevBest: sum.prevBest, weapon: weaponBase(curWeapon(NW)), elite: !!res.elite }, now());
     }
+    if (res.valid && !EL && sum.dayN === 1 && eliteRoll(NW, now(), Math.random, 'run')) boardToast = boardToast || '👑 委託板上來了一隻菁英魔物！';
     sum.quests = checkQuests();
     sum.unlocked = pendingUnl().map(b => b.name);
     sum.words = checkWords(NW);
     /* 看板不給任何獎勵：只決定下次貼哪一張。打贏才撕單子；輸、逃走、撤退、不算數都留著 */
-    if (rotOn && res.valid) {
+    if (rotOn && res.valid && !EL) {
       const r = afterRun(NW, NW.board, { id: boardId, win: sum.win, valid: true, wasHard }, now(), boardEvents().list, boardT());
       if (r.board !== NW.board) { NW.board = r.board; r.changed.forEach(k => { boardChanged[k] = sum.win ? 'new' : 'ladder'; }); if (r.all) boardToast = '🎉 新的委託單送來了！'; }
     }
@@ -2281,6 +2347,7 @@ export function initNewWorld(C) {
         </div>
         ${res.valid ? '' : `<p class="mt-3 px-panel in" style="color:#e5705f">${escHtml(res.invalidWhy || '這場不算數')}</p>`}
         ${res.valid && sum.v2 && !win ? `<p class="mt-3 px-panel in px-text" data-ratio>${res.result === 'escape' ? '魔物累得逃走了，' : ''}你打掉了牠 <b>${Math.round((res.frac || 0) * 100)}%</b> 的血，所以拿到 <b>${Math.round(sum.ratio * 100)}%</b> 的獎勵。</p>` : ''}
+        ${sum.elite === 'win' ? '<p class="mt-3 px-panel in px-text" data-elite-res style="color:#ffd98a">👑 打倒菁英了！下一次牠會再強一點。</p>' : sum.elite === 'lose' ? '<p class="mt-3 px-panel in px-text" data-elite-res style="color:#ffd98a">差一點點！下一次牠會弱一點。</p>' : ''}
         ${res.valid && sum.flowHint ? `<p class="mt-3 px-panel in px-text" data-flowhint style="color:#ffd98a;line-height:1.6">💡 這隻魔物有點難對不對？出發前試試看「${FLOW_INFO[sum.flowHint].icon} ${FLOW_INFO[sum.flowHint].name}」：${FLOW_INFO[sum.flowHint].line}${NW.tut && NW.tut.flow ? '' : '教學大樓第 4 堂可以先練習。'}不想試也可以，照你喜歡的方式打就好！</p>` : ''}
         ${res.valid && sum.boost && sum.boost.text ? `<div class="px-title mt-3 px-cursor" style="font-size:1.1em">${escHtml(sum.boost.text)}</div>` : ''}
         ${res.valid ? `<div class="label mt-4 mb-2">獲得</div>

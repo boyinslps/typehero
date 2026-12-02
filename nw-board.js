@@ -57,6 +57,15 @@ const CSS = `
 .nwbd-lock{padding:5px 10px;background:#cdbd98;color:#5a4a30;border:2px dashed #6a5434;font-size:.85em;font-weight:800;transform:rotate(-.4deg)}
 .nwbd-note{position:relative;z-index:2;margin:0 0 8px;padding:5px 10px;background:#f4e6b8;color:#4a2a08;border:3px solid #b8903a;font-size:.88em;line-height:1.4}
 .nwbd-role{margin:2px 0 6px;font-weight:800;line-height:1.5}
+.nwbd-elite{position:relative;display:flex;gap:12px;align-items:center;margin:0 0 12px;padding:10px 12px;outline:3px solid #e8b64c;outline-offset:-3px}
+.nwbd-elite.gray{outline-color:#6a6458;filter:grayscale(1);opacity:.8}
+.nwbd-elite canvas{flex:none;image-rendering:pixelated;background:#e8d8b0;border:3px solid #1c1008;width:80px;height:64px}
+.nwbd-elite .ne-t{flex:1;min-width:0;line-height:1.45;overflow-wrap:anywhere}
+.nwbd-elite .ne-n{font-weight:900;color:#ffd98a;font-size:1.1em}
+.nwbd-elite .ne-s{font-size:.88em;color:#d9ccff}
+.nwbd-elite .qs-goal{top:3px;left:3px;transform:none}
+.nwbd-elite[data-elite-card]{padding-top:24px}
+@media (max-width:420px){.nwbd-elite{flex-wrap:wrap}.nwbd-elite .px-btn{width:100%}}
 `;
 
 
@@ -105,6 +114,7 @@ export function mountBoard(host, env) {
         ${rot ? [env.cleared ? '<div class="nwbd-note">🏆 迷霧森林的委託你都打完了！新的地方還在蓋。</div>' : '', ...(env.notes || []).map(t => `<div class="nwbd-note">${t}</div>`), env.evAny ? '<div class="nwbd-note">🎪 活動中：打贏哪一張都算</div>' : ''].join('') : ''}
         ${rot ? `<div class="nwbd-bar">${env.left > 0 ? `<div class="nwbd-prog" data-prog>還剩 ${env.left} 張，打完就送來新的一批！</div>` : ''}<button class="px-btn nwbd-swap" data-swap disabled>🔄 刷新</button></div>` : ''}
         <div class="nwbd-tabs"><button class="nwbd-tab" data-tab="quests">📜 委託單</button><button class="nwbd-tab" data-tab="rooms">🚪 房間 <span id="nwbd-rc">0</span></button></div>
+        <div id="nwbd-elite"></div>
         <div class="nwbd-sheets${rot ? ' rot' : ''}" id="nwbd-list"></div>
       </div>
       <div class="px-panel nwbd-side">
@@ -169,6 +179,18 @@ export function mountBoard(host, env) {
       box.innerHTML = env.locks.map(l => `<div class="nwbd-lock">🔒 ${REGIONS[l.rk].name}：打倒${REGIONS[l.needs].name} ★5 就會出現</div>`).join('');
       list.appendChild(box);
     }
+  }
+
+  /* 菁英卡：不佔板上的 4 張（pickBoard 不變），獨立在最上面。今天打完換成灰的 */
+  function renderElite() {
+    const box = host.querySelector('#nwbd-elite'), E = env.elite;
+    if (!E) { box.innerHTML = env.eliteHint ? '<div class="nwbd-note">📌 菁英魔物有時候會出現在委託板上。今天沒看到的話，先打一場看看！</div>' : ''; return; }
+    const done = E.state === 'done';
+    box.innerHTML = `<div class="px-panel nwbd-elite${done ? ' gray' : ''}" data-elite-card>${E.goal && !done ? '<div class="qs-goal">📌 任務目標</div>' : ''}<canvas width="80" height="64"></canvas>
+      <div class="ne-t"><div class="ne-n">👑 ${E.name}　${REGIONS[E.rk].name} ★${E.star}</div>
+        <div class="ne-s">${done ? '今天的菁英打完了，下次上課再來！' : '這隻是照你的本事挑的！血比較多、打人比較痛。'}</div></div>
+      ${done ? '' : '<button class="px-btn gold" data-elite>👑 挑戰</button>'}</div>`;
+    const c = box.querySelector('canvas'), x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(PX.elite(E.mk, 2, 0, true), 0, 0);
   }
 
   function renderRooms() {
@@ -246,6 +268,10 @@ export function mountBoard(host, env) {
       const mk = key.split(':')[1], on = sp && x === sp[0] && y === sp[1], ic = ink(mk, 1), w = 22 * k / 2 * (on ? 1.25 : 1), h = w * 32 / 40;
       g.globalAlpha = on ? 1 : .55; g.drawImage(ic, X(x) - w / 2, Y(y) - h - 2 * k, w, h); g.globalAlpha = 1;
     });
+    if (env.elite && env.elite.state === 'on') {
+      const ep = BIGMAP.spots[env.elite.rk + ':' + env.elite.mk];
+      if (ep) { g.font = `${Math.max(12, 8 * k)}px sans-serif`; g.textAlign = 'center'; g.fillStyle = '#fff'; g.fillText('👑', X(ep[0]), Y(ep[1]) - 12 * k - Math.abs(Math.sin(t * 3)) * 2 * k); }
+    }
     if (sp) {
       const sx = X(sp[0]), sy = Y(sp[1]);
       const grd = g.createRadialGradient(sx, sy, 16 * k, sx, sy, 60 * k); grd.addColorStop(0, 'rgba(0,0,0,0)'); grd.addColorStop(1, 'rgba(0,0,0,.5)');
@@ -279,10 +305,11 @@ export function mountBoard(host, env) {
         .catch(err => console.warn('刷新失敗', err)).finally(() => { busy = false; if (alive && host.isConnected) updateSwap(); });
       return;
     }
+    if (e.target.closest('[data-elite]') && env.elite && env.onElite) { env.onElite(env.elite); return; }
     if (e.target.closest('[data-go]') && qOf(sel) && !qOf(sel).locked && !qOf(sel).wait) env.onHunt(qOf(sel));
   });
 
-  renderSheets(); renderInfo();
+  renderSheets(); renderInfo(); renderElite();
   raf = requestAnimationFrame(frame);
   refreshRooms();
   poll = setInterval(() => { if (!document.hidden) refreshRooms(); }, 7000);

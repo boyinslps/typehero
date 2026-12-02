@@ -86,6 +86,10 @@
 - [ ] ★ 老師在真的 Firebase 買一次，看 `mg_scores/{學生}.nw.shop` 有 `day`、`buy`、`spent`、`n`，字元有扣。
 - [x] 老師決定開：`'3s'` 已加進 `OPEN_STAGES`，v3.15.0 的 `VERSION_LOG`、`NOTICES` 已寫；★ pcclass `TYPEHERO_UPDATES` 老師來改（只寫已開放的）。
 
+- [x] 主線第 2、3 章、支線與每週任務、菁英魔物（`SIDE_ON`／`ELITE_ON`，`nw-data.js`；實作在 `nw-side.js`、`nw-elite.js`，規格 `docs/SPEC-QUESTS-ELITE.md`）：只用已開放的內容，不改 `OPEN_STAGES`。★ 對外公告要等發版（`ANNOUNCEMENT-GUIDE.md`）。
+- 2a 榮譽碑開放前檢查：**彙總 `mg_nw_runs` 要排除 `tier` 開頭 `'E'` 的場**（菁英的血量與招式倍率不同，會弄亂榜）；`teacher/export-speed.js` 只收 A～D，自然不收。
+- 新區域：`MONSTERS` 加列＋`ELITE.names` 加名字，菁英自動會挑；任務加列、設 `stage`。
+
 ## 怎麼開下一段
 
 1. 做完那一段的內容，更新該段的測試。

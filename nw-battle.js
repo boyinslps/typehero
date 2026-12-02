@@ -58,6 +58,7 @@ export function startBattle(env, cfg, done) {
   const { C, PX } = env;
   const NW = env.NW();
   const mon0 = MONSTERS[cfg.mk];
+  const EL = cfg.elite || null, MNAME = EL ? `👑 ${EL.name}` : mon0.name;   // 菁英：血量 ×hm、招式倍率 ×am，出招頻率、題目長度不變
   const lv = regionLv(cfg.rk, cfg.star);
   const tier = env.tier();
   /* V2：血量、預警秒數、出招節奏都不看層級（SPEC-BALANCE-V2 §1.1）；tier 只剩記進 res。沒開 V2 時 tierE＝tier，行為不變 */
@@ -131,17 +132,19 @@ export function startBattle(env, cfg, done) {
   g.imageSmoothingEnabled = false;
   const inp = $q('nwb-in'), host = $q('nwb-q'), ov = $q('nwb-ov');
 
+  const RM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   const whiteOf = c => { const w = document.createElement('canvas'); w.width = c.width; w.height = c.height; const x = w.getContext('2d'); x.drawImage(c, 0, 0); x.globalCompositeOperation = 'source-atop'; x.fillStyle = '#fff'; x.fillRect(0, 0, w.width, w.height); return w; };
   const art = {
     bg: PX.bg(cfg.rk === 'forest' ? 'forest' : 'grass', LW),
-    mon: PX.canvas('monster', cfg.mk, 2, false), monA: PX.canvas('monster', cfg.mk, 2, true),
+    mon: EL ? PX.elite(cfg.mk, 2, 0, false, false) : PX.canvas('monster', cfg.mk, 2, false), monA: EL ? PX.elite(cfg.mk, 2, 0, false, true) : PX.canvas('monster', cfg.mk, 2, true),
+    monE: EL ? [PX.elite(cfg.mk, 2, 1, false, false), PX.elite(cfg.mk, 2, 1, false, true)] : null,
     hero: PX.hero(env.myHero(wkey), 1)
   };
   art.monW = whiteOf(art.mon);
 
   const T0 = nowS();
   const S = {
-    over: false, hitsTaken: 0, T0, mon: { hp: nwMaxHp(cfg.mk, lv, tier, cfg.players || 1, V2), max: nwMaxHp(cfg.mk, lv, undefined, cfg.players || 1, V2), angry: false, flashUntil: 0, lungeAt: -9 },
+    over: false, hitsTaken: 0, T0, mon: { hp: Math.round(nwMaxHp(cfg.mk, lv, tier, cfg.players || 1, V2) * (EL ? EL.hm : 1)), max: Math.round(nwMaxHp(cfg.mk, lv, undefined, cfg.players || 1, V2) * (EL ? EL.hm : 1)), angry: false, flashUntil: 0, lungeAt: -9 },
     me: { hp: BAL.playerHp + GS.hp, max: BAL.playerHp + GS.hp, down: false, downUntil: 0, downs: 0, hitAt: -9, x: 0, atkAt: -9 },
     st: { burn: 0, poison: [], ice: 0, lastTick: T0 },
     cast: null, nextCast: T0 + 6, lane: 1, hx: LANE_C[1] - 2, shieldUntil: 0, laneFlash: [],
@@ -158,7 +161,7 @@ export function startBattle(env, cfg, done) {
   };
   host.dataset.mode = mode;
 
-  $q('nwb-mname').textContent = `${mon0.name} Lv ${lv}`;
+  $q('nwb-mname').textContent = `${MNAME} Lv ${lv}`;
   $q('nwb-wlabel').textContent = weapon === 'staff' ? '下一次詠唱' : weapon === 'bow' ? '力量條' : weapon === 'dagger' ? '下一次連環斬' : '彈匣';
   $q('nwb-hint').innerHTML = enabled.length ? '紅色的線出現：<b style="color:#ffd98a">左 Ctrl／右 Ctrl</b> 換線躲開、<b style="color:#ffd98a">Alt</b> 舉盾' : '這隻魔物還不會攻擊，專心打字打倒牠！';
 
@@ -461,7 +464,7 @@ export function startBattle(env, cfg, done) {
     else if (kind === 'pair') { const safe = rl(); strikes = [0, 1, 2].filter(l => l !== safe).map(l => ({ lane: l, warn: H - W - B, hit: H, mul: 1 })); }
     else if (kind === 'sweep') { const o = Math.random() < .5 ? [0, 1, 2] : [2, 1, 0]; strikes = o.map((l, i) => ({ lane: l, warn: H + i * .7 - W * .8 - B, hit: H + i * .7, mul: .5 })); }
     else { const a = rl(), b = (a + 1 + Math.floor(Math.random() * 2)) % 3; strikes = [{ lane: a, warn: H - W - B, hit: H, cancel: H - W * .5, mul: 1 }, { lane: b, warn: H - W * .5 - B, hit: H + .4, mul: 1 }]; }
-    return { kind, strikes, base: monDmg(lv, atk.mul * attackMul(cfg.mk, V2)), hurt: false };
+    return { kind, strikes, base: monDmg(lv, atk.mul * attackMul(cfg.mk, V2) * (EL ? EL.am : 1)), hurt: false };
   }
   function castStart(T) {
     const usable = mon0.attacks.filter(a => a.type === 'defend' ? enabled.includes('slam') : enabled.some(k => k !== 'slam'));
@@ -476,7 +479,7 @@ export function startBattle(env, cfg, done) {
     S.nextCast = T + atkInterval(lv, tierE, rage) * (quick ? BAL.quickMul : 1);
     const box = $q('nwb-cast');
     box.style.display = 'block'; box.className = 'nwb2-cast ' + atk.type;
-    $q('nwb-cast-t').textContent = `⚠ ${mon0.name}要用「${atk.name}」！`;
+    $q('nwb-cast-t').textContent = `⚠ ${MNAME}要用「${atk.name}」！`;
     $q('nwb-cast-h').textContent = S.cast.kind === 'slam' ? '👉 整排都會危險，按 Alt 舉盾' : '👉 紅色的線出現後，站到沒有紅色的線（左右 Ctrl 換線）';
     if (mon0.spKey === 'bubble') { S.bubUntil = T + 5; showBubbles(); host.classList.add('nwb2-nozy'); }
     if (mon0.spKey === 'spore') { S.sporeUntil = T + 5; host.classList.add('nwb2-spore'); }
@@ -606,7 +609,7 @@ export function startBattle(env, cfg, done) {
     const lunge = T - S.mon.lungeAt < .35 ? Math.sin((T - S.mon.lungeAt) / .35 * Math.PI) * 9 : 0;
     const jit = T < (S.mon.shakeUntil || 0) ? Math.round(Math.sin(T * 90) * 3 * ((S.mon.shakeUntil - T) / .28)) : 0;
     const mx = 40 + (S.mon.angry ? Math.round(Math.sin(T * 30)) : 0) + jit, my = -2 + Math.round(Math.sin(T * 2) * 1) + Math.round(lunge);
-    g.drawImage(S.mon.angry ? art.monA : art.mon, mx, my);
+    g.drawImage(art.monE && !RM && Math.floor(nowS() / 0.8) % 2 ? art.monE[S.mon.angry ? 1 : 0] : (S.mon.angry ? art.monA : art.mon), mx, my);
     if (T < S.mon.flashUntil) g.drawImage(art.monW, mx, my);
 
     const hy = 88;
@@ -758,7 +761,7 @@ export function startBattle(env, cfg, done) {
       /* 以下給 V2 的獎勵比例與 mg_nw_runs 遙測用（沒開 V2 時只是多帶著，不影響結算）。
          live＝有在打字的秒數（最後一次打對後再算 afkWin 秒）；frac＝打掉的血比例；fEff＝折過的 f（流派只算一半，贏＝1） */
       live, idle: Math.max(0, Math.round((secs - live) * 10) / 10), frac: Math.round(frac * 1000) / 1000, fEff: win ? 1 : Math.round(fEff * 1000) / 1000,
-      hits: S.hitsTaken, flow, dmgType: S.dmgType, dmgFlow: S.dmgFlow, guards: S.guards, vines: S.vines, dodgeReal: S.dodgeReal, react: S.react.slice(0, 40)
+      hits: S.hitsTaken, elite: EL ? 1 : 0, eliteS: EL ? EL.s : 0, flow, dmgType: S.dmgType, dmgFlow: S.dmgFlow, guards: S.guards, vines: S.vines, dodgeReal: S.dodgeReal, react: S.react.slice(0, 40)
     };
     if (!res.valid) res.invalidWhy = '還沒打幾題就結束了，這場不算數。';
     setTimeout(() => { root.remove(); done(res); }, 1500);
