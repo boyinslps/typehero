@@ -491,7 +491,7 @@ export const defaultNw = () => ({
   stat: { dodgeOk: 0, dodgeAll: 0, defOk: 0, defAll: 0, accN: 0, accSum: 0, wins: 0, fails: 0, flowWin: 0 },
   flags: 0, fb: {}, gw: [], equip: '', gifts: [], giftedEarly: false, tm: {}, bugLog: {}, bugs: 0, bugsSent: 0, tut: {}, intro: {}, awards: {}, seenNotice: '', seenNews: 0, seenEv: {}, seenBug: 0,
   name0: '', bugScore: 0, evDone: [], nameFlagged: {},
-  mail: {}, nameLog: [], nameSet: 0, nameNote: 0, ev: {}, fastMk: {}, cpmHist: {}, runQ: [],
+  mail: {}, nameLog: [], nameSet: 0, nameNote: 0, starterPack: 0, ev: {}, fastMk: {}, cpmHist: {}, runQ: [],
   gearV: 0, gear: [], eq: { weapon: null, helm: null, armor: null, gloves: null, boots: null }, bpDry: {}, forge: { made: 0, ups: 0, top: 0, gift: 0 },
   board: null,   // 委託板（BOARD_ROT 開著才用，格式見 normalizeBoard）
   shop: { day: 0, buy: {}, spent: 0, n: 0 },   // 商店（格式見 normalizeShop）
@@ -544,6 +544,7 @@ export function normalizeNw(d) {
   o.flow = FLOWS[d.flow] ? d.flow : '';
   o.esc = (d.esc && typeof d.esc === 'object' && !Array.isArray(d.esc)) ? d.esc : {};
   o.nameSet = d.nameSet ? 1 : 0; o.nameNote = d.nameNote ? 1 : 0;
+  o.starterPack = d.starterPack ? 1 : 0;
   o.nameLog = Array.isArray(d.nameLog) ? d.nameLog.filter(x => x && typeof x.to === 'string').slice(-5) : [];
   /* ev＝每個活動的個人進度（SPEC §4.3）；fastMk＝每隻魔物（含星級）自己最快的秒數，給「進步獎」當活動前的紀錄。
      NW.fastest 的鍵是「區域:星級」，沒有魔物，進步獎用不了 */
@@ -587,7 +588,8 @@ export const NICK_EMPTY = '神秘獵人';
 /* 名字固定，要換用「改名卡」（SPEC §8）。道具定義放這裡，背包、信箱共用 */
 export const ITEM_DEFS = {
   potion: { name: '回復藥', desc: '要等商店開張才能在戰鬥中使用，先幫你存著。', icon: '🧪' },
-  renameCard: { name: '改名卡', desc: '可以改一次名字。', pixel: 'renameCard' }
+  renameCard: { name: '改名卡', desc: '可以改一次名字。', pixel: 'renameCard' },
+  weaponVoucher: { name: '武器兌換券', desc: '在背包點「兌換」，從 4 種新手武器選 1 把，換進背包。', pixel: 'weaponVoucher' }
 };
 /* 給改名卡（新手禮包、發獎共用）：改名卡存在 nw.items.renameCard（整數張數）。
    回傳新的 items 物件，呼叫端自己放回 nw.items 再存檔（不刪鍵、不會有 undefined，merge 寫入安全） */
@@ -1072,6 +1074,7 @@ export const WORDS = [
   { id: 'bug5', w: '抓蟲達人', g: '成就', how: '抓蟲分到 5 分', test: n => (n.bugScore || 0) >= 5 },
   { id: 'bug10', w: '抓蟲大師', g: '成就', how: '抓蟲分到 10 分', test: n => (n.bugScore || 0) >= 10 },
   { id: 'bugking', w: '職業除錯師', g: '成就', how: '抓蟲抓得最多（老師頒發）', test: n => !!(n.awards && n.awards.bugking) },
+  { id: 'hunter', w: '新世界獵人', g: '成就', how: '領到新手禮包的獵人', test: n => !!n.starterPack },
   { id: 'grad', w: '畢業生', g: '成就', how: '完成教學大樓的三堂課', test: n => !!(n.tut && n.tut.dodge && n.tut.defend && n.tut.attack) },
   { id: 'exact', w: '一字不差', g: '成就', how: '正確率 100% 打贏 Lv10 以上的魔物', test: n => (n.perfect || 0) > 0 },
   /* wip＝哪一段開放才算數：鐵匠鋪沒開時不能拿、背包的稱號選單也不列（不然孩子看到「打造 1 件」卻沒地方打造） */

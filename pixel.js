@@ -1109,6 +1109,14 @@ IT.renameCard = () => {
   rect(s, 13, 8, 3, 3, '#ffd24a'); put(s, 14, 7, '#ffd24a'); put(s, 14, 11, '#ffd24a'); put(s, 14, 9, '#fff2a8');
   return outline(s, '#1a1209');
 };
+/* 武器兌換券：一張藍色票券，左右各缺一個小半圓，中間一把小劍 */
+IT.weaponVoucher = () => {
+  const s = mk(20, 20);
+  rect(s, 2, 5, 16, 11, '#6aa8e8'); rect(s, 2, 5, 16, 2, '#8fc4f4'); rect(s, 2, 14, 16, 2, '#4a86c4');
+  put(s, 2, 10, null); put(s, 17, 10, null); put(s, 2, 11, null); put(s, 17, 11, null);
+  rect(s, 9, 7, 2, 6, '#f1f1f1'); rect(s, 9, 7, 1, 6, '#ffffff'); rect(s, 7, 12, 6, 1, '#ffd24a'); rect(s, 9, 13, 2, 2, '#a0642c');
+  return outline(s, '#1a1209');
+};
 /* 裝備圖示 16×16（UI-ART-SPEC §7）：一件一個函式，只用調色盤顏色，有輪廓。PX.canvas('gear', key, 倍率) */
 const GR = {};
 const g16 = () => mk(16, 16);
