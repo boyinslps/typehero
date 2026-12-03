@@ -1,0 +1,1776 @@
+{
+  "schema_version": 2,
+  "updated": "2026-12-03",
+  "base_commit": "235b2b4",
+  "rules": [
+    "只有「做完」而且「跑過這一項的 acceptance 全部通過」才能把 done 改成 true；憑印象、看 commit 訊息、看別人說過的都不算。",
+    "把 done 改成 true 時，必須同時填 verified_by（誰驗的，例 \"sonnet-medium@session_xxx\"）與 verified_at（ISO 時間，例 \"2026-12-04T10:20:00+08:00\"）；沒填的 true 一律視為 false。",
+    "acceptance 分兩層：test_fast（秒～數分鐘，只跑該項動到的模組）每項都必須通過；test_full.needed 為 true 時，還要在 test_full.when 指定的時機跑一次全套（約 42 分鐘）才能改 true。est_minutes 是跑 test_fast 的估計分鐘數。選測試的對照表在 docs/architecture/TEST-STRATEGY.md。",
+    "不得提前改：還在做、只做了一半、測試只跑了一部分、depends_on 還有 false 的項目，都不能改 true。",
+    "blocked:true 或 status 為 paused／in_progress_other_agent 的項目，不得指派、不得改 true；由那個代理或老師解除後再說。",
+    "next 一次只指派一個 id（檔案會重疊）；next 那一項的 depends_on 必須全部 done:true。",
+    "驗收要在乾淨的程式碼上跑：用 `git worktree add <暫存目錄> <commit>`，並確認 8765 埠沒有別的伺服器（run-tests.sh 會沿用已在跑的伺服器，可能測到別人的工作樹）。",
+    "改這個檔之後跑 `node tools/architecture/roadmap-check.mjs`，exit 0 才算改好。",
+    "phase 代號：P0–P6＝架構遷移階段；H＝熱修；X＝別的代理進行中（勿重複做）；D＝待設計／待老師決定；S＝暫停的規格；G＝關卡／治理；O＝其他小事。"
+  ],
+  "owners": {
+    "sonnet-medium": "實作與驗收",
+    "opus": "只做規劃、設計、審查",
+    "teacher": "老師決定或老師在真 Firebase 操作",
+    "other-agent": "另一個代理正在做，勿重複"
+  },
+  "next": {
+    "id": "P0-docs",
+    "why": "依新規則所有項目都要重新驗收。P0-docs 是相依圖的根（沒有前置），test_fast 只有讀檔、grep、git diff，約 2 分鐘，不需全套、不需 8765 埠，也不碰另一個代理正在改的遊戲程式。之後依序 P1-golden、P1-arch-tools、P1-nw36（純 node 或單支測試），再跟另一個代理協調 8765 埠後在乾淨 worktree 驗 P1-run-tests（唯一需要全套的重驗）；會改 nw-data.js 的 H-mats-delkey 要等 G-wip-landed。"
+  },
+  "items": [
+    {
+      "id": "G-wip-landed",
+      "phase": "G",
+      "title": "另一個代理的未提交變更落地（commit）",
+      "description": "工作樹目前有別的代理的未提交變更（newworld.js、nw-academy.js、nw-battle.js、nw-card.js、nw-data.js、teacher/pc.js、nw23／nw29、新檔 nw37、docs/GDD／HANDOFF／SPEC-*）。在它們 commit 前，任何會改 nw-data.js、newworld.js 的項目都不能開工，否則會互相覆蓋。這一項只是關卡：確認落地、全套測試過、更新 check-boundaries 的 baseline（見 G-ratchet-policy）。",
+      "owner": "opus",
+      "depends_on": [],
+      "files": [],
+      "acceptance": {
+        "test_fast": [
+          "git status --porcelain -- '*.js' '*.html' teacher/ tools/browser-test/（輸出為空）",
+          "git log 有 X-flow-removal、X-lane-fix 的 commit",
+          "bash tools/run-tests.sh nw23 nw29 nw37 nw14 nw1 nw28（別的代理動到的戰鬥、教學、冒煙）"
+        ],
+        "test_full": {
+          "needed": true,
+          "when": "這一項合併前一次（動到共用核心）",
+          "why": "別的代理同時改了 nw-data.js、newworld.js 這兩個樞紐；之後所有項目都以這個 commit 當基準，基準本身要全綠一次。",
+          "commands": [
+            "bash tools/run-tests.sh --golden --arch"
+          ],
+          "est_minutes": 42
+        },
+        "manual": []
+      },
+      "risk": "low",
+      "needs_teacher_ok": false,
+      "status": "todo",
+      "blocked": false,
+      "done": false,
+      "verified_by": null,
+      "verified_at": null,
+      "est_minutes": 3
+    },
+    {
+      "id": "G-ratchet-policy",
+      "phase": "G",
+      "title": "行數棘輪政策：功能開發讓大檔變大時怎麼處理",
+      "description": "check-boundaries 目前回報 nw-data.js 1373→1382（另一個代理的功能變更）。P2 之前資料表還在 nw-data.js，功能開發一定會加行。要定規則：功能 commit 可以用 `--update-baseline` 調高，但同一個 commit 要寫原因；架構 commit 只准下降。把規則寫進 TESTING-GUIDE 並更新 baseline.json。",
+      "owner": "sonnet-medium",
+      "depends_on": [
+        "G-wip-landed"
+      ],
+      "files": [
+        "tools/architecture/baseline.json",
+        "docs/development/TESTING-GUIDE.md",
+        "docs/development/CODING-STANDARDS.md"
+      ],
+      "acceptance": {
+        "test_fast": [
+          "node tools/architecture/check-boundaries.mjs（新增違規：0）",
+          "grep -n 棘輪 docs/development/TESTING-GUIDE.md（有段落）",
+          "git diff --stat HEAD~1 -- '*.js' index.html teacher/（只有 tools/ 下）"
+        ],
+        "test_full": {
+          "needed": false,
+          "why": "只改守門腳本的 baseline 與文件，不影響遊戲程式。",
+          "commands": []
+        },
+        "manual": []
+      },
+      "risk": "low",
+      "needs_teacher_ok": false,
+      "status": "todo",
+      "blocked": false,
+      "done": false,
+      "verified_by": null,
+      "verified_at": null,
+      "est_minutes": 1
+    },
+    {
+      "id": "G-adr-decide",
+      "phase": "G",
+      "title": "老師決定 ADR-001～003（目前都是「提議」）",
+      "description": "ADR-001 零建置、ADR-002 資料單一來源、ADR-003 Firebase 轉接層都還是「提議」。P2 開工前至少 ADR-002 要老師點頭；P6 前 ADR-003 要點頭。老師決定後把狀態改成「採用」並寫日期。",
+      "owner": "teacher",
+      "depends_on": [],
+      "files": [
+        "docs/architecture/ADR/ADR-001-no-build-es-modules.md",
+        "docs/architecture/ADR/ADR-002-single-source-data-and-rules.md",
+        "docs/architecture/ADR/ADR-003-firebase-adapter.md"
+      ],
+      "acceptance": {
+        "test_fast": [
+          "grep -l '狀態：採用' docs/architecture/ADR/*.md（至少 ADR-001、ADR-002）",
+          "node tools/architecture/roadmap-check.mjs"
+        ],
+        "test_full": {
+          "needed": false,
+          "why": "純文件。",
+          "commands": []
+        },
+        "manual": [
+          "老師在 ADR 狀態行寫下決定與日期"
+        ]
+      },
+      "risk": "low",
+      "needs_teacher_ok": true,
+      "status": "waiting_teacher",
+      "blocked": false,
+      "done": false,
+      "verified_by": null,
+      "verified_at": null,
+      "est_minutes": 1
+    },
+    {
+      "id": "P0-docs",
+      "phase": "P0",
+      "title": "P0 文件與 AI 入口（commit 5a80bc2，待依新規則重驗）",
+      "description": "docs/development/（AI-CONTEXT、FEATURE-GUIDE、CHANGE-IMPACT、TESTING-GUIDE、CODING-STANDARDS）、MODULE-INDEX 可用版、過期文件修正（OPEN_STAGE→OPEN_STAGES）。已 commit，但還沒依本檔規則重新驗收。",
+      "owner": "sonnet-medium",
+      "depends_on": [],
+      "files": [
+        "docs/development/AI-CONTEXT.md",
+        "docs/development/FEATURE-GUIDE.md",
+        "docs/development/CHANGE-IMPACT.md",
+        "docs/development/TESTING-GUIDE.md",
+        "docs/development/CODING-STANDARDS.md",
+        "docs/architecture/MODULE-INDEX.md",
+        "CLAUDE.md"
+      ],
+      "acceptance": {
+        "test_fast": [
+          "for f in AI-CONTEXT TESTING-GUIDE CHANGE-IMPACT FEATURE-GUIDE CODING-STANDARDS; do test -f docs/development/$f.md || echo MISSING $f; done（沒有輸出）",
+          "git diff --stat 791e564 5a80bc2 -- '*.js' index.html teacher.html firestore-rules.txt（輸出為空：P0 沒動程式與規則）",
+          "grep -rnE 'OPEN_STAGE([^S]|$)' docs/development docs/RELEASE-STAGES.md CLAUDE.md（沒有結果）",
+          "AI-CONTEXT.md 的相對連結逐一 test -f 都存在",
+          "node tools/architecture/roadmap-check.mjs"
+        ],
+        "test_full": {
+          "needed": false,
+          "why": "純文件，沒有程式行為。",
+          "commands": []
+        },
+        "manual": []
+      },
+      "risk": "low",
+      "needs_teacher_ok": false,
+      "status": "todo",
+      "blocked": false,
+      "done": false,
+      "verified_by": null,
+      "verified_at": null,
+      "est_minutes": 2
+    },
+    {
+      "id": "P1-run-tests",
+      "phase": "P1",
+      "title": "P1 單一測試指令 tools/run-tests.sh（commit 235b2b4，待重驗）",
+      "description": "一個指令跑全部瀏覽器測試＋規則測試，依退出碼與真正 FAIL 行判斷。已 commit，待在乾淨 worktree、8765 埠獨佔下重跑全套確認。",
+      "owner": "sonnet-medium",
+      "depends_on": [
+        "P0-docs"
+      ],
+      "files": [
+        "tools/run-tests.sh",
+        "docs/development/TESTING-GUIDE.md"
+      ],
+      "acceptance": {
+        "test_fast": [
+          "bash tools/run-tests.sh --list（數量 = ls tools/browser-test/*.test.js | wc -l，另有 rules、golden、arch）",
+          "bash tools/run-tests.sh nw13 nw18 nw24 rules（純 node＋規則，約 1 分鐘）",
+          "在暫存 worktree 改壞一行斷言後 bash tools/run-tests.sh nw13 → exit 1（證明不會被「FAIL 0」誤判）"
+        ],
+        "test_full": {
+          "needed": true,
+          "when": "只做這一次（重驗 P1 本身）",
+          "why": "run-tests.sh 的工作就是「全套跑得完且判斷正確」，不全跑一次驗不出來；之後其他項目用局部測試即可。要在乾淨 worktree、8765 埠獨佔。",
+          "commands": [
+            "bash tools/run-tests.sh --golden --arch"
+          ],
+          "est_minutes": 42
+        },
+        "manual": []
+      },
+      "risk": "low",
+      "needs_teacher_ok": false,
+      "status": "todo",
+      "blocked": false,
+      "done": false,
+      "verified_by": null,
+      "verified_at": null,
+      "est_minutes": 3
+    },
+    {
+      "id": "P1-nw36",
+      "phase": "P1",
+      "title": "P1 存檔往返與刪鍵特徵測試 nw36（commit 235b2b4，待重驗）",
+      "description": "釘住材料、NW.esc、NW.ev、NW.bugLog 刪鍵會「復活」的現況（KNOWN-ISSUE 斷言目前行為）。H-mats-delkey 修好時要反轉材料那幾項的斷言。",
+      "owner": "sonnet-medium",
+      "depends_on": [
+        "P0-docs"
+      ],
+      "files": [
+        "tools/browser-test/nw36.test.js"
+      ],
+      "acceptance": {
+        "test_fast": [
+          "bash tools/run-tests.sh nw36（約 48 秒）",
+          "/tmp/typehero-test-logs/nw36.log 含「KNOWN-ISSUE」警示，A 段存檔往返全 PASS"
+        ],
+        "test_full": {
+          "needed": false,
+          "why": "nw36 只是一支測試，不改程式。",
+          "commands": []
+        },
+        "manual": []
+      },
+      "risk": "low",
+      "needs_teacher_ok": false,
+      "status": "todo",
+      "blocked": false,
+      "done": false,
+      "verified_by": null,
+      "verified_at": null,
+      "est_minutes": 2
+    },
+    {
+      "id": "P1-golden",
+      "phase": "P1",
+      "title": "P1 模擬器黃金輸出 tools/golden（commit 235b2b4，待重驗）",
+      "description": "5 組確定性模擬輸出（gear、unlock-route、elite、events、v2-afk）逐字比對；P2、P3 搬資料與函式時靠它證明數值沒變。",
+      "owner": "sonnet-medium",
+      "depends_on": [
+        "P0-docs"
+      ],
+      "files": [
+        "tools/golden/check.sh",
+        "tools/golden/*.txt"
+      ],
+      "acceptance": {
+        "test_fast": [
+          "bash tools/golden/check.sh（全部相同）（約 18 秒，最後一行「[golden] 全部相同（5 組）」）",
+          "連跑兩次輸出相同",
+          "確認沒有 data-private/profiles.json"
+        ],
+        "test_full": {
+          "needed": false,
+          "why": "只比對模擬器輸出。",
+          "commands": []
+        },
+        "manual": []
+      },
+      "risk": "low",
+      "needs_teacher_ok": false,
+      "status": "todo",
+      "blocked": false,
+      "done": false,
+      "verified_by": null,
+      "verified_at": null,
+      "est_minutes": 1
+    },
+    {
+      "id": "P1-arch-tools",
+      "phase": "P1",
+      "title": "P1 架構守門腳本（只報告）（commit 235b2b4，待重驗）",
+      "description": "dependency-scan、check-boundaries（含 baseline）、validate-data、impact、map.json。目前只報告不擋。",
+      "owner": "sonnet-medium",
+      "depends_on": [
+        "P0-docs"
+      ],
+      "files": [
+        "tools/architecture/dependency-scan.mjs",
+        "tools/architecture/check-boundaries.mjs",
+        "tools/architecture/baseline.json",
+        "tools/architecture/validate-data.mjs",
+        "tools/architecture/impact.mjs",
+        "tools/architecture/map.json"
+      ],
+      "acceptance": {
+        "test_fast": [
+          "node tools/architecture/dependency-scan.mjs（循環 0、不存在 0）",
+          "node tools/architecture/validate-data.mjs（錯誤 0）",
+          "在 commit 235b2b4 的乾淨 worktree 跑 node tools/architecture/check-boundaries.mjs（新增違規：0）",
+          "node tools/architecture/impact.mjs nw-shop.js（建議清單含 nw26）"
+        ],
+        "test_full": {
+          "needed": false,
+          "why": "只報告的 node 腳本。",
+          "commands": []
+        },
+        "manual": []
+      },
+      "risk": "low",
+      "needs_teacher_ok": false,
+      "status": "todo",
+      "blocked": false,
+      "done": false,
+      "verified_by": null,
+      "verified_at": null,
+      "est_minutes": 1
+    },
+    {
+      "id": "P1x-save-snapshots",
+      "phase": "P1",
+      "title": "補 P1 缺口：20 種舊存檔 normalizeNw 快照",
+      "description": "MIGRATION-PLAN §2 要求「20 種舊存檔 normalizeNw 輸出與 P1 快照逐字相同」，但 P1 沒做。新增 20 份假存檔（各年代：無 gearV、無 unlV、有 nw.flow、有舊 board、空物件…；只用假姓名）與 node 腳本，輸出 JSON 快照；併入 golden/check.sh。要在另一個代理的變更落地後產生（它改過 normalizeNw 周邊）。",
+      "owner": "sonnet-medium",
+      "depends_on": [
+        "P1-golden",
+        "G-wip-landed"
+      ],
+      "files": [
+        "tools/golden/save-snapshot.mjs",
+        "tools/golden/save-fixtures/*.json",
+        "tools/golden/save-snapshots.json",
+        "tools/golden/check.sh",
+        "docs/development/TESTING-GUIDE.md"
+      ],
+      "acceptance": {
+        "test_fast": [
+          "ls tools/golden/save-fixtures/*.json | wc -l（= 20）",
+          "node tools/golden/save-snapshot.mjs（exit 0，與 save-snapshots.json 逐字相同）",
+          "bash tools/golden/check.sh（全部相同）（6 組）",
+          "grep -rnE '[0-9]+班_[0-9]+號' tools/golden/save-fixtures（只有測試慣用假 ID）"
+        ],
+        "test_full": {
+          "needed": false,
+          "why": "新增 tools/ 檔，不改遊戲程式。",
+          "commands": []
+        },
+        "manual": []
+      },
+      "risk": "low",
+      "needs_teacher_ok": false,
+      "status": "todo",
+      "blocked": false,
+      "done": false,
+      "verified_by": null,
+      "verified_at": null,
+      "est_minutes": 2
+    },
+    {
+      "id": "P1x-flags-check",
+      "phase": "P1",
+      "title": "補 P1 缺口：旗標預設值守門",
+      "description": "MIGRATION-PLAN §2 要「OPEN_STAGES、BOARD_ROT、SIDE_ON、ELITE_ON、LV_GATE 值不變（腳本比對）」。新增 tools/architecture/flags-check.mjs：import nw-data.js 讀出旗標，與 tools/architecture/flags-baseline.json 比對；不同就 exit 1。只有老師要求改旗標時才可 --update。",
+      "owner": "sonnet-medium",
+      "depends_on": [
+        "P1-arch-tools"
+      ],
+      "files": [
+        "tools/architecture/flags-check.mjs",
+        "tools/architecture/flags-baseline.json",
+        "tools/run-tests.sh"
+      ],
+      "acceptance": {
+        "test_fast": [
+          "node tools/architecture/flags-check.mjs（exit 0，列出 OPEN_STAGES=[1,2b,3s]、BOARD_ROT／SIDE_ON／ELITE_ON／LV_GATE=true）",
+          "暫存 worktree 把 BOARD_ROT 改 false → exit 1",
+          "bash tools/run-tests.sh arch（會一併執行）"
+        ],
+        "test_full": {
+          "needed": false,
+          "why": "新增 tools/ 檔。",
+          "commands": []
+        },
+        "manual": []
+      },
+      "risk": "low",
+      "needs_teacher_ok": false,
+      "status": "todo",
+      "blocked": false,
+      "done": false,
+      "verified_by": null,
+      "verified_at": null,
+      "est_minutes": 1
+    },
+    {
+      "id": "P1x-syntax-docs-sync",
+      "phase": "P1",
+      "title": "補 P1 缺口：syntax-check 與 docs-sync",
+      "description": "MIGRATION-PLAN §6 列在 P1 但沒做：syntax-check.mjs（每個 *.js `node --check`；index.html 抽出 inline module 檢查）、docs-sync.mjs（APP_VERSION＝VERSION_LOG[0]＝CHANGELOG 首筆；NOTICES 日期遞減；文件提到的旗標／檔名存在；學生文字禁用詞 grep）。只報告不擋。",
+      "owner": "sonnet-medium",
+      "depends_on": [
+        "P1-arch-tools"
+      ],
+      "files": [
+        "tools/architecture/syntax-check.mjs",
+        "tools/architecture/docs-sync.mjs",
+        "tools/run-tests.sh",
+        "docs/development/TESTING-GUIDE.md"
+      ],
+      "acceptance": {
+        "test_fast": [
+          "node tools/architecture/syntax-check.mjs（exit 0，檢查檔數 ≥ 49）",
+          "node tools/architecture/docs-sync.mjs（APP_VERSION＝VERSION_LOG[0]＝CHANGELOG 首筆）",
+          "暫存 worktree 弄壞一個 .js → syntax-check 指出檔名、exit 1"
+        ],
+        "test_full": {
+          "needed": false,
+          "why": "新增 tools/ 檔。",
+          "commands": []
+        },
+        "manual": []
+      },
+      "risk": "low",
+      "needs_teacher_ok": false,
+      "status": "todo",
+      "blocked": false,
+      "done": false,
+      "verified_by": null,
+      "verified_at": null,
+      "est_minutes": 2
+    },
+    {
+      "id": "P1x-writes-baseline",
+      "phase": "P1",
+      "title": "補 P1 缺口：Firestore 寫入基準（window.__WRITES）",
+      "description": "P5、P6 的驗收要比對「搬移前後寫入路徑＋鍵集合完全相同」，基準必須在動手前錄好。新增一支瀏覽器測試（例 wr0）跑代表性流程：登入、打一場、打造、商店買東西、領信、回報，把 __WRITES 的路徑＋鍵集合（去掉時間值）存成 tools/golden/writes-baseline.json 並比對。",
+      "owner": "sonnet-medium",
+      "depends_on": [
+        "P1-run-tests",
+        "G-wip-landed"
+      ],
+      "files": [
+        "tools/browser-test/wr0.test.js",
+        "tools/golden/writes-baseline.json",
+        "tools/browser-test/README.md"
+      ],
+      "acceptance": {
+        "test_fast": [
+          "bash tools/run-tests.sh wr0（與基準相同）",
+          "再跑一次 bash tools/run-tests.sh wr0（結果相同，基準不含時間與亂數）",
+          "writes-baseline.json 涵蓋 mg_scores、mg_nw_runs、mg_mail、mg_nw_flags"
+        ],
+        "test_full": {
+          "needed": false,
+          "why": "新增一支測試，不改遊戲程式。",
+          "commands": []
+        },
+        "manual": []
+      },
+      "risk": "low",
+      "needs_teacher_ok": false,
+      "status": "todo",
+      "blocked": false,
+      "done": false,
+      "verified_by": null,
+      "verified_at": null,
+      "est_minutes": 4
+    },
+    {
+      "id": "T-impact-fast",
+      "phase": "P1",
+      "title": "讓 impact.mjs 直接輸出 test_fast 清單（局部測試指令）",
+      "description": "現有 impact.mjs 已能依改動檔列出「必跑的測試」（來自 map.json），但只有瀏覽器測試。加 --fast：同時給出 golden、validate-data、rules、nw-sim（nw-battle.js→lanes.mjs、nw-board*→board.mjs、任務→quest-route.mjs）與「要不要全套」的判斷（規則見 docs/architecture/TEST-STRATEGY.md），印成一行可直接執行的指令；純文件只建議 roadmap-check。map.json 補 sims 欄位。不要另寫新工具。",
+      "owner": "sonnet-medium",
+      "depends_on": [
+        "P1-arch-tools"
+      ],
+      "files": [
+        "tools/architecture/impact.mjs",
+        "tools/architecture/map.json",
+        "docs/architecture/TEST-STRATEGY.md",
+        "docs/development/TESTING-GUIDE.md"
+      ],
+      "acceptance": {
+        "test_fast": [
+          "node tools/architecture/impact.mjs --fast nw-battle.js（印出一行可直接執行的 run-tests 指令，含 nw14 nw15 nw2 等，並提示 lanes.mjs）",
+          "node tools/architecture/impact.mjs --fast docs/HANDOFF.md（只建議 roadmap-check／docs-sync）",
+          "node tools/architecture/impact.mjs --fast firestore-rules.txt（建議 rules）",
+          "node tools/architecture/impact.mjs --fast nw-data.js（建議 golden＋validate-data＋nw13 nw18 nw24，並註明要不要全套）"
+        ],
+        "test_full": {
+          "needed": false,
+          "why": "只改 tools/architecture。",
+          "commands": []
+        },
+        "manual": []
+      },
+      "risk": "low",
+      "needs_teacher_ok": false,
+      "status": "todo",
+      "blocked": false,
+      "done": false,
+      "verified_by": null,
+      "verified_at": null,
+      "est_minutes": 1
+    },
+    {
+      "id": "H-mats-delkey",
+      "phase": "H",
+      "title": "熱修：材料用光「歸 0 不刪鍵」（材料復活）",
+      "description": "打造／強化用光材料時 `delete nw.mats[id]`（nw-data.js 約 813、842 行），merge 存檔不會刪雲端的鍵，重新載入材料又回來（可複製材料）。改成歸 0 不刪；所有顯示材料的地方（背包、倉庫、鐵匠鋪、商店、教師頁學生卡）要把 0 個的當作沒有。nw36 材料那幾項斷言反轉成「不復活」並拿掉 KNOWN-ISSUE。NW.esc、NW.ev、NW.bugLog 是「限量清除」，歸 0 解決不了，留給 P5-delkeys-flag。屬於學生看得到的修正，要照 CLAUDE.md 發版清單、老師同意才推 main。",
+      "owner": "sonnet-medium",
+      "depends_on": [
+        "P1-nw36",
+        "G-wip-landed"
+      ],
+      "files": [
+        "nw-data.js",
+        "nw-forge.js",
+        "nw-shop.js",
+        "newworld.js",
+        "teacher/tab-students.js",
+        "tools/browser-test/nw36.test.js",
+        "index.html",
+        "CHANGELOG.md",
+        "nw-data.js#NOTICES"
+      ],
+      "acceptance": {
+        "test_fast": [
+          "grep -nE 'delete (nw|NW)\\.mats' *.js（沒有結果）",
+          "bash tools/run-tests.sh nw36 nw12 nw13 nw14 nw18 nw26 nw28 t5（材料不復活；打造、商店、教師頁禮物）",
+          "bash tools/golden/check.sh（全部相同）（數值沒變）",
+          "node tools/architecture/check-boundaries.mjs（新增違規：0）",
+          "node tools/golden/save-snapshot.mjs（若 P1x-save-snapshots 已完成）"
+        ],
+        "test_full": {
+          "needed": true,
+          "when": "發版前（推 main 前）一次",
+          "why": "學生看得到的修正，要發版；nw-data.js 被 18 個檔 import。局部測試過了就先給老師看，全套只在推 main 前跑一次。",
+          "commands": [
+            "bash tools/run-tests.sh --golden --arch"
+          ],
+          "est_minutes": 42
+        },
+        "manual": [
+          "老師同意後才推 main；照 CLAUDE.md 發版清單"
+        ]
+      },
+      "risk": "low",
+      "needs_teacher_ok": true,
+      "status": "todo",
+      "blocked": false,
+      "done": false,
+      "verified_by": null,
+      "verified_at": null,
+      "est_minutes": 8
+    },
+    {
+      "id": "X-flow-removal",
+      "phase": "X",
+      "title": "【別的代理進行中】移除出發前「選打法」，流派改由裝備決定",
+      "description": "老師 2026-12-03：打法不是選的，要穿對應的裝備。拿掉打法選單與導覽、結算「試試看某某流」、教學大樓第 4 堂；flowOf 改讀 GEAR_DEFS[..].flow。目前在工作樹未提交。勿重複做。",
+      "owner": "other-agent",
+      "depends_on": [],
+      "files": [
+        "newworld.js",
+        "nw-academy.js",
+        "nw-data.js",
+        "nw-battle.js",
+        "nw-card.js",
+        "teacher/pc.js",
+        "tools/browser-test/nw23.test.js",
+        "tools/browser-test/nw29.test.js",
+        "docs/HANDOFF.md",
+        "docs/GDD-NEWWORLD.md",
+        "docs/SPEC-BALANCE-V2.md",
+        "docs/SPEC-UNLOCK-ROUTE.md"
+      ],
+      "acceptance": {
+        "test_fast": [
+          "已 commit",
+          "bash tools/run-tests.sh nw23 nw29 nw37 nw1 nw28",
+          "node tools/architecture/flags-check.mjs（若已存在）"
+        ],
+        "test_full": {
+          "needed": true,
+          "when": "發版前（推 main 前）一次",
+          "why": "動到 newworld.js、nw-data.js 樞紐，由該代理在發版前跑。",
+          "commands": [
+            "bash tools/run-tests.sh --golden --arch"
+          ],
+          "est_minutes": 42
+        },
+        "manual": []
+      },
+      "risk": "medium",
+      "needs_teacher_ok": true,
+      "status": "in_progress_other_agent",
+      "blocked": false,
+      "done": false,
+      "verified_by": null,
+      "verified_at": null,
+      "est_minutes": 8
+    },
+    {
+      "id": "X-lane-fix",
+      "phase": "X",
+      "title": "【別的代理進行中】戰鬥換線：每按一次 Ctrl 只移一格（nw37）",
+      "description": "老師回報閃避只能到最左或最右。新測試 tools/browser-test/nw37.test.js 未提交，在工作樹中。勿重複做。",
+      "owner": "other-agent",
+      "depends_on": [],
+      "files": [
+        "nw-battle.js",
+        "tools/browser-test/nw37.test.js"
+      ],
+      "acceptance": {
+        "test_fast": [
+          "已 commit",
+          "bash tools/run-tests.sh nw37 nw14 nw15 nw2",
+          "node tools/nw-sim/lanes.mjs（跑得完）"
+        ],
+        "test_full": {
+          "needed": true,
+          "when": "發版前（推 main 前）一次",
+          "why": "戰鬥換線學生看得到，由該代理在發版前跑。",
+          "commands": [
+            "bash tools/run-tests.sh --golden --arch"
+          ],
+          "est_minutes": 42
+        },
+        "manual": []
+      },
+      "risk": "medium",
+      "needs_teacher_ok": true,
+      "status": "in_progress_other_agent",
+      "blocked": false,
+      "done": false,
+      "verified_by": null,
+      "verified_at": null,
+      "est_minutes": 4
+    },
+    {
+      "id": "X-real-monsters",
+      "phase": "X",
+      "title": "【別的代理進行中】正式怪物",
+      "description": "由另一個代理進行中，範圍與規格以該代理的文件為準。勿重複做；會動到 nw-data.js 的 MONSTERS／STD_SECS 與 pixel.js，P2-data-world 必須等它落地。",
+      "owner": "other-agent",
+      "depends_on": [],
+      "files": [
+        "nw-data.js",
+        "pixel.js",
+        "nw-battle.js",
+        "tools/nw-sim/curves.mjs"
+      ],
+      "acceptance": {
+        "test_fast": [
+          "已 commit",
+          "node tools/architecture/validate-data.mjs（錯誤 0）",
+          "bash tools/run-tests.sh nw24 nw25 nw27 nw34 nw35 nw2",
+          "bash tools/golden/check.sh（全部相同）（不同時要寫原因並 --update）"
+        ],
+        "test_full": {
+          "needed": true,
+          "when": "發版前（推 main 前）一次",
+          "why": "改魔物資料會動到 nw-data.js 與 pixel.js，由該代理在發版前跑。",
+          "commands": [
+            "bash tools/run-tests.sh --golden --arch"
+          ],
+          "est_minutes": 42
+        },
+        "manual": []
+      },
+      "risk": "medium",
+      "needs_teacher_ok": true,
+      "status": "in_progress_other_agent",
+      "blocked": false,
+      "done": false,
+      "verified_by": null,
+      "verified_at": null,
+      "est_minutes": 8
+    },
+    {
+      "id": "X-board-refresh",
+      "phase": "X",
+      "title": "【別的代理進行中】委託刷新",
+      "description": "由另一個代理進行中（委託板刷新規則）。勿重複做；會動到 nw-board-rot.js、nw-board.js、newworld.js viewBoard 與 tools/nw-sim/board.mjs。",
+      "owner": "other-agent",
+      "depends_on": [],
+      "files": [
+        "nw-board-rot.js",
+        "nw-board.js",
+        "newworld.js",
+        "nw-data.js",
+        "tools/nw-sim/board.mjs"
+      ],
+      "acceptance": {
+        "test_fast": [
+          "已 commit",
+          "bash tools/run-tests.sh nw24 nw25 nw27 nw28",
+          "node tools/nw-sim/board.mjs（約 28 秒）"
+        ],
+        "test_full": {
+          "needed": true,
+          "when": "發版前（推 main 前）一次",
+          "why": "學生看得到，由該代理在發版前跑。",
+          "commands": [
+            "bash tools/run-tests.sh --golden --arch"
+          ],
+          "est_minutes": 42
+        },
+        "manual": []
+      },
+      "risk": "medium",
+      "needs_teacher_ok": true,
+      "status": "in_progress_other_agent",
+      "blocked": false,
+      "done": false,
+      "verified_by": null,
+      "verified_at": null,
+      "est_minutes": 5
+    },
+    {
+      "id": "X-rename-noreview",
+      "phase": "X",
+      "title": "【別的代理進行中】改名免審",
+      "description": "由另一個代理進行中（改名卡改名不需老師審核）。勿重複做；可能動到 newworld.js、nw-shop.js、teacher/*；若涉及 Firestore 規則要單獨提案、老師自己貼規則。",
+      "owner": "other-agent",
+      "depends_on": [],
+      "files": [
+        "newworld.js",
+        "nw-data.js",
+        "teacher/pc.js"
+      ],
+      "acceptance": {
+        "test_fast": [
+          "已 commit",
+          "bash tools/run-tests.sh nw26 t1 t3（商店改名卡、教師頁）",
+          "若 firestore-rules.txt 有改：bash tools/run-tests.sh rules（145 條，約 12 秒）"
+        ],
+        "test_full": {
+          "needed": true,
+          "when": "發版前（推 main 前）一次",
+          "why": "學生與教師流程都看得到，由該代理在發版前跑。",
+          "commands": [
+            "bash tools/run-tests.sh --golden --arch"
+          ],
+          "est_minutes": 42
+        },
+        "manual": [
+          "規則有改的話老師自己貼規則"
+        ]
+      },
+      "risk": "medium",
+      "needs_teacher_ok": true,
+      "status": "in_progress_other_agent",
+      "blocked": false,
+      "done": false,
+      "verified_by": null,
+      "verified_at": null,
+      "est_minutes": 4
+    },
+    {
+      "id": "D-gear-flow-design",
+      "phase": "D",
+      "title": "設計：移除選打法後，哪些裝備帶 flow（守護／藤蔓）",
+      "description": "X-flow-removal 之後沒有任何裝備帶 flow，所有人都是一般打法。需要老師設計：哪些防具／武器帶 flow、怎麼取得（打造／掉落／任務）、是否要和反擊／閃避拆兩體系的待辦一起規劃。先寫規格（opus），老師點頭後才實作（只在 GEAR_DEFS 加 flow 欄位＋PX 外觀＋取得管道），數值用 tools/nw-sim 模擬。",
+      "owner": "opus",
+      "depends_on": [
+        "X-flow-removal"
+      ],
+      "files": [
+        "docs/SPEC-GEAR-FLOW.md",
+        "nw-data.js",
+        "pixel.js",
+        "tools/nw-sim/gear.mjs"
+      ],
+      "acceptance": {
+        "test_fast": [
+          "規格檔存在且有老師同意日期",
+          "node tools/architecture/validate-data.mjs（錯誤 0）",
+          "bash tools/run-tests.sh nw12 nw13 nw14 nw18 nw23 nw37",
+          "bash tools/golden/check.sh（全部相同）（差異只來自新裝備並寫原因）",
+          "node tools/nw-sim/gear.mjs --n 300 --md（新裝備數值合理）"
+        ],
+        "test_full": {
+          "needed": true,
+          "when": "發版前（推 main 前）一次",
+          "why": "新裝備學生看得到，要發版。",
+          "commands": [
+            "bash tools/run-tests.sh --golden --arch"
+          ],
+          "est_minutes": 42
+        },
+        "manual": [
+          "老師設計並同意規格"
+        ]
+      },
+      "risk": "medium",
+      "needs_teacher_ok": true,
+      "status": "waiting_teacher",
+      "blocked": false,
+      "done": false,
+      "verified_by": null,
+      "verified_at": null,
+      "est_minutes": 6
+    },
+    {
+      "id": "D-flow-quests-stopgap",
+      "phase": "D",
+      "title": "決定：主線 2-4、支線 sx4、每週 w7 在沒有 flow 裝備前怎麼辦",
+      "description": "這三個任務要靠 flow 才能完成，X-flow-removal 之後沒人做得到（學生會卡主線）。請老師選：暫停／改條件／先給一件帶 flow 的入門裝備。決定後由 sonnet 實作（資料表驅動，nw-side.js／nw-data.js 任務表）。",
+      "owner": "teacher",
+      "depends_on": [
+        "X-flow-removal"
+      ],
+      "files": [
+        "nw-data.js",
+        "nw-side.js",
+        "tools/browser-test/nw34.test.js"
+      ],
+      "acceptance": {
+        "test_fast": [
+          "HANDOFF.md 記錄老師決定（日期＋選項）",
+          "bash tools/run-tests.sh nw34",
+          "node tools/nw-sim/quest-route.mjs（約 4 秒，主線不再卡在 2-4）"
+        ],
+        "test_full": {
+          "needed": true,
+          "when": "發版前（推 main 前）一次",
+          "why": "改任務表學生看得到。",
+          "commands": [
+            "bash tools/run-tests.sh --golden --arch"
+          ],
+          "est_minutes": 42
+        },
+        "manual": [
+          "老師決定"
+        ]
+      },
+      "risk": "medium",
+      "needs_teacher_ok": true,
+      "status": "waiting_teacher",
+      "blocked": false,
+      "done": false,
+      "verified_by": null,
+      "verified_at": null,
+      "est_minutes": 4
+    },
+    {
+      "id": "P2-config-flags",
+      "phase": "P2",
+      "title": "P2 旗標集中到 config/flags.js",
+      "description": "OPEN_STAGES、BOARD_ROT、SIDE_ON、ELITE_ON、LV_GATE、ATTACKS_OPEN 與唯一的 override(name)（只在 localhost 讀 window.__NW_*__）。nw-data.js 改 re-export 原名字，值與預設行為完全不變。新 export 先上線一版（快取 R6）。",
+      "owner": "sonnet-medium",
+      "depends_on": [
+        "P1-run-tests",
+        "P1x-flags-check",
+        "G-wip-landed",
+        "G-adr-decide"
+      ],
+      "files": [
+        "config/flags.js",
+        "nw-data.js"
+      ],
+      "acceptance": {
+        "test_fast": [
+          "node tools/architecture/flags-check.mjs",
+          "node tools/architecture/dependency-scan.mjs（循環 0、不存在 0）",
+          "bash tools/golden/check.sh（全部相同）",
+          "bash tools/run-tests.sh nw13 nw18 nw24 nw1 nw28（純 node＋冒煙：進新世界、預設開放階段）"
+        ],
+        "test_full": {
+          "needed": true,
+          "when": "這一項合併前一次（動到共用核心）",
+          "why": "nw-data.js 改成 re-export，所有 import 它的畫面都經過這條路；第一次改匯出結構要全套確認。",
+          "commands": [
+            "bash tools/run-tests.sh --golden --arch"
+          ],
+          "est_minutes": 42
+        },
+        "manual": []
+      },
+      "risk": "low",
+      "needs_teacher_ok": true,
+      "status": "todo",
+      "blocked": false,
+      "done": false,
+      "verified_by": null,
+      "verified_at": null,
+      "est_minutes": 3
+    },
+    {
+      "id": "P2-data-world",
+      "phase": "P2",
+      "title": "P2 區域與魔物資料搬到 data/regions.js、data/monsters.js",
+      "description": "REGIONS、MAP_POS、MONSTERS、BIGMAP、STD_SECS、FASTEST_FLOOR、ELITE.names 搬到 data/；nw-data.js re-export 舊名字，數值不變。必須等正式怪物（X-real-monsters）落地，否則衝突。",
+      "owner": "sonnet-medium",
+      "depends_on": [
+        "P2-config-flags",
+        "P1x-save-snapshots",
+        "X-real-monsters"
+      ],
+      "files": [
+        "data/regions.js",
+        "data/monsters.js",
+        "data/schema/monsters.js",
+        "nw-data.js",
+        "tools/architecture/validate-data.mjs"
+      ],
+      "acceptance": {
+        "test_fast": [
+          "bash tools/golden/check.sh（全部相同）（含存檔快照）",
+          "node tools/architecture/validate-data.mjs（錯誤 0）",
+          "node tools/architecture/check-boundaries.mjs（新增違規：0）",
+          "bash tools/run-tests.sh nw13 nw24 nw25 nw27 nw34 nw35 seg0"
+        ],
+        "test_full": {
+          "needed": true,
+          "when": "這一項合併前一次（動到共用核心）",
+          "why": "搬資料表會影響每個讀 MONSTERS／REGIONS 的畫面。",
+          "commands": [
+            "bash tools/run-tests.sh --golden --arch"
+          ],
+          "est_minutes": 42
+        },
+        "manual": []
+      },
+      "risk": "low",
+      "needs_teacher_ok": true,
+      "status": "todo",
+      "blocked": false,
+      "done": false,
+      "verified_by": null,
+      "verified_at": null,
+      "est_minutes": 8
+    },
+    {
+      "id": "P2-data-gear",
+      "phase": "P2",
+      "title": "P2 武器與裝備資料搬到 data/weapons.js、data/gear.js",
+      "description": "STARTERS／GIFT_WEAPONS／EXTRA_WEAPONS／GEAR_DEFS／MAT_INFO 改為由 data/ 一筆一物導出的檢視，舊名字不變。注意 D-gear-flow-design 會在 GEAR_DEFS 加 flow，兩者不要同時進行。",
+      "owner": "sonnet-medium",
+      "depends_on": [
+        "P2-data-world",
+        "H-mats-delkey"
+      ],
+      "files": [
+        "data/weapons.js",
+        "data/gear.js",
+        "data/schema/gear.js",
+        "nw-data.js"
+      ],
+      "acceptance": {
+        "test_fast": [
+          "bash tools/golden/check.sh（全部相同）",
+          "node tools/architecture/validate-data.mjs（錯誤 0）",
+          "bash tools/run-tests.sh nw12 nw13 nw14 nw18 nw26 t5"
+        ],
+        "test_full": {
+          "needed": true,
+          "when": "這一項合併前一次（動到共用核心）",
+          "why": "裝備數值戰鬥、鐵匠鋪、教師頁都用。",
+          "commands": [
+            "bash tools/run-tests.sh --golden --arch"
+          ],
+          "est_minutes": 42
+        },
+        "manual": []
+      },
+      "risk": "low",
+      "needs_teacher_ok": true,
+      "status": "todo",
+      "blocked": false,
+      "done": false,
+      "verified_by": null,
+      "verified_at": null,
+      "est_minutes": 8
+    },
+    {
+      "id": "P2-data-progress",
+      "phase": "P2",
+      "title": "P2 任務、商店、禮物資料搬到 data/quests.js、data/shop.js、data/rewards.js",
+      "description": "主線／支線／每週任務表、SHOP／SHOP_ITEMS、REWARD 禮物種類單一來源（現在 newworld.js REWARD、teacher/gifts.js、index.html 三份手抄）。不新增信件 type。",
+      "owner": "sonnet-medium",
+      "depends_on": [
+        "P2-data-gear",
+        "D-flow-quests-stopgap"
+      ],
+      "files": [
+        "data/quests.js",
+        "data/shop.js",
+        "data/rewards.js",
+        "nw-data.js",
+        "newworld.js",
+        "teacher/gifts.js",
+        "index.html"
+      ],
+      "acceptance": {
+        "test_fast": [
+          "REWARD 種類只在 data/rewards.js 定義一次（grep）",
+          "bash tools/run-tests.sh t5 nw26 nw34 nw4 wr0",
+          "bash tools/golden/check.sh（全部相同）"
+        ],
+        "test_full": {
+          "needed": true,
+          "when": "這一項合併前一次（動到共用核心）",
+          "why": "動到 newworld.js、index.html、teacher/gifts.js 三個入口。",
+          "commands": [
+            "bash tools/run-tests.sh --golden --arch"
+          ],
+          "est_minutes": 42
+        },
+        "manual": []
+      },
+      "risk": "medium",
+      "needs_teacher_ok": true,
+      "status": "todo",
+      "blocked": false,
+      "done": false,
+      "verified_by": null,
+      "verified_at": null,
+      "est_minutes": 10
+    },
+    {
+      "id": "P2-sim-import",
+      "phase": "P2",
+      "title": "P2 模擬器不再手抄：tools/nw-sim 改 import data/",
+      "description": "curves.mjs 的 GEAR_V2、區域與魔物資料改 import data/；新增 sim-parity.mjs 擋手寫魔物數值表。",
+      "owner": "sonnet-medium",
+      "depends_on": [
+        "P2-data-gear"
+      ],
+      "files": [
+        "tools/nw-sim/curves.mjs",
+        "tools/nw-sim/board.mjs",
+        "tools/architecture/sim-parity.mjs"
+      ],
+      "acceptance": {
+        "test_fast": [
+          "bash tools/golden/check.sh（全部相同）",
+          "node tools/architecture/sim-parity.mjs",
+          "bash tools/run-tests.sh nw18 nw24"
+        ],
+        "test_full": {
+          "needed": false,
+          "why": "只改 tools/nw-sim，學生端不受影響。",
+          "commands": []
+        },
+        "manual": []
+      },
+      "risk": "low",
+      "needs_teacher_ok": false,
+      "status": "todo",
+      "blocked": false,
+      "done": false,
+      "verified_by": null,
+      "verified_at": null,
+      "est_minutes": 3
+    },
+    {
+      "id": "P2-items-index",
+      "phase": "P2",
+      "title": "P2 物品索引 data/items.js（buildItemIndex，不含教師頁畫面）",
+      "description": "由各表組出 uid（w:/g:/m:/bp:/i:/t:）、kind、rarity、sources、art、stage。不新增存檔欄位。這是物品資料庫的資料層；教師頁畫面在 S-item-db（暫停）。",
+      "owner": "sonnet-medium",
+      "depends_on": [
+        "P2-data-progress"
+      ],
+      "files": [
+        "data/items.js",
+        "tools/architecture/validate-data.mjs"
+      ],
+      "acceptance": {
+        "test_fast": [
+          "node tools/architecture/validate-data.mjs（錯誤 0）（uid 唯一、art 畫得出、sources 存在）",
+          "node -e \"import('./data/items.js').then(m=>console.log(m.buildItemIndex().length))\"（> 0）"
+        ],
+        "test_full": {
+          "needed": false,
+          "why": "新增資料層，沒有畫面 import。",
+          "commands": []
+        },
+        "manual": []
+      },
+      "risk": "low",
+      "needs_teacher_ok": false,
+      "status": "todo",
+      "blocked": false,
+      "done": false,
+      "verified_by": null,
+      "verified_at": null,
+      "est_minutes": 1
+    },
+    {
+      "id": "P2-validate-block",
+      "phase": "P2",
+      "title": "P2 守門改成會擋：validate-data、dependency-scan、check-boundaries",
+      "description": "P2 起資料檢查與依賴規則由只報告改為失敗 exit 1，並加入 run-tests.sh 預設流程。",
+      "owner": "sonnet-medium",
+      "depends_on": [
+        "P2-data-progress",
+        "P2-sim-import",
+        "G-ratchet-policy"
+      ],
+      "files": [
+        "tools/architecture/validate-data.mjs",
+        "tools/architecture/dependency-scan.mjs",
+        "tools/architecture/check-boundaries.mjs",
+        "tools/run-tests.sh"
+      ],
+      "acceptance": {
+        "test_fast": [
+          "三支守門腳本在乾淨 repo exit 0",
+          "暫存 worktree 製造違規（data/ import core/）→ exit 1",
+          "bash tools/run-tests.sh arch"
+        ],
+        "test_full": {
+          "needed": false,
+          "why": "只改守門腳本。",
+          "commands": []
+        },
+        "manual": []
+      },
+      "risk": "low",
+      "needs_teacher_ok": false,
+      "status": "todo",
+      "blocked": false,
+      "done": false,
+      "verified_by": null,
+      "verified_at": null,
+      "est_minutes": 2
+    },
+    {
+      "id": "P3-core-gear",
+      "phase": "P3",
+      "title": "P3 core/gear：gearStats、打造、強化純函式",
+      "description": "nw-data.js 的裝備函式搬到 core/gear/；時間由參數傳入、不碰 window；不得出現 delete 存檔鍵。",
+      "owner": "sonnet-medium",
+      "depends_on": [
+        "P2-validate-block"
+      ],
+      "files": [
+        "core/gear/*.js",
+        "nw-data.js"
+      ],
+      "acceptance": {
+        "test_fast": [
+          "bash tools/golden/check.sh（全部相同）",
+          "node tools/architecture/check-boundaries.mjs（新增違規：0）（core/ 違規 0）",
+          "bash tools/run-tests.sh nw12 nw13 nw14 nw18 nw36"
+        ],
+        "test_full": {
+          "needed": true,
+          "when": "這一項合併前一次（動到共用核心）",
+          "why": "裝備公式是戰鬥與鐵匠鋪共用核心。",
+          "commands": [
+            "bash tools/run-tests.sh --golden --arch"
+          ],
+          "est_minutes": 42
+        },
+        "manual": []
+      },
+      "risk": "medium",
+      "needs_teacher_ok": true,
+      "status": "todo",
+      "blocked": false,
+      "done": false,
+      "verified_by": null,
+      "verified_at": null,
+      "est_minutes": 6
+    },
+    {
+      "id": "P3-core-board",
+      "phase": "P3",
+      "title": "P3 core/board：委託板排單（nw-board-rot 純邏輯）",
+      "description": "nw-board-rot.js 的 refillAll／postGoal／swapState／allDone 搬到 core/board/，舊檔轉接。等委託刷新（X-board-refresh）落地。",
+      "owner": "sonnet-medium",
+      "depends_on": [
+        "P2-validate-block",
+        "X-board-refresh"
+      ],
+      "files": [
+        "core/board/*.js",
+        "nw-board-rot.js"
+      ],
+      "acceptance": {
+        "test_fast": [
+          "bash tools/run-tests.sh nw24 nw25 nw27 nw28",
+          "node tools/architecture/check-boundaries.mjs（新增違規：0）",
+          "bash tools/golden/check.sh（全部相同）"
+        ],
+        "test_full": {
+          "needed": true,
+          "when": "發版前（推 main 前）一次",
+          "why": "只動委託板；局部測試涵蓋完整，發版前再全跑。",
+          "commands": [
+            "bash tools/run-tests.sh --golden --arch"
+          ],
+          "est_minutes": 42
+        },
+        "manual": []
+      },
+      "risk": "medium",
+      "needs_teacher_ok": true,
+      "status": "todo",
+      "blocked": false,
+      "done": false,
+      "verified_by": null,
+      "verified_at": null,
+      "est_minutes": 4
+    },
+    {
+      "id": "P3-core-progress-combat",
+      "phase": "P3",
+      "title": "P3 core/progress 與 core/combat：任務、支線、菁英、傷害",
+      "description": "nw-side.js、nw-elite.js、strikeDamage 與任務判定搬到 core/；nw-battle.js 只留畫面。",
+      "owner": "sonnet-medium",
+      "depends_on": [
+        "P3-core-gear"
+      ],
+      "files": [
+        "core/progress/*.js",
+        "core/combat/*.js",
+        "nw-side.js",
+        "nw-elite.js",
+        "nw-data.js"
+      ],
+      "acceptance": {
+        "test_fast": [
+          "bash tools/golden/check.sh（全部相同）（elite-n30 不變）",
+          "bash tools/run-tests.sh nw34 nw35 nw23 nw37 nw2",
+          "node tools/nw-sim/lanes.mjs",
+          "node tools/architecture/check-boundaries.mjs（新增違規：0）"
+        ],
+        "test_full": {
+          "needed": true,
+          "when": "這一項合併前一次（動到共用核心）",
+          "why": "戰鬥傷害與任務判定是共用核心。",
+          "commands": [
+            "bash tools/run-tests.sh --golden --arch"
+          ],
+          "est_minutes": 42
+        },
+        "manual": []
+      },
+      "risk": "medium",
+      "needs_teacher_ok": true,
+      "status": "todo",
+      "blocked": false,
+      "done": false,
+      "verified_by": null,
+      "verified_at": null,
+      "est_minutes": 10
+    },
+    {
+      "id": "P3-core-ranking",
+      "phase": "P3",
+      "title": "P3 core/ranking：susCheck、qBand、榮譽碑與活動計分",
+      "description": "teacher/rank-calc.js、nw-events.js 的純函式、susCheck 搬到 core/ranking/；三套排行規則不合併，只搬位置。",
+      "owner": "sonnet-medium",
+      "depends_on": [
+        "P2-validate-block"
+      ],
+      "files": [
+        "core/ranking/*.js",
+        "teacher/rank-calc.js",
+        "teacher/ev-calc.js",
+        "nw-events.js",
+        "nw-data.js"
+      ],
+      "acceptance": {
+        "test_fast": [
+          "bash tools/golden/check.sh（全部相同）（events 不變）",
+          "bash tools/run-tests.sh nw8 nw9 nw11 nw16 nw17 t2"
+        ],
+        "test_full": {
+          "needed": true,
+          "when": "發版前（推 main 前）一次",
+          "why": "只動排行計算，局部測試涵蓋；發版前全跑。",
+          "commands": [
+            "bash tools/run-tests.sh --golden --arch"
+          ],
+          "est_minutes": 42
+        },
+        "manual": []
+      },
+      "risk": "medium",
+      "needs_teacher_ok": true,
+      "status": "todo",
+      "blocked": false,
+      "done": false,
+      "verified_by": null,
+      "verified_at": null,
+      "est_minutes": 5
+    },
+    {
+      "id": "P3-core-economy",
+      "phase": "P3",
+      "title": "P3 core/economy：applyReward、finishHunt 的計算部分抽成純函式",
+      "description": "從 newworld.js 閉包抽出獎勵套用與結算計算（輸入存檔＋結果＋時間，輸出新存檔片段），畫面仍在 newworld.js。",
+      "owner": "sonnet-medium",
+      "depends_on": [
+        "P3-core-progress-combat",
+        "P1x-writes-baseline"
+      ],
+      "files": [
+        "core/economy/*.js",
+        "newworld.js"
+      ],
+      "acceptance": {
+        "test_fast": [
+          "bash tools/run-tests.sh wr0 nw4 nw34 nw35 nw36",
+          "bash tools/golden/check.sh（全部相同）",
+          "node tools/architecture/check-boundaries.mjs（新增違規：0）（newworld.js 行數下降）"
+        ],
+        "test_full": {
+          "needed": true,
+          "when": "這一項合併前一次（動到共用核心）",
+          "why": "finishHunt／applyReward 是每場戰鬥都會走的路。",
+          "commands": [
+            "bash tools/run-tests.sh --golden --arch"
+          ],
+          "est_minutes": 42
+        },
+        "manual": []
+      },
+      "risk": "medium",
+      "needs_teacher_ok": true,
+      "status": "todo",
+      "blocked": false,
+      "done": false,
+      "verified_by": null,
+      "verified_at": null,
+      "est_minutes": 6
+    },
+    {
+      "id": "P4-ctx-contract",
+      "phase": "P4",
+      "title": "P4 把 C 物件寫成文件化合約",
+      "description": "index.html wireEvents() 組給 initNewWorld 的 C：列出每個成員、型別、誰用；加一支測試確認 C 的鍵集合與文件一致。只改文件與測試，不改 index.html。",
+      "owner": "sonnet-medium",
+      "depends_on": [
+        "P3-core-economy"
+      ],
+      "files": [
+        "docs/architecture/C-CONTRACT.md",
+        "tools/architecture/ctx-check.mjs"
+      ],
+      "acceptance": {
+        "test_fast": [
+          "node tools/architecture/ctx-check.mjs",
+          "git diff --stat HEAD~1 -- index.html（為空）"
+        ],
+        "test_full": {
+          "needed": false,
+          "why": "只有文件與檢查腳本。",
+          "commands": []
+        },
+        "manual": []
+      },
+      "risk": "low",
+      "needs_teacher_ok": false,
+      "status": "todo",
+      "blocked": false,
+      "done": false,
+      "verified_by": null,
+      "verified_at": null,
+      "est_minutes": 1
+    },
+    {
+      "id": "P4-screens-split",
+      "phase": "P4",
+      "title": "P4 newworld.js 閉包拆成 screens/*（一次一個畫面）",
+      "description": "依序拆 board、forge、shop、bag、quests、notice、rank、academy、village、battle；每個畫面拿明確 ctx。每拆一個畫面一次 commit、一次全套測試。",
+      "owner": "sonnet-medium",
+      "depends_on": [
+        "P4-ctx-contract"
+      ],
+      "files": [
+        "screens/*.js",
+        "newworld.js"
+      ],
+      "acceptance": {
+        "test_fast": [
+          "每拆一個畫面：node tools/architecture/impact.mjs screens/<畫面>.js 列出的必跑測試＋wr0＋nw1 nw28 冒煙",
+          "node tools/architecture/dependency-scan.mjs（循環 0、不存在 0）"
+        ],
+        "test_full": {
+          "needed": true,
+          "when": "這一項合併前一次（動到共用核心）",
+          "why": "每拆完 3 個畫面、與全部拆完時各全跑一次；中間只跑該畫面的局部測試。",
+          "commands": [
+            "bash tools/run-tests.sh --golden --arch"
+          ],
+          "est_minutes": 42
+        },
+        "manual": []
+      },
+      "risk": "medium",
+      "needs_teacher_ok": true,
+      "status": "todo",
+      "blocked": false,
+      "done": false,
+      "verified_by": null,
+      "verified_at": null,
+      "est_minutes": 6
+    },
+    {
+      "id": "P4-art-split",
+      "phase": "P4",
+      "title": "P4 pixel.js 依種類拆到 art/",
+      "description": "art/weapons.js、monsters.js、regions.js、village.js、hero.js；pixel.js 留作組裝與轉接，PX 對外介面不變。",
+      "owner": "sonnet-medium",
+      "depends_on": [
+        "P4-ctx-contract"
+      ],
+      "files": [
+        "art/*.js",
+        "pixel.js"
+      ],
+      "acceptance": {
+        "test_fast": [
+          "node tools/architecture/validate-data.mjs（錯誤 0）（每個 art 鍵畫得出）",
+          "bash tools/run-tests.sh nw1 nw10 nw12 nw2 nw35 seg0（村莊、鐵匠鋪、戰鬥、菁英、舊世界的畫面）"
+        ],
+        "test_full": {
+          "needed": true,
+          "when": "這一項合併前一次（動到共用核心）",
+          "why": "PX 是全部畫面共用。",
+          "commands": [
+            "bash tools/run-tests.sh --golden --arch"
+          ],
+          "est_minutes": 42
+        },
+        "manual": [
+          "截圖比對主要畫面（像素風、px-*）"
+        ]
+      },
+      "risk": "medium",
+      "needs_teacher_ok": true,
+      "status": "todo",
+      "blocked": false,
+      "done": false,
+      "verified_by": null,
+      "verified_at": null,
+      "est_minutes": 6
+    },
+    {
+      "id": "P5-save-normalize",
+      "phase": "P5",
+      "title": "P5 normalizeNw 搬到 core/save/normalize.js＋migrations 清單",
+      "description": "原封搬移；migrations 有序清單由既有旗標算出版本，不新增 nw.sv 欄位。",
+      "owner": "sonnet-medium",
+      "depends_on": [
+        "P4-screens-split",
+        "P1x-save-snapshots"
+      ],
+      "files": [
+        "core/save/normalize.js",
+        "core/save/migrations.js",
+        "nw-data.js"
+      ],
+      "acceptance": {
+        "test_fast": [
+          "node tools/golden/save-snapshot.mjs（20 種逐字相同）",
+          "bash tools/run-tests.sh nw13 nw36 nw7 nw12"
+        ],
+        "test_full": {
+          "needed": true,
+          "when": "這一項合併前一次（動到共用核心）",
+          "why": "存檔讀取是所有學生進遊戲的第一步，風險高。",
+          "commands": [
+            "bash tools/run-tests.sh --golden --arch"
+          ],
+          "est_minutes": 42
+        },
+        "manual": []
+      },
+      "risk": "high",
+      "needs_teacher_ok": true,
+      "status": "todo",
+      "blocked": false,
+      "done": false,
+      "verified_by": null,
+      "verified_at": null,
+      "est_minutes": 3
+    },
+    {
+      "id": "P5-svc-save",
+      "phase": "P5",
+      "title": "P5 svc/save.js：load／save／saveNow 集中",
+      "description": "本機／雲端擇新、merge 寫入照舊；欄位名與 merge:true 不變。要老師在真 Firebase 走一遍。",
+      "owner": "sonnet-medium",
+      "depends_on": [
+        "P5-save-normalize",
+        "P1x-writes-baseline"
+      ],
+      "files": [
+        "svc/save.js",
+        "newworld.js",
+        "index.html"
+      ],
+      "acceptance": {
+        "test_fast": [
+          "bash tools/run-tests.sh wr0 nw13 nw36 nw7"
+        ],
+        "test_full": {
+          "needed": true,
+          "when": "這一項合併前一次（動到共用核心）",
+          "why": "存檔寫入路徑全部經過這裡。",
+          "commands": [
+            "bash tools/run-tests.sh --golden --arch"
+          ],
+          "est_minutes": 42
+        },
+        "manual": [
+          "老師在真 Firebase 走一遍（記在 HANDOFF.md）"
+        ]
+      },
+      "risk": "high",
+      "needs_teacher_ok": true,
+      "status": "todo",
+      "blocked": false,
+      "done": false,
+      "verified_by": null,
+      "verified_at": null,
+      "est_minutes": 4
+    },
+    {
+      "id": "P5-delkeys-flag",
+      "phase": "P5",
+      "title": "P5 刪鍵長期解：消失的鍵送 deleteField()，旗標 SAVE_DELKEYS 預設關",
+      "description": "修 NW.esc、NW.ev、NW.bugLog 這類「限量清除」鍵的復活（歸 0 解決不了）。旗標預設關＝舊行為；開旗標是另一次發版，老師同意才開。nw36 對應斷言在旗標開時反轉。",
+      "owner": "sonnet-medium",
+      "depends_on": [
+        "P5-svc-save",
+        "H-mats-delkey"
+      ],
+      "files": [
+        "svc/save.js",
+        "config/flags.js",
+        "tools/browser-test/nw36.test.js"
+      ],
+      "acceptance": {
+        "test_fast": [
+          "旗標關：bash tools/run-tests.sh nw36 wr0（與現況相同）",
+          "旗標開（測試覆寫）：nw36 的 esc／ev／bugLog 不復活",
+          "bash tools/run-tests.sh rules（145 條）；git diff --stat -- firestore-rules.txt 為空"
+        ],
+        "test_full": {
+          "needed": true,
+          "when": "這一項合併前一次（動到共用核心）",
+          "why": "改存檔送出的內容（deleteField），影響每次存檔。",
+          "commands": [
+            "bash tools/run-tests.sh --golden --arch"
+          ],
+          "est_minutes": 42
+        },
+        "manual": [
+          "開旗標另一次發版，老師同意"
+        ]
+      },
+      "risk": "high",
+      "needs_teacher_ok": true,
+      "status": "todo",
+      "blocked": false,
+      "done": false,
+      "verified_by": null,
+      "verified_at": null,
+      "est_minutes": 4
+    },
+    {
+      "id": "P6-svc-fb",
+      "phase": "P6",
+      "title": "P6 svc/fb.js 與 svc/paths.js（Firebase 轉接介面＋三個實作）",
+      "description": "介面 get/set/query/count/batch/serverTs/deleteField/now；正式、測試（mock/fs.js）、node 記憶體三實作；集合名與 ID 規則集中到 paths.js。先新增、不搬呼叫點。",
+      "owner": "sonnet-medium",
+      "depends_on": [
+        "P5-svc-save",
+        "G-adr-decide"
+      ],
+      "files": [
+        "svc/fb.js",
+        "svc/paths.js",
+        "svc/fb-node.js"
+      ],
+      "acceptance": {
+        "test_fast": [
+          "node 單元測試（svc/fb-node.js）exit 0",
+          "node tools/architecture/check-boundaries.mjs（新增違規：0）（'mg_ 只在 svc/ 新增）",
+          "bash tools/run-tests.sh nw1 nw28 t1（冒煙：沒人 import 也不能壞）"
+        ],
+        "test_full": {
+          "needed": false,
+          "why": "先新增、不搬呼叫點，學生端路徑沒變。",
+          "commands": []
+        },
+        "manual": []
+      },
+      "risk": "medium",
+      "needs_teacher_ok": true,
+      "status": "todo",
+      "blocked": false,
+      "done": false,
+      "verified_by": null,
+      "verified_at": null,
+      "est_minutes": 2
+    },
+    {
+      "id": "P6-callsites",
+      "phase": "P6",
+      "title": "P6 搬呼叫點：newworld、nw-events、nw-notice、nw-preview、nw-rank、index.html 改用 svc/fb",
+      "description": "只搬位置，不改欄位、ID 格式、merge、逾時；學生頁改用 svc/ranking-io 不再 import teacher/rank-io。每搬一個檔一次 commit。要老師在真 Firebase 走一遍。",
+      "owner": "sonnet-medium",
+      "depends_on": [
+        "P6-svc-fb"
+      ],
+      "files": [
+        "newworld.js",
+        "nw-events.js",
+        "nw-notice.js",
+        "nw-preview.js",
+        "nw-rank.js",
+        "index.html",
+        "svc/ranking-io.js"
+      ],
+      "acceptance": {
+        "test_fast": [
+          "每搬一個檔：impact.mjs 列出的必跑測試＋wr0",
+          "bash tools/run-tests.sh rules（145 條、規則檔未改）",
+          "node tools/architecture/dependency-scan.mjs（循環 0、不存在 0）（學生端 import teacher/ 為 0）"
+        ],
+        "test_full": {
+          "needed": true,
+          "when": "這一項合併前一次（動到共用核心）",
+          "why": "所有 Firestore 讀寫都換路；全部搬完全跑一次。",
+          "commands": [
+            "bash tools/run-tests.sh --golden --arch"
+          ],
+          "est_minutes": 42
+        },
+        "manual": [
+          "老師在真 Firebase 走一遍"
+        ]
+      },
+      "risk": "high",
+      "needs_teacher_ok": true,
+      "status": "todo",
+      "blocked": false,
+      "done": false,
+      "verified_by": null,
+      "verified_at": null,
+      "est_minutes": 6
+    },
+    {
+      "id": "S-enhance10",
+      "phase": "S",
+      "title": "【暫停】強化開放到 +10、保護石",
+      "description": "只有規格 docs/SPEC-ENHANCE-10.md，程式未實作、沒有對外公告。老師暫停；解除前不得開工。解除後應排在 P3-core-gear 之後（避免和搬家衝突）。",
+      "owner": "sonnet-medium",
+      "depends_on": [
+        "P3-core-gear"
+      ],
+      "files": [
+        "core/gear/*.js",
+        "nw-forge.js",
+        "nw-data.js",
+        "docs/SPEC-ENHANCE-10.md"
+      ],
+      "acceptance": {
+        "test_fast": [
+          "老師解除暫停（HANDOFF.md 有記錄）",
+          "bash tools/run-tests.sh nw12 nw14 nw36",
+          "node tools/nw-sim/gear.mjs --n 300 --md（結果寫進規格）"
+        ],
+        "test_full": {
+          "needed": true,
+          "when": "發版前（推 main 前）一次",
+          "why": "學生看得到的新功能。",
+          "commands": [
+            "bash tools/run-tests.sh --golden --arch"
+          ],
+          "est_minutes": 42
+        },
+        "manual": [
+          "老師解除暫停"
+        ]
+      },
+      "risk": "medium",
+      "needs_teacher_ok": true,
+      "status": "paused",
+      "blocked": true,
+      "blocked_reason": "老師暫停",
+      "done": false,
+      "verified_by": null,
+      "verified_at": null,
+      "est_minutes": 6
+    },
+    {
+      "id": "S-item-db",
+      "phase": "S",
+      "title": "【暫停】物品資料庫（教師頁「📚 物品資料庫」與用 uid 贈送）",
+      "description": "規格還沒寫。資料層由 P2-items-index 提供；本項是教師頁畫面與 uid→現有 mg_mail 禮物格式的轉換（不新增信件 type）。老師暫停；解除前不得開工。",
+      "owner": "sonnet-medium",
+      "depends_on": [
+        "P2-items-index"
+      ],
+      "files": [
+        "teacher/tab-items.js",
+        "teacher/main.js",
+        "data/items.js"
+      ],
+      "acceptance": {
+        "test_fast": [
+          "bash tools/run-tests.sh t5 t1",
+          "node tools/architecture/validate-data.mjs（錯誤 0）"
+        ],
+        "test_full": {
+          "needed": true,
+          "when": "發版前（推 main 前）一次",
+          "why": "教師頁新分頁，發版前全跑。",
+          "commands": [
+            "bash tools/run-tests.sh --golden --arch"
+          ],
+          "est_minutes": 42
+        },
+        "manual": [
+          "老師解除暫停並同意規格"
+        ]
+      },
+      "risk": "low",
+      "needs_teacher_ok": true,
+      "status": "paused",
+      "blocked": true,
+      "blocked_reason": "老師暫停；規格未寫",
+      "done": false,
+      "verified_by": null,
+      "verified_at": null,
+      "est_minutes": 3
+    },
+    {
+      "id": "O-test-hygiene",
+      "phase": "O",
+      "title": "小事：nw29 開頭註解誤抄 nw23、nw4 偶發逾時",
+      "description": "nw29 註解修正（可能已在 X-flow-removal 的 nw29 變更裡，先確認）；nw4 補算 toast 與 showGift 的等待改成等元素出現，不要靠固定秒數。",
+      "owner": "sonnet-medium",
+      "depends_on": [
+        "G-wip-landed"
+      ],
+      "files": [
+        "tools/browser-test/nw29.test.js",
+        "tools/browser-test/nw4.test.js"
+      ],
+      "acceptance": {
+        "test_fast": [
+          "for i in 1 2 3 4 5; do bash tools/run-tests.sh --retry 0 nw4 || echo FAIL; done（沒有 FAIL）",
+          "head -3 tools/browser-test/nw29.test.js（描述 nw29 自己）"
+        ],
+        "test_full": {
+          "needed": false,
+          "why": "只改測試檔。",
+          "commands": []
+        },
+        "manual": []
+      },
+      "risk": "low",
+      "needs_teacher_ok": false,
+      "status": "todo",
+      "blocked": false,
+      "done": false,
+      "verified_by": null,
+      "verified_at": null,
+      "est_minutes": 5
+    }
+  ]
+}
