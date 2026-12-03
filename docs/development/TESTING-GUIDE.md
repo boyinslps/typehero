@@ -5,7 +5,7 @@
 ## 1. 有哪幾種測試
 | 種類 | 在哪 | 數量 | 需要 |
 |---|---|---|---|
-| 瀏覽器測試（假 Firebase） | `tools/browser-test/*.test.js` | 46 支（含 P1 新增的 `nw36`） | Playwright（`NODE_PATH=$(npm root -g)`）、靜態伺服器 8765 |
+| 瀏覽器測試（假 Firebase） | `tools/browser-test/*.test.js` | 47 支（含 P1 新增的 `nw36`、換線的 `nw37`） | Playwright（`NODE_PATH=$(npm root -g)`）、靜態伺服器 8765 |
 | 純 node 測試 | `nw13`、`nw18`、`nw24`（全程）；`nw8 nw9 nw11 nw16 nw17 nw26 nw27`（前半） | — | 只要 node |
 | 規則測試 | `tools/rules-test/rules.test.mjs` | 145 條 | Java 11+、`cd tools/rules-test && npm install` |
 | 存檔往返／刪鍵特徵測試 | `tools/browser-test/nw36.test.js`（P1 新增，屬於瀏覽器測試） | 36 項 | 同瀏覽器測試 |

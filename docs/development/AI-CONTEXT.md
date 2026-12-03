@@ -39,7 +39,7 @@
 
 ## 7. 測試方式（完整版 [`TESTING-GUIDE.md`](TESTING-GUIDE.md)）
 ```bash
-bash tools/run-tests.sh                  # 46 支瀏覽器測試＋145 條規則測試，輸出表格，失敗 exit 1
+bash tools/run-tests.sh                  # 47 支瀏覽器測試＋145 條規則測試，輸出表格，失敗 exit 1
 bash tools/run-tests.sh nw12 t1          # 只跑指定的
 node tools/architecture/impact.mjs nw-shop.js   # 改了這個檔，該跑哪幾支？
 bash tools/golden/check.sh               # 模擬器黃金輸出（改了數值或 nw-data.js 函式後跑）

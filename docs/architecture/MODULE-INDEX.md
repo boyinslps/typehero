@@ -95,7 +95,7 @@
 | 路徑 | 做什麼 | 備註 |
 |---|---|---|
 | `tools/run-tests.sh` | 單一指令跑全部瀏覽器測試＋規則測試 | P1 新增；用法見 [TESTING-GUIDE](../development/TESTING-GUIDE.md) |
-| `tools/browser-test/` | 46 支 Playwright 測試＋假 Firebase（`mock/fs.js`、`auth.js`、`app.js`） | 測試對照表在下面 |
+| `tools/browser-test/` | 47 支 Playwright 測試＋假 Firebase（`mock/fs.js`、`auth.js`、`app.js`） | 測試對照表在下面 |
 | `tools/rules-test/` | 145 條 Firestore 規則測試（需 Java 11+、`npm install`） | 規則檔 `firestore-rules.txt` |
 | `tools/nw-sim/` | 22 支戰鬥／平衡模擬器；12 支 import `nw-data.js`、其餘自帶數字 | `curves.mjs` 的 `GEAR_V2` 手抄，靠 `nw18` 比對 |
 | `tools/golden/` | 5 組確定性模擬輸出的黃金檔＋`check.sh` | P1 新增 |
