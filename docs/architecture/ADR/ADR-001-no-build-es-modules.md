@@ -1,6 +1,6 @@
 # ADR-001 維持無建置工具的純 ES modules
 
-- 狀態：提議（2026-12-02）　決定者：老師
+- 狀態：採用（2026-12-03 老師：商用等級重建；C 選項提前採用，見 REBUILD-PLAN）
 
 ## 背景
 學生端是 GitHub Pages 靜態站，`index.html` 直接 `import './nw-data.js'`；Firebase、Tailwind 走 CDN。部署＝推 main。開發環境常連不到 CDN，測試用 Playwright 攔截。

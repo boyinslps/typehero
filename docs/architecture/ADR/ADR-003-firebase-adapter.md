@@ -1,6 +1,6 @@
 # ADR-003 Firebase 轉接層
 
-- 狀態：提議（2026-12-02）　決定者：老師
+- 狀態：採用（2026-12-03 老師：商用等級重建；C 選項提前採用，見 REBUILD-PLAN）
 
 ## 背景
 Firestore 呼叫散在 `index.html`（21 處 `mg_*`）、`newworld.js`（17）、`nw-events.js`（6）、`nw-notice.js`（3）、`nw-preview.js`（2）、`nw-rank.js`（1）與教師頁。新世界經由 `C` 物件拿到 `C.setDoc/C.getDocs…`，等於半個轉接層。測試靠 Playwright 攔截 CDN 網址換成 `mock/`；模擬器完全碰不到存檔與信箱邏輯。
