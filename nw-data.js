@@ -401,7 +401,7 @@ export const MAIN_QUESTS = [
   unlockQuest('1-2u', 'shop', 4, '3s', 1),
   /* early：它前面有「讓鐵匠鋪（Lv3）／商店（Lv4）開張」這種要等級的任務。以前 1-3 排在它們後面又不是 soft，
      等級沒到時計數滿了也不算（checkQuests 在擋路任務就 break）、畫面也看不到進度（mainBody 只列到第一個擋路的任務）。不用 soft：委託板挑目標（nw-board-rot.js goalCards）也看 soft，會讓目標跳過 1-3，學生就覺得「閃避、防禦做完了沒稱號、主線卡住」 */
-  { id: '1-3', ch: 1, early: true, hold: () => !attacksOn(), t: '閃避成功 5 次、防禦成功 5 次', hint: '狩獵時多試試閃避和防禦', rewardText: '稱號詞條「見習」', reward: {}, test: nw => nw.stat.dodgeOk >= 5 && nw.stat.defOk >= 5, prog: nw => `閃避 ${Math.min(5, nw.stat.dodgeOk)}/5　防禦 ${Math.min(5, nw.stat.defOk)}/5` },
+  { id: '1-3', ch: 1, early: true, hold: () => !attacksOn(), t: '閃避成功 5 次、防禦成功 5 次', hint: '閃避：紅線出現就用 Ctrl 換線。防禦：整排變藍色時，等倒數剩 1.5 秒再按 Alt（太早按盾會先收起來）。泡泡蛙、跳跳菇會出防禦招，咕咕鳥不會', rewardText: '稱號詞條「見習」', reward: {}, test: nw => nw.stat.dodgeOk >= 5 && nw.stat.defOk >= 5, prog: nw => `閃避 ${Math.min(5, nw.stat.dodgeOk)}/5　防禦 ${Math.min(5, nw.stat.defOk)}/5` + (nw.stat.defAll - nw.stat.defOk >= 2 && nw.stat.defOk < 5 ? `（防禦被打到 ${nw.stat.defAll - nw.stat.defOk} 次：藍色出現後先等一下，倒數剩 1.5 秒再按 Alt）` : '') },
   { id: '1-4', ch: 1, target: { rk: 'grass', star: 3 }, t: '討伐草原任何 ★3 的魔物', hint: '先打過 ★1、★2 才會開放 ★3', rewardText: '另外三把初心武器的圖紙', reward: { bp: ['bp_staff', 'bp_bow', 'bp_dagger', 'bp_crossbow'] }, test: nw => (nw.zone.grass || 0) >= 3 },
   { id: '1-6', ch: 1, soft: true, building: 'forge', hold: nw => !buildingOpen(nw, bldOf('forge')), t: '把一件裝備強化到 +1', hint: '鐵匠鋪的「強化」分頁：選一件裝備，按強化。一定會成功', rewardText: '字元 ×100', reward: { coins: 100 }, test: nw => ((nw.forge && nw.forge.ups) || 0) >= 1 },
   { id: '1-7', ch: 1, target: { rk: 'grass', star: 5 }, t: '討伐草原任何 ★5 的魔物', hint: '打倒 ★5 就會開放迷霧森林', rewardText: '開放迷霧森林', reward: {}, test: nw => (nw.zone.grass || 0) >= 5 },

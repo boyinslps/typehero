@@ -118,6 +118,7 @@ export function startBattle(env, cfg, done) {
         </div>
         <input id="nwb-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="打字攻擊，按 Enter 送出">
         <div class="nwb3-lbl" style="margin-top:4px" id="nwb-hint"></div>
+        <div class="nwb3-lbl" style="margin-top:2px;color:#ffd98a;display:none" id="nwb-qprog"></div>
         <div class="nwb3-lbl px-text" style="margin-top:2px;display:none" id="nwb-flow"></div>
       </div>
       <div class="nwb3-lbl" id="nwb-side" style="line-height:1.5"></div>
@@ -167,7 +168,12 @@ export function startBattle(env, cfg, done) {
 
   $q('nwb-mname').textContent = `${MNAME} Lv ${lv}`;
   $q('nwb-wlabel').textContent = weapon === 'staff' ? '下一次詠唱' : weapon === 'bow' ? '力量條' : weapon === 'dagger' ? '下一次連環斬' : '彈匣';
-  $q('nwb-hint').innerHTML = enabled.length ? '紅色的線出現：<b style="color:#ffd98a">左 Ctrl／右 Ctrl</b> 換線躲開、<b style="color:#ffd98a">Alt</b> 舉盾' : '這隻魔物還不會攻擊，專心打字打倒牠！';
+  $q('nwb-hint').innerHTML = enabled.length ? '紅色的線出現：<b style="color:#ffd98a">左 Ctrl／右 Ctrl</b> 換線躲開、整排藍色：倒數剩 1.5 秒內按 <b style="color:#ffd98a">Alt</b> 舉盾' : '這隻魔物還不會攻擊，專心打字打倒牠！';
+  /* 主線 1-3「閃避 5 次、防禦 5 次」的進度：戰鬥中就看得到，不用打完回村才知道（計數是整場結束才寫進存檔，這裡加上這場的） */
+  const qProgOn = () => enabled.length > 0 && !(NW.quest && NW.quest.done.includes('1-3'));
+  const qProg = () => { const t = NW.stat || {}; return `主線：閃避 ${Math.min(5, (t.dodgeOk || 0) + S.dodgeOk)}/5　防禦 ${Math.min(5, (t.defOk || 0) + S.defOk)}/5`; };
+  const paintQProg = () => { const e = $q('nwb-qprog'); if (!e) return; e.style.display = qProgOn() ? 'block' : 'none'; if (qProgOn()) e.textContent = qProg(); };
+  paintQProg();
 
   $q('nwb-side').innerHTML = '<b class="px-text">操作</b><br>Enter 送出<br>Esc 換題<br>' + (weapon === 'crossbow' ? '空白 Enter＝連射' : enabled.length ? 'Ctrl 換線／Alt 舉盾' : '');
 
@@ -484,7 +490,7 @@ export function startBattle(env, cfg, done) {
     const box = $q('nwb-cast');
     box.style.display = 'block'; box.className = 'nwb2-cast ' + atk.type;
     $q('nwb-cast-t').textContent = `⚠ ${MNAME}要用「${atk.name}」！`;
-    $q('nwb-cast-h').textContent = S.cast.kind === 'slam' ? '👉 整排都會危險，按 Alt 舉盾' : '👉 紅色的線出現後，站到沒有紅色的線（左右 Ctrl 換線）';
+    $q('nwb-cast-h').textContent = S.cast.kind === 'slam' ? `👉 整排都會危險：倒數剩 ${shieldDur().toFixed(1)} 秒內按 Alt 舉盾（太早按，盾會先收起來）` : '👉 紅色的線出現後，站到沒有紅色的線（左右 Ctrl 換線）';
     if (SPK === 'bubble') { S.bubUntil = T + 5; showBubbles(); host.classList.add('nwb2-nozy'); }
     if (SPK === 'spore') { S.sporeUntil = T + 5; host.classList.add('nwb2-spore'); }
   }
@@ -521,6 +527,9 @@ export function startBattle(env, cfg, done) {
     S.react.push(c.firstKey ? Math.round((c.firstKey - c.w0) * 1000) : -1);   // -1＝這招沒按過任何換線／舉盾鍵
     if (c.kind === 'slam') { S.defAll++; if (!c.hurt) S.defOk++; } else { S.dodgeAll++; if (!c.hurt) { S.dodgeOk++; if (c.real) S.dodgeReal++; } }
     if (!c.hurt) { banner(c.kind === 'slam' ? '🛡 擋下來了！' : '✨ 躲開了！', '#8ec96b'); floatText('成功！', 80, 56, '#8ec96b', true); }
+    /* 整排藍色被打到：學生最常是「一看到藍色就按 Alt」，盾只舉 1.5 秒、藍色出現後有 3 秒多，盾在出手前就收了。講清楚原因，才知道下次怎麼做 */
+    else if (c.kind === 'slam') toast(c.alt ? `盾舉太早，在出手前就收起來了！等倒數剩 ${shieldDur().toFixed(1)} 秒再按 Alt` : '沒有舉盾！整排藍色要按 Alt 舉盾');
+    paintQProg();
     /* 守護成功＝擋下重壓、或線上攻擊時舉著盾（擋一半）；換線躲開（c.real）不反擊——閃避之後會是獨立的一套，不併進守護流（老師 2026-11-27 決定，§3.1）。
        沒在打字（§3.4）就不反擊：只按 Alt 不打字，反擊永遠是 0 */
     if (flow === 'guard' && c.blocked) {
@@ -534,9 +543,10 @@ export function startBattle(env, cfg, done) {
     const live = c ? c.strikes.filter(x => !x.done && !(x.cancel && T >= x.cancel) && T >= x.warn) : [];
     if (c && live.length) {
       const slam = live.some(x => x.slam), here = live.some(x => x.lane === S.lane);
+      const wait = slam && c.hitAt - T > shieldDur() - 0.1 && S.shieldUntil <= T;   // 還太早：現在按，盾會在出手前收起來
       stEl.dataset.state = slam ? 'defend' : here ? 'danger' : 'go';
-      nm.textContent = slam ? '🛡 整排都危險！按 Alt 舉盾' : here ? '⚠ 你這一線危險！用 Ctrl 換線' : '✅ 你這一線安全';
-      ht.textContent = `出手倒數 ${Math.max(0, c.hitAt - T).toFixed(1)} 秒`;
+      nm.textContent = slam ? (wait ? '🛡 整排都危險！先等一下…' : '🛡 現在！按 Alt 舉盾') : here ? '⚠ 你這一線危險！用 Ctrl 換線' : '✅ 你這一線安全';
+      ht.textContent = `出手倒數 ${Math.max(0, c.hitAt - T).toFixed(1)} 秒` + (wait ? `　剩 ${shieldDur().toFixed(1)} 秒再按` : '');
     } else if (c) {
       stEl.dataset.state = 'wait'; nm.textContent = '⏳ 魔物在蓄力…先專心打字';
       ht.textContent = `出手倒數 ${Math.max(0, c.hitAt - T).toFixed(1)} 秒`;
@@ -717,12 +727,13 @@ export function startBattle(env, cfg, done) {
     if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); submit(); }
     else if (e.key === 'Escape') { e.preventDefault(); skip(); }
   };
+  const shieldDur = () => 1.5 + GS.shield + (flow === 'guard' ? FD.shield : 0);
   const laneKey = e => {
     if (S.over) return;
     const alt = e.code === 'AltLeft' || e.code === 'AltRight';
     /* 預警出現後第一次按 Ctrl／Alt 花了多久（只記，校準護腳與預警秒數用） */
     if ((alt || e.code === 'ControlLeft' || e.code === 'ControlRight') && S.cast && !S.cast.firstKey && nowS() >= S.cast.w0) S.cast.firstKey = nowS();
-    if (alt) { e.preventDefault(); if (!S.me.down) S.shieldUntil = Math.max(S.shieldUntil, nowS() + 1.5 + GS.shield + (flow === 'guard' ? FD.shield : 0)); return; }
+    if (alt) { e.preventDefault(); if (S.cast) S.cast.alt = true; if (!S.me.down) S.shieldUntil = Math.max(S.shieldUntil, nowS() + shieldDur()); return; }
     if (S.me.down || e.repeat) return;
     if (e.code === 'ControlLeft') S.lane = Math.max(0, S.lane - 1);
     else if (e.code === 'ControlRight') S.lane = Math.min(2, S.lane + 1);
