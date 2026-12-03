@@ -24,7 +24,7 @@ async function run(b, passed) {
     if (m) return r.fulfill({ contentType: 'application/javascript', body: fs.readFileSync(M + m, 'utf8') });
     return r.abort();
   });
-  await p.goto('http://localhost:8765/index.html'); await p.waitForTimeout(1500);
+  await p.goto((process.env.TH_BASE || 'http://localhost:8765') + '/index.html'); await p.waitForTimeout(1500);
   await p.selectOption('#in-grade', '五年級'); await p.selectOption('#in-class', '3班');
   await p.fill('#in-seat', '6'); await p.waitForTimeout(900); await p.click('#btn-enter'); await p.waitForTimeout(1200);
   p.errs = errs; return p;

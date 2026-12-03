@@ -7,6 +7,18 @@ const FS = window.__FS || (window.__FS = {});
 const clone = v => v === undefined ? undefined : JSON.parse(JSON.stringify(v));
 const WRITES = window.__WRITES || (window.__WRITES = []);
 const LISTEN = {};
+/* __WRITES 的 keys：寫入資料的鍵（頂層，物件再往下一層用「a.b」），給 writes-baseline.mjs 比對「寫了哪些欄位」。
+   只讀 data，不改它，也不影響任何寫入行為；排序後才記，順序不算差異 */
+const keysOf = data => {
+  if (!data || typeof data !== 'object') return [];
+  const out = [];
+  for (const k of Object.keys(data)) {
+    const v = data[k];
+    if (v && typeof v === 'object' && !Array.isArray(v) && !('__op' in v) && !('__ts' in v) && !('__del' in v) && !k.includes('.')) { out.push(k); for (const j of Object.keys(v)) out.push(k + '.' + j); }
+    else out.push(k + (v && v.__op === 'del' ? '(deleteField)' : ''));   // deleteField 要看得出來：F 包改刪鍵行為時基準會變
+  }
+  return out.sort();
+};
 
 /* 伺服器時間：可以用 window.__SERVER_SKEW_MS 模擬學生電腦時間不準 */
 const serverNow = () => Date.now() + (window.__SERVER_SKEW_MS || 0);
@@ -127,7 +139,7 @@ function doSet(ref, data, opt, by) {
   ruleCheck(ref.db, exists ? 'update' : 'create', ref.path, data, exists);
   const base = merge ? clone(FS[ref.path] || {}) : {};
   FS[ref.path] = merge ? deepMerge(base, applyOps(base, data)) : applyOps({}, data);
-  WRITES.push({ op: 'set', path: ref.path, by: (ref.db && ref.db.app && ref.db.app.name) || '[DEFAULT]' });
+  WRITES.push({ op: 'set', merge: !!merge, keys: keysOf(data), path: ref.path, by: (ref.db && ref.db.app && ref.db.app.name) || '[DEFAULT]' });
   notify(ref.path);
 }
 function doUpdate(ref, data) {
@@ -142,7 +154,7 @@ function doUpdate(ref, data) {
     if (r[last] && r[last].__del) delete o[last]; else o[last] = r[last];
   }
   FS[ref.path] = cur;
-  WRITES.push({ op: 'update', path: ref.path, by: (ref.db && ref.db.app && ref.db.app.name) || '[DEFAULT]' });
+  WRITES.push({ op: 'update', keys: keysOf(data), path: ref.path, by: (ref.db && ref.db.app && ref.db.app.name) || '[DEFAULT]' });
   notify(ref.path);
 }
 function doDelete(ref) {

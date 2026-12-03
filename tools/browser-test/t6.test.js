@@ -24,7 +24,7 @@ async function teacher(browser, seed, o = {}) {
   p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|Missing or insufficient|permission/.test(m.text())) errs.push('console: ' + m.text()); });
   await p.addInitScript(a => { window.__FS = a.s; window.__RULES = true; localStorage.clear(); window.__ADMIN_PRESIGNED = { uid: 'T1', email: 'teacher@example.test' }; }, { s: seed });
   await route(p);
-  await p.goto('http://localhost:8765/teacher.html');
+  await p.goto((process.env.TH_BASE || 'http://localhost:8765') + '/teacher.html');
   await p.waitForSelector('#app:not(.hidden)', { timeout: 8000 }).catch(e => { console.log('載入失敗', errs); throw e; }); await ready(p);
   return p;
 }

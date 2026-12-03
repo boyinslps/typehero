@@ -16,7 +16,7 @@ const seed = { 'mg_scores/五年級3班_5號': { className:'五年級3班', seat
     if (m) return r.fulfill({ contentType: 'application/javascript', body: fs.readFileSync(M + m, 'utf8') });
     return r.abort();
   });
-  await p.goto('http://localhost:8765/index.html');
+  await p.goto((process.env.TH_BASE || 'http://localhost:8765') + '/index.html');
   await p.waitForTimeout(1500);
   console.log('hdr:', await p.textContent('#hdr-sub'));
   await p.selectOption('#in-grade', '五年級'); await p.selectOption('#in-class', '3班');

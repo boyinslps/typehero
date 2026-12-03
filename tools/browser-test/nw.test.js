@@ -17,7 +17,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     if (m) return r.fulfill({ contentType: 'application/javascript', body: fs.readFileSync(M + m, 'utf8') });
     return r.abort();
   });
-  await p.goto('http://localhost:8765/index.html'); await p.waitForTimeout(1500);
+  await p.goto((process.env.TH_BASE || 'http://localhost:8765') + '/index.html'); await p.waitForTimeout(1500);
 
   const goPage = async g => { await p.click(`#nwp-nav [data-g="${g}"]`); await p.waitForTimeout(150); };
   const noScroll = () => p.evaluate(() => { const e = document.getElementById('nwp-page'); return e.scrollHeight <= e.clientHeight + 2 && document.getElementById('nw-modal').scrollWidth <= innerWidth + 1; });

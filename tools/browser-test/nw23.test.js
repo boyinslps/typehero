@@ -41,7 +41,7 @@ async function open(browser, o = {}) {
     return r.abort();
   });
   await p.route(/\/nw-data\.js(\?.*)?$/, async r => { r.fulfill({ contentType: 'application/javascript', body: fs.readFileSync(path.join(__dirname, '../../nw-data.js'), 'utf8') + TEST_DEFS }); });
-  await p.goto('http://localhost:8765/index.html'); await p.waitForFunction(() => window.__NWG, null, { timeout: 15000 }); await p.waitForTimeout(500);
+  await p.goto((process.env.TH_BASE || 'http://localhost:8765') + '/index.html'); await p.waitForFunction(() => window.__NWG, null, { timeout: 15000 }); await p.waitForTimeout(500);
   await p.selectOption('#in-grade', '五年級'); await p.selectOption('#in-class', '3班'); await p.fill('#in-seat', '5'); await p.waitForTimeout(900);
   await p.click('#btn-enter'); await p.waitForTimeout(1000);
   p.errs = errs;

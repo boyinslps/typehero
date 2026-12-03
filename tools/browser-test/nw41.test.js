@@ -3,7 +3,7 @@
    PORT 環境變數可換伺服器埠（預設 8765）；截圖存 OUT/items.png（deviceScaleFactor 2）。 */
 const { chromium } = require('playwright'); const fs = require('fs');
 const path = require('path'); const M = path.join(__dirname, 'mock') + '/'; const OUT = process.argv[2] || require('os').tmpdir();
-const PORT = process.env.PORT || 8765;
+const PORT = process.env.PORT || process.env.TH_PORT || 8765;
 const css = require('./tw.js')(OUT);
 const NOTICE_ID = /export const NOTICES = \[\s*\{ id: '([^']+)'/.exec(fs.readFileSync(path.join(__dirname, '../../nw-data.js'), 'utf8'))[1];
 let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
@@ -34,7 +34,7 @@ async function open(browser, o = {}) {
     if (m) return r.fulfill({ contentType: 'application/javascript', body: fs.readFileSync(M + m, 'utf8') });
     return r.abort();
   });
-  await p.goto(`http://localhost:${PORT}/index.html`); await p.waitForFunction(() => window.__NWG, null, { timeout: 15000 }); await p.waitForTimeout(500);
+  await p.goto((process.env.TH_BASE || `http://localhost:${PORT}`) + "/index.html"); await p.waitForFunction(() => window.__NWG, null, { timeout: 15000 }); await p.waitForTimeout(500);
   await p.selectOption('#in-grade', '五年級'); await p.selectOption('#in-class', '3班'); await p.fill('#in-seat', '5'); await p.waitForTimeout(900);
   await p.click('#btn-enter'); await p.waitForTimeout(1000);
   p.errs = errs;

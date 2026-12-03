@@ -1,0 +1,6563 @@
+{
+ "01-空物件": {
+  "awards": {},
+  "board": null,
+  "bp": [],
+  "bpDry": {},
+  "bugLog": {},
+  "bugScore": 0,
+  "bugs": 0,
+  "bugsSent": 0,
+  "coins": 0,
+  "cpmHist": {},
+  "dex": {},
+  "elite": {
+   "am": 1,
+   "b": "",
+   "d": 0,
+   "ent": 0,
+   "hm": 1,
+   "n": 0,
+   "on": 0,
+   "s": 0,
+   "sm": 1,
+   "wk": 0,
+   "wn": 0,
+   "won": 0
+  },
+  "eq": {
+   "armor": null,
+   "boots": null,
+   "gloves": null,
+   "helm": null,
+   "weapon": null
+  },
+  "equip": "",
+  "esc": {},
+  "ev": {},
+  "evDone": [],
+  "fastMk": {},
+  "fastest": {},
+  "fb": {},
+  "flags": 0,
+  "flow": "",
+  "forge": {
+   "gift": 0,
+   "made": 0,
+   "top": 0,
+   "ups": 0
+  },
+  "gear": [],
+  "gearV": 1,
+  "giftedEarly": false,
+  "gifts": [],
+  "gw": [],
+  "hr": 1,
+  "hrExp": 0,
+  "hunts": 0,
+  "intro": {},
+  "items": {},
+  "look": null,
+  "mail": {},
+  "mats": {},
+  "name0": "",
+  "nameFlagged": {},
+  "nameLog": [],
+  "nameNote": 0,
+  "nameSet": 0,
+  "quest": {
+   "done": []
+  },
+  "questV": 0,
+  "runQ": [],
+  "savedAt": 0,
+  "seenBug": 0,
+  "seenEv": {},
+  "seenNews": 0,
+  "seenNotice": "",
+  "shop": {
+   "buy": {},
+   "day": 0,
+   "n": 0,
+   "spent": 0
+  },
+  "side": {
+   "done": {},
+   "p": {},
+   "wb": 0,
+   "wd": 0,
+   "wk": 0,
+   "wp": {},
+   "wq": ""
+  },
+  "stars": 0,
+  "starter": null,
+  "starterPack": 0,
+  "stat": {
+   "accN": 0,
+   "accSum": 0,
+   "defAll": 0,
+   "defOk": 0,
+   "dodgeAll": 0,
+   "dodgeOk": 0,
+   "fails": 0,
+   "flowWin": 0,
+   "wins": 0
+  },
+  "swaps": 0,
+  "title": "",
+  "titleParts": [],
+  "tm": {},
+  "tut": {},
+  "unl": {},
+  "unlV": 1,
+  "used": {},
+  "v": 1,
+  "words": [],
+  "wwin": {},
+  "zone": {
+   "forest": 0,
+   "grass": 0
+  }
+ },
+ "02-null": {
+  "awards": {},
+  "board": null,
+  "bp": [],
+  "bpDry": {},
+  "bugLog": {},
+  "bugScore": 0,
+  "bugs": 0,
+  "bugsSent": 0,
+  "coins": 0,
+  "cpmHist": {},
+  "dex": {},
+  "elite": {
+   "am": 1,
+   "b": "",
+   "d": 0,
+   "ent": 0,
+   "hm": 1,
+   "n": 0,
+   "on": 0,
+   "s": 0,
+   "sm": 1,
+   "wk": 0,
+   "wn": 0,
+   "won": 0
+  },
+  "eq": {
+   "armor": null,
+   "boots": null,
+   "gloves": null,
+   "helm": null,
+   "weapon": null
+  },
+  "equip": "",
+  "esc": {},
+  "ev": {},
+  "evDone": [],
+  "fastMk": {},
+  "fastest": {},
+  "fb": {},
+  "flags": 0,
+  "flow": "",
+  "forge": {
+   "gift": 0,
+   "made": 0,
+   "top": 0,
+   "ups": 0
+  },
+  "gear": [],
+  "gearV": 0,
+  "giftedEarly": false,
+  "gifts": [],
+  "gw": [],
+  "hr": 1,
+  "hrExp": 0,
+  "hunts": 0,
+  "intro": {},
+  "items": {},
+  "look": null,
+  "mail": {},
+  "mats": {},
+  "name0": "",
+  "nameFlagged": {},
+  "nameLog": [],
+  "nameNote": 0,
+  "nameSet": 0,
+  "quest": {
+   "done": []
+  },
+  "questV": 0,
+  "runQ": [],
+  "savedAt": 0,
+  "seenBug": 0,
+  "seenEv": {},
+  "seenNews": 0,
+  "seenNotice": "",
+  "shop": {
+   "buy": {},
+   "day": 0,
+   "n": 0,
+   "spent": 0
+  },
+  "side": {
+   "done": {},
+   "p": {},
+   "wb": 0,
+   "wd": 0,
+   "wk": 0,
+   "wp": {},
+   "wq": ""
+  },
+  "stars": 0,
+  "starter": null,
+  "starterPack": 0,
+  "stat": {
+   "accN": 0,
+   "accSum": 0,
+   "defAll": 0,
+   "defOk": 0,
+   "dodgeAll": 0,
+   "dodgeOk": 0,
+   "fails": 0,
+   "flowWin": 0,
+   "wins": 0
+  },
+  "swaps": 0,
+  "title": "",
+  "titleParts": [],
+  "tm": {},
+  "tut": {},
+  "unl": {},
+  "unlV": 0,
+  "used": {},
+  "v": 1,
+  "words": [],
+  "wwin": {},
+  "zone": {
+   "forest": 0,
+   "grass": 0
+  }
+ },
+ "03-字串當存檔": {
+  "awards": {},
+  "board": null,
+  "bp": [],
+  "bpDry": {},
+  "bugLog": {},
+  "bugScore": 0,
+  "bugs": 0,
+  "bugsSent": 0,
+  "coins": 0,
+  "cpmHist": {},
+  "dex": {},
+  "elite": {
+   "am": 1,
+   "b": "",
+   "d": 0,
+   "ent": 0,
+   "hm": 1,
+   "n": 0,
+   "on": 0,
+   "s": 0,
+   "sm": 1,
+   "wk": 0,
+   "wn": 0,
+   "won": 0
+  },
+  "eq": {
+   "armor": null,
+   "boots": null,
+   "gloves": null,
+   "helm": null,
+   "weapon": null
+  },
+  "equip": "",
+  "esc": {},
+  "ev": {},
+  "evDone": [],
+  "fastMk": {},
+  "fastest": {},
+  "fb": {},
+  "flags": 0,
+  "flow": "",
+  "forge": {
+   "gift": 0,
+   "made": 0,
+   "top": 0,
+   "ups": 0
+  },
+  "gear": [],
+  "gearV": 0,
+  "giftedEarly": false,
+  "gifts": [],
+  "gw": [],
+  "hr": 1,
+  "hrExp": 0,
+  "hunts": 0,
+  "intro": {},
+  "items": {},
+  "look": null,
+  "mail": {},
+  "mats": {},
+  "name0": "",
+  "nameFlagged": {},
+  "nameLog": [],
+  "nameNote": 0,
+  "nameSet": 0,
+  "quest": {
+   "done": []
+  },
+  "questV": 0,
+  "runQ": [],
+  "savedAt": 0,
+  "seenBug": 0,
+  "seenEv": {},
+  "seenNews": 0,
+  "seenNotice": "",
+  "shop": {
+   "buy": {},
+   "day": 0,
+   "n": 0,
+   "spent": 0
+  },
+  "side": {
+   "done": {},
+   "p": {},
+   "wb": 0,
+   "wd": 0,
+   "wk": 0,
+   "wp": {},
+   "wq": ""
+  },
+  "stars": 0,
+  "starter": null,
+  "starterPack": 0,
+  "stat": {
+   "accN": 0,
+   "accSum": 0,
+   "defAll": 0,
+   "defOk": 0,
+   "dodgeAll": 0,
+   "dodgeOk": 0,
+   "fails": 0,
+   "flowWin": 0,
+   "wins": 0
+  },
+  "swaps": 0,
+  "title": "",
+  "titleParts": [],
+  "tm": {},
+  "tut": {},
+  "unl": {},
+  "unlV": 0,
+  "used": {},
+  "v": 1,
+  "words": [],
+  "wwin": {},
+  "zone": {
+   "forest": 0,
+   "grass": 0
+  }
+ },
+ "04-預設存檔": {
+  "awards": {},
+  "board": null,
+  "bp": [],
+  "bpDry": {},
+  "bugLog": {},
+  "bugScore": 0,
+  "bugs": 0,
+  "bugsSent": 0,
+  "coins": 0,
+  "cpmHist": {},
+  "dex": {},
+  "elite": {
+   "am": 1,
+   "b": "",
+   "d": 0,
+   "ent": 0,
+   "hm": 1,
+   "n": 0,
+   "on": 0,
+   "s": 0,
+   "sm": 1,
+   "wk": 0,
+   "wn": 0,
+   "won": 0
+  },
+  "eq": {
+   "armor": null,
+   "boots": null,
+   "gloves": null,
+   "helm": null,
+   "weapon": null
+  },
+  "equip": "",
+  "esc": {},
+  "ev": {},
+  "evDone": [],
+  "fastMk": {},
+  "fastest": {},
+  "fb": {},
+  "flags": 0,
+  "flow": "",
+  "forge": {
+   "gift": 0,
+   "made": 0,
+   "top": 0,
+   "ups": 0
+  },
+  "gear": [],
+  "gearV": 1,
+  "giftedEarly": false,
+  "gifts": [],
+  "gw": [],
+  "hr": 1,
+  "hrExp": 0,
+  "hunts": 0,
+  "intro": {},
+  "items": {},
+  "look": null,
+  "mail": {},
+  "mats": {},
+  "name0": "",
+  "nameFlagged": {},
+  "nameLog": [],
+  "nameNote": 0,
+  "nameSet": 0,
+  "quest": {
+   "done": []
+  },
+  "questV": 0,
+  "runQ": [],
+  "savedAt": 0,
+  "seenBug": 0,
+  "seenEv": {},
+  "seenNews": 0,
+  "seenNotice": "",
+  "shop": {
+   "buy": {},
+   "day": 0,
+   "n": 0,
+   "spent": 0
+  },
+  "side": {
+   "done": {},
+   "p": {},
+   "wb": 0,
+   "wd": 0,
+   "wk": 0,
+   "wp": {},
+   "wq": ""
+  },
+  "stars": 0,
+  "starter": null,
+  "starterPack": 0,
+  "stat": {
+   "accN": 0,
+   "accSum": 0,
+   "defAll": 0,
+   "defOk": 0,
+   "dodgeAll": 0,
+   "dodgeOk": 0,
+   "fails": 0,
+   "flowWin": 0,
+   "wins": 0
+  },
+  "swaps": 0,
+  "title": "",
+  "titleParts": [],
+  "tm": {},
+  "tut": {},
+  "unl": {},
+  "unlV": 1,
+  "used": {},
+  "v": 1,
+  "words": [],
+  "wwin": {},
+  "zone": {
+   "forest": 0,
+   "grass": 0
+  }
+ },
+ "05-最舊：只有初心武器": {
+  "awards": {},
+  "board": null,
+  "bp": [],
+  "bpDry": {},
+  "bugLog": {},
+  "bugScore": 0,
+  "bugs": 0,
+  "bugsSent": 0,
+  "coins": 0,
+  "cpmHist": {},
+  "dex": {},
+  "elite": {
+   "am": 1,
+   "b": "",
+   "d": 0,
+   "ent": 0,
+   "hm": 1,
+   "n": 0,
+   "on": 0,
+   "s": 0,
+   "sm": 1,
+   "wk": 0,
+   "wn": 0,
+   "won": 0
+  },
+  "eq": {
+   "armor": null,
+   "boots": null,
+   "gloves": null,
+   "helm": null,
+   "weapon": "g0"
+  },
+  "equip": "",
+  "esc": {},
+  "ev": {},
+  "evDone": [],
+  "fastMk": {},
+  "fastest": {},
+  "fb": {},
+  "flags": 0,
+  "flow": "",
+  "forge": {
+   "gift": 0,
+   "made": 0,
+   "top": 0,
+   "ups": 0
+  },
+  "gear": [
+   {
+    "c": "gray",
+    "id": "g0",
+    "k": "w_staff",
+    "p": 0,
+    "s": 1,
+    "t": 0
+   }
+  ],
+  "gearV": 1,
+  "giftedEarly": false,
+  "gifts": [],
+  "gw": [],
+  "hr": 1,
+  "hrExp": 0,
+  "hunts": 2,
+  "intro": {},
+  "items": {},
+  "look": null,
+  "mail": {},
+  "mats": {},
+  "name0": "",
+  "nameFlagged": {},
+  "nameLog": [],
+  "nameNote": 0,
+  "nameSet": 0,
+  "quest": {
+   "done": []
+  },
+  "questV": 0,
+  "runQ": [],
+  "savedAt": 0,
+  "seenBug": 0,
+  "seenEv": {},
+  "seenNews": 0,
+  "seenNotice": "",
+  "shop": {
+   "buy": {},
+   "day": 0,
+   "n": 0,
+   "spent": 0
+  },
+  "side": {
+   "done": {},
+   "p": {},
+   "wb": 0,
+   "wd": 0,
+   "wk": 0,
+   "wp": {},
+   "wq": ""
+  },
+  "stars": 0,
+  "starter": "staff",
+  "starterPack": 0,
+  "stat": {
+   "accN": 0,
+   "accSum": 0,
+   "defAll": 0,
+   "defOk": 0,
+   "dodgeAll": 0,
+   "dodgeOk": 0,
+   "fails": 0,
+   "flowWin": 0,
+   "wins": 0
+  },
+  "swaps": 0,
+  "title": "",
+  "titleParts": [],
+  "tm": {},
+  "tut": {},
+  "unl": {},
+  "unlV": 1,
+  "used": {},
+  "v": 1,
+  "words": [],
+  "wwin": {},
+  "zone": {
+   "forest": 0,
+   "grass": 0
+  }
+ },
+ "06-舊：老師送的武器穿著": {
+  "awards": {},
+  "board": null,
+  "bp": [],
+  "bpDry": {},
+  "bugLog": {},
+  "bugScore": 0,
+  "bugs": 0,
+  "bugsSent": 0,
+  "coins": 0,
+  "cpmHist": {},
+  "dex": {},
+  "elite": {
+   "am": 1,
+   "b": "",
+   "d": 0,
+   "ent": 0,
+   "hm": 1,
+   "n": 0,
+   "on": 0,
+   "s": 0,
+   "sm": 1,
+   "wk": 0,
+   "wn": 0,
+   "won": 0
+  },
+  "eq": {
+   "armor": null,
+   "boots": null,
+   "gloves": null,
+   "helm": null,
+   "weapon": "gw_testblade"
+  },
+  "equip": "testblade",
+  "esc": {},
+  "ev": {},
+  "evDone": [],
+  "fastMk": {},
+  "fastest": {},
+  "fb": {},
+  "flags": 0,
+  "flow": "",
+  "forge": {
+   "gift": 0,
+   "made": 0,
+   "top": 0,
+   "ups": 0
+  },
+  "gear": [
+   {
+    "c": "gray",
+    "id": "g0",
+    "k": "w_dagger",
+    "p": 0,
+    "s": 1,
+    "t": 0
+   },
+   {
+    "c": "green",
+    "id": "gw_testblade",
+    "k": "testblade",
+    "p": 0,
+    "t": 0
+   }
+  ],
+  "gearV": 1,
+  "giftedEarly": false,
+  "gifts": [],
+  "gw": [
+   "testblade"
+  ],
+  "hr": 1,
+  "hrExp": 0,
+  "hunts": 0,
+  "intro": {},
+  "items": {},
+  "look": null,
+  "mail": {},
+  "mats": {},
+  "name0": "",
+  "nameFlagged": {},
+  "nameLog": [],
+  "nameNote": 0,
+  "nameSet": 0,
+  "quest": {
+   "done": []
+  },
+  "questV": 0,
+  "runQ": [],
+  "savedAt": 0,
+  "seenBug": 0,
+  "seenEv": {},
+  "seenNews": 0,
+  "seenNotice": "",
+  "shop": {
+   "buy": {},
+   "day": 0,
+   "n": 0,
+   "spent": 0
+  },
+  "side": {
+   "done": {},
+   "p": {},
+   "wb": 0,
+   "wd": 0,
+   "wk": 0,
+   "wp": {},
+   "wq": ""
+  },
+  "stars": 0,
+  "starter": "dagger",
+  "starterPack": 0,
+  "stat": {
+   "accN": 0,
+   "accSum": 0,
+   "defAll": 0,
+   "defOk": 0,
+   "dodgeAll": 0,
+   "dodgeOk": 0,
+   "fails": 0,
+   "flowWin": 0,
+   "wins": 0
+  },
+  "swaps": 1,
+  "title": "",
+  "titleParts": [],
+  "tm": {},
+  "tut": {},
+  "unl": {
+   "forge": 2,
+   "storage": 2
+  },
+  "unlV": 1,
+  "used": {},
+  "v": 1,
+  "words": [],
+  "wwin": {},
+  "zone": {
+   "forest": 0,
+   "grass": 0
+  }
+ },
+ "07-舊：穿初心武器但有測試者之刃": {
+  "awards": {},
+  "board": null,
+  "bp": [],
+  "bpDry": {},
+  "bugLog": {},
+  "bugScore": 0,
+  "bugs": 0,
+  "bugsSent": 0,
+  "coins": 0,
+  "cpmHist": {},
+  "dex": {},
+  "elite": {
+   "am": 1,
+   "b": "",
+   "d": 0,
+   "ent": 0,
+   "hm": 1,
+   "n": 0,
+   "on": 0,
+   "s": 0,
+   "sm": 1,
+   "wk": 0,
+   "wn": 0,
+   "won": 0
+  },
+  "eq": {
+   "armor": null,
+   "boots": null,
+   "gloves": null,
+   "helm": null,
+   "weapon": "g0"
+  },
+  "equip": "",
+  "esc": {},
+  "ev": {},
+  "evDone": [],
+  "fastMk": {},
+  "fastest": {},
+  "fb": {},
+  "flags": 0,
+  "flow": "",
+  "forge": {
+   "gift": 0,
+   "made": 0,
+   "top": 0,
+   "ups": 0
+  },
+  "gear": [
+   {
+    "c": "gray",
+    "id": "g0",
+    "k": "w_bow",
+    "p": 0,
+    "s": 1,
+    "t": 0
+   },
+   {
+    "c": "green",
+    "id": "gw_testblade",
+    "k": "testblade",
+    "p": 0,
+    "t": 0
+   }
+  ],
+  "gearV": 1,
+  "giftedEarly": false,
+  "gifts": [],
+  "gw": [
+   "testblade"
+  ],
+  "hr": 1,
+  "hrExp": 0,
+  "hunts": 0,
+  "intro": {},
+  "items": {},
+  "look": null,
+  "mail": {},
+  "mats": {},
+  "name0": "",
+  "nameFlagged": {},
+  "nameLog": [],
+  "nameNote": 0,
+  "nameSet": 0,
+  "quest": {
+   "done": []
+  },
+  "questV": 0,
+  "runQ": [],
+  "savedAt": 0,
+  "seenBug": 0,
+  "seenEv": {},
+  "seenNews": 0,
+  "seenNotice": "",
+  "shop": {
+   "buy": {},
+   "day": 0,
+   "n": 0,
+   "spent": 0
+  },
+  "side": {
+   "done": {},
+   "p": {},
+   "wb": 0,
+   "wd": 0,
+   "wk": 0,
+   "wp": {},
+   "wq": ""
+  },
+  "stars": 0,
+  "starter": "bow",
+  "starterPack": 0,
+  "stat": {
+   "accN": 0,
+   "accSum": 0,
+   "defAll": 0,
+   "defOk": 0,
+   "dodgeAll": 0,
+   "dodgeOk": 0,
+   "fails": 0,
+   "flowWin": 0,
+   "wins": 0
+  },
+  "swaps": 0,
+  "title": "",
+  "titleParts": [],
+  "tm": {},
+  "tut": {},
+  "unl": {
+   "forge": 2,
+   "storage": 2
+  },
+  "unlV": 1,
+  "used": {},
+  "v": 1,
+  "words": [],
+  "wwin": {},
+  "zone": {
+   "forest": 0,
+   "grass": 0
+  }
+ },
+ "08-舊：equip 指到沒有的武器": {
+  "awards": {},
+  "board": null,
+  "bp": [],
+  "bpDry": {},
+  "bugLog": {},
+  "bugScore": 0,
+  "bugs": 0,
+  "bugsSent": 0,
+  "coins": 0,
+  "cpmHist": {},
+  "dex": {},
+  "elite": {
+   "am": 1,
+   "b": "",
+   "d": 0,
+   "ent": 0,
+   "hm": 1,
+   "n": 0,
+   "on": 0,
+   "s": 0,
+   "sm": 1,
+   "wk": 0,
+   "wn": 0,
+   "won": 0
+  },
+  "eq": {
+   "armor": null,
+   "boots": null,
+   "gloves": null,
+   "helm": null,
+   "weapon": "g0"
+  },
+  "equip": "",
+  "esc": {},
+  "ev": {},
+  "evDone": [],
+  "fastMk": {},
+  "fastest": {},
+  "fb": {},
+  "flags": 0,
+  "flow": "",
+  "forge": {
+   "gift": 0,
+   "made": 0,
+   "top": 0,
+   "ups": 0
+  },
+  "gear": [
+   {
+    "c": "gray",
+    "id": "g0",
+    "k": "w_dagger",
+    "p": 0,
+    "s": 1,
+    "t": 0
+   }
+  ],
+  "gearV": 1,
+  "giftedEarly": false,
+  "gifts": [],
+  "gw": [],
+  "hr": 1,
+  "hrExp": 0,
+  "hunts": 0,
+  "intro": {},
+  "items": {},
+  "look": null,
+  "mail": {},
+  "mats": {},
+  "name0": "",
+  "nameFlagged": {},
+  "nameLog": [],
+  "nameNote": 0,
+  "nameSet": 0,
+  "quest": {
+   "done": []
+  },
+  "questV": 0,
+  "runQ": [],
+  "savedAt": 0,
+  "seenBug": 0,
+  "seenEv": {},
+  "seenNews": 0,
+  "seenNotice": "",
+  "shop": {
+   "buy": {},
+   "day": 0,
+   "n": 0,
+   "spent": 0
+  },
+  "side": {
+   "done": {},
+   "p": {},
+   "wb": 0,
+   "wd": 0,
+   "wk": 0,
+   "wp": {},
+   "wq": ""
+  },
+  "stars": 0,
+  "starter": "dagger",
+  "starterPack": 0,
+  "stat": {
+   "accN": 0,
+   "accSum": 0,
+   "defAll": 0,
+   "defOk": 0,
+   "dodgeAll": 0,
+   "dodgeOk": 0,
+   "fails": 0,
+   "flowWin": 0,
+   "wins": 0
+  },
+  "swaps": 0,
+  "title": "",
+  "titleParts": [],
+  "tm": {},
+  "tut": {},
+  "unl": {},
+  "unlV": 1,
+  "used": {},
+  "v": 1,
+  "words": [],
+  "wwin": {},
+  "zone": {
+   "forest": 0,
+   "grass": 0
+  }
+ },
+ "09-舊：換過武器、還沒選武器": {
+  "awards": {},
+  "board": null,
+  "bp": [],
+  "bpDry": {},
+  "bugLog": {},
+  "bugScore": 0,
+  "bugs": 0,
+  "bugsSent": 0,
+  "coins": 0,
+  "cpmHist": {},
+  "dex": {},
+  "elite": {
+   "am": 1,
+   "b": "",
+   "d": 0,
+   "ent": 0,
+   "hm": 1,
+   "n": 0,
+   "on": 0,
+   "s": 0,
+   "sm": 1,
+   "wk": 0,
+   "wn": 0,
+   "won": 0
+  },
+  "eq": {
+   "armor": null,
+   "boots": null,
+   "gloves": null,
+   "helm": null,
+   "weapon": "g0"
+  },
+  "equip": "",
+  "esc": {},
+  "ev": {},
+  "evDone": [],
+  "fastMk": {},
+  "fastest": {},
+  "fb": {},
+  "flags": 0,
+  "flow": "",
+  "forge": {
+   "gift": 0,
+   "made": 0,
+   "top": 0,
+   "ups": 0
+  },
+  "gear": [
+   {
+    "c": "gray",
+    "id": "g0",
+    "k": "w_crossbow",
+    "p": 0,
+    "s": 1,
+    "t": 0
+   }
+  ],
+  "gearV": 1,
+  "giftedEarly": false,
+  "gifts": [],
+  "gw": [],
+  "hr": 1,
+  "hrExp": 0,
+  "hunts": 2,
+  "intro": {},
+  "items": {},
+  "look": null,
+  "mail": {},
+  "mats": {},
+  "name0": "",
+  "nameFlagged": {},
+  "nameLog": [],
+  "nameNote": 0,
+  "nameSet": 0,
+  "quest": {
+   "done": []
+  },
+  "questV": 0,
+  "runQ": [],
+  "savedAt": 0,
+  "seenBug": 0,
+  "seenEv": {},
+  "seenNews": 0,
+  "seenNotice": "",
+  "shop": {
+   "buy": {},
+   "day": 0,
+   "n": 0,
+   "spent": 0
+  },
+  "side": {
+   "done": {},
+   "p": {},
+   "wb": 0,
+   "wd": 0,
+   "wk": 0,
+   "wp": {},
+   "wq": ""
+  },
+  "stars": 0,
+  "starter": "crossbow",
+  "starterPack": 0,
+  "stat": {
+   "accN": 0,
+   "accSum": 0,
+   "defAll": 0,
+   "defOk": 0,
+   "dodgeAll": 0,
+   "dodgeOk": 0,
+   "fails": 0,
+   "flowWin": 0,
+   "wins": 0
+  },
+  "swaps": 2,
+  "title": "",
+  "titleParts": [],
+  "tm": {},
+  "tut": {},
+  "unl": {},
+  "unlV": 1,
+  "used": {},
+  "v": 1,
+  "words": [],
+  "wwin": {},
+  "zone": {
+   "forest": 0,
+   "grass": 0
+  }
+ },
+ "10-舊：nick 詞庫暱稱與 posV 1": {
+  "awards": {},
+  "board": null,
+  "bp": [],
+  "bpDry": {},
+  "bugLog": {},
+  "bugScore": 0,
+  "bugs": 0,
+  "bugsSent": 0,
+  "coins": 0,
+  "cpmHist": {},
+  "dex": {},
+  "elite": {
+   "am": 1,
+   "b": "",
+   "d": 0,
+   "ent": 0,
+   "hm": 1,
+   "n": 0,
+   "on": 0,
+   "s": 0,
+   "sm": 1,
+   "wk": 0,
+   "wn": 0,
+   "won": 0
+  },
+  "eq": {
+   "armor": null,
+   "boots": null,
+   "gloves": null,
+   "helm": null,
+   "weapon": "g0"
+  },
+  "equip": "",
+  "esc": {},
+  "ev": {},
+  "evDone": [],
+  "fastMk": {},
+  "fastest": {},
+  "fb": {},
+  "flags": 0,
+  "flow": "",
+  "forge": {
+   "gift": 0,
+   "made": 0,
+   "top": 0,
+   "ups": 0
+  },
+  "gear": [
+   {
+    "c": "gray",
+    "id": "g0",
+    "k": "w_dagger",
+    "p": 0,
+    "s": 1,
+    "t": 0
+   }
+  ],
+  "gearV": 1,
+  "giftedEarly": false,
+  "gifts": [],
+  "gw": [],
+  "hr": 1,
+  "hrExp": 0,
+  "hunts": 0,
+  "intro": {},
+  "items": {},
+  "look": null,
+  "mail": {},
+  "mats": {},
+  "name0": "",
+  "nameFlagged": {},
+  "nameLog": [],
+  "nameNote": 0,
+  "nameSet": 0,
+  "quest": {
+   "done": []
+  },
+  "questV": 0,
+  "runQ": [],
+  "savedAt": 0,
+  "seenBug": 0,
+  "seenEv": {},
+  "seenNews": 0,
+  "seenNotice": "",
+  "shop": {
+   "buy": {},
+   "day": 0,
+   "n": 0,
+   "spent": 0
+  },
+  "side": {
+   "done": {},
+   "p": {},
+   "wb": 0,
+   "wd": 0,
+   "wk": 0,
+   "wp": {},
+   "wq": ""
+  },
+  "stars": 0,
+  "starter": "dagger",
+  "starterPack": 0,
+  "stat": {
+   "accN": 0,
+   "accSum": 0,
+   "defAll": 0,
+   "defOk": 0,
+   "dodgeAll": 0,
+   "dodgeOk": 0,
+   "fails": 0,
+   "flowWin": 0,
+   "wins": 0
+  },
+  "swaps": 0,
+  "title": "",
+  "titleParts": [],
+  "tm": {},
+  "tut": {},
+  "unl": {},
+  "unlV": 1,
+  "used": {},
+  "v": 1,
+  "words": [],
+  "wwin": {},
+  "zone": {
+   "forest": 0,
+   "grass": 0
+  }
+ },
+ "11-豐富存檔（gearV 1）": {
+  "awards": {},
+  "board": null,
+  "bp": [
+   "bp_coo_hat",
+   "bp_flame_dagger",
+   "bp_cloth_hat"
+  ],
+  "bpDry": {},
+  "bugLog": {},
+  "bugScore": 0,
+  "bugs": 0,
+  "bugsSent": 0,
+  "coins": 500,
+  "cpmHist": {},
+  "dex": {
+   "coo": 3,
+   "frog": 2,
+   "shroom": 1,
+   "wolf": 1
+  },
+  "elite": {
+   "am": 1,
+   "b": "",
+   "d": 0,
+   "ent": 0,
+   "hm": 1,
+   "n": 0,
+   "on": 0,
+   "s": 2,
+   "sm": 1,
+   "wk": 0,
+   "wn": 0,
+   "won": 0
+  },
+  "eq": {
+   "armor": null,
+   "boots": null,
+   "gloves": null,
+   "helm": "g2",
+   "weapon": "g1"
+  },
+  "equip": "",
+  "esc": {},
+  "ev": {},
+  "evDone": [],
+  "fastMk": {
+   "coo:3": 118
+  },
+  "fastest": {
+   "grass:3": 120
+  },
+  "fb": {
+   "coo": 1,
+   "frog": 1,
+   "shroom": 1
+  },
+  "flags": 0,
+  "flow": "",
+  "forge": {
+   "gift": 0,
+   "made": 1,
+   "top": 2,
+   "ups": 2
+  },
+  "gear": [
+   {
+    "c": "gray",
+    "id": "g1",
+    "k": "w_dagger",
+    "p": 0,
+    "s": 1,
+    "t": 1
+   },
+   {
+    "c": "green",
+    "id": "g2",
+    "k": "cloth_hat",
+    "p": 2,
+    "t": 2
+   }
+  ],
+  "gearV": 1,
+  "giftedEarly": false,
+  "gifts": [],
+  "gw": [],
+  "hr": 5,
+  "hrExp": 30,
+  "hunts": 12,
+  "intro": {
+   "forge": 1,
+   "hub": 1,
+   "notice": 1,
+   "shop": 1,
+   "storage": 1
+  },
+  "items": {
+   "potion": 2,
+   "renameCard": 1
+  },
+  "look": {
+   "hair": 2,
+   "skin": 1,
+   "style": 1
+  },
+  "mail": {
+   "m_old": 1
+  },
+  "mats": {
+   "coo_down": 4,
+   "coo_feather": 6,
+   "frog_slime": 2,
+   "shroom_cap": 3
+  },
+  "name0": "",
+  "nameFlagged": {},
+  "nameLog": [],
+  "nameNote": 1,
+  "nameSet": 1,
+  "quest": {
+   "done": [
+    "1-0",
+    "1-0a",
+    "1-1",
+    "1-2",
+    "1-3"
+   ]
+  },
+  "questV": 1,
+  "runQ": [],
+  "savedAt": 5,
+  "seenBug": 0,
+  "seenEv": {},
+  "seenNews": 0,
+  "seenNotice": "n1",
+  "shop": {
+   "buy": {
+    "coo_feather": 2
+   },
+   "day": 20000,
+   "n": 2,
+   "spent": 80
+  },
+  "side": {
+   "done": {
+    "sc1": 1
+   },
+   "p": {
+    "sc2": 3
+   },
+   "wb": 0,
+   "wd": 0,
+   "wk": 0,
+   "wp": {},
+   "wq": ""
+  },
+  "stars": 2,
+  "starter": "dagger",
+  "starterPack": 0,
+  "stat": {
+   "accN": 0,
+   "accSum": 0,
+   "defAll": 0,
+   "defOk": 0,
+   "dodgeAll": 0,
+   "dodgeOk": 0,
+   "fails": 0,
+   "flowWin": 0,
+   "wins": 0
+  },
+  "swaps": 0,
+  "title": "",
+  "titleParts": [],
+  "tm": {
+   "m_attack": 1,
+   "m_defend": 1,
+   "m_dodge": 1,
+   "m_school": 1
+  },
+  "tut": {
+   "attack": 1,
+   "defend": 1,
+   "dodge": 1
+  },
+  "unl": {
+   "forge": 2,
+   "shop": 2,
+   "storage": 2
+  },
+  "unlV": 1,
+  "used": {},
+  "v": 1,
+  "words": [
+   "novice"
+  ],
+  "wwin": {},
+  "zone": {
+   "forest": 2,
+   "grass": 5
+  }
+ },
+ "12-gearV 1 但沒有 gear": {
+  "awards": {},
+  "board": null,
+  "bp": [
+   "bp_coo_hat",
+   "bp_flame_dagger",
+   "bp_cloth_hat"
+  ],
+  "bpDry": {},
+  "bugLog": {},
+  "bugScore": 0,
+  "bugs": 0,
+  "bugsSent": 0,
+  "coins": 500,
+  "cpmHist": {},
+  "dex": {
+   "coo": 3,
+   "frog": 2,
+   "shroom": 1,
+   "wolf": 1
+  },
+  "elite": {
+   "am": 1,
+   "b": "",
+   "d": 0,
+   "ent": 0,
+   "hm": 1,
+   "n": 0,
+   "on": 0,
+   "s": 2,
+   "sm": 1,
+   "wk": 0,
+   "wn": 0,
+   "won": 0
+  },
+  "eq": {
+   "armor": null,
+   "boots": null,
+   "gloves": null,
+   "helm": null,
+   "weapon": "g0"
+  },
+  "equip": "",
+  "esc": {},
+  "ev": {},
+  "evDone": [],
+  "fastMk": {
+   "coo:3": 118
+  },
+  "fastest": {
+   "grass:3": 120
+  },
+  "fb": {
+   "coo": 1,
+   "frog": 1,
+   "shroom": 1
+  },
+  "flags": 0,
+  "flow": "",
+  "forge": {
+   "gift": 0,
+   "made": 1,
+   "top": 2,
+   "ups": 2
+  },
+  "gear": [
+   {
+    "c": "gray",
+    "id": "g0",
+    "k": "w_dagger",
+    "p": 0,
+    "s": 1,
+    "t": 0
+   }
+  ],
+  "gearV": 1,
+  "giftedEarly": false,
+  "gifts": [],
+  "gw": [],
+  "hr": 5,
+  "hrExp": 30,
+  "hunts": 12,
+  "intro": {
+   "forge": 1,
+   "hub": 1,
+   "notice": 1,
+   "shop": 1,
+   "storage": 1
+  },
+  "items": {
+   "potion": 2,
+   "renameCard": 1
+  },
+  "look": {
+   "hair": 2,
+   "skin": 1,
+   "style": 1
+  },
+  "mail": {
+   "m_old": 1
+  },
+  "mats": {
+   "coo_down": 4,
+   "coo_feather": 6,
+   "frog_slime": 2,
+   "shroom_cap": 3
+  },
+  "name0": "",
+  "nameFlagged": {},
+  "nameLog": [],
+  "nameNote": 1,
+  "nameSet": 1,
+  "quest": {
+   "done": [
+    "1-0",
+    "1-0a",
+    "1-1",
+    "1-2",
+    "1-3"
+   ]
+  },
+  "questV": 1,
+  "runQ": [],
+  "savedAt": 5,
+  "seenBug": 0,
+  "seenEv": {},
+  "seenNews": 0,
+  "seenNotice": "n1",
+  "shop": {
+   "buy": {
+    "coo_feather": 2
+   },
+   "day": 20000,
+   "n": 2,
+   "spent": 80
+  },
+  "side": {
+   "done": {
+    "sc1": 1
+   },
+   "p": {
+    "sc2": 3
+   },
+   "wb": 0,
+   "wd": 0,
+   "wk": 0,
+   "wp": {},
+   "wq": ""
+  },
+  "stars": 2,
+  "starter": "dagger",
+  "starterPack": 0,
+  "stat": {
+   "accN": 0,
+   "accSum": 0,
+   "defAll": 0,
+   "defOk": 0,
+   "dodgeAll": 0,
+   "dodgeOk": 0,
+   "fails": 0,
+   "flowWin": 0,
+   "wins": 0
+  },
+  "swaps": 0,
+  "title": "",
+  "titleParts": [],
+  "tm": {
+   "m_attack": 1,
+   "m_defend": 1,
+   "m_dodge": 1,
+   "m_school": 1
+  },
+  "tut": {
+   "attack": 1,
+   "defend": 1,
+   "dodge": 1
+  },
+  "unl": {
+   "forge": 2,
+   "shop": 2,
+   "storage": 2
+  },
+  "unlV": 1,
+  "used": {},
+  "v": 1,
+  "words": [
+   "novice"
+  ],
+  "wwin": {},
+  "zone": {
+   "forest": 2,
+   "grass": 5
+  }
+ },
+ "13-gear 內有壞項目與超出範圍": {
+  "awards": {},
+  "board": null,
+  "bp": [
+   "bp_coo_hat",
+   "bp_flame_dagger",
+   "bp_cloth_hat"
+  ],
+  "bpDry": {},
+  "bugLog": {},
+  "bugScore": 0,
+  "bugs": 0,
+  "bugsSent": 0,
+  "coins": 500,
+  "cpmHist": {},
+  "dex": {
+   "coo": 3,
+   "frog": 2,
+   "shroom": 1,
+   "wolf": 1
+  },
+  "elite": {
+   "am": 1,
+   "b": "",
+   "d": 0,
+   "ent": 0,
+   "hm": 1,
+   "n": 0,
+   "on": 0,
+   "s": 2,
+   "sm": 1,
+   "wk": 0,
+   "wn": 0,
+   "won": 0
+  },
+  "eq": {
+   "armor": null,
+   "boots": null,
+   "gloves": null,
+   "helm": "g2",
+   "weapon": "g1"
+  },
+  "equip": "",
+  "esc": {},
+  "ev": {},
+  "evDone": [],
+  "fastMk": {
+   "coo:3": 118
+  },
+  "fastest": {
+   "grass:3": 120
+  },
+  "fb": {
+   "coo": 1,
+   "frog": 1,
+   "shroom": 1
+  },
+  "flags": 0,
+  "flow": "",
+  "forge": {
+   "gift": 0,
+   "made": 1,
+   "top": 2,
+   "ups": 2
+  },
+  "gear": [
+   {
+    "c": "gray",
+    "id": "g1",
+    "k": "w_dagger",
+    "p": 0,
+    "s": 1,
+    "t": 1
+   },
+   {
+    "c": "green",
+    "id": "g2",
+    "k": "cloth_hat",
+    "p": 2,
+    "t": 2
+   }
+  ],
+  "gearV": 1,
+  "giftedEarly": false,
+  "gifts": [],
+  "gw": [],
+  "hr": 5,
+  "hrExp": 30,
+  "hunts": 12,
+  "intro": {
+   "forge": 1,
+   "hub": 1,
+   "notice": 1,
+   "shop": 1,
+   "storage": 1
+  },
+  "items": {
+   "potion": 2,
+   "renameCard": 1
+  },
+  "look": {
+   "hair": 2,
+   "skin": 1,
+   "style": 1
+  },
+  "mail": {
+   "m_old": 1
+  },
+  "mats": {
+   "coo_down": 4,
+   "coo_feather": 6,
+   "frog_slime": 2,
+   "shroom_cap": 3
+  },
+  "name0": "",
+  "nameFlagged": {},
+  "nameLog": [],
+  "nameNote": 1,
+  "nameSet": 1,
+  "quest": {
+   "done": [
+    "1-0",
+    "1-0a",
+    "1-1",
+    "1-2",
+    "1-3"
+   ]
+  },
+  "questV": 1,
+  "runQ": [],
+  "savedAt": 5,
+  "seenBug": 0,
+  "seenEv": {},
+  "seenNews": 0,
+  "seenNotice": "n1",
+  "shop": {
+   "buy": {
+    "coo_feather": 2
+   },
+   "day": 20000,
+   "n": 2,
+   "spent": 80
+  },
+  "side": {
+   "done": {
+    "sc1": 1
+   },
+   "p": {
+    "sc2": 3
+   },
+   "wb": 0,
+   "wd": 0,
+   "wk": 0,
+   "wp": {},
+   "wq": ""
+  },
+  "stars": 2,
+  "starter": "dagger",
+  "starterPack": 0,
+  "stat": {
+   "accN": 0,
+   "accSum": 0,
+   "defAll": 0,
+   "defOk": 0,
+   "dodgeAll": 0,
+   "dodgeOk": 0,
+   "fails": 0,
+   "flowWin": 0,
+   "wins": 0
+  },
+  "swaps": 0,
+  "title": "",
+  "titleParts": [],
+  "tm": {
+   "m_attack": 1,
+   "m_defend": 1,
+   "m_dodge": 1,
+   "m_school": 1
+  },
+  "tut": {
+   "attack": 1,
+   "defend": 1,
+   "dodge": 1
+  },
+  "unl": {
+   "forge": 2,
+   "shop": 2,
+   "storage": 2
+  },
+  "unlV": 1,
+  "used": {},
+  "v": 1,
+  "words": [
+   "novice"
+  ],
+  "wwin": {},
+  "zone": {
+   "forest": 2,
+   "grass": 5
+  }
+ },
+ "14-eq 指到錯的格": {
+  "awards": {},
+  "board": null,
+  "bp": [
+   "bp_coo_hat",
+   "bp_flame_dagger",
+   "bp_cloth_hat"
+  ],
+  "bpDry": {},
+  "bugLog": {},
+  "bugScore": 0,
+  "bugs": 0,
+  "bugsSent": 0,
+  "coins": 500,
+  "cpmHist": {},
+  "dex": {
+   "coo": 3,
+   "frog": 2,
+   "shroom": 1,
+   "wolf": 1
+  },
+  "elite": {
+   "am": 1,
+   "b": "",
+   "d": 0,
+   "ent": 0,
+   "hm": 1,
+   "n": 0,
+   "on": 0,
+   "s": 2,
+   "sm": 1,
+   "wk": 0,
+   "wn": 0,
+   "won": 0
+  },
+  "eq": {
+   "armor": null,
+   "boots": null,
+   "gloves": null,
+   "helm": null,
+   "weapon": "g1"
+  },
+  "equip": "",
+  "esc": {},
+  "ev": {},
+  "evDone": [],
+  "fastMk": {
+   "coo:3": 118
+  },
+  "fastest": {
+   "grass:3": 120
+  },
+  "fb": {
+   "coo": 1,
+   "frog": 1,
+   "shroom": 1
+  },
+  "flags": 0,
+  "flow": "",
+  "forge": {
+   "gift": 0,
+   "made": 1,
+   "top": 2,
+   "ups": 2
+  },
+  "gear": [
+   {
+    "c": "gray",
+    "id": "g1",
+    "k": "w_dagger",
+    "p": 0,
+    "s": 1,
+    "t": 1
+   },
+   {
+    "c": "green",
+    "id": "g2",
+    "k": "cloth_hat",
+    "p": 2,
+    "t": 2
+   }
+  ],
+  "gearV": 1,
+  "giftedEarly": false,
+  "gifts": [],
+  "gw": [],
+  "hr": 5,
+  "hrExp": 30,
+  "hunts": 12,
+  "intro": {
+   "forge": 1,
+   "hub": 1,
+   "notice": 1,
+   "shop": 1,
+   "storage": 1
+  },
+  "items": {
+   "potion": 2,
+   "renameCard": 1
+  },
+  "look": {
+   "hair": 2,
+   "skin": 1,
+   "style": 1
+  },
+  "mail": {
+   "m_old": 1
+  },
+  "mats": {
+   "coo_down": 4,
+   "coo_feather": 6,
+   "frog_slime": 2,
+   "shroom_cap": 3
+  },
+  "name0": "",
+  "nameFlagged": {},
+  "nameLog": [],
+  "nameNote": 1,
+  "nameSet": 1,
+  "quest": {
+   "done": [
+    "1-0",
+    "1-0a",
+    "1-1",
+    "1-2",
+    "1-3"
+   ]
+  },
+  "questV": 1,
+  "runQ": [],
+  "savedAt": 5,
+  "seenBug": 0,
+  "seenEv": {},
+  "seenNews": 0,
+  "seenNotice": "n1",
+  "shop": {
+   "buy": {
+    "coo_feather": 2
+   },
+   "day": 20000,
+   "n": 2,
+   "spent": 80
+  },
+  "side": {
+   "done": {
+    "sc1": 1
+   },
+   "p": {
+    "sc2": 3
+   },
+   "wb": 0,
+   "wd": 0,
+   "wk": 0,
+   "wp": {},
+   "wq": ""
+  },
+  "stars": 2,
+  "starter": "dagger",
+  "starterPack": 0,
+  "stat": {
+   "accN": 0,
+   "accSum": 0,
+   "defAll": 0,
+   "defOk": 0,
+   "dodgeAll": 0,
+   "dodgeOk": 0,
+   "fails": 0,
+   "flowWin": 0,
+   "wins": 0
+  },
+  "swaps": 0,
+  "title": "",
+  "titleParts": [],
+  "tm": {
+   "m_attack": 1,
+   "m_defend": 1,
+   "m_dodge": 1,
+   "m_school": 1
+  },
+  "tut": {
+   "attack": 1,
+   "defend": 1,
+   "dodge": 1
+  },
+  "unl": {
+   "forge": 2,
+   "shop": 2,
+   "storage": 2
+  },
+  "unlV": 1,
+  "used": {},
+  "v": 1,
+  "words": [
+   "novice"
+  ],
+  "wwin": {},
+  "zone": {
+   "forest": 2,
+   "grass": 5
+  }
+ },
+ "15-委託板：兩張單、有今日刷新": {
+  "awards": {},
+  "board": {
+   "day": 20000,
+   "done": 1,
+   "last": "grass:coo:1",
+   "lose": 0,
+   "n": 3,
+   "out": [
+    [
+     "grass:frog:2"
+    ]
+   ],
+   "recent": [
+    "grass:coo:1"
+   ],
+   "seed": 7,
+   "slots": {
+    "a": {
+     "at": 1,
+     "id": "grass:coo:1",
+     "k": "kill",
+     "m": 2
+    },
+    "b": {
+     "at": 0,
+     "id": "grass:frog:2",
+     "k": "kill",
+     "m": 0
+    },
+    "c": {
+     "at": 0,
+     "id": "",
+     "k": "",
+     "m": 0
+    },
+    "d": {
+     "at": 0,
+     "id": "",
+     "k": "",
+     "m": 0
+    },
+    "e": {
+     "at": 0,
+     "id": "",
+     "k": "",
+     "m": 0
+    }
+   },
+   "swap": 20000,
+   "swapCoin": 40,
+   "swapN": 1,
+   "v": 1
+  },
+  "bp": [
+   "bp_coo_hat",
+   "bp_flame_dagger",
+   "bp_cloth_hat"
+  ],
+  "bpDry": {},
+  "bugLog": {},
+  "bugScore": 0,
+  "bugs": 0,
+  "bugsSent": 0,
+  "coins": 500,
+  "cpmHist": {},
+  "dex": {
+   "coo": 3,
+   "frog": 2,
+   "shroom": 1,
+   "wolf": 1
+  },
+  "elite": {
+   "am": 1,
+   "b": "",
+   "d": 0,
+   "ent": 0,
+   "hm": 1,
+   "n": 0,
+   "on": 0,
+   "s": 2,
+   "sm": 1,
+   "wk": 0,
+   "wn": 0,
+   "won": 0
+  },
+  "eq": {
+   "armor": null,
+   "boots": null,
+   "gloves": null,
+   "helm": "g2",
+   "weapon": "g1"
+  },
+  "equip": "",
+  "esc": {},
+  "ev": {},
+  "evDone": [],
+  "fastMk": {
+   "coo:3": 118
+  },
+  "fastest": {
+   "grass:3": 120
+  },
+  "fb": {
+   "coo": 1,
+   "frog": 1,
+   "shroom": 1
+  },
+  "flags": 0,
+  "flow": "",
+  "forge": {
+   "gift": 0,
+   "made": 1,
+   "top": 2,
+   "ups": 2
+  },
+  "gear": [
+   {
+    "c": "gray",
+    "id": "g1",
+    "k": "w_dagger",
+    "p": 0,
+    "s": 1,
+    "t": 1
+   },
+   {
+    "c": "green",
+    "id": "g2",
+    "k": "cloth_hat",
+    "p": 2,
+    "t": 2
+   }
+  ],
+  "gearV": 1,
+  "giftedEarly": false,
+  "gifts": [],
+  "gw": [],
+  "hr": 5,
+  "hrExp": 30,
+  "hunts": 12,
+  "intro": {
+   "forge": 1,
+   "hub": 1,
+   "notice": 1,
+   "shop": 1,
+   "storage": 1
+  },
+  "items": {
+   "potion": 2,
+   "renameCard": 1
+  },
+  "look": {
+   "hair": 2,
+   "skin": 1,
+   "style": 1
+  },
+  "mail": {
+   "m_old": 1
+  },
+  "mats": {
+   "coo_down": 4,
+   "coo_feather": 6,
+   "frog_slime": 2,
+   "shroom_cap": 3
+  },
+  "name0": "",
+  "nameFlagged": {},
+  "nameLog": [],
+  "nameNote": 1,
+  "nameSet": 1,
+  "quest": {
+   "done": [
+    "1-0",
+    "1-0a",
+    "1-1",
+    "1-2",
+    "1-3"
+   ]
+  },
+  "questV": 1,
+  "runQ": [],
+  "savedAt": 5,
+  "seenBug": 0,
+  "seenEv": {},
+  "seenNews": 0,
+  "seenNotice": "n1",
+  "shop": {
+   "buy": {
+    "coo_feather": 2
+   },
+   "day": 20000,
+   "n": 2,
+   "spent": 80
+  },
+  "side": {
+   "done": {
+    "sc1": 1
+   },
+   "p": {
+    "sc2": 3
+   },
+   "wb": 0,
+   "wd": 0,
+   "wk": 0,
+   "wp": {},
+   "wq": ""
+  },
+  "stars": 2,
+  "starter": "dagger",
+  "starterPack": 0,
+  "stat": {
+   "accN": 0,
+   "accSum": 0,
+   "defAll": 0,
+   "defOk": 0,
+   "dodgeAll": 0,
+   "dodgeOk": 0,
+   "fails": 0,
+   "flowWin": 0,
+   "wins": 0
+  },
+  "swaps": 0,
+  "title": "",
+  "titleParts": [],
+  "tm": {
+   "m_attack": 1,
+   "m_defend": 1,
+   "m_dodge": 1,
+   "m_school": 1
+  },
+  "tut": {
+   "attack": 1,
+   "defend": 1,
+   "dodge": 1
+  },
+  "unl": {
+   "forge": 2,
+   "shop": 2,
+   "storage": 2
+  },
+  "unlV": 1,
+  "used": {},
+  "v": 1,
+  "words": [
+   "novice"
+  ],
+  "wwin": {},
+  "zone": {
+   "forest": 2,
+   "grass": 5
+  }
+ },
+ "16-委託板：舊字串 out 與沒有 swapN": {
+  "awards": {},
+  "board": {
+   "day": 20000,
+   "done": 1,
+   "last": "grass:coo:1",
+   "lose": 0,
+   "n": 3,
+   "out": [
+    "grass:frog:2"
+   ],
+   "recent": [
+    "grass:coo:1"
+   ],
+   "seed": 7,
+   "slots": {
+    "a": {
+     "at": 1,
+     "id": "grass:coo:1",
+     "k": "kill",
+     "m": 2
+    },
+    "b": {
+     "at": 0,
+     "id": "grass:frog:2",
+     "k": "kill",
+     "m": 0
+    },
+    "c": {
+     "at": 0,
+     "id": "",
+     "k": "",
+     "m": 0
+    },
+    "d": {
+     "at": 0,
+     "id": "",
+     "k": "",
+     "m": 0
+    },
+    "e": {
+     "at": 0,
+     "id": "",
+     "k": "",
+     "m": 0
+    }
+   },
+   "swap": 20000,
+   "swapCoin": 40,
+   "swapN": 1,
+   "v": 1
+  },
+  "bp": [
+   "bp_coo_hat",
+   "bp_flame_dagger",
+   "bp_cloth_hat"
+  ],
+  "bpDry": {},
+  "bugLog": {},
+  "bugScore": 0,
+  "bugs": 0,
+  "bugsSent": 0,
+  "coins": 500,
+  "cpmHist": {},
+  "dex": {
+   "coo": 3,
+   "frog": 2,
+   "shroom": 1,
+   "wolf": 1
+  },
+  "elite": {
+   "am": 1,
+   "b": "",
+   "d": 0,
+   "ent": 0,
+   "hm": 1,
+   "n": 0,
+   "on": 0,
+   "s": 2,
+   "sm": 1,
+   "wk": 0,
+   "wn": 0,
+   "won": 0
+  },
+  "eq": {
+   "armor": null,
+   "boots": null,
+   "gloves": null,
+   "helm": "g2",
+   "weapon": "g1"
+  },
+  "equip": "",
+  "esc": {},
+  "ev": {},
+  "evDone": [],
+  "fastMk": {
+   "coo:3": 118
+  },
+  "fastest": {
+   "grass:3": 120
+  },
+  "fb": {
+   "coo": 1,
+   "frog": 1,
+   "shroom": 1
+  },
+  "flags": 0,
+  "flow": "",
+  "forge": {
+   "gift": 0,
+   "made": 1,
+   "top": 2,
+   "ups": 2
+  },
+  "gear": [
+   {
+    "c": "gray",
+    "id": "g1",
+    "k": "w_dagger",
+    "p": 0,
+    "s": 1,
+    "t": 1
+   },
+   {
+    "c": "green",
+    "id": "g2",
+    "k": "cloth_hat",
+    "p": 2,
+    "t": 2
+   }
+  ],
+  "gearV": 1,
+  "giftedEarly": false,
+  "gifts": [],
+  "gw": [],
+  "hr": 5,
+  "hrExp": 30,
+  "hunts": 12,
+  "intro": {
+   "forge": 1,
+   "hub": 1,
+   "notice": 1,
+   "shop": 1,
+   "storage": 1
+  },
+  "items": {
+   "potion": 2,
+   "renameCard": 1
+  },
+  "look": {
+   "hair": 2,
+   "skin": 1,
+   "style": 1
+  },
+  "mail": {
+   "m_old": 1
+  },
+  "mats": {
+   "coo_down": 4,
+   "coo_feather": 6,
+   "frog_slime": 2,
+   "shroom_cap": 3
+  },
+  "name0": "",
+  "nameFlagged": {},
+  "nameLog": [],
+  "nameNote": 1,
+  "nameSet": 1,
+  "quest": {
+   "done": [
+    "1-0",
+    "1-0a",
+    "1-1",
+    "1-2",
+    "1-3"
+   ]
+  },
+  "questV": 1,
+  "runQ": [],
+  "savedAt": 5,
+  "seenBug": 0,
+  "seenEv": {},
+  "seenNews": 0,
+  "seenNotice": "n1",
+  "shop": {
+   "buy": {
+    "coo_feather": 2
+   },
+   "day": 20000,
+   "n": 2,
+   "spent": 80
+  },
+  "side": {
+   "done": {
+    "sc1": 1
+   },
+   "p": {
+    "sc2": 3
+   },
+   "wb": 0,
+   "wd": 0,
+   "wk": 0,
+   "wp": {},
+   "wq": ""
+  },
+  "stars": 2,
+  "starter": "dagger",
+  "starterPack": 0,
+  "stat": {
+   "accN": 0,
+   "accSum": 0,
+   "defAll": 0,
+   "defOk": 0,
+   "dodgeAll": 0,
+   "dodgeOk": 0,
+   "fails": 0,
+   "flowWin": 0,
+   "wins": 0
+  },
+  "swaps": 0,
+  "title": "",
+  "titleParts": [],
+  "tm": {
+   "m_attack": 1,
+   "m_defend": 1,
+   "m_dodge": 1,
+   "m_school": 1
+  },
+  "tut": {
+   "attack": 1,
+   "defend": 1,
+   "dodge": 1
+  },
+  "unl": {
+   "forge": 2,
+   "shop": 2,
+   "storage": 2
+  },
+  "unlV": 1,
+  "used": {},
+  "v": 1,
+  "words": [
+   "novice"
+  ],
+  "wwin": {},
+  "zone": {
+   "forest": 2,
+   "grass": 5
+  }
+ },
+ "17-委託板：版本不對": {
+  "awards": {},
+  "board": null,
+  "bp": [
+   "bp_coo_hat",
+   "bp_flame_dagger",
+   "bp_cloth_hat"
+  ],
+  "bpDry": {},
+  "bugLog": {},
+  "bugScore": 0,
+  "bugs": 0,
+  "bugsSent": 0,
+  "coins": 500,
+  "cpmHist": {},
+  "dex": {
+   "coo": 3,
+   "frog": 2,
+   "shroom": 1,
+   "wolf": 1
+  },
+  "elite": {
+   "am": 1,
+   "b": "",
+   "d": 0,
+   "ent": 0,
+   "hm": 1,
+   "n": 0,
+   "on": 0,
+   "s": 2,
+   "sm": 1,
+   "wk": 0,
+   "wn": 0,
+   "won": 0
+  },
+  "eq": {
+   "armor": null,
+   "boots": null,
+   "gloves": null,
+   "helm": "g2",
+   "weapon": "g1"
+  },
+  "equip": "",
+  "esc": {},
+  "ev": {},
+  "evDone": [],
+  "fastMk": {
+   "coo:3": 118
+  },
+  "fastest": {
+   "grass:3": 120
+  },
+  "fb": {
+   "coo": 1,
+   "frog": 1,
+   "shroom": 1
+  },
+  "flags": 0,
+  "flow": "",
+  "forge": {
+   "gift": 0,
+   "made": 1,
+   "top": 2,
+   "ups": 2
+  },
+  "gear": [
+   {
+    "c": "gray",
+    "id": "g1",
+    "k": "w_dagger",
+    "p": 0,
+    "s": 1,
+    "t": 1
+   },
+   {
+    "c": "green",
+    "id": "g2",
+    "k": "cloth_hat",
+    "p": 2,
+    "t": 2
+   }
+  ],
+  "gearV": 1,
+  "giftedEarly": false,
+  "gifts": [],
+  "gw": [],
+  "hr": 5,
+  "hrExp": 30,
+  "hunts": 12,
+  "intro": {
+   "forge": 1,
+   "hub": 1,
+   "notice": 1,
+   "shop": 1,
+   "storage": 1
+  },
+  "items": {
+   "potion": 2,
+   "renameCard": 1
+  },
+  "look": {
+   "hair": 2,
+   "skin": 1,
+   "style": 1
+  },
+  "mail": {
+   "m_old": 1
+  },
+  "mats": {
+   "coo_down": 4,
+   "coo_feather": 6,
+   "frog_slime": 2,
+   "shroom_cap": 3
+  },
+  "name0": "",
+  "nameFlagged": {},
+  "nameLog": [],
+  "nameNote": 1,
+  "nameSet": 1,
+  "quest": {
+   "done": [
+    "1-0",
+    "1-0a",
+    "1-1",
+    "1-2",
+    "1-3"
+   ]
+  },
+  "questV": 1,
+  "runQ": [],
+  "savedAt": 5,
+  "seenBug": 0,
+  "seenEv": {},
+  "seenNews": 0,
+  "seenNotice": "n1",
+  "shop": {
+   "buy": {
+    "coo_feather": 2
+   },
+   "day": 20000,
+   "n": 2,
+   "spent": 80
+  },
+  "side": {
+   "done": {
+    "sc1": 1
+   },
+   "p": {
+    "sc2": 3
+   },
+   "wb": 0,
+   "wd": 0,
+   "wk": 0,
+   "wp": {},
+   "wq": ""
+  },
+  "stars": 2,
+  "starter": "dagger",
+  "starterPack": 0,
+  "stat": {
+   "accN": 0,
+   "accSum": 0,
+   "defAll": 0,
+   "defOk": 0,
+   "dodgeAll": 0,
+   "dodgeOk": 0,
+   "fails": 0,
+   "flowWin": 0,
+   "wins": 0
+  },
+  "swaps": 0,
+  "title": "",
+  "titleParts": [],
+  "tm": {
+   "m_attack": 1,
+   "m_defend": 1,
+   "m_dodge": 1,
+   "m_school": 1
+  },
+  "tut": {
+   "attack": 1,
+   "defend": 1,
+   "dodge": 1
+  },
+  "unl": {
+   "forge": 2,
+   "shop": 2,
+   "storage": 2
+  },
+  "unlV": 1,
+  "used": {},
+  "v": 1,
+  "words": [
+   "novice"
+  ],
+  "wwin": {},
+  "zone": {
+   "forest": 2,
+   "grass": 5
+  }
+ },
+ "18-委託板：重複與壞 id": {
+  "awards": {},
+  "board": {
+   "day": 20000,
+   "done": 1,
+   "last": "grass:coo:1",
+   "lose": 0,
+   "n": 3,
+   "out": [
+    [
+     "grass:frog:2"
+    ]
+   ],
+   "recent": [
+    "grass:coo:1",
+    "grass:a:1",
+    "forest:b:2"
+   ],
+   "seed": 7,
+   "slots": {
+    "a": {
+     "at": 1,
+     "id": "grass:coo:1",
+     "k": "kill",
+     "m": 2
+    },
+    "b": {
+     "at": 0,
+     "id": "",
+     "k": "",
+     "m": 0
+    },
+    "c": {
+     "at": 0,
+     "id": "",
+     "k": "",
+     "m": 0
+    },
+    "d": {
+     "at": 0,
+     "id": "",
+     "k": "",
+     "m": 0
+    },
+    "e": {
+     "at": 0,
+     "id": "",
+     "k": "",
+     "m": 0
+    }
+   },
+   "swap": 20000,
+   "swapCoin": 40,
+   "swapN": 1,
+   "v": 1
+  },
+  "bp": [
+   "bp_coo_hat",
+   "bp_flame_dagger",
+   "bp_cloth_hat"
+  ],
+  "bpDry": {},
+  "bugLog": {},
+  "bugScore": 0,
+  "bugs": 0,
+  "bugsSent": 0,
+  "coins": 500,
+  "cpmHist": {},
+  "dex": {
+   "coo": 3,
+   "frog": 2,
+   "shroom": 1,
+   "wolf": 1
+  },
+  "elite": {
+   "am": 1,
+   "b": "",
+   "d": 0,
+   "ent": 0,
+   "hm": 1,
+   "n": 0,
+   "on": 0,
+   "s": 2,
+   "sm": 1,
+   "wk": 0,
+   "wn": 0,
+   "won": 0
+  },
+  "eq": {
+   "armor": null,
+   "boots": null,
+   "gloves": null,
+   "helm": "g2",
+   "weapon": "g1"
+  },
+  "equip": "",
+  "esc": {},
+  "ev": {},
+  "evDone": [],
+  "fastMk": {
+   "coo:3": 118
+  },
+  "fastest": {
+   "grass:3": 120
+  },
+  "fb": {
+   "coo": 1,
+   "frog": 1,
+   "shroom": 1
+  },
+  "flags": 0,
+  "flow": "",
+  "forge": {
+   "gift": 0,
+   "made": 1,
+   "top": 2,
+   "ups": 2
+  },
+  "gear": [
+   {
+    "c": "gray",
+    "id": "g1",
+    "k": "w_dagger",
+    "p": 0,
+    "s": 1,
+    "t": 1
+   },
+   {
+    "c": "green",
+    "id": "g2",
+    "k": "cloth_hat",
+    "p": 2,
+    "t": 2
+   }
+  ],
+  "gearV": 1,
+  "giftedEarly": false,
+  "gifts": [],
+  "gw": [],
+  "hr": 5,
+  "hrExp": 30,
+  "hunts": 12,
+  "intro": {
+   "forge": 1,
+   "hub": 1,
+   "notice": 1,
+   "shop": 1,
+   "storage": 1
+  },
+  "items": {
+   "potion": 2,
+   "renameCard": 1
+  },
+  "look": {
+   "hair": 2,
+   "skin": 1,
+   "style": 1
+  },
+  "mail": {
+   "m_old": 1
+  },
+  "mats": {
+   "coo_down": 4,
+   "coo_feather": 6,
+   "frog_slime": 2,
+   "shroom_cap": 3
+  },
+  "name0": "",
+  "nameFlagged": {},
+  "nameLog": [],
+  "nameNote": 1,
+  "nameSet": 1,
+  "quest": {
+   "done": [
+    "1-0",
+    "1-0a",
+    "1-1",
+    "1-2",
+    "1-3"
+   ]
+  },
+  "questV": 1,
+  "runQ": [],
+  "savedAt": 5,
+  "seenBug": 0,
+  "seenEv": {},
+  "seenNews": 0,
+  "seenNotice": "n1",
+  "shop": {
+   "buy": {
+    "coo_feather": 2
+   },
+   "day": 20000,
+   "n": 2,
+   "spent": 80
+  },
+  "side": {
+   "done": {
+    "sc1": 1
+   },
+   "p": {
+    "sc2": 3
+   },
+   "wb": 0,
+   "wd": 0,
+   "wk": 0,
+   "wp": {},
+   "wq": ""
+  },
+  "stars": 2,
+  "starter": "dagger",
+  "starterPack": 0,
+  "stat": {
+   "accN": 0,
+   "accSum": 0,
+   "defAll": 0,
+   "defOk": 0,
+   "dodgeAll": 0,
+   "dodgeOk": 0,
+   "fails": 0,
+   "flowWin": 0,
+   "wins": 0
+  },
+  "swaps": 0,
+  "title": "",
+  "titleParts": [],
+  "tm": {
+   "m_attack": 1,
+   "m_defend": 1,
+   "m_dodge": 1,
+   "m_school": 1
+  },
+  "tut": {
+   "attack": 1,
+   "defend": 1,
+   "dodge": 1
+  },
+  "unl": {
+   "forge": 2,
+   "shop": 2,
+   "storage": 2
+  },
+  "unlV": 1,
+  "used": {},
+  "v": 1,
+  "words": [
+   "novice"
+  ],
+  "wwin": {},
+  "zone": {
+   "forest": 2,
+   "grass": 5
+  }
+ },
+ "19-商店：未知與 bp_ 鍵、型別怪": {
+  "awards": {},
+  "board": null,
+  "bp": [
+   "bp_coo_hat",
+   "bp_flame_dagger",
+   "bp_cloth_hat"
+  ],
+  "bpDry": {},
+  "bugLog": {},
+  "bugScore": 0,
+  "bugs": 0,
+  "bugsSent": 0,
+  "coins": 500,
+  "cpmHist": {},
+  "dex": {
+   "coo": 3,
+   "frog": 2,
+   "shroom": 1,
+   "wolf": 1
+  },
+  "elite": {
+   "am": 1,
+   "b": "",
+   "d": 0,
+   "ent": 0,
+   "hm": 1,
+   "n": 0,
+   "on": 0,
+   "s": 2,
+   "sm": 1,
+   "wk": 0,
+   "wn": 0,
+   "won": 0
+  },
+  "eq": {
+   "armor": null,
+   "boots": null,
+   "gloves": null,
+   "helm": "g2",
+   "weapon": "g1"
+  },
+  "equip": "",
+  "esc": {},
+  "ev": {},
+  "evDone": [],
+  "fastMk": {
+   "coo:3": 118
+  },
+  "fastest": {
+   "grass:3": 120
+  },
+  "fb": {
+   "coo": 1,
+   "frog": 1,
+   "shroom": 1
+  },
+  "flags": 0,
+  "flow": "",
+  "forge": {
+   "gift": 0,
+   "made": 1,
+   "top": 2,
+   "ups": 2
+  },
+  "gear": [
+   {
+    "c": "gray",
+    "id": "g1",
+    "k": "w_dagger",
+    "p": 0,
+    "s": 1,
+    "t": 1
+   },
+   {
+    "c": "green",
+    "id": "g2",
+    "k": "cloth_hat",
+    "p": 2,
+    "t": 2
+   }
+  ],
+  "gearV": 1,
+  "giftedEarly": false,
+  "gifts": [],
+  "gw": [],
+  "hr": 5,
+  "hrExp": 30,
+  "hunts": 12,
+  "intro": {
+   "forge": 1,
+   "hub": 1,
+   "notice": 1,
+   "shop": 1,
+   "storage": 1
+  },
+  "items": {
+   "potion": 2,
+   "renameCard": 1
+  },
+  "look": {
+   "hair": 2,
+   "skin": 1,
+   "style": 1
+  },
+  "mail": {
+   "m_old": 1
+  },
+  "mats": {
+   "coo_down": 4,
+   "coo_feather": 6,
+   "frog_slime": 2,
+   "shroom_cap": 3
+  },
+  "name0": "",
+  "nameFlagged": {},
+  "nameLog": [],
+  "nameNote": 1,
+  "nameSet": 1,
+  "quest": {
+   "done": [
+    "1-0",
+    "1-0a",
+    "1-1",
+    "1-2",
+    "1-3"
+   ]
+  },
+  "questV": 1,
+  "runQ": [],
+  "savedAt": 5,
+  "seenBug": 0,
+  "seenEv": {},
+  "seenNews": 0,
+  "seenNotice": "n1",
+  "shop": {
+   "buy": {
+    "coo_down": 0,
+    "coo_feather": 99,
+    "renameCard": 1
+   },
+   "day": 20000,
+   "n": 0,
+   "spent": 0
+  },
+  "side": {
+   "done": {
+    "sc1": 1
+   },
+   "p": {
+    "sc2": 3
+   },
+   "wb": 0,
+   "wd": 0,
+   "wk": 0,
+   "wp": {},
+   "wq": ""
+  },
+  "stars": 2,
+  "starter": "dagger",
+  "starterPack": 0,
+  "stat": {
+   "accN": 0,
+   "accSum": 0,
+   "defAll": 0,
+   "defOk": 0,
+   "dodgeAll": 0,
+   "dodgeOk": 0,
+   "fails": 0,
+   "flowWin": 0,
+   "wins": 0
+  },
+  "swaps": 0,
+  "title": "",
+  "titleParts": [],
+  "tm": {
+   "m_attack": 1,
+   "m_defend": 1,
+   "m_dodge": 1,
+   "m_school": 1
+  },
+  "tut": {
+   "attack": 1,
+   "defend": 1,
+   "dodge": 1
+  },
+  "unl": {
+   "forge": 2,
+   "shop": 2,
+   "storage": 2
+  },
+  "unlV": 1,
+  "used": {},
+  "v": 1,
+  "words": [
+   "novice"
+  ],
+  "wwin": {},
+  "zone": {
+   "forest": 2,
+   "grass": 5
+  }
+ },
+ "20-商店：陣列與 null": {
+  "awards": {},
+  "board": null,
+  "bp": [
+   "bp_coo_hat",
+   "bp_flame_dagger",
+   "bp_cloth_hat"
+  ],
+  "bpDry": {},
+  "bugLog": {},
+  "bugScore": 0,
+  "bugs": 0,
+  "bugsSent": 0,
+  "coins": 500,
+  "cpmHist": {},
+  "dex": {
+   "coo": 3,
+   "frog": 2,
+   "shroom": 1,
+   "wolf": 1
+  },
+  "elite": {
+   "am": 1,
+   "b": "",
+   "d": 0,
+   "ent": 0,
+   "hm": 1,
+   "n": 0,
+   "on": 0,
+   "s": 2,
+   "sm": 1,
+   "wk": 0,
+   "wn": 0,
+   "won": 0
+  },
+  "eq": {
+   "armor": null,
+   "boots": null,
+   "gloves": null,
+   "helm": "g2",
+   "weapon": "g1"
+  },
+  "equip": "",
+  "esc": {},
+  "ev": {},
+  "evDone": [],
+  "fastMk": {
+   "coo:3": 118
+  },
+  "fastest": {
+   "grass:3": 120
+  },
+  "fb": {
+   "coo": 1,
+   "frog": 1,
+   "shroom": 1
+  },
+  "flags": 0,
+  "flow": "",
+  "forge": {
+   "gift": 0,
+   "made": 1,
+   "top": 2,
+   "ups": 2
+  },
+  "gear": [
+   {
+    "c": "gray",
+    "id": "g1",
+    "k": "w_dagger",
+    "p": 0,
+    "s": 1,
+    "t": 1
+   },
+   {
+    "c": "green",
+    "id": "g2",
+    "k": "cloth_hat",
+    "p": 2,
+    "t": 2
+   }
+  ],
+  "gearV": 1,
+  "giftedEarly": false,
+  "gifts": [],
+  "gw": [],
+  "hr": 5,
+  "hrExp": 30,
+  "hunts": 12,
+  "intro": {
+   "forge": 1,
+   "hub": 1,
+   "notice": 1,
+   "shop": 1,
+   "storage": 1
+  },
+  "items": {
+   "potion": 2,
+   "renameCard": 1
+  },
+  "look": {
+   "hair": 2,
+   "skin": 1,
+   "style": 1
+  },
+  "mail": {
+   "m_old": 1
+  },
+  "mats": {
+   "coo_down": 4,
+   "coo_feather": 6,
+   "frog_slime": 2,
+   "shroom_cap": 3
+  },
+  "name0": "",
+  "nameFlagged": {},
+  "nameLog": [],
+  "nameNote": 1,
+  "nameSet": 1,
+  "quest": {
+   "done": [
+    "1-0",
+    "1-0a",
+    "1-1",
+    "1-2",
+    "1-3"
+   ]
+  },
+  "questV": 1,
+  "runQ": [],
+  "savedAt": 5,
+  "seenBug": 0,
+  "seenEv": {},
+  "seenNews": 0,
+  "seenNotice": "n1",
+  "shop": {
+   "buy": {},
+   "day": 0,
+   "n": 0,
+   "spent": 0
+  },
+  "side": {
+   "done": {
+    "sc1": 1
+   },
+   "p": {
+    "sc2": 3
+   },
+   "wb": 0,
+   "wd": 0,
+   "wk": 0,
+   "wp": {},
+   "wq": ""
+  },
+  "stars": 2,
+  "starter": "dagger",
+  "starterPack": 0,
+  "stat": {
+   "accN": 0,
+   "accSum": 0,
+   "defAll": 0,
+   "defOk": 0,
+   "dodgeAll": 0,
+   "dodgeOk": 0,
+   "fails": 0,
+   "flowWin": 0,
+   "wins": 0
+  },
+  "swaps": 0,
+  "title": "",
+  "titleParts": [],
+  "tm": {
+   "m_attack": 1,
+   "m_defend": 1,
+   "m_dodge": 1,
+   "m_school": 1
+  },
+  "tut": {
+   "attack": 1,
+   "defend": 1,
+   "dodge": 1
+  },
+  "unl": {
+   "forge": 2,
+   "shop": 2,
+   "storage": 2
+  },
+  "unlV": 1,
+  "used": {},
+  "v": 1,
+  "words": [
+   "novice"
+  ],
+  "wwin": {},
+  "zone": {
+   "forest": 2,
+   "grass": 5
+  }
+ },
+ "21-支線：壞型別": {
+  "awards": {},
+  "board": null,
+  "bp": [
+   "bp_coo_hat",
+   "bp_flame_dagger",
+   "bp_cloth_hat"
+  ],
+  "bpDry": {},
+  "bugLog": {},
+  "bugScore": 0,
+  "bugs": 0,
+  "bugsSent": 0,
+  "coins": 500,
+  "cpmHist": {},
+  "dex": {
+   "coo": 3,
+   "frog": 2,
+   "shroom": 1,
+   "wolf": 1
+  },
+  "elite": {
+   "am": 1,
+   "b": "",
+   "d": 0,
+   "ent": 0,
+   "hm": 1,
+   "n": 0,
+   "on": 0,
+   "s": 2,
+   "sm": 1,
+   "wk": 0,
+   "wn": 0,
+   "won": 0
+  },
+  "eq": {
+   "armor": null,
+   "boots": null,
+   "gloves": null,
+   "helm": "g2",
+   "weapon": "g1"
+  },
+  "equip": "",
+  "esc": {},
+  "ev": {},
+  "evDone": [],
+  "fastMk": {
+   "coo:3": 118
+  },
+  "fastest": {
+   "grass:3": 120
+  },
+  "fb": {
+   "coo": 1,
+   "frog": 1,
+   "shroom": 1
+  },
+  "flags": 0,
+  "flow": "",
+  "forge": {
+   "gift": 0,
+   "made": 1,
+   "top": 2,
+   "ups": 2
+  },
+  "gear": [
+   {
+    "c": "gray",
+    "id": "g1",
+    "k": "w_dagger",
+    "p": 0,
+    "s": 1,
+    "t": 1
+   },
+   {
+    "c": "green",
+    "id": "g2",
+    "k": "cloth_hat",
+    "p": 2,
+    "t": 2
+   }
+  ],
+  "gearV": 1,
+  "giftedEarly": false,
+  "gifts": [],
+  "gw": [],
+  "hr": 5,
+  "hrExp": 30,
+  "hunts": 12,
+  "intro": {
+   "forge": 1,
+   "hub": 1,
+   "notice": 1,
+   "shop": 1,
+   "storage": 1
+  },
+  "items": {
+   "potion": 2,
+   "renameCard": 1
+  },
+  "look": {
+   "hair": 2,
+   "skin": 1,
+   "style": 1
+  },
+  "mail": {
+   "m_old": 1
+  },
+  "mats": {
+   "coo_down": 4,
+   "coo_feather": 6,
+   "frog_slime": 2,
+   "shroom_cap": 3
+  },
+  "name0": "",
+  "nameFlagged": {},
+  "nameLog": [],
+  "nameNote": 1,
+  "nameSet": 1,
+  "quest": {
+   "done": [
+    "1-0",
+    "1-0a",
+    "1-1",
+    "1-2",
+    "1-3"
+   ]
+  },
+  "questV": 1,
+  "runQ": [],
+  "savedAt": 5,
+  "seenBug": 0,
+  "seenEv": {},
+  "seenNews": 0,
+  "seenNotice": "n1",
+  "shop": {
+   "buy": {
+    "coo_feather": 2
+   },
+   "day": 20000,
+   "n": 2,
+   "spent": 80
+  },
+  "side": {
+   "done": {
+    "a": 1
+   },
+   "p": {
+    "a": 3,
+    "b": 0
+   },
+   "wb": 1,
+   "wd": 0,
+   "wk": 0,
+   "wp": {},
+   "wq": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  },
+  "stars": 2,
+  "starter": "dagger",
+  "starterPack": 0,
+  "stat": {
+   "accN": 0,
+   "accSum": 0,
+   "defAll": 0,
+   "defOk": 0,
+   "dodgeAll": 0,
+   "dodgeOk": 0,
+   "fails": 0,
+   "flowWin": 0,
+   "wins": 0
+  },
+  "swaps": 0,
+  "title": "",
+  "titleParts": [],
+  "tm": {
+   "m_attack": 1,
+   "m_defend": 1,
+   "m_dodge": 1,
+   "m_school": 1
+  },
+  "tut": {
+   "attack": 1,
+   "defend": 1,
+   "dodge": 1
+  },
+  "unl": {
+   "forge": 2,
+   "shop": 2,
+   "storage": 2
+  },
+  "unlV": 1,
+  "used": {},
+  "v": 1,
+  "words": [
+   "novice"
+  ],
+  "wwin": {},
+  "zone": {
+   "forest": 2,
+   "grass": 5
+  }
+ },
+ "22-菁英：超出範圍": {
+  "awards": {},
+  "board": null,
+  "bp": [
+   "bp_coo_hat",
+   "bp_flame_dagger",
+   "bp_cloth_hat"
+  ],
+  "bpDry": {},
+  "bugLog": {},
+  "bugScore": 0,
+  "bugs": 0,
+  "bugsSent": 0,
+  "coins": 500,
+  "cpmHist": {},
+  "dex": {
+   "coo": 3,
+   "frog": 2,
+   "shroom": 1,
+   "wolf": 1
+  },
+  "elite": {
+   "am": 1,
+   "b": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+   "d": 1,
+   "ent": 1,
+   "hm": 3,
+   "n": 3,
+   "on": 2,
+   "s": 6,
+   "sm": 1,
+   "wk": 0,
+   "wn": 1,
+   "won": 2
+  },
+  "eq": {
+   "armor": null,
+   "boots": null,
+   "gloves": null,
+   "helm": "g2",
+   "weapon": "g1"
+  },
+  "equip": "",
+  "esc": {},
+  "ev": {},
+  "evDone": [],
+  "fastMk": {
+   "coo:3": 118
+  },
+  "fastest": {
+   "grass:3": 120
+  },
+  "fb": {
+   "coo": 1,
+   "frog": 1,
+   "shroom": 1
+  },
+  "flags": 0,
+  "flow": "",
+  "forge": {
+   "gift": 0,
+   "made": 1,
+   "top": 2,
+   "ups": 2
+  },
+  "gear": [
+   {
+    "c": "gray",
+    "id": "g1",
+    "k": "w_dagger",
+    "p": 0,
+    "s": 1,
+    "t": 1
+   },
+   {
+    "c": "green",
+    "id": "g2",
+    "k": "cloth_hat",
+    "p": 2,
+    "t": 2
+   }
+  ],
+  "gearV": 1,
+  "giftedEarly": false,
+  "gifts": [],
+  "gw": [],
+  "hr": 5,
+  "hrExp": 30,
+  "hunts": 12,
+  "intro": {
+   "forge": 1,
+   "hub": 1,
+   "notice": 1,
+   "shop": 1,
+   "storage": 1
+  },
+  "items": {
+   "potion": 2,
+   "renameCard": 1
+  },
+  "look": {
+   "hair": 2,
+   "skin": 1,
+   "style": 1
+  },
+  "mail": {
+   "m_old": 1
+  },
+  "mats": {
+   "coo_down": 4,
+   "coo_feather": 6,
+   "frog_slime": 2,
+   "shroom_cap": 3
+  },
+  "name0": "",
+  "nameFlagged": {},
+  "nameLog": [],
+  "nameNote": 1,
+  "nameSet": 1,
+  "quest": {
+   "done": [
+    "1-0",
+    "1-0a",
+    "1-1",
+    "1-2",
+    "1-3"
+   ]
+  },
+  "questV": 1,
+  "runQ": [],
+  "savedAt": 5,
+  "seenBug": 0,
+  "seenEv": {},
+  "seenNews": 0,
+  "seenNotice": "n1",
+  "shop": {
+   "buy": {
+    "coo_feather": 2
+   },
+   "day": 20000,
+   "n": 2,
+   "spent": 80
+  },
+  "side": {
+   "done": {
+    "sc1": 1
+   },
+   "p": {
+    "sc2": 3
+   },
+   "wb": 0,
+   "wd": 0,
+   "wk": 0,
+   "wp": {},
+   "wq": ""
+  },
+  "stars": 2,
+  "starter": "dagger",
+  "starterPack": 0,
+  "stat": {
+   "accN": 0,
+   "accSum": 0,
+   "defAll": 0,
+   "defOk": 0,
+   "dodgeAll": 0,
+   "dodgeOk": 0,
+   "fails": 0,
+   "flowWin": 0,
+   "wins": 0
+  },
+  "swaps": 0,
+  "title": "",
+  "titleParts": [],
+  "tm": {
+   "m_attack": 1,
+   "m_defend": 1,
+   "m_dodge": 1,
+   "m_school": 1
+  },
+  "tut": {
+   "attack": 1,
+   "defend": 1,
+   "dodge": 1
+  },
+  "unl": {
+   "forge": 2,
+   "shop": 2,
+   "storage": 2
+  },
+  "unlV": 1,
+  "used": {},
+  "v": 1,
+  "words": [
+   "novice"
+  ],
+  "wwin": {},
+  "zone": {
+   "forest": 2,
+   "grass": 5
+  }
+ },
+ "23-菁英與支線：陣列": {
+  "awards": {},
+  "board": null,
+  "bp": [
+   "bp_coo_hat",
+   "bp_flame_dagger",
+   "bp_cloth_hat"
+  ],
+  "bpDry": {},
+  "bugLog": {},
+  "bugScore": 0,
+  "bugs": 0,
+  "bugsSent": 0,
+  "coins": 500,
+  "cpmHist": {},
+  "dex": {
+   "coo": 3,
+   "frog": 2,
+   "shroom": 1,
+   "wolf": 1
+  },
+  "elite": {
+   "am": 1,
+   "b": "",
+   "d": 0,
+   "ent": 0,
+   "hm": 1,
+   "n": 0,
+   "on": 0,
+   "s": 0,
+   "sm": 1,
+   "wk": 0,
+   "wn": 0,
+   "won": 0
+  },
+  "eq": {
+   "armor": null,
+   "boots": null,
+   "gloves": null,
+   "helm": "g2",
+   "weapon": "g1"
+  },
+  "equip": "",
+  "esc": {},
+  "ev": {},
+  "evDone": [],
+  "fastMk": {
+   "coo:3": 118
+  },
+  "fastest": {
+   "grass:3": 120
+  },
+  "fb": {
+   "coo": 1,
+   "frog": 1,
+   "shroom": 1
+  },
+  "flags": 0,
+  "flow": "",
+  "forge": {
+   "gift": 0,
+   "made": 1,
+   "top": 2,
+   "ups": 2
+  },
+  "gear": [
+   {
+    "c": "gray",
+    "id": "g1",
+    "k": "w_dagger",
+    "p": 0,
+    "s": 1,
+    "t": 1
+   },
+   {
+    "c": "green",
+    "id": "g2",
+    "k": "cloth_hat",
+    "p": 2,
+    "t": 2
+   }
+  ],
+  "gearV": 1,
+  "giftedEarly": false,
+  "gifts": [],
+  "gw": [],
+  "hr": 5,
+  "hrExp": 30,
+  "hunts": 12,
+  "intro": {
+   "forge": 1,
+   "hub": 1,
+   "notice": 1,
+   "shop": 1,
+   "storage": 1
+  },
+  "items": {
+   "potion": 2,
+   "renameCard": 1
+  },
+  "look": {
+   "hair": 2,
+   "skin": 1,
+   "style": 1
+  },
+  "mail": {
+   "m_old": 1
+  },
+  "mats": {
+   "coo_down": 4,
+   "coo_feather": 6,
+   "frog_slime": 2,
+   "shroom_cap": 3
+  },
+  "name0": "",
+  "nameFlagged": {},
+  "nameLog": [],
+  "nameNote": 1,
+  "nameSet": 1,
+  "quest": {
+   "done": [
+    "1-0",
+    "1-0a",
+    "1-1",
+    "1-2",
+    "1-3"
+   ]
+  },
+  "questV": 1,
+  "runQ": [],
+  "savedAt": 5,
+  "seenBug": 0,
+  "seenEv": {},
+  "seenNews": 0,
+  "seenNotice": "n1",
+  "shop": {
+   "buy": {
+    "coo_feather": 2
+   },
+   "day": 20000,
+   "n": 2,
+   "spent": 80
+  },
+  "side": {
+   "done": {},
+   "p": {},
+   "wb": 0,
+   "wd": 0,
+   "wk": 0,
+   "wp": {},
+   "wq": ""
+  },
+  "stars": 2,
+  "starter": "dagger",
+  "starterPack": 0,
+  "stat": {
+   "accN": 0,
+   "accSum": 0,
+   "defAll": 0,
+   "defOk": 0,
+   "dodgeAll": 0,
+   "dodgeOk": 0,
+   "fails": 0,
+   "flowWin": 0,
+   "wins": 0
+  },
+  "swaps": 0,
+  "title": "",
+  "titleParts": [],
+  "tm": {
+   "m_attack": 1,
+   "m_defend": 1,
+   "m_dodge": 1,
+   "m_school": 1
+  },
+  "tut": {
+   "attack": 1,
+   "defend": 1,
+   "dodge": 1
+  },
+  "unl": {
+   "forge": 2,
+   "shop": 2,
+   "storage": 2
+  },
+  "unlV": 1,
+  "used": {},
+  "v": 1,
+  "words": [
+   "novice"
+  ],
+  "wwin": {},
+  "zone": {
+   "forest": 2,
+   "grass": 5
+  }
+ },
+ "24-型別全錯：物件欄位放陣列": {
+  "awards": {},
+  "board": null,
+  "bp": [],
+  "bpDry": {},
+  "bugLog": {},
+  "bugScore": 0,
+  "bugs": 0,
+  "bugsSent": 0,
+  "coins": 500,
+  "cpmHist": {},
+  "dex": 5,
+  "elite": {
+   "am": 1,
+   "b": "",
+   "d": 0,
+   "ent": 0,
+   "hm": 1,
+   "n": 0,
+   "on": 0,
+   "s": 2,
+   "sm": 1,
+   "wk": 0,
+   "wn": 0,
+   "won": 0
+  },
+  "eq": {
+   "armor": null,
+   "boots": null,
+   "gloves": null,
+   "helm": "g2",
+   "weapon": "g1"
+  },
+  "equip": "",
+  "esc": {},
+  "ev": {},
+  "evDone": [],
+  "fastMk": {},
+  "fastest": {},
+  "fb": {
+   "coo": 1,
+   "frog": 1,
+   "shroom": 1
+  },
+  "flags": 0,
+  "flow": "",
+  "forge": {
+   "gift": 0,
+   "made": 1,
+   "top": 2,
+   "ups": 2
+  },
+  "gear": [
+   {
+    "c": "gray",
+    "id": "g1",
+    "k": "w_dagger",
+    "p": 0,
+    "s": 1,
+    "t": 1
+   },
+   {
+    "c": "green",
+    "id": "g2",
+    "k": "cloth_hat",
+    "p": 2,
+    "t": 2
+   }
+  ],
+  "gearV": 1,
+  "giftedEarly": false,
+  "gifts": [],
+  "gw": [],
+  "hr": 5,
+  "hrExp": 30,
+  "hunts": 12,
+  "intro": {
+   "forge": 1,
+   "hub": 1,
+   "notice": 1,
+   "shop": 1,
+   "storage": 1
+  },
+  "items": "x",
+  "look": {
+   "hair": 2,
+   "skin": 1,
+   "style": 1
+  },
+  "mail": {},
+  "mats": [
+   1
+  ],
+  "name0": "",
+  "nameFlagged": {},
+  "nameLog": [],
+  "nameNote": 1,
+  "nameSet": 1,
+  "quest": {
+   "done": [
+    "1-0",
+    "1-0a",
+    "1-1",
+    "1-2",
+    "1-3"
+   ]
+  },
+  "questV": 1,
+  "runQ": [],
+  "savedAt": 5,
+  "seenBug": 0,
+  "seenEv": {},
+  "seenNews": 0,
+  "seenNotice": "n1",
+  "shop": {
+   "buy": {
+    "coo_feather": 2
+   },
+   "day": 20000,
+   "n": 2,
+   "spent": 80
+  },
+  "side": {
+   "done": {
+    "sc1": 1
+   },
+   "p": {
+    "sc2": 3
+   },
+   "wb": 0,
+   "wd": 0,
+   "wk": 0,
+   "wp": {},
+   "wq": ""
+  },
+  "stars": 2,
+  "starter": "dagger",
+  "starterPack": 0,
+  "stat": {
+   "accN": 0,
+   "accSum": 0,
+   "defAll": 0,
+   "defOk": 0,
+   "dodgeAll": 0,
+   "dodgeOk": 0,
+   "fails": 0,
+   "flowWin": 0,
+   "wins": 0
+  },
+  "swaps": 0,
+  "title": "",
+  "titleParts": [],
+  "tm": {
+   "m_attack": 1,
+   "m_defend": 1,
+   "m_dodge": 1,
+   "m_school": 1
+  },
+  "tut": {
+   "attack": 1,
+   "defend": 1,
+   "dodge": 1
+  },
+  "unl": {
+   "forge": 2,
+   "shop": 2,
+   "storage": 2
+  },
+  "unlV": 1,
+  "used": {},
+  "v": 1,
+  "words": [],
+  "wwin": {},
+  "zone": {
+   "forest": 2,
+   "grass": 5
+  }
+ },
+ "25-nameLog 與 runQ 過濾": {
+  "awards": {},
+  "board": null,
+  "bp": [
+   "bp_coo_hat",
+   "bp_flame_dagger",
+   "bp_cloth_hat"
+  ],
+  "bpDry": {},
+  "bugLog": {},
+  "bugScore": 0,
+  "bugs": 0,
+  "bugsSent": 0,
+  "coins": 500,
+  "cpmHist": {},
+  "dex": {
+   "coo": 3,
+   "frog": 2,
+   "shroom": 1,
+   "wolf": 1
+  },
+  "elite": {
+   "am": 1,
+   "b": "",
+   "d": 0,
+   "ent": 0,
+   "hm": 1,
+   "n": 0,
+   "on": 0,
+   "s": 2,
+   "sm": 1,
+   "wk": 0,
+   "wn": 0,
+   "won": 0
+  },
+  "eq": {
+   "armor": null,
+   "boots": null,
+   "gloves": null,
+   "helm": "g2",
+   "weapon": "g1"
+  },
+  "equip": "",
+  "esc": {},
+  "ev": {},
+  "evDone": [],
+  "fastMk": {
+   "coo:3": 118
+  },
+  "fastest": {
+   "grass:3": 120
+  },
+  "fb": {
+   "coo": 1,
+   "frog": 1,
+   "shroom": 1
+  },
+  "flags": 0,
+  "flow": "",
+  "forge": {
+   "gift": 0,
+   "made": 1,
+   "top": 2,
+   "ups": 2
+  },
+  "gear": [
+   {
+    "c": "gray",
+    "id": "g1",
+    "k": "w_dagger",
+    "p": 0,
+    "s": 1,
+    "t": 1
+   },
+   {
+    "c": "green",
+    "id": "g2",
+    "k": "cloth_hat",
+    "p": 2,
+    "t": 2
+   }
+  ],
+  "gearV": 1,
+  "giftedEarly": false,
+  "gifts": [],
+  "gw": [],
+  "hr": 5,
+  "hrExp": 30,
+  "hunts": 12,
+  "intro": {
+   "forge": 1,
+   "hub": 1,
+   "notice": 1,
+   "shop": 1,
+   "storage": 1
+  },
+  "items": {
+   "potion": 2,
+   "renameCard": 1
+  },
+  "look": {
+   "hair": 2,
+   "skin": 1,
+   "style": 1
+  },
+  "mail": {
+   "m_old": 1
+  },
+  "mats": {
+   "coo_down": 4,
+   "coo_feather": 6,
+   "frog_slime": 2,
+   "shroom_cap": 3
+  },
+  "name0": "",
+  "nameFlagged": {},
+  "nameLog": [
+   {
+    "to": "c"
+   },
+   {
+    "to": "d"
+   },
+   {
+    "to": "e"
+   },
+   {
+    "to": "f"
+   },
+   {
+    "to": "g"
+   }
+  ],
+  "nameNote": 1,
+  "nameSet": 1,
+  "quest": {
+   "done": [
+    "1-0",
+    "1-0a",
+    "1-1",
+    "1-2",
+    "1-3"
+   ]
+  },
+  "questV": 1,
+  "runQ": [
+   {
+    "rid": "r3",
+    "run": {
+     "s": 1
+    }
+   },
+   {
+    "rid": "r4",
+    "run": {}
+   },
+   {
+    "rid": "r5",
+    "run": {}
+   },
+   {
+    "rid": "r6",
+    "run": {}
+   },
+   {
+    "rid": "r7",
+    "run": {}
+   }
+  ],
+  "savedAt": 5,
+  "seenBug": 0,
+  "seenEv": {},
+  "seenNews": 0,
+  "seenNotice": "n1",
+  "shop": {
+   "buy": {
+    "coo_feather": 2
+   },
+   "day": 20000,
+   "n": 2,
+   "spent": 80
+  },
+  "side": {
+   "done": {
+    "sc1": 1
+   },
+   "p": {
+    "sc2": 3
+   },
+   "wb": 0,
+   "wd": 0,
+   "wk": 0,
+   "wp": {},
+   "wq": ""
+  },
+  "stars": 2,
+  "starter": "dagger",
+  "starterPack": 0,
+  "stat": {
+   "accN": 0,
+   "accSum": 0,
+   "defAll": 0,
+   "defOk": 0,
+   "dodgeAll": 0,
+   "dodgeOk": 0,
+   "fails": 0,
+   "flowWin": 0,
+   "wins": 0
+  },
+  "swaps": 0,
+  "title": "",
+  "titleParts": [],
+  "tm": {
+   "m_attack": 1,
+   "m_defend": 1,
+   "m_dodge": 1,
+   "m_school": 1
+  },
+  "tut": {
+   "attack": 1,
+   "defend": 1,
+   "dodge": 1
+  },
+  "unl": {
+   "forge": 2,
+   "shop": 2,
+   "storage": 2
+  },
+  "unlV": 1,
+  "used": {},
+  "v": 1,
+  "words": [
+   "novice"
+  ],
+  "wwin": {},
+  "zone": {
+   "forest": 2,
+   "grass": 5
+  }
+ },
+ "26-day（V2 一天帳）：好與壞": {
+  "awards": {},
+  "board": null,
+  "bp": [
+   "bp_coo_hat",
+   "bp_flame_dagger",
+   "bp_cloth_hat"
+  ],
+  "bpDry": {},
+  "bugLog": {},
+  "bugScore": 0,
+  "bugs": 0,
+  "bugsSent": 0,
+  "coins": 500,
+  "cpmHist": {},
+  "day": {
+   "d": 20000,
+   "n": 2,
+   "st": 1,
+   "work": 3,
+   "ws": 120.5
+  },
+  "dex": {
+   "coo": 3,
+   "frog": 2,
+   "shroom": 1,
+   "wolf": 1
+  },
+  "elite": {
+   "am": 1,
+   "b": "",
+   "d": 0,
+   "ent": 0,
+   "hm": 1,
+   "n": 0,
+   "on": 0,
+   "s": 2,
+   "sm": 1,
+   "wk": 0,
+   "wn": 0,
+   "won": 0
+  },
+  "eq": {
+   "armor": null,
+   "boots": null,
+   "gloves": null,
+   "helm": "g2",
+   "weapon": "g1"
+  },
+  "equip": "",
+  "esc": {},
+  "ev": {},
+  "evDone": [],
+  "fastMk": {
+   "coo:3": 118
+  },
+  "fastest": {
+   "grass:3": 120
+  },
+  "fb": {
+   "coo": 1,
+   "frog": 1,
+   "shroom": 1
+  },
+  "flags": 0,
+  "flow": "",
+  "forge": {
+   "gift": 0,
+   "made": 1,
+   "top": 2,
+   "ups": 2
+  },
+  "gear": [
+   {
+    "c": "gray",
+    "id": "g1",
+    "k": "w_dagger",
+    "p": 0,
+    "s": 1,
+    "t": 1
+   },
+   {
+    "c": "green",
+    "id": "g2",
+    "k": "cloth_hat",
+    "p": 2,
+    "t": 2
+   }
+  ],
+  "gearV": 1,
+  "giftedEarly": false,
+  "gifts": [],
+  "gw": [],
+  "hr": 5,
+  "hrExp": 30,
+  "hunts": 12,
+  "intro": {
+   "forge": 1,
+   "hub": 1,
+   "notice": 1,
+   "shop": 1,
+   "storage": 1
+  },
+  "items": {
+   "potion": 2,
+   "renameCard": 1
+  },
+  "look": {
+   "hair": 2,
+   "skin": 1,
+   "style": 1
+  },
+  "mail": {
+   "m_old": 1
+  },
+  "mats": {
+   "coo_down": 4,
+   "coo_feather": 6,
+   "frog_slime": 2,
+   "shroom_cap": 3
+  },
+  "name0": "",
+  "nameFlagged": {},
+  "nameLog": [],
+  "nameNote": 1,
+  "nameSet": 1,
+  "quest": {
+   "done": [
+    "1-0",
+    "1-0a",
+    "1-1",
+    "1-2",
+    "1-3"
+   ]
+  },
+  "questV": 1,
+  "runQ": [],
+  "savedAt": 5,
+  "seenBug": 0,
+  "seenEv": {},
+  "seenNews": 0,
+  "seenNotice": "n1",
+  "shop": {
+   "buy": {
+    "coo_feather": 2
+   },
+   "day": 20000,
+   "n": 2,
+   "spent": 80
+  },
+  "side": {
+   "done": {
+    "sc1": 1
+   },
+   "p": {
+    "sc2": 3
+   },
+   "wb": 0,
+   "wd": 0,
+   "wk": 0,
+   "wp": {},
+   "wq": ""
+  },
+  "stars": 2,
+  "starter": "dagger",
+  "starterPack": 0,
+  "stat": {
+   "accN": 0,
+   "accSum": 0,
+   "defAll": 0,
+   "defOk": 0,
+   "dodgeAll": 0,
+   "dodgeOk": 0,
+   "fails": 0,
+   "flowWin": 0,
+   "wins": 0
+  },
+  "swaps": 0,
+  "title": "",
+  "titleParts": [],
+  "tm": {
+   "m_attack": 1,
+   "m_defend": 1,
+   "m_dodge": 1,
+   "m_school": 1
+  },
+  "tut": {
+   "attack": 1,
+   "defend": 1,
+   "dodge": 1
+  },
+  "unl": {
+   "forge": 2,
+   "shop": 2,
+   "storage": 2
+  },
+  "unlV": 1,
+  "used": {},
+  "v": 1,
+  "words": [
+   "novice"
+  ],
+  "wwin": {},
+  "zone": {
+   "forest": 2,
+   "grass": 5
+  }
+ },
+ "27-day：型別壞": {
+  "awards": {},
+  "board": null,
+  "bp": [
+   "bp_coo_hat",
+   "bp_flame_dagger",
+   "bp_cloth_hat"
+  ],
+  "bpDry": {},
+  "bugLog": {},
+  "bugScore": 0,
+  "bugs": 0,
+  "bugsSent": 0,
+  "coins": 500,
+  "cpmHist": {},
+  "dex": {
+   "coo": 3,
+   "frog": 2,
+   "shroom": 1,
+   "wolf": 1
+  },
+  "elite": {
+   "am": 1,
+   "b": "",
+   "d": 0,
+   "ent": 0,
+   "hm": 1,
+   "n": 0,
+   "on": 0,
+   "s": 2,
+   "sm": 1,
+   "wk": 0,
+   "wn": 0,
+   "won": 0
+  },
+  "eq": {
+   "armor": null,
+   "boots": null,
+   "gloves": null,
+   "helm": "g2",
+   "weapon": "g1"
+  },
+  "equip": "",
+  "esc": {},
+  "ev": {},
+  "evDone": [],
+  "fastMk": {
+   "coo:3": 118
+  },
+  "fastest": {
+   "grass:3": 120
+  },
+  "fb": {
+   "coo": 1,
+   "frog": 1,
+   "shroom": 1
+  },
+  "flags": 0,
+  "flow": "",
+  "forge": {
+   "gift": 0,
+   "made": 1,
+   "top": 2,
+   "ups": 2
+  },
+  "gear": [
+   {
+    "c": "gray",
+    "id": "g1",
+    "k": "w_dagger",
+    "p": 0,
+    "s": 1,
+    "t": 1
+   },
+   {
+    "c": "green",
+    "id": "g2",
+    "k": "cloth_hat",
+    "p": 2,
+    "t": 2
+   }
+  ],
+  "gearV": 1,
+  "giftedEarly": false,
+  "gifts": [],
+  "gw": [],
+  "hr": 5,
+  "hrExp": 30,
+  "hunts": 12,
+  "intro": {
+   "forge": 1,
+   "hub": 1,
+   "notice": 1,
+   "shop": 1,
+   "storage": 1
+  },
+  "items": {
+   "potion": 2,
+   "renameCard": 1
+  },
+  "look": {
+   "hair": 2,
+   "skin": 1,
+   "style": 1
+  },
+  "mail": {
+   "m_old": 1
+  },
+  "mats": {
+   "coo_down": 4,
+   "coo_feather": 6,
+   "frog_slime": 2,
+   "shroom_cap": 3
+  },
+  "name0": "",
+  "nameFlagged": {},
+  "nameLog": [],
+  "nameNote": 1,
+  "nameSet": 1,
+  "quest": {
+   "done": [
+    "1-0",
+    "1-0a",
+    "1-1",
+    "1-2",
+    "1-3"
+   ]
+  },
+  "questV": 1,
+  "runQ": [],
+  "savedAt": 5,
+  "seenBug": 0,
+  "seenEv": {},
+  "seenNews": 0,
+  "seenNotice": "n1",
+  "shop": {
+   "buy": {
+    "coo_feather": 2
+   },
+   "day": 20000,
+   "n": 2,
+   "spent": 80
+  },
+  "side": {
+   "done": {
+    "sc1": 1
+   },
+   "p": {
+    "sc2": 3
+   },
+   "wb": 0,
+   "wd": 0,
+   "wk": 0,
+   "wp": {},
+   "wq": ""
+  },
+  "stars": 2,
+  "starter": "dagger",
+  "starterPack": 0,
+  "stat": {
+   "accN": 0,
+   "accSum": 0,
+   "defAll": 0,
+   "defOk": 0,
+   "dodgeAll": 0,
+   "dodgeOk": 0,
+   "fails": 0,
+   "flowWin": 0,
+   "wins": 0
+  },
+  "swaps": 0,
+  "title": "",
+  "titleParts": [],
+  "tm": {
+   "m_attack": 1,
+   "m_defend": 1,
+   "m_dodge": 1,
+   "m_school": 1
+  },
+  "tut": {
+   "attack": 1,
+   "defend": 1,
+   "dodge": 1
+  },
+  "unl": {
+   "forge": 2,
+   "shop": 2,
+   "storage": 2
+  },
+  "unlV": 1,
+  "used": {},
+  "v": 1,
+  "words": [
+   "novice"
+  ],
+  "wwin": {},
+  "zone": {
+   "forest": 2,
+   "grass": 5
+  }
+ },
+ "28-村莊座標：posV 2 且座標正常": {
+  "awards": {},
+  "board": null,
+  "bp": [
+   "bp_coo_hat",
+   "bp_flame_dagger",
+   "bp_cloth_hat"
+  ],
+  "bpDry": {},
+  "bugLog": {},
+  "bugScore": 0,
+  "bugs": 0,
+  "bugsSent": 0,
+  "coins": 500,
+  "cpmHist": {},
+  "dex": {
+   "coo": 3,
+   "frog": 2,
+   "shroom": 1,
+   "wolf": 1
+  },
+  "elite": {
+   "am": 1,
+   "b": "",
+   "d": 0,
+   "ent": 0,
+   "hm": 1,
+   "n": 0,
+   "on": 0,
+   "s": 2,
+   "sm": 1,
+   "wk": 0,
+   "wn": 0,
+   "won": 0
+  },
+  "eq": {
+   "armor": null,
+   "boots": null,
+   "gloves": null,
+   "helm": "g2",
+   "weapon": "g1"
+  },
+  "equip": "",
+  "esc": {},
+  "ev": {},
+  "evDone": [],
+  "fastMk": {
+   "coo:3": 118
+  },
+  "fastest": {
+   "grass:3": 120
+  },
+  "fb": {
+   "coo": 1,
+   "frog": 1,
+   "shroom": 1
+  },
+  "flags": 0,
+  "flow": "",
+  "forge": {
+   "gift": 0,
+   "made": 1,
+   "top": 2,
+   "ups": 2
+  },
+  "gear": [
+   {
+    "c": "gray",
+    "id": "g1",
+    "k": "w_dagger",
+    "p": 0,
+    "s": 1,
+    "t": 1
+   },
+   {
+    "c": "green",
+    "id": "g2",
+    "k": "cloth_hat",
+    "p": 2,
+    "t": 2
+   }
+  ],
+  "gearV": 1,
+  "giftedEarly": false,
+  "gifts": [],
+  "gw": [],
+  "hr": 5,
+  "hrExp": 30,
+  "hunts": 12,
+  "intro": {
+   "forge": 1,
+   "hub": 1,
+   "notice": 1,
+   "shop": 1,
+   "storage": 1
+  },
+  "items": {
+   "potion": 2,
+   "renameCard": 1
+  },
+  "look": {
+   "hair": 2,
+   "skin": 1,
+   "style": 1
+  },
+  "mail": {
+   "m_old": 1
+  },
+  "mats": {
+   "coo_down": 4,
+   "coo_feather": 6,
+   "frog_slime": 2,
+   "shroom_cap": 3
+  },
+  "name0": "",
+  "nameFlagged": {},
+  "nameLog": [],
+  "nameNote": 1,
+  "nameSet": 1,
+  "pos": [
+   10,
+   12
+  ],
+  "posV": 2,
+  "quest": {
+   "done": [
+    "1-0",
+    "1-0a",
+    "1-1",
+    "1-2",
+    "1-3"
+   ]
+  },
+  "questV": 1,
+  "runQ": [],
+  "savedAt": 5,
+  "seenBug": 0,
+  "seenEv": {},
+  "seenNews": 0,
+  "seenNotice": "n1",
+  "shop": {
+   "buy": {
+    "coo_feather": 2
+   },
+   "day": 20000,
+   "n": 2,
+   "spent": 80
+  },
+  "side": {
+   "done": {
+    "sc1": 1
+   },
+   "p": {
+    "sc2": 3
+   },
+   "wb": 0,
+   "wd": 0,
+   "wk": 0,
+   "wp": {},
+   "wq": ""
+  },
+  "stars": 2,
+  "starter": "dagger",
+  "starterPack": 0,
+  "stat": {
+   "accN": 0,
+   "accSum": 0,
+   "defAll": 0,
+   "defOk": 0,
+   "dodgeAll": 0,
+   "dodgeOk": 0,
+   "fails": 0,
+   "flowWin": 0,
+   "wins": 0
+  },
+  "swaps": 0,
+  "title": "",
+  "titleParts": [],
+  "tm": {
+   "m_attack": 1,
+   "m_defend": 1,
+   "m_dodge": 1,
+   "m_school": 1
+  },
+  "tut": {
+   "attack": 1,
+   "defend": 1,
+   "dodge": 1
+  },
+  "unl": {
+   "forge": 2,
+   "shop": 2,
+   "storage": 2
+  },
+  "unlV": 1,
+  "used": {},
+  "v": 1,
+  "words": [
+   "novice"
+  ],
+  "wwin": {},
+  "zone": {
+   "forest": 2,
+   "grass": 5
+  }
+ },
+ "29-村莊座標：posV 2 但座標壞": {
+  "awards": {},
+  "board": null,
+  "bp": [
+   "bp_coo_hat",
+   "bp_flame_dagger",
+   "bp_cloth_hat"
+  ],
+  "bpDry": {},
+  "bugLog": {},
+  "bugScore": 0,
+  "bugs": 0,
+  "bugsSent": 0,
+  "coins": 500,
+  "cpmHist": {},
+  "dex": {
+   "coo": 3,
+   "frog": 2,
+   "shroom": 1,
+   "wolf": 1
+  },
+  "elite": {
+   "am": 1,
+   "b": "",
+   "d": 0,
+   "ent": 0,
+   "hm": 1,
+   "n": 0,
+   "on": 0,
+   "s": 2,
+   "sm": 1,
+   "wk": 0,
+   "wn": 0,
+   "won": 0
+  },
+  "eq": {
+   "armor": null,
+   "boots": null,
+   "gloves": null,
+   "helm": "g2",
+   "weapon": "g1"
+  },
+  "equip": "",
+  "esc": {},
+  "ev": {},
+  "evDone": [],
+  "fastMk": {
+   "coo:3": 118
+  },
+  "fastest": {
+   "grass:3": 120
+  },
+  "fb": {
+   "coo": 1,
+   "frog": 1,
+   "shroom": 1
+  },
+  "flags": 0,
+  "flow": "",
+  "forge": {
+   "gift": 0,
+   "made": 1,
+   "top": 2,
+   "ups": 2
+  },
+  "gear": [
+   {
+    "c": "gray",
+    "id": "g1",
+    "k": "w_dagger",
+    "p": 0,
+    "s": 1,
+    "t": 1
+   },
+   {
+    "c": "green",
+    "id": "g2",
+    "k": "cloth_hat",
+    "p": 2,
+    "t": 2
+   }
+  ],
+  "gearV": 1,
+  "giftedEarly": false,
+  "gifts": [],
+  "gw": [],
+  "hr": 5,
+  "hrExp": 30,
+  "hunts": 12,
+  "intro": {
+   "forge": 1,
+   "hub": 1,
+   "notice": 1,
+   "shop": 1,
+   "storage": 1
+  },
+  "items": {
+   "potion": 2,
+   "renameCard": 1
+  },
+  "look": {
+   "hair": 2,
+   "skin": 1,
+   "style": 1
+  },
+  "mail": {
+   "m_old": 1
+  },
+  "mats": {
+   "coo_down": 4,
+   "coo_feather": 6,
+   "frog_slime": 2,
+   "shroom_cap": 3
+  },
+  "name0": "",
+  "nameFlagged": {},
+  "nameLog": [],
+  "nameNote": 1,
+  "nameSet": 1,
+  "quest": {
+   "done": [
+    "1-0",
+    "1-0a",
+    "1-1",
+    "1-2",
+    "1-3"
+   ]
+  },
+  "questV": 1,
+  "runQ": [],
+  "savedAt": 5,
+  "seenBug": 0,
+  "seenEv": {},
+  "seenNews": 0,
+  "seenNotice": "n1",
+  "shop": {
+   "buy": {
+    "coo_feather": 2
+   },
+   "day": 20000,
+   "n": 2,
+   "spent": 80
+  },
+  "side": {
+   "done": {
+    "sc1": 1
+   },
+   "p": {
+    "sc2": 3
+   },
+   "wb": 0,
+   "wd": 0,
+   "wk": 0,
+   "wp": {},
+   "wq": ""
+  },
+  "stars": 2,
+  "starter": "dagger",
+  "starterPack": 0,
+  "stat": {
+   "accN": 0,
+   "accSum": 0,
+   "defAll": 0,
+   "defOk": 0,
+   "dodgeAll": 0,
+   "dodgeOk": 0,
+   "fails": 0,
+   "flowWin": 0,
+   "wins": 0
+  },
+  "swaps": 0,
+  "title": "",
+  "titleParts": [],
+  "tm": {
+   "m_attack": 1,
+   "m_defend": 1,
+   "m_dodge": 1,
+   "m_school": 1
+  },
+  "tut": {
+   "attack": 1,
+   "defend": 1,
+   "dodge": 1
+  },
+  "unl": {
+   "forge": 2,
+   "shop": 2,
+   "storage": 2
+  },
+  "unlV": 1,
+  "used": {},
+  "v": 1,
+  "words": [
+   "novice"
+  ],
+  "wwin": {},
+  "zone": {
+   "forest": 2,
+   "grass": 5
+  }
+ },
+ "30-unl：只留認得的值 1 或 2": {
+  "awards": {},
+  "board": null,
+  "bp": [
+   "bp_coo_hat",
+   "bp_flame_dagger",
+   "bp_cloth_hat"
+  ],
+  "bpDry": {},
+  "bugLog": {},
+  "bugScore": 0,
+  "bugs": 0,
+  "bugsSent": 0,
+  "coins": 500,
+  "cpmHist": {},
+  "dex": {
+   "coo": 3,
+   "frog": 2,
+   "shroom": 1,
+   "wolf": 1
+  },
+  "elite": {
+   "am": 1,
+   "b": "",
+   "d": 0,
+   "ent": 0,
+   "hm": 1,
+   "n": 0,
+   "on": 0,
+   "s": 2,
+   "sm": 1,
+   "wk": 0,
+   "wn": 0,
+   "won": 0
+  },
+  "eq": {
+   "armor": null,
+   "boots": null,
+   "gloves": null,
+   "helm": "g2",
+   "weapon": "g1"
+  },
+  "equip": "",
+  "esc": {},
+  "ev": {},
+  "evDone": [],
+  "fastMk": {
+   "coo:3": 118
+  },
+  "fastest": {
+   "grass:3": 120
+  },
+  "fb": {
+   "coo": 1,
+   "frog": 1,
+   "shroom": 1
+  },
+  "flags": 0,
+  "flow": "",
+  "forge": {
+   "gift": 0,
+   "made": 1,
+   "top": 2,
+   "ups": 2
+  },
+  "gear": [
+   {
+    "c": "gray",
+    "id": "g1",
+    "k": "w_dagger",
+    "p": 0,
+    "s": 1,
+    "t": 1
+   },
+   {
+    "c": "green",
+    "id": "g2",
+    "k": "cloth_hat",
+    "p": 2,
+    "t": 2
+   }
+  ],
+  "gearV": 1,
+  "giftedEarly": false,
+  "gifts": [],
+  "gw": [],
+  "hr": 5,
+  "hrExp": 30,
+  "hunts": 12,
+  "intro": {
+   "forge": 1,
+   "hub": 1,
+   "notice": 1,
+   "shop": 1,
+   "storage": 1
+  },
+  "items": {
+   "potion": 2,
+   "renameCard": 1
+  },
+  "look": {
+   "hair": 2,
+   "skin": 1,
+   "style": 1
+  },
+  "mail": {
+   "m_old": 1
+  },
+  "mats": {
+   "coo_down": 4,
+   "coo_feather": 6,
+   "frog_slime": 2,
+   "shroom_cap": 3
+  },
+  "name0": "",
+  "nameFlagged": {},
+  "nameLog": [],
+  "nameNote": 1,
+  "nameSet": 1,
+  "quest": {
+   "done": [
+    "1-0",
+    "1-0a",
+    "1-1",
+    "1-2",
+    "1-3"
+   ]
+  },
+  "questV": 1,
+  "runQ": [],
+  "savedAt": 5,
+  "seenBug": 0,
+  "seenEv": {},
+  "seenNews": 0,
+  "seenNotice": "n1",
+  "shop": {
+   "buy": {
+    "coo_feather": 2
+   },
+   "day": 20000,
+   "n": 2,
+   "spent": 80
+  },
+  "side": {
+   "done": {
+    "sc1": 1
+   },
+   "p": {
+    "sc2": 3
+   },
+   "wb": 0,
+   "wd": 0,
+   "wk": 0,
+   "wp": {},
+   "wq": ""
+  },
+  "stars": 2,
+  "starter": "dagger",
+  "starterPack": 0,
+  "stat": {
+   "accN": 0,
+   "accSum": 0,
+   "defAll": 0,
+   "defOk": 0,
+   "dodgeAll": 0,
+   "dodgeOk": 0,
+   "fails": 0,
+   "flowWin": 0,
+   "wins": 0
+  },
+  "swaps": 0,
+  "title": "",
+  "titleParts": [],
+  "tm": {
+   "m_attack": 1,
+   "m_defend": 1,
+   "m_dodge": 1,
+   "m_school": 1
+  },
+  "tut": {
+   "attack": 1,
+   "defend": 1,
+   "dodge": 1
+  },
+  "unl": {
+   "storage": 1
+  },
+  "unlV": 1,
+  "used": {},
+  "v": 1,
+  "words": [
+   "novice"
+  ],
+  "wwin": {},
+  "zone": {
+   "forest": 2,
+   "grass": 5
+  }
+ },
+ "31-沒有 unlV：舊存檔補解鎖（用過鐵匠鋪）": {
+  "awards": {},
+  "board": null,
+  "bp": [],
+  "bpDry": {},
+  "bugLog": {},
+  "bugScore": 0,
+  "bugs": 0,
+  "bugsSent": 0,
+  "coins": 0,
+  "cpmHist": {},
+  "dex": {},
+  "elite": {
+   "am": 1,
+   "b": "",
+   "d": 0,
+   "ent": 0,
+   "hm": 1,
+   "n": 0,
+   "on": 0,
+   "s": 0,
+   "sm": 1,
+   "wk": 0,
+   "wn": 0,
+   "won": 0
+  },
+  "eq": {
+   "armor": null,
+   "boots": null,
+   "gloves": null,
+   "helm": null,
+   "weapon": "g0"
+  },
+  "equip": "",
+  "esc": {},
+  "ev": {},
+  "evDone": [],
+  "fastMk": {},
+  "fastest": {},
+  "fb": {},
+  "flags": 0,
+  "flow": "",
+  "forge": {
+   "gift": 0,
+   "made": 1,
+   "top": 0,
+   "ups": 0
+  },
+  "gear": [
+   {
+    "c": "gray",
+    "id": "g0",
+    "k": "w_dagger",
+    "p": 0,
+    "s": 1,
+    "t": 0
+   }
+  ],
+  "gearV": 1,
+  "giftedEarly": false,
+  "gifts": [],
+  "gw": [],
+  "hr": 2,
+  "hrExp": 0,
+  "hunts": 0,
+  "intro": {
+   "forge": 1
+  },
+  "items": {},
+  "look": null,
+  "mail": {},
+  "mats": {},
+  "name0": "",
+  "nameFlagged": {},
+  "nameLog": [],
+  "nameNote": 0,
+  "nameSet": 0,
+  "quest": {
+   "done": []
+  },
+  "questV": 0,
+  "runQ": [],
+  "savedAt": 0,
+  "seenBug": 0,
+  "seenEv": {},
+  "seenNews": 0,
+  "seenNotice": "",
+  "shop": {
+   "buy": {},
+   "day": 0,
+   "n": 0,
+   "spent": 0
+  },
+  "side": {
+   "done": {},
+   "p": {},
+   "wb": 0,
+   "wd": 0,
+   "wk": 0,
+   "wp": {},
+   "wq": ""
+  },
+  "stars": 0,
+  "starter": "dagger",
+  "starterPack": 0,
+  "stat": {
+   "accN": 0,
+   "accSum": 0,
+   "defAll": 0,
+   "defOk": 0,
+   "dodgeAll": 0,
+   "dodgeOk": 0,
+   "fails": 0,
+   "flowWin": 0,
+   "wins": 0
+  },
+  "swaps": 0,
+  "title": "",
+  "titleParts": [],
+  "tm": {},
+  "tut": {},
+  "unl": {
+   "forge": 2,
+   "storage": 2
+  },
+  "unlV": 1,
+  "used": {},
+  "v": 1,
+  "words": [],
+  "wwin": {},
+  "zone": {
+   "forest": 0,
+   "grass": 0
+  }
+ },
+ "32-沒有 unlV：等級夠就解開": {
+  "awards": {},
+  "board": null,
+  "bp": [],
+  "bpDry": {},
+  "bugLog": {},
+  "bugScore": 0,
+  "bugs": 0,
+  "bugsSent": 0,
+  "coins": 0,
+  "cpmHist": {},
+  "dex": {},
+  "elite": {
+   "am": 1,
+   "b": "",
+   "d": 0,
+   "ent": 0,
+   "hm": 1,
+   "n": 0,
+   "on": 0,
+   "s": 0,
+   "sm": 1,
+   "wk": 0,
+   "wn": 0,
+   "won": 0
+  },
+  "eq": {
+   "armor": null,
+   "boots": null,
+   "gloves": null,
+   "helm": null,
+   "weapon": "g0"
+  },
+  "equip": "",
+  "esc": {},
+  "ev": {},
+  "evDone": [],
+  "fastMk": {},
+  "fastest": {},
+  "fb": {},
+  "flags": 0,
+  "flow": "",
+  "forge": {
+   "gift": 0,
+   "made": 0,
+   "top": 0,
+   "ups": 0
+  },
+  "gear": [
+   {
+    "c": "gray",
+    "id": "g0",
+    "k": "w_dagger",
+    "p": 0,
+    "s": 1,
+    "t": 0
+   }
+  ],
+  "gearV": 1,
+  "giftedEarly": false,
+  "gifts": [],
+  "gw": [],
+  "hr": 12,
+  "hrExp": 0,
+  "hunts": 0,
+  "intro": {},
+  "items": {},
+  "look": null,
+  "mail": {},
+  "mats": {},
+  "name0": "",
+  "nameFlagged": {},
+  "nameLog": [],
+  "nameNote": 0,
+  "nameSet": 0,
+  "quest": {
+   "done": []
+  },
+  "questV": 0,
+  "runQ": [],
+  "savedAt": 0,
+  "seenBug": 0,
+  "seenEv": {},
+  "seenNews": 0,
+  "seenNotice": "",
+  "shop": {
+   "buy": {},
+   "day": 0,
+   "n": 0,
+   "spent": 0
+  },
+  "side": {
+   "done": {},
+   "p": {},
+   "wb": 0,
+   "wd": 0,
+   "wk": 0,
+   "wp": {},
+   "wq": ""
+  },
+  "stars": 0,
+  "starter": "dagger",
+  "starterPack": 0,
+  "stat": {
+   "accN": 0,
+   "accSum": 0,
+   "defAll": 0,
+   "defOk": 0,
+   "dodgeAll": 0,
+   "dodgeOk": 0,
+   "fails": 0,
+   "flowWin": 0,
+   "wins": 0
+  },
+  "swaps": 0,
+  "title": "",
+  "titleParts": [],
+  "tm": {},
+  "tut": {},
+  "unl": {
+   "armor": 2,
+   "forge": 2,
+   "rank": 2,
+   "rooms": 2,
+   "shop": 2,
+   "star": 2,
+   "storage": 2
+  },
+  "unlV": 1,
+  "used": {},
+  "v": 1,
+  "words": [],
+  "wwin": {},
+  "zone": {
+   "forest": 0,
+   "grass": 0
+  }
+ },
+ "33-flow 未知與已知": {
+  "awards": {},
+  "board": null,
+  "bp": [
+   "bp_coo_hat",
+   "bp_flame_dagger",
+   "bp_cloth_hat"
+  ],
+  "bpDry": {},
+  "bugLog": {},
+  "bugScore": 0,
+  "bugs": 0,
+  "bugsSent": 0,
+  "coins": 500,
+  "cpmHist": {},
+  "dex": {
+   "coo": 3,
+   "frog": 2,
+   "shroom": 1,
+   "wolf": 1
+  },
+  "elite": {
+   "am": 1,
+   "b": "",
+   "d": 0,
+   "ent": 0,
+   "hm": 1,
+   "n": 0,
+   "on": 0,
+   "s": 2,
+   "sm": 1,
+   "wk": 0,
+   "wn": 0,
+   "won": 0
+  },
+  "eq": {
+   "armor": null,
+   "boots": null,
+   "gloves": null,
+   "helm": "g2",
+   "weapon": "g1"
+  },
+  "equip": "",
+  "esc": {},
+  "ev": {},
+  "evDone": [],
+  "fastMk": {
+   "coo:3": 118
+  },
+  "fastest": {
+   "grass:3": 120
+  },
+  "fb": {
+   "coo": 1,
+   "frog": 1,
+   "shroom": 1
+  },
+  "flags": 0,
+  "flow": "",
+  "forge": {
+   "gift": 0,
+   "made": 1,
+   "top": 2,
+   "ups": 2
+  },
+  "gear": [
+   {
+    "c": "gray",
+    "id": "g1",
+    "k": "w_dagger",
+    "p": 0,
+    "s": 1,
+    "t": 1
+   },
+   {
+    "c": "green",
+    "id": "g2",
+    "k": "cloth_hat",
+    "p": 2,
+    "t": 2
+   }
+  ],
+  "gearV": 1,
+  "giftedEarly": false,
+  "gifts": [],
+  "gw": [],
+  "hr": 5,
+  "hrExp": 30,
+  "hunts": 12,
+  "intro": {
+   "forge": 1,
+   "hub": 1,
+   "notice": 1,
+   "shop": 1,
+   "storage": 1
+  },
+  "items": {
+   "potion": 2,
+   "renameCard": 1
+  },
+  "look": {
+   "hair": 2,
+   "skin": 1,
+   "style": 1
+  },
+  "mail": {
+   "m_old": 1
+  },
+  "mats": {
+   "coo_down": 4,
+   "coo_feather": 6,
+   "frog_slime": 2,
+   "shroom_cap": 3
+  },
+  "name0": "",
+  "nameFlagged": {},
+  "nameLog": [],
+  "nameNote": 1,
+  "nameSet": 1,
+  "quest": {
+   "done": [
+    "1-0",
+    "1-0a",
+    "1-1",
+    "1-2",
+    "1-3"
+   ]
+  },
+  "questV": 1,
+  "runQ": [],
+  "savedAt": 5,
+  "seenBug": 0,
+  "seenEv": {},
+  "seenNews": 0,
+  "seenNotice": "n1",
+  "shop": {
+   "buy": {
+    "coo_feather": 2
+   },
+   "day": 20000,
+   "n": 2,
+   "spent": 80
+  },
+  "side": {
+   "done": {
+    "sc1": 1
+   },
+   "p": {
+    "sc2": 3
+   },
+   "wb": 0,
+   "wd": 0,
+   "wk": 0,
+   "wp": {},
+   "wq": ""
+  },
+  "stars": 2,
+  "starter": "dagger",
+  "starterPack": 0,
+  "stat": {
+   "accN": 0,
+   "accSum": 0,
+   "defAll": 0,
+   "defOk": 0,
+   "dodgeAll": 0,
+   "dodgeOk": 0,
+   "fails": 0,
+   "flowWin": 0,
+   "wins": 0
+  },
+  "swaps": 0,
+  "title": "",
+  "titleParts": [],
+  "tm": {
+   "m_attack": 1,
+   "m_defend": 1,
+   "m_dodge": 1,
+   "m_school": 1
+  },
+  "tut": {
+   "attack": 1,
+   "defend": 1,
+   "dodge": 1
+  },
+  "unl": {
+   "forge": 2,
+   "shop": 2,
+   "storage": 2
+  },
+  "unlV": 1,
+  "used": {},
+  "v": 1,
+  "words": [
+   "novice"
+  ],
+  "wwin": {},
+  "zone": {
+   "forest": 2,
+   "grass": 5
+  }
+ },
+ "34-數字寫成字串": {
+  "awards": {},
+  "board": null,
+  "bp": [
+   "bp_coo_hat",
+   "bp_flame_dagger",
+   "bp_cloth_hat"
+  ],
+  "bpDry": {},
+  "bugLog": {},
+  "bugScore": 9,
+  "bugs": "3",
+  "bugsSent": 0,
+  "coins": 500,
+  "cpmHist": {},
+  "dex": {
+   "coo": 3,
+   "frog": 2,
+   "shroom": 1,
+   "wolf": 1
+  },
+  "elite": {
+   "am": 1,
+   "b": "",
+   "d": 0,
+   "ent": 0,
+   "hm": 1,
+   "n": 0,
+   "on": 0,
+   "s": 2,
+   "sm": 1,
+   "wk": 0,
+   "wn": 0,
+   "won": 0
+  },
+  "eq": {
+   "armor": null,
+   "boots": null,
+   "gloves": null,
+   "helm": "g2",
+   "weapon": "g1"
+  },
+  "equip": "",
+  "esc": {},
+  "ev": {},
+  "evDone": [],
+  "fastMk": {
+   "coo:3": 118
+  },
+  "fastest": {
+   "grass:3": 120
+  },
+  "fb": {
+   "coo": 1,
+   "frog": 1,
+   "shroom": 1
+  },
+  "flags": 0,
+  "flow": "",
+  "forge": {
+   "gift": 0,
+   "made": 1,
+   "top": 2,
+   "ups": 2
+  },
+  "gear": [
+   {
+    "c": "gray",
+    "id": "g1",
+    "k": "w_dagger",
+    "p": 0,
+    "s": 1,
+    "t": 1
+   },
+   {
+    "c": "green",
+    "id": "g2",
+    "k": "cloth_hat",
+    "p": 2,
+    "t": 2
+   }
+  ],
+  "gearV": 1,
+  "giftedEarly": false,
+  "gifts": [],
+  "gw": [],
+  "hr": 5,
+  "hrExp": 30,
+  "hunts": 12,
+  "intro": {
+   "forge": 1,
+   "hub": 1,
+   "notice": 1,
+   "shop": 1,
+   "storage": 1
+  },
+  "items": {
+   "potion": 2,
+   "renameCard": 1
+  },
+  "look": {
+   "hair": 2,
+   "skin": 1,
+   "style": 1
+  },
+  "mail": {
+   "m_old": 1
+  },
+  "mats": {
+   "coo_down": 4,
+   "coo_feather": 6,
+   "frog_slime": 2,
+   "shroom_cap": 3
+  },
+  "name0": "",
+  "nameFlagged": {},
+  "nameLog": [],
+  "nameNote": 1,
+  "nameSet": 1,
+  "quest": {
+   "done": [
+    "1-0",
+    "1-0a",
+    "1-1",
+    "1-2",
+    "1-3"
+   ]
+  },
+  "questV": 1,
+  "runQ": [],
+  "savedAt": 5,
+  "seenBug": 2,
+  "seenEv": {},
+  "seenNews": 4,
+  "seenNotice": "n1",
+  "shop": {
+   "buy": {
+    "coo_feather": 2
+   },
+   "day": 20000,
+   "n": 2,
+   "spent": 80
+  },
+  "side": {
+   "done": {
+    "sc1": 1
+   },
+   "p": {
+    "sc2": 3
+   },
+   "wb": 0,
+   "wd": 0,
+   "wk": 0,
+   "wp": {},
+   "wq": ""
+  },
+  "stars": 2,
+  "starter": "dagger",
+  "starterPack": 0,
+  "stat": {
+   "accN": 0,
+   "accSum": 0,
+   "defAll": 0,
+   "defOk": 0,
+   "dodgeAll": 0,
+   "dodgeOk": 0,
+   "fails": 0,
+   "flowWin": 0,
+   "wins": 0
+  },
+  "swaps": 0,
+  "title": "",
+  "titleParts": [],
+  "tm": {
+   "m_attack": 1,
+   "m_defend": 1,
+   "m_dodge": 1,
+   "m_school": 1
+  },
+  "tut": {
+   "attack": 1,
+   "defend": 1,
+   "dodge": 1
+  },
+  "unl": {
+   "forge": 2,
+   "shop": 2,
+   "storage": 2
+  },
+  "unlV": 1,
+  "used": {},
+  "v": 1,
+  "words": [
+   "novice"
+  ],
+  "wwin": {},
+  "zone": {
+   "forest": 2,
+   "grass": 5
+  }
+ },
+ "35-nw36 風格：材料歸 0 與 esc、ev、bugLog": {
+  "awards": {},
+  "board": null,
+  "bp": [
+   "bp_coo_hat",
+   "bp_flame_dagger",
+   "bp_cloth_hat"
+  ],
+  "bpDry": {},
+  "bugLog": {
+   "b1": {
+    "t": 1
+   }
+  },
+  "bugScore": 0,
+  "bugs": 0,
+  "bugsSent": 3,
+  "coins": 500,
+  "cpmHist": {},
+  "dex": {
+   "coo": 3,
+   "frog": 2,
+   "shroom": 1,
+   "wolf": 1
+  },
+  "elite": {
+   "am": 1,
+   "b": "",
+   "d": 0,
+   "ent": 0,
+   "hm": 1,
+   "n": 0,
+   "on": 0,
+   "s": 2,
+   "sm": 1,
+   "wk": 0,
+   "wn": 0,
+   "won": 0
+  },
+  "eq": {
+   "armor": null,
+   "boots": null,
+   "gloves": null,
+   "helm": "g2",
+   "weapon": "g1"
+  },
+  "equip": "",
+  "esc": {
+   "coo:1": 2
+  },
+  "ev": {
+   "e1": {
+    "n": 3
+   }
+  },
+  "evDone": [],
+  "fastMk": {
+   "coo:3": 118
+  },
+  "fastest": {
+   "grass:3": 120
+  },
+  "fb": {
+   "coo": 1,
+   "frog": 1,
+   "shroom": 1
+  },
+  "flags": 0,
+  "flow": "",
+  "forge": {
+   "gift": 0,
+   "made": 1,
+   "top": 2,
+   "ups": 2
+  },
+  "gear": [
+   {
+    "c": "gray",
+    "id": "g1",
+    "k": "w_dagger",
+    "p": 0,
+    "s": 1,
+    "t": 1
+   },
+   {
+    "c": "green",
+    "id": "g2",
+    "k": "cloth_hat",
+    "p": 2,
+    "t": 2
+   }
+  ],
+  "gearV": 1,
+  "giftedEarly": false,
+  "gifts": [],
+  "gw": [],
+  "hr": 5,
+  "hrExp": 30,
+  "hunts": 12,
+  "intro": {
+   "forge": 1,
+   "hub": 1,
+   "notice": 1,
+   "shop": 1,
+   "storage": 1
+  },
+  "items": {
+   "potion": 2,
+   "renameCard": 1
+  },
+  "look": {
+   "hair": 2,
+   "skin": 1,
+   "style": 1
+  },
+  "mail": {
+   "m_old": 1
+  },
+  "mats": {
+   "coo_feather": 0
+  },
+  "name0": "",
+  "nameFlagged": {},
+  "nameLog": [],
+  "nameNote": 1,
+  "nameSet": 1,
+  "quest": {
+   "done": [
+    "1-0",
+    "1-0a",
+    "1-1",
+    "1-2",
+    "1-3"
+   ]
+  },
+  "questV": 1,
+  "runQ": [],
+  "savedAt": 5,
+  "seenBug": 0,
+  "seenEv": {},
+  "seenNews": 0,
+  "seenNotice": "n1",
+  "shop": {
+   "buy": {
+    "coo_feather": 2
+   },
+   "day": 20000,
+   "n": 2,
+   "spent": 80
+  },
+  "side": {
+   "done": {
+    "sc1": 1
+   },
+   "p": {
+    "sc2": 3
+   },
+   "wb": 0,
+   "wd": 0,
+   "wk": 0,
+   "wp": {},
+   "wq": ""
+  },
+  "stars": 2,
+  "starter": "dagger",
+  "starterPack": 0,
+  "stat": {
+   "accN": 0,
+   "accSum": 0,
+   "defAll": 0,
+   "defOk": 0,
+   "dodgeAll": 0,
+   "dodgeOk": 0,
+   "fails": 0,
+   "flowWin": 0,
+   "wins": 0
+  },
+  "swaps": 0,
+  "title": "",
+  "titleParts": [],
+  "tm": {
+   "m_attack": 1,
+   "m_defend": 1,
+   "m_dodge": 1,
+   "m_school": 1
+  },
+  "tut": {
+   "attack": 1,
+   "defend": 1,
+   "dodge": 1
+  },
+  "unl": {
+   "forge": 2,
+   "shop": 2,
+   "storage": 2
+  },
+  "unlV": 1,
+  "used": {},
+  "v": 1,
+  "words": [
+   "novice"
+  ],
+  "wwin": {},
+  "zone": {
+   "forest": 2,
+   "grass": 5
+  }
+ },
+ "36-含 undefined 與 NaN 欄位": {
+  "awards": {},
+  "board": null,
+  "bp": [
+   "bp_coo_hat",
+   "bp_flame_dagger",
+   "bp_cloth_hat"
+  ],
+  "bpDry": {},
+  "bugLog": {},
+  "bugScore": 0,
+  "bugs": 0,
+  "bugsSent": 0,
+  "coins": "__NaN__",
+  "cpmHist": {},
+  "dex": {
+   "coo": 3,
+   "frog": 2,
+   "shroom": 1,
+   "wolf": 1
+  },
+  "elite": {
+   "am": 1,
+   "b": "",
+   "d": 0,
+   "ent": 0,
+   "hm": 1,
+   "n": 0,
+   "on": 0,
+   "s": 2,
+   "sm": 1,
+   "wk": 0,
+   "wn": 0,
+   "won": 0
+  },
+  "eq": {
+   "armor": null,
+   "boots": null,
+   "gloves": null,
+   "helm": "g2",
+   "weapon": "g1"
+  },
+  "equip": "",
+  "esc": {},
+  "ev": {},
+  "evDone": [],
+  "fastMk": {
+   "coo:3": 118
+  },
+  "fastest": {
+   "grass:3": 120
+  },
+  "fb": {
+   "coo": 1,
+   "frog": 1,
+   "shroom": 1
+  },
+  "flags": 0,
+  "flow": "",
+  "forge": {
+   "gift": 0,
+   "made": 1,
+   "top": 2,
+   "ups": 2
+  },
+  "gear": [
+   {
+    "c": "gray",
+    "id": "g1",
+    "k": "w_dagger",
+    "p": 0,
+    "s": 1,
+    "t": 1
+   },
+   {
+    "c": "green",
+    "id": "g2",
+    "k": "cloth_hat",
+    "p": 2,
+    "t": 2
+   }
+  ],
+  "gearV": 1,
+  "giftedEarly": false,
+  "gifts": [],
+  "gw": [],
+  "hr": 5,
+  "hrExp": "__Infinity__",
+  "hunts": "__undefined__",
+  "intro": {
+   "forge": 1,
+   "hub": 1,
+   "notice": 1,
+   "shop": 1,
+   "storage": 1
+  },
+  "items": {
+   "potion": 2,
+   "renameCard": 1
+  },
+  "look": {
+   "hair": 2,
+   "skin": 1,
+   "style": 1
+  },
+  "mail": {
+   "m_old": 1
+  },
+  "mats": {
+   "coo_down": 4,
+   "coo_feather": 6,
+   "frog_slime": 2,
+   "shroom_cap": 3
+  },
+  "name0": "",
+  "nameFlagged": {},
+  "nameLog": [],
+  "nameNote": 1,
+  "nameSet": 1,
+  "quest": {
+   "done": [
+    "1-0",
+    "1-0a",
+    "1-1",
+    "1-2",
+    "1-3"
+   ]
+  },
+  "questV": 1,
+  "runQ": [],
+  "savedAt": 5,
+  "seenBug": 0,
+  "seenEv": {},
+  "seenNews": 0,
+  "seenNotice": "n1",
+  "shop": {
+   "buy": {
+    "coo_feather": 2
+   },
+   "day": 20000,
+   "n": 2,
+   "spent": 80
+  },
+  "side": {
+   "done": {
+    "sc1": 1
+   },
+   "p": {
+    "sc2": 3
+   },
+   "wb": 0,
+   "wd": 0,
+   "wk": 0,
+   "wp": {},
+   "wq": ""
+  },
+  "stars": 2,
+  "starter": "dagger",
+  "starterPack": 0,
+  "stat": {
+   "accN": 0,
+   "accSum": 0,
+   "defAll": 0,
+   "defOk": 0,
+   "dodgeAll": 0,
+   "dodgeOk": 0,
+   "fails": 0,
+   "flowWin": 0,
+   "wins": 0
+  },
+  "swaps": 0,
+  "title": "__undefined__",
+  "titleParts": [],
+  "tm": {
+   "m_attack": 1,
+   "m_defend": 1,
+   "m_dodge": 1,
+   "m_school": 1
+  },
+  "tut": {
+   "attack": 1,
+   "defend": 1,
+   "dodge": 1
+  },
+  "unl": {
+   "forge": 2,
+   "shop": 2,
+   "storage": 2
+  },
+  "unlV": 1,
+  "used": {},
+  "v": 1,
+  "words": [
+   "novice"
+  ],
+  "wwin": {},
+  "zone": {
+   "forest": 2,
+   "grass": 5
+  }
+ }
+}

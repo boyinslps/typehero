@@ -10,7 +10,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 /* ═══ 瀏覽器那一半（教師頁 teacher/tab-rank.js、總覽、舊控制台背景更新）寫在檔案最後的 browserHalf()，純函式測完才開瀏覽器 ═══
-   需要靜態伺服器（python3 -m http.server 8765）與 playwright；沒有 playwright 時只印 SKIP。
+   需要靜態伺服器（python3 -m http.server 8765，可用 TH_BASE 換）與 playwright；沒有 playwright 時只印 SKIP。
    學生端 nw-rank.js（只讀 1 份 mg_nw_board/{年級}、前 10＋自己、榜外不顯示名次、▲／🆕、神秘獵人、讀不到、手機）的測試在 nw17.test.js。
    假資料庫 mock/fs.js 不會擋巢狀陣列、undefined、單文件 1 MB：頁面寫出去的 mg_nw_board*／mg_nw_board_private* 用 R.checkDoc 再掃一遍。 */
 
@@ -581,7 +581,7 @@ async function browserHalf(R, D) {
       if (a.deny) window.__DENY_READ = a.deny;
     }, { s: seed, stages: o.stages, stale: o.stale, deny: o.deny });
     await route(p);
-    await p.goto('http://localhost:8765/teacher.html');
+    await p.goto((process.env.TH_BASE || 'http://localhost:8765') + '/teacher.html');
     await p.waitForSelector('#app:not(.hidden)', { timeout: 8000 }); await ready(p);
     return p;
   }
@@ -898,7 +898,7 @@ async function browserHalf(R, D) {
       if (a.fail) window.__FAIL_WRITES = a.fail;
     }, { s: o.seed, stages: o.stages, fail: o.fail });
     await route(p);
-    await p.goto('http://localhost:8765/index.html'); await p.waitForFunction(() => window.__NWG, null, { timeout: 15000 }); await p.waitForTimeout(400);
+    await p.goto((process.env.TH_BASE || 'http://localhost:8765') + '/index.html'); await p.waitForFunction(() => window.__NWG, null, { timeout: 15000 }); await p.waitForTimeout(400);
     return p;
   }
   const gate = async p => { await p.click('#btn-teacher'); await p.fill('#auth-pw', 'teacher'); await p.click('#auth-ok'); await p.waitForTimeout(1800); };

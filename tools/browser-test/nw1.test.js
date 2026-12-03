@@ -28,7 +28,7 @@ const seed = {
     await p.selectOption('#in-grade', '五年級'); await p.selectOption('#in-class', '3班');
     await p.fill('#in-seat', String(seat)); await p.waitForTimeout(900); await p.click('#btn-enter'); await p.waitForTimeout(1200);
   };
-    await p.goto('http://localhost:8765/index.html'); await p.waitForTimeout(1500);
+    await p.goto((process.env.TH_BASE || 'http://localhost:8765') + '/index.html'); await p.waitForTimeout(1500);
   await login(6);
   ok(await p.isVisible('#nw-door') && await p.$eval('#nw-door', e => e.dataset.state) === 'open', '沒打標點挑戰、沒有密語：新世界之門也是開著的（預設全開）');
   ok((await p.textContent('#nw-door-sub')).includes('獵人村開張'), '門上寫著白話說明');

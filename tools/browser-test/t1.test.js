@@ -33,7 +33,7 @@ async function teacher(browser, seed, o = {}) {
     if (a.other) window.__MOCK_ADMIN = { email: 'other@example.test', password: 'pw-x', uid: 'X1' };
   }, { s: seed, pre: o.pre !== false && !o.login, other: !!o.other });
   await route(p);
-  await p.goto('http://localhost:8765/teacher.html');
+  await p.goto((process.env.TH_BASE || 'http://localhost:8765') + '/teacher.html');
   if (!o.login) { await p.waitForSelector('#app:not(.hidden)', { timeout: 8000 }); await ready(p); }
   else await p.waitForSelector('#login:not(.hidden)', { timeout: 8000 });
   return p;
@@ -79,7 +79,7 @@ async function student(browser, seed, o = {}) {
     window.confetti = () => {}; window.html2canvas = async () => document.createElement('canvas');
   }, { s: seed, hash });
   await route(p);
-  await p.goto('http://localhost:8765/index.html'); await p.waitForFunction(() => window.__NWG, null, { timeout: 15000 }); await p.waitForTimeout(500);
+  await p.goto((process.env.TH_BASE || 'http://localhost:8765') + '/index.html'); await p.waitForFunction(() => window.__NWG, null, { timeout: 15000 }); await p.waitForTimeout(500);
   await p.selectOption('#in-grade', '五年級'); await p.selectOption('#in-class', '3班'); await p.fill('#in-seat', '5'); await p.waitForTimeout(900);
   if (o.name) await p.fill('#in-name', o.name);
   await p.click('#btn-enter'); await p.waitForTimeout(1000);

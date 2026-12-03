@@ -1,0 +1,36 @@
+# 只檢查，不部署：語法、架構守門、資料表、純 node 單元測試（含存檔快照）。
+# 為什麼瀏覽器測試預設不跑：全套約 40 分鐘，而且要 Playwright 與瀏覽器；
+# 每一包在自己的 worktree 跑局部測試，每一波結束才跑全套（docs/architecture/REBUILD-PLAN.md §3）。
+name: check
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run typecheck
+
+  # 瀏覽器測試（選做，預設關閉）：要開就把 `if: false` 拿掉。
+  # 用 Playwright 內建的 chromium，埠用 TH_PORT 避開本機開發的 8765；nw4 偶發逾時所以 --retry 1。
+  # browser:
+  #   if: false
+  #   runs-on: ubuntu-latest
+  #   timeout-minutes: 60
+  #   steps:
+  #     - uses: actions/checkout@v4
+  #     - uses: actions/setup-node@v4
+  #       with:
+  #         node-version: 22
+  #         cache: npm
+  #     - run: npm ci
+  #     - run: npm install -g playwright && npx playwright install --with-deps chromium
+  #     - run: NODE_PATH=$(npm root -g) TH_PORT=8801 bash tools/run-tests.sh --no-rules --retry 1
