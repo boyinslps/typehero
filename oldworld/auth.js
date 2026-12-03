@@ -1,6 +1,8 @@
 /* 登入畫面：查歷史、登入、回登入頁。 */
 import { paintLoadout, startBattle } from './battleui.js';
-import { getDoc, doc, REF, setDoc } from './fb.js';
+import { db } from './fb.js';
+import { fb } from '../svc/fb.js';
+import * as P from '../svc/paths.js';
 import { histFromDoc, mergeHist, readLocalHist, writeLocalHist } from './hist.js';
 import { gotoLobby } from './lobby.js';
 import { NW_TITLE_BY_ID, NW_TITLEN_BY_ID, QUALITY_ORDER, qualityUnlocked, QUALITIES, paintWho } from './profile.js';
@@ -36,7 +38,7 @@ async function lookupHistory() {
   let cloud = null, cloudName = null;
   if (S.ONLINE) {
     try {
-      const snap = await withTimeout(getDoc(doc(REF.scores, id)), 5000, '讀取逾時');
+      const snap = await withTimeout(fb.get(db, P.scoreDoc(id)), 5000, '讀取逾時');
       if (snap.exists()) { cloud = histFromDoc(snap.data()); cloudName = cloud.name || ''; NW_TITLE_BY_ID[id] = snap.data().nwTitle || ''; NW_TITLEN_BY_ID[id] = snap.data().nwTitleN || 0; }
     } catch (e) { console.warn('讀取歷史成績失敗', e); }
   }
@@ -89,7 +91,7 @@ let LOGIN_BUSY = false;
 /* 登入頁的「直接進新世界」：老師關閉（closed）時不顯示；有通關密語的人照樣看得到。
    「只開 LV8 以上」要登入後才知道等級，所以按鈕照常顯示、登入後交給 NWG.gate() 擋並說明原因 */
 export function paintLoginNw() {
-  let hasCode = false; try { hasCode = !!localStorage.getItem('mg_nw_code'); } catch (e) { /* 沒權限就當沒有 */ }
+  let hasCode = false; try { hasCode = !!localStorage.getItem(P.LS.nwCode); } catch (e) { /* 沒權限就當沒有 */ }
   show('btn-nw-enter', CFG.nwMode !== 'closed' || hasCode);
 }
 let NW_AFTER_LOGIN = false;
@@ -120,7 +122,7 @@ export async function doLogin(toNw) {
   ME.name = base;               // 畫面、榜單、所有成績存檔都用基準名字
   ME.typed = name;              // 這次打的字，只給新世界的冒名鎖比對
   ME.docId = docId;
-  localStorage.setItem('mg_me', JSON.stringify({ grade, cls, seat, name: base }));
+  localStorage.setItem(P.LS.me, JSON.stringify({ grade, cls, seat, name: base }));
 
   /* 難度鎖要用這位學生的紀錄，登入當下先用本機那份保底
      （雲端那份 lookupHistory 撈回來時會再蓋上去，取大的那個）*/
@@ -134,7 +136,7 @@ export async function doLogin(toNw) {
   const local = readLocalHist(ME.docId);
   if (local && local.name !== base) writeLocalHist(ME.docId, { ...local, name: base });
   if (S.ONLINE && LOOKUP_ID === ME.docId && S.LOOKUP_CLOUD_NAME === '') {
-    setDoc(doc(REF.scores, ME.docId),
+    fb.set(db, P.scoreDoc(ME.docId),
            { className: ME.className, seat: ME.seat, name: ME.name }, { merge: true })
       .catch(e => console.warn('姓名同步失敗', e));
     S.LOOKUP_CLOUD_NAME = base;

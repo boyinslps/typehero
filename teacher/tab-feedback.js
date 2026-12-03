@@ -1,7 +1,8 @@
 /* 💬 回饋（SPEC §6.1）：測試魔物的回饋（mg_nw_flags 裡 type == 'feedback'）。
    跟回報（bug）完全分開：回報要審核、有分數，回饋只是看、標已讀。
    欄位：t 時間、cls／seat／name 學生、mk／mon 魔物、rate 評價（好玩／普通／太難）、text 內容；已讀存在 read: true。 */
-import { db, doc, writeBatch } from './fb.js';
+import { db, fb } from './fb.js';
+import * as P from '../svc/paths.js';
 import { loadFlags, invalidate } from './data.js';
 import { clsShort } from './nw.js';
 import { $, esc, fmtT, log, toast, errText, helpBox } from './util.js';
@@ -51,8 +52,8 @@ export default async function mount(el, ctx, params) {
     const list = all.filter(f => ids.includes(f.id) && !f.read);
     if (!list.length) return;
     try {
-      const b = writeBatch(db);
-      list.forEach(f => b.set(doc(db, 'mg_nw_flags', f.id), { read: true }, { merge: true }));
+      const b = fb.batch(db);
+      list.forEach(f => b.set(P.nwFlag(f.id), { read: true }, { merge: true }));
       await b.commit();
     } catch (e) { toast('失敗：' + errText(e), true); return; }
     list.forEach(f => { f.read = true; });

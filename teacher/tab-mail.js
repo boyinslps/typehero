@@ -1,7 +1,8 @@
 /* ✉ 信箱（SPEC §3.3）：寄信（三種收件人、禮物列、預約、有效期限、預覽摘要）、寄出紀錄、收回、領取狀況。
    信的格式是 mg_mail/{ID}，學生端 fetchMail() 用 aud 陣列查。系統產生的信（活動、回報、頒獎）要用固定 ID，
    手動寄的用自動 ID（uid('m')）。 */
-import { db, doc, setDoc, deleteDoc } from './fb.js';
+import { db, fb } from './fb.js';
+import * as P from '../svc/paths.js';
 import { loadScores, loadMails, invalidate, audRecipients, audText } from './data.js';
 import { clsShort, toMs } from './nw.js';
 import { GIFT_TYPES, giftType, newItem, itemLabel, itemError, optionsHtml, filterOpts, hintText, fixGear, gearFieldsHtml } from './gifts.js';
@@ -178,7 +179,7 @@ export default async function mount(el, ctx, params) {
     const btn = $('[data-submit]', el); btn.disabled = true;
     const id = uid('m'), doc1 = Object.assign({}, m, { t: Date.now(), src: 'manual' });
     try {
-      await setDoc(doc(db, 'mg_mail', id), doc1);
+      await fb.set(db, P.mail(id), doc1);
     } catch (e) { err.textContent = '寄出失敗：' + errText(e); btn.disabled = false; sending = false; return; }
     await log('寄信', id, summaryOf(m) + `（「${m.title}」）`);
     invalidate('mails'); mails = await loadMails(true);
@@ -217,7 +218,7 @@ export default async function mount(el, ctx, params) {
     const ok = await ask('收回這封信？', `<p>「<b>${esc(m.title)}</b>」收件人：${esc(audText(m.aud, scores))}</p>
       <p>收回後，還沒領的人就看不到、也領不到。</p><p class="warn"><b>已經領過的人不會被扣回</b>已拿到的東西。</p>`, '收回', '先不要', true);
     if (!ok) return;
-    try { await deleteDoc(doc(db, 'mg_mail', id)); } catch (e) { toast('收回失敗：' + errText(e), true); return; }
+    try { await fb.del(db, P.mail(id)); } catch (e) { toast('收回失敗：' + errText(e), true); return; }
     await log('收回信件', id, `「${m.title}」（${audText(m.aud, scores)}；${(m.items || []).map(itemLabel).join('、') || '沒有禮物'}）`);
     invalidate('mails'); mails = await loadMails(true); paintSent(); toast('已收回');
   }

@@ -1,6 +1,8 @@
 /* 標點符號挑戰：三關教學、練習、打怪、通關。 */
 import { PX } from '../pixel.js';
-import { setDoc, doc, REF, serverTimestamp } from './fb.js';
+import { db, serverTimestamp } from './fb.js';
+import { fb } from '../svc/fb.js';
+import * as P from '../svc/paths.js';
 import { writeLocalHist } from './hist.js';
 import { paintNwButton, gotoLobby } from './lobby.js';
 import { ME, S } from './state.js';
@@ -74,7 +76,7 @@ const PUNCT_SVG = {
 const punctSvg = (ch, px) => `<svg viewBox="0 0 100 100" ${px ? `width="${px}" height="${px}"` : ''} fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">${PUNCT_SVG[ch] || ''}</svg>`;
 const ptShuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-const ptLearnedKey = () => 'mg_pl_' + ME.docId;
+const ptLearnedKey = () => P.LS.punctLearned(ME.docId);
 const ptLearned = () => { try { return new Set(JSON.parse(localStorage.getItem(ptLearnedKey()) || '[]')); } catch (e) { return new Set(); } };
 const ptLearn = ch => { const l = ptLearned(); l.add(ch); try { localStorage.setItem(ptLearnedKey(), JSON.stringify([...l])); } catch (e) { /* 存不了就下次再教一次 */ } };
 
@@ -178,7 +180,7 @@ async function ptSaveProgress(next) {
   S.MY_HIST = Object.assign({}, S.MY_HIST, { punctStage: next });
   writeLocalHist(ME.docId, S.MY_HIST);
   try {
-    await withTimeout(setDoc(doc(REF.scores, ME.docId), {
+    await withTimeout(fb.set(db, P.scoreDoc(ME.docId), {
       className: ME.className, seat: ME.seat, name: ME.name, punctStage: next
     }, { merge: true }), 6000, '上傳逾時');
   } catch (e) { console.error('標點進度上傳失敗', e); }
@@ -402,7 +404,7 @@ async function finishPunctDrill() {
   });
   writeLocalHist(ME.docId, S.MY_HIST);
   try {
-    await withTimeout(setDoc(doc(REF.scores, ME.docId), {
+    await withTimeout(fb.set(db, P.scoreDoc(ME.docId), {
       className: ME.className, seat: ME.seat, name: ME.name,
       growthPts: S.MY_HIST.growthPts, growthTotal: S.MY_HIST.growthTotal,
       punctDone: true, punctStage: PUNCT_TOTAL, lastPlayedAt: serverTimestamp()

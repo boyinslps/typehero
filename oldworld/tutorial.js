@@ -2,7 +2,9 @@
 import { nextQuestion } from './battle.js';
 import { drawMonster, updateStats } from './battledraw.js';
 import { paintZhuyinPad, paintSpecialState, paintGauge, renderViewmodel } from './battleui.js';
-import { setDoc, doc, REF, serverTimestamp } from './fb.js';
+import { db, serverTimestamp } from './fb.js';
+import { fb } from '../svc/fb.js';
+import * as P from '../svc/paths.js';
 import { freshGame, paintExpBar } from './game.js';
 import { writeLocalHist } from './hist.js';
 import { LOADOUT } from './loadout.js';
@@ -127,7 +129,7 @@ export function tutorialSkip() {
   const tier = BALANCE.tierDefault;
   S.MY_HIST = Object.assign({}, S.MY_HIST, { tier, tutorialDone: true });
   writeLocalHist(ME.docId, S.MY_HIST);
-  setDoc(doc(REF.scores, ME.docId), {
+  fb.set(db, P.scoreDoc(ME.docId), {
     className: ME.className, seat: ME.seat, name: ME.name,
     tier, tierSetBy: 'skip', tutorialDone: true, lastPlayedAt: serverTimestamp()
   }, { merge: true }).catch(e => console.error('教學跳過寫入失敗', e));
@@ -201,7 +203,7 @@ async function endTutorialFlow() {
       tutorialDone: true, bestWpm: S.MY_HIST.bestWpm, lastPlayedAt: serverTimestamp()
     };
     if (!replay) Object.assign(payload, { tier, tierSetBy: 'tutorial' });
-    await withTimeout(setDoc(doc(REF.scores, ME.docId), payload, { merge: true }),
+    await withTimeout(fb.set(db, P.scoreDoc(ME.docId), payload, { merge: true }),
                       6000, '上傳逾時');
   } catch (e) { console.error('教學結果上傳失敗', e); }
 

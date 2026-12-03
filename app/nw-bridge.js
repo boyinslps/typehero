@@ -10,6 +10,7 @@ import { questionUnits, judge, canon, splitZhuyin, IS_PUNCT } from '../oldworld/
 import { ME, CFG, BANK, DEFAULT_BANK, S } from '../oldworld/state.js';
 import { BALANCE } from '../oldworld/tuning.js';
 import { $, normSeat, show, toast, escHtml, setTxt, withTimeout } from '../oldworld/ui.js';
+import { LS } from '../svc/paths.js';
 import { APP_VERSION } from '../config/version.js';
 
 // 新世界預告＋提名投票的畫面與資料在 nw-preview.js（資料在 mg_config/nw_vote）
@@ -38,7 +39,7 @@ export function initNwBridge() {
     appVersion: APP_VERSION,
     /* 用改名卡改名後：登入畫面下次帶出新名字，本機成績也跟著改 */
     onRename: n => {
-      try { const m = JSON.parse(localStorage.getItem('mg_me') || '{}'); m.name = n; localStorage.setItem('mg_me', JSON.stringify(m)); } catch (e) {}
+      try { const m = JSON.parse(localStorage.getItem(LS.me) || '{}'); m.name = n; localStorage.setItem(LS.me, JSON.stringify(m)); } catch (e) {}
       const l = readLocalHist(ME.docId); if (l) writeLocalHist(ME.docId, { ...l, name: n });
       S.LOOKUP_CLOUD_NAME = n; paintWho();
     },

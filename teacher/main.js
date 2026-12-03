@@ -1,6 +1,6 @@
 /* 教師管理頁入口：登入（SPEC §1.4）、檢查老師身分、分頁切換。 */
-import { auth, db, doc, getDoc, onAuthStateChanged, setPersistence, signInWithEmailAndPassword, signOut,
-         browserLocalPersistence, browserSessionPersistence } from './fb.js';
+import { auth, db, onAuthStateChanged, setPersistence, signInWithEmailAndPassword, signOut, browserLocalPersistence, browserSessionPersistence, fb } from './fb.js';
+import * as P from '../svc/paths.js';
 import { injectUi } from '../nw-ui.js';
 import { TABS } from './tabs.js';
 import { $, $$, esc, toast } from './util.js';
@@ -39,7 +39,7 @@ $('#logout').addEventListener('click', () => signOut(auth));
 
 /* ── 檢查老師身分：mg_admins/{uid} 要存在 ── */
 async function checkTeacher(u) {
-  try { return (await getDoc(doc(db, 'mg_admins', u.uid))).exists(); }
+  try { return (await fb.get(db, P.adminDoc(u.uid))).exists(); }
   catch (e) { console.warn('讀 mg_admins 失敗', e); return false; }
 }
 onAuthStateChanged(auth, async u => {

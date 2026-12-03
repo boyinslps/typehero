@@ -4,3 +4,6 @@ interface Window {
   [flag: `__${string}__`]: any;
   [flag: `__${string}`]: any;
 }
+
+/* Firebase SDK 是用網址 import（學生端零建置），tsc 解不到；svc/fb.js 是唯一用到的地方，型別當 any */
+declare module "https://www.gstatic.com/firebasejs/11.0.1/*";

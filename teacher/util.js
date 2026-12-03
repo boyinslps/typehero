@@ -1,6 +1,7 @@
 /* 教師頁共用小工具：跳出視窗、提示、操作紀錄、數量防呆、信件預覽。
    各分頁直接 import 這支，不用透過 ctx。 */
-import { db, doc, setDoc } from './fb.js';
+import { db, fb } from './fb.js';
+import * as P from '../svc/paths.js';
 import { itemLabel, isBigItem, bigNorm } from './gifts.js';
 import { clsShort } from './nw.js';
 
@@ -77,9 +78,9 @@ export const ask = (title, html, okLabel = '確定', cancelLabel = '取消', dan
 /* ── 操作紀錄（SPEC §2.4）：老師每個寫入動作都寫一筆 { act, target, summary, t } ──
    傳入 batch 就跟著那個 batch 一起寫（一起成功或一起失敗）；沒傳就單獨寫，寫失敗只提醒不擋住老師。 */
 export function log(act, target, summary, batch) {
-  const ref = doc(db, 'mg_admin_log', uid('l')), data = { act, target: String(target || ''), summary: String(summary || '').slice(0, 300), t: Date.now() };
-  if (batch) { batch.set(ref, data); return Promise.resolve(); }
-  return setDoc(ref, data).catch(e => { console.warn('操作紀錄寫入失敗', e); toast('動作完成了，但操作紀錄沒寫進去：' + errText(e), true); });
+  const path = P.adminLog(uid('l')), data = { act, target: String(target || ''), summary: String(summary || '').slice(0, 300), t: Date.now() };
+  if (batch) { batch.set(path, data); return Promise.resolve(); }
+  return fb.set(db, path, data).catch(e => { console.warn('操作紀錄寫入失敗', e); toast('動作完成了，但操作紀錄沒寫進去：' + errText(e), true); });
 }
 
 /* ── 數量防呆（SPEC §2.5）：超過平常值就再按一次確認，避免手滑打成 10000 ── */

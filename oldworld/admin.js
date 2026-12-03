@@ -5,7 +5,9 @@ import { buildProofreader } from './adminproof.js';
 import { loadScores } from './adminscores.js';
 import { buildViz } from './adminviz.js';
 import { runBossSequence } from './boss.js';
-import { adminAuth, adminDb, collection, doc, getDoc, getDocs, query, where, orderBy, limit, writeBatch, setPersistence, browserLocalPersistence, browserSessionPersistence, signInWithEmailAndPassword, signOut, setDoc, db, getCountFromServer, deleteField } from './fb.js';
+import { adminAuth, adminDb, collection, doc, getDoc, getDocs, query, where, orderBy, limit, writeBatch, setPersistence, browserLocalPersistence, browserSessionPersistence, signInWithEmailAndPassword, signOut, db, deleteField } from './fb.js';
+import { fb } from '../svc/fb.js';
+import * as P from '../svc/paths.js';
 import { freshGame } from './game.js';
 import { CFG, ME, S } from './state.js';
 import { BALANCE } from './tuning.js';
@@ -72,7 +74,7 @@ async function rankBgUpdate() {
   rankBgAt = Date.now();
   try {
     const io = await import('../teacher/rank-io.js');
-    const env = { db: adminDb, fs: { collection, doc, getDoc, getDocs, query, where, orderBy, limit, writeBatch } };
+    const env = { db: adminDb };
     await io.updateIfStale(env);
   } catch (e) { console.warn('榮譽碑背景更新失敗', e); }
 }
@@ -91,7 +93,7 @@ export async function doAdminLogin() {
     /* 沒勾「記住這台電腦」就關分頁登出，避免教室電腦被下一位同學接手 */
     await setPersistence(adminAuth, $('al-remember').checked ? browserLocalPersistence : browserSessionPersistence);
     const cred = await signInWithEmailAndPassword(adminAuth, email, pw);
-    const mine = await getDoc(doc(adminDb, 'mg_admins', cred.user.uid));
+    const mine = await fb.get(adminDb, P.adminDoc(cred.user.uid));
     if (!mine.exists()) {
       await signOut(adminAuth);
       err.textContent = '這個帳號還不是老師帳號（要先在 Firebase 建 mg_admins）'; return;
@@ -118,7 +120,7 @@ export async function startRound() {
   const dur = parseInt($('tc-duration').value) || 180;
   try {
     const adb = await ensureAdmin();
-    await setDoc(doc(adb, 'mg_round', 'current'), {
+    await fb.set(adb, P.roundDoc(), {
       state: 'running', startAtMs: Date.now(), duration: dur,
       roundId: 'R' + Date.now()
     });
@@ -127,14 +129,14 @@ export async function startRound() {
 }
 export async function stopRound() {
   try { const adb = await ensureAdmin();
-        await setDoc(doc(adb, 'mg_round', 'current'), { state: 'ended', startAtMs: S.ROUND.startAtMs,
+        await fb.set(adb, P.roundDoc(), { state: 'ended', startAtMs: S.ROUND.startAtMs,
                                   duration: S.ROUND.duration, roundId: S.ROUND.roundId });
         toast('已結束比賽'); }
   catch (e) { adminErr(e, '結束比賽'); }
 }
 export async function resetRound() {
   try { const adb = await ensureAdmin();
-        await setDoc(doc(adb, 'mg_round', 'current'), { state: 'lobby', startAtMs: 0,
+        await fb.set(adb, P.roundDoc(), { state: 'lobby', startAtMs: 0,
                                   duration: CFG.duration, roundId: '' });
         toast('已回到營地'); }
   catch (e) { adminErr(e, '回到營地'); }
@@ -145,12 +147,12 @@ export async function tgLoad() {
   const box = $('tg-list'); if (!box) return;
   box.textContent = '載入中…';
   try {
-    const sn = await withTimeout(getDoc(doc(db, 'mg_config', 'gift_codes')), 5000, '讀取逾時');
+    const sn = await withTimeout(fb.get(db, P.giftCodesDoc()), 5000, '讀取逾時');
     const codes = sn.exists() ? (sn.data().codes || {}) : {};
     const rows = Object.entries(codes).sort((a, b) => (b[1].t || 0) - (a[1].t || 0));
     /* 次數改成數 mg_gift_used（一人一份）。舊版 increment 出來的 used 不會再增加，加上去才不會少算 */
     await Promise.all(rows.map(async ([h, c]) => {
-      try { c.usedN = (c.used || 0) + (await withTimeout(getCountFromServer(query(collection(db, 'mg_gift_used'), where('h', '==', h))), 5000, '讀取逾時')).data().count; }
+      try { c.usedN = (c.used || 0) + (await withTimeout(fb.count(db, P.giftUsedCol(), where('h', '==', h)), 5000, '讀取逾時')).data().count; }
       catch (e) { c.usedN = c.used || 0; }
     }));
     box.innerHTML = rows.length ? rows.map(([h, c]) => `<div class="flex items-center gap-2 text-sm py-1"><span class="flex-1">${escHtml(c.label || '')}　<span style="color:var(--dim)">已領 ${c.usedN || 0}${c.max ? ' / ' + c.max : ''}</span></span><button data-del="${h}" class="btn btn-ghost text-xs px-2 py-1">刪除</button></div>`).join('')
@@ -166,14 +168,14 @@ export async function tgAdd() {
   const h = await sha256Hex('gift:' + cleanCode(code));
   try {
     const adb = await ensureAdmin();
-    await withTimeout(setDoc(doc(adb, 'mg_config', 'gift_codes'), { codes: { [h]: { reward, max, label: TG_LABEL[rv] + (note ? '・' + note : ''), t: Date.now() } } }, { merge: true }), 6000, '儲存逾時');
+    await withTimeout(fb.set(adb, P.giftCodesDoc(), { codes: { [h]: { reward, max, label: TG_LABEL[rv] + (note ? '・' + note : ''), t: Date.now() } } }, { merge: true }), 6000, '儲存逾時');
     $('tg-code').value = ''; $('tg-note').value = ''; toast('序號已新增'); tgLoad();
   } catch (e) { adminErr(e, '新增序號'); }
 }
 export async function tgDel(h) {
   if (!confirm('確定要刪除這組序號嗎？')) return;
   try { const adb = await ensureAdmin();
-        await withTimeout(setDoc(doc(adb, 'mg_config', 'gift_codes'), { codes: { [h]: deleteField() } }, { merge: true }), 6000, '儲存逾時'); tgLoad(); }
+        await withTimeout(fb.set(adb, P.giftCodesDoc(), { codes: { [h]: deleteField() } }, { merge: true }), 6000, '儲存逾時'); tgLoad(); }
   catch (e) { adminErr(e, '刪除序號'); }
 }
 export async function saveConfig() {
@@ -190,7 +192,7 @@ export async function saveConfig() {
   };
   try {
     const adb = await ensureAdmin();
-    await setDoc(doc(adb, 'mg_config', 'settings'), cfg, { merge: true });
+    await fb.set(adb, P.settingsDoc(), cfg, { merge: true });
     toast('設定已同步給全班');
     CFG.legacyConfig = false;
     show('tc-legacy-notice', false);

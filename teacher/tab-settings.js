@@ -4,7 +4,8 @@
    班級人數：存在 mg_config/class_sizes = { sizes: { '五年級4班': 27, … }, t }。
    學生端 nw-events.js 算班級挑戰的分母時，順序是「活動自己的 clsSize > 這份 > 進過新世界的人數」。
    學生對 mg_config 只能讀，規則不用改。 */
-import { db, doc, setDoc, collection, getDocs, query, orderBy, limit, commitAll } from './fb.js';
+import { db, orderBy, limit, commitAll, fb } from './fb.js';
+import * as P from '../svc/paths.js';
 import { loadScores, loadFlags, loadClassSizes, invalidate } from './data.js';
 import { clsShort } from './nw.js';
 import { planMigration } from './migrate.js';
@@ -45,7 +46,7 @@ export default async function mount(el) {
   /* ── 一次搬移 ── */
   const migOut = $('[data-mig-out]', el);
   async function plan() {
-    const [flags, mailSnap, boardSnap] = await Promise.all([loadFlags(true), getDocs(collection(db, 'mg_mail')), getDocs(collection(db, 'mg_bugboard'))]);
+    const [flags, mailSnap, boardSnap] = await Promise.all([loadFlags(true), fb.list(db, P.mailCol()), fb.list(db, P.bugboardCol())]);
     const mailIds = new Set(), board = {};
     mailSnap.forEach(d => mailIds.add(d.id)); boardSnap.forEach(d => { board[d.id] = d.data() || {}; });
     return planMigration(flags, board, mailIds, Date.now());
@@ -69,8 +70,8 @@ export default async function mount(el) {
       migOut.innerHTML = '<span class="dim">寫入中…</span>';
       /* 先算好再整份寫：每個人的分數是從 flags 重算的，不是在舊分數上累加 */
       const ops = [];
-      p.boards.forEach(b => ops.push(batch => batch.set(doc(db, 'mg_bugboard', b.id), b.data, { merge: true })));
-      p.mails.forEach(m => ops.push(batch => batch.set(doc(db, 'mg_mail', m.id), m.data)));
+      p.boards.forEach(b => ops.push(batch => batch.set(P.bugboard(b.id), b.data, { merge: true })));
+      p.mails.forEach(m => ops.push(batch => batch.set(P.mail(m.id), m.data)));
       await commitAll(ops);
       await log('匯入舊回報', '舊回報→抓蟲榜與信箱', statText(p.stats));
       invalidate('board', 'mails');
@@ -96,9 +97,9 @@ export default async function mount(el) {
       if (!Number.isInteger(n) || n < 1 || n > 99) { toast(`「${clsShort(i.dataset.size)}」的人數要是 1～99 的整數`, true); return; }
       out[i.dataset.size] = n;
     }
-    try { await setDoc(doc(db, 'mg_config', 'class_sizes'), { sizes: out, t: Date.now() }); } catch (e) { toast('儲存失敗：' + errText(e), true); return; }
+    try { await fb.set(db, P.classSizesDoc(), { sizes: out, t: Date.now() }); } catch (e) { toast('儲存失敗：' + errText(e), true); return; }
     sizes = out;
-    await log('改班級人數', 'mg_config/class_sizes', Object.keys(out).length ? Object.keys(out).map(c => `${clsShort(c)}＝${out[c]}`).join('、') : '全部改回自動算');
+    await log('改班級人數', P.classSizesDoc(), Object.keys(out).length ? Object.keys(out).map(c => `${clsShort(c)}＝${out[c]}`).join('、') : '全部改回自動算');
     toast('已儲存'); paintLog();
   });
 
@@ -111,7 +112,7 @@ export default async function mount(el) {
   async function paintLog() {
     const box = $('[data-log]', el);
     try {
-      const snap = await getDocs(query(collection(db, 'mg_admin_log'), orderBy('t', 'desc'), limit(100))), rows = [];
+      const snap = await fb.list(db, P.adminLogCol(), orderBy('t', 'desc'), limit(100)), rows = [];
       snap.forEach(d => rows.push(d.data() || {}));
       box.innerHTML = `<table class="tbl" data-logtable><thead><tr><th>時間</th><th>動作</th><th>對象</th><th>內容</th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(fmtT(r.t))}</td><td>${esc(r.act)}</td><td class="wrap">${esc(r.target)}</td><td class="wrap">${esc(r.summary)}</td></tr>`).join('') || '<tr><td colspan="4" class="dim">還沒有紀錄。你在管理頁寄信、發獎、改公告，都會記在這裡。</td></tr>'}</tbody></table>`;
     } catch (e) { box.innerHTML = `<div class="note bad">讀不到操作紀錄：${esc(errText(e))}</div>`; }

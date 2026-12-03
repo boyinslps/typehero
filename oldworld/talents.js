@@ -1,6 +1,8 @@
 /* 天賦面板與天賦介紹：花成長點數點亮節點，重置免費。 */
 import { TALENTS, TALENT_TREES } from './combat.js';
-import { setDoc, doc, REF, serverTimestamp } from './fb.js';
+import { db, serverTimestamp } from './fb.js';
+import { fb } from '../svc/fb.js';
+import * as P from '../svc/paths.js';
 import { writeLocalHist } from './hist.js';
 import { hydrateIcons } from './icons.js';
 import { talentCost } from './rank.js';
@@ -96,7 +98,7 @@ async function buyTalent(id) {
   paintTalentDot();
   toast(`點亮「${t.name}」！`);
   try {
-    await withTimeout(setDoc(doc(REF.scores, ME.docId), {
+    await withTimeout(fb.set(db, P.scoreDoc(ME.docId), {
       className: ME.className, seat: ME.seat, name: ME.name,
       talents, talentCount: S.MY_HIST.talentCount, growthPts: S.MY_HIST.growthPts,
       lastPlayedAt: serverTimestamp()
@@ -133,7 +135,7 @@ export async function resetTalents() {
   paintTalentDot();
   toast(`已經重置，還你 ${refund} 點`);
   try {
-    await withTimeout(setDoc(doc(REF.scores, ME.docId), {
+    await withTimeout(fb.set(db, P.scoreDoc(ME.docId), {
       className: ME.className, seat: ME.seat, name: ME.name,
       talents: {}, talentCount: 0, growthPts: S.MY_HIST.growthPts,
       lastPlayedAt: serverTimestamp()
@@ -219,7 +221,7 @@ function markTalentIntroDone() {
   if (!ME || !ME.docId || (S.MY_HIST && S.MY_HIST.talentIntroDone)) return;
   S.MY_HIST = Object.assign({}, S.MY_HIST, { talentIntroDone: true });
   writeLocalHist(ME.docId, S.MY_HIST);
-  setDoc(doc(REF.scores, ME.docId), {
+  fb.set(db, P.scoreDoc(ME.docId), {
     className: ME.className, seat: ME.seat, name: ME.name, talentIntroDone: true
   }, { merge: true }).catch(e => console.error('天賦介紹狀態上傳失敗', e));
 }

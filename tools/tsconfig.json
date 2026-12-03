@@ -11,5 +11,5 @@
     "lib": ["ES2022", "DOM"]
   },
   /* D 包起納入 core/ data/ config/ svc/events-io.js（舊檔名轉接檔是 re-export，不用單獨檢查）。pixel.js、畫面檔等還有型別錯，之後的包再加進來並開 strict */
-  "include": ["globals.d.ts", "../nw-access.js", "../teacher/ids.js", "../core/**/*.js", "../data/**/*.js", "../config/**/*.js", "../svc/events-io.js"]
+  "include": ["globals.d.ts", "../nw-access.js", "../teacher/ids.js", "../core/**/*.js", "../data/**/*.js", "../config/**/*.js", "../svc/**/*.js"]
 }

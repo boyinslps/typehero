@@ -8,7 +8,8 @@
    重按會照同一份存檔、同樣的信件 ID 重寄，不會變兩封（信是覆蓋，不是新增）。
    「重新排名」（作廢存檔重做）會繞過這個保證：名次一變，固定 ID 的信可能被改成寄給別人，所以已經有信寄出就不准重做。
    存檔裡不放真名：mg_events 所有登入的人都讀得到。 */
-import { db, doc, setDoc, updateDoc, deleteDoc, deleteField, writeBatch, commitAll, collection, getDocs, query, where } from './fb.js';
+import { db, deleteField, commitAll, where, fb } from './fb.js';
+import * as P from '../svc/paths.js';
 import { loadScores, loadEvents, loadClassSizes, loadBoard, invalidate, pendingAwards } from './data.js';
 import { EVENT_TEMPLATES, EVENT_DEFAULTS, IMPROVE_SANE_MAX, MONSTERS, clsShort, normalizeEvent, phaseOf, timeText, scoreText, pctOf, classReached, ruleLines, rankBoardHtml, METRIC_UNIT } from './nw.js';
 import { itemLabel, itemError } from './gifts.js';
@@ -267,7 +268,7 @@ export default async function mount(el, ctx, params) {
     } catch (e) { box.textContent = '讀不到已寄出的信：' + errText(e); }
   }
   async function sentMails(id) {
-    const snap = await getDocs(query(collection(db, 'mg_mail'), where('src', '==', 'event:' + id))), list = [];
+    const snap = await fb.list(db, P.mailCol(), where('src', '==', 'event:' + id)), list = [];
     snap.forEach(d => list.push(Object.assign({ id: d.id }, d.data() || {})));
     return list;
   }
@@ -345,14 +346,14 @@ export default async function mount(el, ctx, params) {
     const n = ev && ev.type !== 'boost' ? joined(id) : 0, ph = ev ? phaseOf(ev, Date.now()) : 'ended';
     const people = n ? `<p class="warn" data-del-joined>已經有 <b>${n}</b> 人參加了，${ph === 'ended' ? '他們的成績會不見' : '他們現在的進度會不見'}。${ph === 'active' ? '如果只是想停下來，建議改按「提早結束」。' : ''}</p>` : '';
     if (!await ask('刪除活動？', `<p>「<b>${esc((r && r.title) || id)}</b>」刪掉後，學生端找不到它，有參加過的人會看到一次「這個活動取消了」。</p>${people}${warn}<p class="dim">已經寄出的獎勵信不會收回。</p>`, '刪除', '先不要', true)) return;
-    try { await deleteDoc(doc(db, 'mg_events', id)); } catch (e) { toast('刪除失敗：' + errText(e), true); return; }
+    try { await fb.del(db, P.event(id)); } catch (e) { toast('刪除失敗：' + errText(e), true); return; }
     await log('刪除活動', id, (r && r.title) || id);
     await reload(); view = { mode: 'list' }; paint(); toast('已刪除');
   }
   async function endNow(id) {
     const r = byId(id); if (!r) return;
     if (!await ask('提早結束？', `<p>「<b>${esc(r.title)}</b>」現在就結束。結束後 5 分鐘內打完的場次還是會算。</p>`, '提早結束', '先不要', true)) return;
-    try { await updateDoc(doc(db, 'mg_events', id), { endAt: minute() }); } catch (e) { toast('失敗：' + errText(e), true); return; }
+    try { await fb.update(db, P.event(id), { endAt: minute() }); } catch (e) { toast('失敗：' + errText(e), true); return; }
     await log('提早結束活動', id, r.title);
     await reload(); paint(); toast('已結束');
   }
@@ -380,8 +381,8 @@ export default async function mount(el, ctx, params) {
     if (!await previewConfirm(evCard(ev), sum, edit ? '確認儲存' : '確認送出', warn)) return;
     busy = true;
     try {
-      if (started) await updateDoc(doc(db, 'mg_events', id), Object.assign({ title: d.title, desc: d.desc, endAt: d.endAt }, d.items ? { items: d.items } : {}));
-      else await setDoc(doc(db, 'mg_events', id), Object.assign({}, d, { t: (old && old.t) || Date.now() }, old && old.result ? { result: old.result } : {}));
+      if (started) await fb.update(db, P.event(id), Object.assign({ title: d.title, desc: d.desc, endAt: d.endAt }, d.items ? { items: d.items } : {}));
+      else await fb.set(db, P.event(id), Object.assign({}, d, { t: (old && old.t) || Date.now() }, old && old.result ? { result: old.result } : {}));
     } catch (e) { err.textContent = '失敗：' + errText(e); busy = false; return; }
     await log(edit ? '修改活動' : '新增活動', id, sum);
     await reload(); busy = false;
@@ -403,7 +404,7 @@ export default async function mount(el, ctx, params) {
     if (!await ask('重新排名？', '<p>名次存檔會刪掉，你可以重新勾選、重新設定獎品。目前沒有任何獎品信寄出，可以安全重做。</p>', '重新排名')) return;
     try {
       if ((await sentMails(id)).length) { toast('剛剛有信寄出去了，不能重新排名', true); await reload(); paint(); return; }
-      await updateDoc(doc(db, 'mg_events', id), { result: deleteField() });
+      await fb.update(db, P.event(id), { result: deleteField() });
     } catch (e) { toast('失敗：' + errText(e), true); return; }
     await log('重新排名（作廢名次存檔）', id, (byId(id) || {}).title || id);
     await reload(); paint();
@@ -464,12 +465,12 @@ export default async function mount(el, ctx, params) {
     if (!await previewConfirm(sample, snapshotSummary(snap, mails), '確認寄出')) return;
     try {
       /* ① 名次存檔（只在還沒有時寫；已經有就不動，才能保證兩次寄的是同一份） */
-      if (!(r.result && Array.isArray(r.result.rows))) await updateDoc(doc(db, 'mg_events', id), { result: snap });
+      if (!(r.result && Array.isArray(r.result.rows))) await fb.update(db, P.event(id), { result: snap });
       /* ② 信：固定 ID，覆蓋不是新增 */
-      await commitAll(mails.map(m => b => b.set(doc(db, 'mg_mail', m.id), m.data)));
+      await commitAll(mails.map(m => b => b.set(P.mail(m.id), m.data)));
       /* ③ 全部寄完才寫 awarded。中途失敗的話 awarded 還是 false，再按一次會從同一份快照重寄 */
-      const b = writeBatch(db);
-      b.update(doc(db, 'mg_events', id), { awarded: true, awardedAt: Date.now() });
+      const b = fb.batch(db);
+      b.update(P.event(id), { awarded: true, awardedAt: Date.now() });
       await log(r.awarded ? '重寄活動獎品' : '活動發獎', id, `${ev.title}：${snapshotSummary(snap, mails)}`, b);
       await b.commit();
     } catch (e) { toast('發獎沒有完成：' + errText(e) + '。可以再按一次發獎，會照同一份名次存檔重寄。', true); await reload(); paint(); return; }

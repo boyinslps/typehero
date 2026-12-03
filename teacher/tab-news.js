@@ -2,7 +2,8 @@
    下面唯讀列出最近 3 則改版公告 NOTICES（程式裡寫，學生會看到什麼老師也看得到）。
    mg_news/{ID} = { title(60 字內), body(1000 字內), pin, t }。學生端「有沒有新公告」看 t：
    所以編輯錯字預設不動 t（不會讓全校再跳一次），要重新通知才勾「當成新公告」。 */
-import { db, doc, setDoc, updateDoc, deleteDoc, collection, getDocs, query, orderBy, limit } from './fb.js';
+import { db, orderBy, limit, fb } from './fb.js';
+import * as P from '../svc/paths.js';
 import { NOTICES, toMs } from './nw.js';
 import { $, esc, uid, fmtT, log, ask, toast, errText, previewConfirm, helpBox } from './util.js';
 
@@ -10,7 +11,7 @@ const nl = s => esc(s).replace(/\n/g, '<br>');
 
 export default async function mount(el) {
   const load = async () => {
-    const snap = await getDocs(query(collection(db, 'mg_news'), orderBy('t', 'desc'), limit(100))), list = [];
+    const snap = await fb.list(db, P.newsCol(), orderBy('t', 'desc'), limit(100)), list = [];
     snap.forEach(d => { const x = d.data() || {}; list.push({ id: d.id, title: x.title || '', body: x.body || '', pin: !!x.pin, t: toMs(x.t) }); });
     /* 跟學生端同樣的順序：置頂在前，同一組裡新的在前 */
     return list.sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || b.t - a.t);
@@ -67,7 +68,7 @@ export default async function mount(el) {
     const pn = t.closest('[data-pinbtn]');
     if (pn) {
       const n = list.find(x => x.id === pn.dataset.pinbtn);
-      try { await updateDoc(doc(db, 'mg_news', n.id), { pin: !n.pin }); } catch (er) { toast('失敗：' + errText(er), true); return; }
+      try { await fb.update(db, P.news(n.id), { pin: !n.pin }); } catch (er) { toast('失敗：' + errText(er), true); return; }
       await log(n.pin ? '取消置頂公告' : '置頂公告', n.id, n.title);
       list = await load(); paintList(); return;
     }
@@ -75,7 +76,7 @@ export default async function mount(el) {
     if (dl) {
       const n = list.find(x => x.id === dl.dataset.del);
       if (!await ask('刪除公告？', `<p>「<b>${esc(n.title)}</b>」刪掉後學生就看不到了。</p>`, '刪除', '先不要', true)) return;
-      try { await deleteDoc(doc(db, 'mg_news', n.id)); } catch (er) { toast('失敗：' + errText(er), true); return; }
+      try { await fb.del(db, P.news(n.id)); } catch (er) { toast('失敗：' + errText(er), true); return; }
       await log('刪除公告', n.id, n.title);
       if (f.id === n.id) { Object.assign(f, { id: '', title: '', body: '', pin: false, renotify: false }); paintForm(); paintPv(); }
       list = await load(); paintList(); toast('已刪除');
@@ -94,7 +95,7 @@ export default async function mount(el) {
     if (!await previewConfirm(card(n), `${old ? '修改' : '貼出'}公告：${title}${f.pin ? '（置頂）' : ''}${old && !f.renotify ? '。不會再跳通知' : '。學生會看到「新」並跳出通知'}`, old ? '確認儲存' : '確認貼出')) return;
     saving = true;
     const id = old ? old.id : uid('n');
-    try { await setDoc(doc(db, 'mg_news', id), n); } catch (er) { err.textContent = '失敗：' + errText(er); saving = false; return; }
+    try { await fb.set(db, P.news(id), n); } catch (er) { err.textContent = '失敗：' + errText(er); saving = false; return; }
     await log(old ? '修改公告' : '新增公告', id, title + (f.pin ? '（置頂）' : ''));
     Object.assign(f, { id: '', title: '', body: '', pin: false, renotify: false });
     list = await load(); saving = false; paintForm(); paintPv(); paintList(); toast(old ? '已儲存' : '已貼出，學生下次進新世界就看得到');

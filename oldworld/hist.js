@@ -1,10 +1,11 @@
 /* 學生歷史紀錄：本機與雲端合併、取較新（較大）的那份。 */
+import { LS } from '../svc/paths.js';
 import { PUNCT_TOTAL } from './punct.js';
 import { BALANCE } from './tuning.js';
 
 /* 歷史成績在瀏覽器留一份鏡像：離線或 Firestore 掛掉時，
    登入畫面照樣看得到自己的紀錄，練習也還是能累積。 */
-const histKey = id => 'mg_hist_' + id;
+const histKey = id => LS.hist(id);
 export function readLocalHist(id) {
   try { return JSON.parse(localStorage.getItem(histKey(id)) || 'null'); }
   catch (e) { return null; }
