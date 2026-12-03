@@ -3,25 +3,25 @@
   "commit": "f086e3d+",
   "lines": {
     "index.html": 969,
-    "newworld.js": 2451,
-    "nw-academy.js": 332,
+    "newworld.js": 2,
+    "nw-academy.js": 2,
     "nw-access.js": 9,
-    "nw-battle.js": 780,
+    "nw-battle.js": 2,
     "nw-board-rot.js": 3,
-    "nw-board.js": 329,
+    "nw-board.js": 2,
     "nw-card.js": 2,
     "nw-data.js": 48,
     "nw-elite.js": 3,
     "nw-events.js": 4,
-    "nw-forge.js": 380,
-    "nw-notice.js": 107,
-    "nw-preview.js": 422,
-    "nw-rank.js": 266,
+    "nw-forge.js": 2,
+    "nw-notice.js": 2,
+    "nw-preview.js": 2,
+    "nw-rank.js": 2,
     "nw-rankboard.js": 2,
-    "nw-shop.js": 191,
+    "nw-shop.js": 2,
     "nw-side.js": 3,
     "nw-ui.js": 2,
-    "nw-village.js": 421,
+    "nw-village.js": 2,
     "pixel.js": 2,
     "teacher.html": 46,
     "teacher/bug-calc.js": 3,
@@ -119,8 +119,41 @@
     "oldworld/tutorial.js": 213,
     "oldworld/ui.js": 43,
     "oldworld/verlog.js": 36,
+    "app/css.js": 55,
+    "app/ctx.js": 194,
     "app/main.js": 188,
     "app/nw-bridge.js": 59,
+    "app/nw.js": 147,
+    "app/reward.js": 218,
+    "app/store.js": 130,
+    "screens/academy.js": 332,
+    "screens/access.js": 81,
+    "screens/bag.js": 200,
+    "screens/battle.js": 794,
+    "screens/board.js": 333,
+    "screens/creator.js": 134,
+    "screens/events-ui.js": 206,
+    "screens/feedback.js": 148,
+    "screens/forge.js": 390,
+    "screens/gift.js": 87,
+    "screens/guild.js": 188,
+    "screens/hub.js": 175,
+    "screens/hunt.js": 149,
+    "screens/intro.js": 56,
+    "screens/mail.js": 130,
+    "screens/missions.js": 65,
+    "screens/name.js": 72,
+    "screens/notice-ui.js": 146,
+    "screens/notice.js": 107,
+    "screens/pack.js": 107,
+    "screens/preview.js": 422,
+    "screens/quests.js": 131,
+    "screens/rank.js": 270,
+    "screens/result.js": 68,
+    "screens/runs.js": 61,
+    "screens/shop.js": 195,
+    "screens/village.js": 423,
+    "screens/workshop.js": 75,
     "core/board/quests.js": 27,
     "core/board/rot-goal.js": 257,
     "core/board/rot.js": 294,
@@ -152,33 +185,11 @@
     "core/save/types.js": 118,
     "core/util/flags.js": 29,
     "core/util/hash.js": 7,
+    "core/util/name-rule.js": 15,
     "core/util/name.js": 34,
     "core/util/time.js": 11
   },
   "metrics": {
-    "newworld.js": {
-      "firestoreCalls": 20,
-      "mgStrings": 16,
-      "deleteKey": 3,
-      "flagReads": 11
-    },
-    "nw-battle.js": {
-      "flagReads": 3
-    },
-    "nw-notice.js": {
-      "firestoreCalls": 4,
-      "mgStrings": 3
-    },
-    "nw-preview.js": {
-      "firestoreCalls": 7,
-      "mgStrings": 2,
-      "deleteKey": 4
-    },
-    "nw-rank.js": {
-      "firestoreCalls": 1,
-      "mgStrings": 1,
-      "deleteKey": 1
-    },
     "teacher/data.js": {
       "firestoreCalls": 7,
       "mgStrings": 7,
@@ -298,6 +309,79 @@
     "app/nw-bridge.js": {
       "mgStrings": 2
     },
+    "app/store.js": {
+      "firestoreCalls": 5,
+      "mgStrings": 3
+    },
+    "screens/access.js": {
+      "mgStrings": 1,
+      "flagReads": 1
+    },
+    "screens/battle.js": {
+      "flagReads": 3
+    },
+    "screens/feedback.js": {
+      "firestoreCalls": 2,
+      "mgStrings": 2,
+      "deleteKey": 1
+    },
+    "screens/gift.js": {
+      "firestoreCalls": 3,
+      "mgStrings": 3,
+      "flagReads": 1
+    },
+    "screens/guild.js": {
+      "firestoreCalls": 3,
+      "mgStrings": 2,
+      "flagReads": 1
+    },
+    "screens/hub.js": {
+      "mgStrings": 1
+    },
+    "screens/hunt.js": {
+      "deleteKey": 1
+    },
+    "screens/intro.js": {
+      "flagReads": 1
+    },
+    "screens/mail.js": {
+      "firestoreCalls": 2,
+      "mgStrings": 1
+    },
+    "screens/name.js": {
+      "flagReads": 2
+    },
+    "screens/notice-ui.js": {
+      "mgStrings": 1,
+      "deleteKey": 1,
+      "flagReads": 1
+    },
+    "screens/notice.js": {
+      "firestoreCalls": 4,
+      "mgStrings": 3
+    },
+    "screens/pack.js": {
+      "firestoreCalls": 2,
+      "flagReads": 3
+    },
+    "screens/preview.js": {
+      "firestoreCalls": 7,
+      "mgStrings": 2,
+      "deleteKey": 4
+    },
+    "screens/rank.js": {
+      "firestoreCalls": 1,
+      "mgStrings": 1,
+      "deleteKey": 1
+    },
+    "screens/runs.js": {
+      "firestoreCalls": 2,
+      "mgStrings": 2
+    },
+    "screens/workshop.js": {
+      "firestoreCalls": 1,
+      "flagReads": 1
+    },
     "core/gear/forge.js": {
       "deleteKey": 2
     },
@@ -310,6 +394,7 @@
     }
   },
   "edges": [
+    "newworld.js>app/nw.js",
     "oldworld/admin.js>teacher/rank-io.js",
     "oldworld/boot.js>app/main.js",
     "teacher/gifts.js>nw-data.js",

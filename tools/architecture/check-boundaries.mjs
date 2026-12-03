@@ -18,6 +18,9 @@ const a = process.argv.slice(2);
 
 /* 現況分層（TARGET §1 的「現在在哪一層」）。數字越小越底層：只能 import 同層或更底層。 */
 const SHIMS = new Set(['nw-data.js', 'nw-board-rot.js', 'nw-elite.js', 'nw-side.js', 'nw-events.js']);
+/* 工作包 G：根目錄舊檔名轉接檔，re-export screens/、app/（畫面層）。位置跟畫面層同層，才能 re-export 它們；
+   學生端 index.html 與 teacher/nw.js 照舊從這些舊檔名 import（R6） */
+const SCREEN_SHIMS = new Set(['newworld.js', 'nw-village.js', 'nw-board.js', 'nw-battle.js', 'nw-forge.js', 'nw-shop.js', 'nw-rank.js', 'nw-academy.js', 'nw-notice.js', 'nw-preview.js']);
 /* teacher/ 底下的舊檔名轉接檔：直接 re-export core/，不算「教師頁繞過 teacher/nw.js」 */
 const TEACHER_SHIMS = new Set(['teacher/rank-calc.js', 'teacher/bug-calc.js', 'teacher/ev-calc.js']);
 const LAYER = f => {
@@ -33,7 +36,9 @@ const LAYER = f => {
   if (f === 'teacher/fb.js') return { name: 'svc', n: 1 };
   if (f === 'index.html' || f === 'teacher.html' || f.startsWith('app/')) return { name: 'shell', n: 4 };
   if (f.startsWith('teacher/')) return { name: 'teacher', n: 3 };
-  if (f === 'newworld.js') return { name: 'screens', n: 3 };
+  if (SCREEN_SHIMS.has(f)) return { name: 'shim', n: 3 };
+  /* app/ 是新世界控制器、screens/ 是各畫面；兩者同層（app 組裝 screens，screens 只准用 app/ctx.js 的型別，見下面的專屬規則） */
+  if (f.startsWith('app/') || f.startsWith('screens/')) return { name: f.startsWith('app/') ? 'app' : 'screens', n: 3 };
   return { name: 'screens', n: 2 };
 };
 /* 這幾層是「純邏輯」候選，目標是之後搬進 core/：不該碰瀏覽器全域或 Firestore。 */
@@ -98,6 +103,9 @@ for (const e of g.edges) {
   if (e.from.startsWith('data/') && !/^(config|data)\//.test(e.to)) dirViolations.push({ key, why: 'data/ 只能 import data/、config/' });
   /* core/ 只能 import core/、data/、config/（不能反向拿 svc、舊轉接檔、畫面） */
   if (e.from.startsWith('core/') && !/^(config|data|core)\//.test(e.to)) dirViolations.push({ key, why: 'core/ 只能 import core/、data/、config/' });
+  /* screens/ 不准 import app/（靠 X 這個 context 物件傳進來；app/ctx.js 只有 JSDoc 型別，不用 import）。core/ 不准 import screens/、app/ 已由 core 規則擋 */
+  if (e.from.startsWith('screens/') && e.to.startsWith('app/') && e.to !== 'app/ctx.js') dirViolations.push({ key, why: 'screens/ 只能用 app/ctx.js 的型別，不能 import app/ 其他檔' });
+  if (SCREEN_SHIMS.has(e.from) && !/^(screens|app)\//.test(e.to)) dirViolations.push({ key, why: '畫面轉接檔只能 re-export screens/、app/' });
   /* 轉接檔只能 re-export 新位置，不放自己的邏輯依賴別的舊檔 */
   if (SHIMS.has(e.from) && !/^(config|data|core|svc)\//.test(e.to)) dirViolations.push({ key, why: '轉接檔只能 re-export config/、data/、core/、svc/' });
   if (e.from.startsWith('svc/') && !/^(config|data|core|svc)\//.test(e.to) && e.to !== 'svc/lazy.js') dirViolations.push({ key, why: 'svc/ 只能 import svc/、core/、data/、config/' });

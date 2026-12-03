@@ -79,8 +79,8 @@ const COLORS = ['gray', 'green', 'blue'];
   ok(same(cell('wolf', 5, '飛撲', false, 0.7), [19, 18, 17, 16]), '§9.2：炎牙狼飛撲 ★5（×0.7，20 點）19／18／17／16（×0.7 是之後第 8 步才加，這裡手動乘只為了對表）');
   {
     /* 戰鬥程式真的用 strikeDamage、重壓只扣一次：看原始碼，真的打一場在 nw14.test.js */
-    const src = fs.readFileSync(__dirname + '/../../nw-battle.js', 'utf8'), i = src.indexOf('function resolveStrike'), body = src.slice(i, src.indexOf('function laneResolve', i));
-    ok(/strikeDamage\(c\.base, st\.mul, st\.slam, GS\.cut\)/.test(body) && /c\.slamHit/.test(body) && !/Math\.round\(dmg \* \(1 - GS\.cut\)\)/.test(body), 'nw-battle.js 的 resolveStrike：用 strikeDamage、重壓用 slamHit 只扣一次、舊的四捨五入已拿掉');
+    const src = fs.readFileSync(__dirname + '/../../screens/battle.js', 'utf8'), i = src.indexOf('function resolveStrike'), body = src.slice(i, src.indexOf('function laneResolve', i));
+    ok(/strikeDamage\(c\.base, st\.mul, st\.slam, GS\.cut\)/.test(body) && /c\.slamHit/.test(body) && !/Math\.round\(dmg \* \(1 - GS\.cut\)\)/.test(body), 'screens/battle.js 的 resolveStrike：用 strikeDamage、重壓用 slamHit 只扣一次、舊的四捨五入已拿掉');
   }
 
   /* ═══ 4. 屬性與封頂 ═══ */
