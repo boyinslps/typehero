@@ -299,15 +299,20 @@ export function initNewWorld(C) {
   function checkQuests() {
     const got = [], first = !NW.questV;
     let unl = syncUnlocks(NW).length;
+    const award = q => {
+      NW.quest.done.push(q.id);
+      const r = applyQuestReward(NW, q.reward);
+      pendingGreen.push(...r.green);
+      if (first && NEW_MAIN.has(q.id)) pendingCatch.push(q); else got.push(q);
+    };
+    /* early：計數類任務（1-3）排在要等級的解鎖任務後面，下面的 break 會讓它永遠輪不到；先單獨檢查，達標就給 */
+    for (const q of MAIN_QUESTS) if (q.early && !NW.quest.done.includes(q.id) && !(q.hold && q.hold(NW)) && q.test(NW)) award(q);
     for (const q of MAIN_QUESTS) {
       if (NW.quest.done.includes(q.id)) continue;
       if (q.hold && q.hold(NW)) continue;
       unl += syncUnlocks(NW).length;
       if (!q.test(NW)) { if (q.soft) continue; break; }
-      NW.quest.done.push(q.id);
-      const r = applyQuestReward(NW, q.reward);
-      pendingGreen.push(...r.green);
-      if (first && NEW_MAIN.has(q.id)) pendingCatch.push(q); else got.push(q);
+      award(q);
     }
     unl += syncUnlocks(NW).length;
     if (first) NW.questV = 1;
@@ -420,6 +425,8 @@ export function initNewWorld(C) {
     stopAnims();
     /* 任務改版前就上完教學課的人、或在別台電腦補到進度的人：存檔裡有進度，但任務沒人替他算，會一直卡在「到教學大樓」。進村時補算一次 */
     const caught = checkQuests();
+    /* 補發的任務（例如 1-3 → 見習）要連稱號詞條一起給，不然要等下一次狩獵才拿到 */
+    if (caught.length && checkWords(NW).length) saveNw();
     sideEv('');   // 收集、探索、經濟這類「看存檔就知道」的支線，進村時補算一次
     const need = hrNeed(NW.hr), pct = NW.hr >= HR_MAX ? 100 : Math.min(100, NW.hrExp / need * 100);
     const matN = Object.values(NW.mats).reduce((a, b) => a + b, 0);
@@ -733,7 +740,7 @@ export function initNewWorld(C) {
     const q = currentQuest(NW), done = MAIN_QUESTS.filter(x => NW.quest.done.includes(x.id));
     /* 不擋後面的任務（soft）可以同時做：一起列出來，不然只看得到最前面那一個 */
     const also = [];
-    if (q) for (const x of MAIN_QUESTS.slice(MAIN_QUESTS.indexOf(q) + 1)) { if (NW.quest.done.includes(x.id) || (x.hold && x.hold(NW))) continue; if (!q.soft && !x.soft) break; also.push(x); if (!x.soft) break; }
+    if (q) for (const x of MAIN_QUESTS.slice(MAIN_QUESTS.indexOf(q) + 1)) { if (NW.quest.done.includes(x.id) || (x.hold && x.hold(NW))) continue; if (!q.soft && !x.soft && !x.early) break; also.push(x); if (!x.soft) break; }
     return `
       <div class="label mb-1">主線 第 ${q ? q.ch : 3} 章　${CHAPTERS[q ? q.ch : 3]}</div>
       ${q ? `<div class="text-2xl px-title">${escHtml(qText(NW, q))}</div>
