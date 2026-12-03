@@ -85,7 +85,7 @@ const castTiming = p => p.evaluate(() => new Promise(res => {
 
   /* ── 第 8 步：攻擊表（純函式） ── */
   const A = (mk, st, on) => D.attacksFor(mk, st, on).join('+');
-  ok(A('shroom', 1, true) === '' && A('shroom', 2, true) === 'single+slam' && A('shroom', 5, true) === 'single+slam', 'V2：跳跳菇 ★1 不攻擊，★2 起才會（單線＋重壓）');
+  ok(A('shroom', 1, true) === 'single+slam' && A('shroom', 2, true) === 'single+slam' && A('shroom', 5, true) === 'single+slam', 'V2：跳跳菇 ★1 起就會攻擊（單線＋重壓）');
   ok(A('wolf', 1, true) === 'single+pair+sweep+fake+slam' && A('frog', 1, true) === 'slam+single' && A('coo', 1, true) === 'single+pair', 'V2：炎牙狼全開；泡泡蛙重壓＋單線（舌頭彈）；咕咕鳥不變');
   ok(['coo', 'frog', 'shroom', 'wolf'].map(mk => A(mk, 3, false)).join('|') === 'single+pair|slam+single|single+slam|single+pair+sweep+fake+slam', '旗標關：四種魔物都會出招（不分星級），跟 ATTACKS_V2 同一張');
   ok(D.ATTACKS_OPEN.shroom.join() === 'single,slam' && D.ATTACKS_OPEN.frog.join() === 'slam,single', 'ATTACKS_OPEN：草原三隻與炎牙狼都會出招（模擬器還在用）');
@@ -124,10 +124,10 @@ const castTiming = p => p.evaluate(() => new Promise(res => {
     await Promise.all([goHunt(sh1, 'grass', 'shroom', 1), goHunt(sh2, 'grass', 'shroom', 2), goHunt(wolf, 'forest', 'wolf', 1)]);
     await wolf.evaluate(() => { Math.random = () => 0.4; });   // 招式＝連咬（×0.9）、落在第 1 條線＝我站的線
     const hint = p => p.textContent('#nwb-hint');
-    ok((await hint(sh1)).includes('還不會攻擊') && !(await hint(sh2)).includes('還不會攻擊'), `跳跳菇 ★1 畫面寫「還不會攻擊」、★2 寫紅線說明`);
+    ok(!(await hint(sh1)).includes('還不會攻擊') && !(await hint(sh2)).includes('還不會攻擊'), `跳跳菇 ★1、★2 畫面都是紅線說明（不寫「還不會攻擊」）`);
     await Promise.all([sh1, sh2].map(p => p.waitForTimeout(16000)));
     const cast = p => p.$eval('#nwb-cast', e => getComputedStyle(e).display);
-    ok((await cast(sh1)) === 'none' && (await sh1.$eval('#nwb-root', e => e.dataset.kind)) === '', '跳跳菇 ★1：等了 16 秒一直沒有出招');
+    ok((await cast(sh1)) === 'block', '跳跳菇 ★1：也會出招（出招框出現了）');
     ok((await cast(sh2)) === 'block', '跳跳菇 ★2：6 秒起就會出招（出招框出現了）');
     await wolf.waitForFunction(() => +document.getElementById('nwb-hpt').textContent.split('/')[0] < 100, null, { timeout: 30000, polling: 100 });
     const hpNow = await wolf.$eval('#nwb-hpt', e => +e.textContent.split('/')[0]);

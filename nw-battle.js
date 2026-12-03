@@ -64,7 +64,7 @@ export function startBattle(env, cfg, done) {
   /* V2：血量、預警秒數、出招節奏都不看層級（SPEC-BALANCE-V2 §1.1）；tier 只剩記進 res。沒開 V2 時 tierE＝tier，行為不變 */
   const V2 = v2On(), tierE = nwTier(tier, V2);
   /* 時間上限：V2 沒有「時間到就輸」，只有倒下 3 次才輸；滿 cap 秒魔物逃走（不算輸，獎勵照打掉的血與有在打字的時間，見 newworld.js finishHunt） */
-  /* 會用哪些攻擊：V2 照 ATTACKS_V2＋ATTACK_FROM（跳跳菇 ★1 不攻擊、狼全開、蛙多一個單線），沒開照舊的 ATTACKS_OPEN。測試在 localhost 可以用 window.__NW_ATTACKS__ 直接指定 */
+  /* 會用哪些攻擊：V2 照 ATTACKS_V2＋ATTACK_FROM（四隻都從 ★1 出招、狼全開、蛙多一個單線），沒開照舊的 ATTACKS_OPEN。測試在 localhost 可以用 window.__NW_ATTACKS__ 直接指定 */
   const enabled = (location.hostname === 'localhost' && window.__NW_ATTACKS__) || attacksFor(cfg.mk, cfg.star, V2);
   const CAP = V2 ? NW_V2.cap : BAL.timeLimit, STD = V2 ? stdSecs(cfg.rk, cfg.mk, cfg.star) : 0;
   /* 流派（SPEC-BALANCE-V2 §3）：只有 V2 開著、而且穿著帶 flow 的裝備才生效（cfg.flow 由 flowOf 給），其他一律是一般打法 */

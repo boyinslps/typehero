@@ -68,7 +68,7 @@ export const P = {
     cap: NW_V2.cap,         // v2.2 起 600 秒（10 分鐘）：魔物逃走（不算輸，照打掉的血給獎勵）
     laneW: NW_V2.laneW,     // 單一紅線預警（現行 A 層的值；真實反應 2.5～3 秒）
     attacks: ATTACKS_V2,    // { coo: ['single', 'pair'], frog: ['slam', 'single'], shroom: ['single', 'slam'], wolf: [全開] }
-    shroomFrom: ATTACK_FROM.shroom,   // 跳跳菇從 ★2 開始攻擊（★1 留給完全不想被打的人）
+    shroomFrom: ATTACK_FROM.shroom || 1,   // 沒寫＝★1 就攻擊（2026-12-03 起跳跳菇也是）
     attendDodge: 0.11, attendDef: 0.73,   // 真實閃避 53%／防禦 63% 的擬合（BALANCE-2B-ANALYSIS §3.1 的 att）：沒注意＝站著不動；null＝人人都注意
     slamHits: 3, slamMul: 1,  // 重壓沒擋住打幾下、每下倍率。遊戲現況 3×1（resolveStrike 三條線各 hurt 一次）；V2 建議 1×1.5
     armorCeil: false,         // 盔甲減傷用無條件進位（每下至少少 1 點）；遊戲現況四捨五入

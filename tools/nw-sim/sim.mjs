@@ -47,7 +47,7 @@ export function simulate(p, mk, rk, star, exp, seed, A = DEFAULT_ASSUME, overrid
   const weapon = overrides.weapon || p.weapon || 'staff';
   const gear = Object.assign({}, NOGEAR, overrides.gear || {});
   let enabled = openFor(mk, R && R.attacks ? R.attacks : overrides.attacks);
-  if (R && R.attackFrom && R.attackFrom[mk] > star) enabled = [];   // 跳跳菇 ★1 不攻擊
+  if (R && R.attackFrom && R.attackFrom[mk] > star) enabled = [];   // 目前 ATTACK_FROM 是空的，所有魔物 ★1 就攻擊
   const LIMIT = R && R.cap != null ? R.cap : BAL.timeLimit;
   const g = Math.min(R && R.gCap != null ? R.gCap : Infinity, gear.atk / 100 * elemMul(gear, mk, R && R.elem));
   const typeMul = FL && FL.typeMul ? FL.typeMul : 1;

@@ -281,8 +281,8 @@ export const ATTACKS_V2 = {
   coo: ['single', 'pair'], frog: ['slam', 'single'], shroom: ['single', 'slam'],
   wolf: ['single', 'pair', 'sweep', 'fake', 'slam']
 };
-/* 跳跳菇 ★1 不攻擊：留給「完全不想被打」的人 */
-export const ATTACK_FROM = { shroom: 2 };
+/* 每隻魔物從第幾星開始攻擊；沒寫＝★1 就會（老師 2026-12-03：跳跳菇 ★1 也要攻擊，現在四隻都從 ★1 出招） */
+export const ATTACK_FROM = {};
 export const attacksFor = (mk, star, on = v2On()) => {
   if (!on) return ATTACKS_OPEN[mk] || [];
   return star < (ATTACK_FROM[mk] || 1) ? [] : (ATTACKS_V2[mk] || []);

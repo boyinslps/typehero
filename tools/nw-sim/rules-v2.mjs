@@ -12,7 +12,7 @@ const FALLBACK = {
   /* 守護、藤蔓（§3.1、§3.2）。rho＝魔物最大血量的百分比（再乘攻擊力倍率 g）；typeMul＝打字傷害折扣；shield＝舉盾多幾秒；
      藤蔓 n＝最多幾根、every＝每根每幾秒扣一次 rho */
   FLOWS: { guard: { rho: 0.05, typeMul: 0.85, shield: 0.5 }, vine: { rho: 0.005, n: 4, every: 10, typeMul: 0.85 } },
-  ATTACK_FROM: { shroom: 2 },
+  ATTACK_FROM: {},
   ATTACK_DMG: { wolf: 0.5 },   // v2.2：0.7→0.5（逐場 p50 狼★5 倒下 1.36→1.00）
   /* V2 攻擊表（§1.3）：泡泡蛙加單線（舌頭彈）、跳跳菇 ★2 起單線＋重壓、炎牙狼全開 */
   ATTACKS_OPEN: { coo: ['single', 'pair'], frog: ['slam', 'single'], shroom: ['single', 'slam'], wolf: ['single', 'pair', 'sweep', 'fake', 'slam'] }
@@ -58,7 +58,7 @@ export const RULE_SOURCE = {
 /* 逐場模擬（sim.mjs）的規則包：A.rules。每一項都可以單獨開關，沒給＝舊行為。
      tierless  拿掉層級：血量 (440+20Lv)·hpMul·k、預警一律 laneW、出招節奏用 B
      cap       逃走秒數（到了＝'escape'，不是輸）；沒給＝照 BAL.timeLimit、結果 'retreat'
-     attacks／attackFrom／atkMul  V2 攻擊表、跳跳菇 ★2 起、狼 ×0.7（乘在 atk.mul 上，在 monDmg 的最低 4 點之前）
+     attacks／attackFrom／atkMul  V2 攻擊表、全部從 ★1 出招、狼 ×0.7（乘在 atk.mul 上，在 monDmg 的最低 4 點之前）
      elem／gCap  屬性 ×1.05／×0.95、武器×屬性封頂 1.37
      armorCeil／slam15  盔甲無條件進位、重壓沒擋住只扣一次 ×1.5（跟 nw-data.js 的 strikeDamage 一樣）
      flow      'none' | 'guard' | 'vine'
