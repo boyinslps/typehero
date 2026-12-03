@@ -31,12 +31,12 @@ function pickPattern(r, star, enabled) {
 }
 
 /* 同 buildStrikes。T＝開始讀條的時間；warnBonus＝護腳；laneW＝預警秒數整個換掉（V2 拿掉層級＝一律 3.0；沒給就看層級） */
-export function buildCast(r, { mk, rk, lv, star, tier, enabled, T, warnBonus = 0, mood, laneW }) {
+export function buildCast(r, { mk, rk, elite, lv, star, tier, enabled, T, warnBonus = 0, mood, laneW }) {
   const m = MONSTERS[mk];
   const usable = usableAttacks(mk, enabled);
   if (!usable.length) return null;
   const atk = usable[Math.floor(r() * usable.length)];
-  const quick = spKeyOf(mk, rk) === 'quick';
+  const quick = spKeyOf(mk, rk, elite) === 'quick';
   const dur = castTime(lv, tier) * (quick ? .75 : 1);
   const H = T + dur, W = laneW != null ? laneW : (LANE_W[tier] || 2.5), B = warnBonus, rl = () => Math.floor(r() * 3);
   const kind = atk.type === 'defend' ? 'slam' : pickPattern(r, star, enabled);
@@ -46,7 +46,7 @@ export function buildCast(r, { mk, rk, lv, star, tier, enabled, T, warnBonus = 0
   else if (kind === 'pair') { const safe = rl(); strikes = [0, 1, 2].filter(l => l !== safe).map(l => ({ lane: l, warn: H - W - B, hit: H, mul: 1 })); }
   else if (kind === 'sweep') { const o = r() < .5 ? [0, 1, 2] : [2, 1, 0]; strikes = o.map((l, i) => ({ lane: l, warn: H + i * .7 - W * .8 - B, hit: H + i * .7, mul: .5 })); }
   else { const a = rl(), b = (a + 1 + Math.floor(r() * 2)) % 3; strikes = [{ lane: a, warn: H - W - B, hit: H, cancel: H - W * .5, mul: 1 }, { lane: b, warn: H - W * .5 - B, hit: H + .4, mul: 1 }]; }
-  const rage = spKeyOf(mk, rk) === 'rage' && mood && mood.angry;
+  const rage = spKeyOf(mk, rk, elite) === 'rage' && mood && mood.angry;
   return {
     atk, kind, strikes, base: monDmg(lv, atk.mul), dur, start: T, H, quick,
     next: T + atkInterval(lv, tier, rage) * (quick ? BAL.quickMul : 1)

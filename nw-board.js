@@ -188,7 +188,8 @@ export function mountBoard(host, env) {
     const done = E.state === 'done';
     box.innerHTML = `<div class="px-panel nwbd-elite${done ? ' gray' : ''}" data-elite-card>${E.goal && !done ? '<div class="qs-goal">📌 任務目標</div>' : ''}<canvas width="80" height="64"></canvas>
       <div class="ne-t"><div class="ne-n">👑 ${E.name}　${REGIONS[E.rk].name} ★${E.star}</div>
-        <div class="ne-s">${done ? '今天的菁英打完了，下次上課再來！' : '這隻是照你的本事挑的！血比較多、打人比較痛。'}</div></div>
+        <div class="ne-s">${done ? '今天的菁英打完了，下次上課再來！' : '這隻是照你的本事挑的！血比較多、打人比較痛。'}</div>
+        ${done ? '' : `<div class="ne-s" style="color:#ffd98a">本領：${monSp(E.mk, E.rk, true)}</div>`}</div>
       ${done ? '' : '<button class="px-btn gold" data-elite>👑 挑戰</button>'}</div>`;
     const c = box.querySelector('canvas'), x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(PX.elite(E.mk, 2, 0, true), 0, 0);
   }

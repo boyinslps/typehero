@@ -57,7 +57,7 @@ const rnd = arr => arr[Math.floor(Math.random() * arr.length)];
 export function startBattle(env, cfg, done) {
   const { C, PX } = env;
   const NW = env.NW();
-  const mon0 = MONSTERS[cfg.mk], SPK = spKeyOf(cfg.mk, cfg.rk);   // 草原的魔物沒有特殊能力
+  const mon0 = MONSTERS[cfg.mk], SPK = spKeyOf(cfg.mk, cfg.rk, !!cfg.elite);   // 草原的一般魔物沒有特殊能力，菁英有
   const EL = cfg.elite || null, MNAME = EL ? `👑 ${EL.name}` : mon0.name;   // 菁英：血量 ×hm、招式倍率 ×am，出招頻率、題目長度不變
   const lv = regionLv(cfg.rk, cfg.star);
   const tier = env.tier();
@@ -500,7 +500,7 @@ export function startBattle(env, cfg, done) {
     else if (S.lane !== st.lane) return;
     else if (shielded) { c.blocked = true; dmg = Math.ceil(dmg / 2); banner('盾只擋了一部分…', '#ffd24a', true); }
     c.hurt = true;
-    hurt(dmg, statusOf(c.atk, cfg.rk));
+    hurt(dmg, statusOf(c.atk, cfg.rk, !!EL));
   }
   function laneResolve(T) {
     const c = S.cast;

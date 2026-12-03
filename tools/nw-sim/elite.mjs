@@ -31,7 +31,7 @@ let seedN = 1;
 function fight(p, base, gear, flow, hm, am, wi) {
   const [rk, mk, star] = base;
   const R = v2Rules({ flow }); R.atkMul = { ...R.atkMul, [mk]: (R.atkMul[mk] || 1) * am };
-  const r = simulate({ ...p, weapon: W[wi % 4] }, mk, rk, star, 0.5, seedN++ * 7919 + 13, { ...A0, hpMul: hm, rules: R }, { gear });
+  const r = simulate({ ...p, weapon: W[wi % 4] }, mk, rk, star, 0.5, seedN++ * 7919 + 13, { ...A0, hpMul: hm, rules: R }, { gear, elite: true });   // 菁英在草原也有能力與狀態（nw-data.js spKeyOf）
   const live = r.act != null ? r.act : r.secs;
   return { win: r.result === 'win', secs: r.secs, u: Math.min(1, live / Math.max(r.secs, 300)), result: r.result };
 }
