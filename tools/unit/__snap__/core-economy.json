@@ -1,0 +1,115 @@
+{
+ "bugCoins": [
+  15,
+  15,
+  30,
+  45,
+  45,
+  30,
+  15
+ ],
+ "lessonCoins": [
+  30,
+  200,
+  200
+ ],
+ "huntExp/Coins": [
+  23,
+  12,
+  26,
+  13,
+  50,
+  25,
+  80,
+  40,
+  110,
+  55,
+  200,
+  100,
+  185,
+  93,
+  350,
+  175
+ ],
+ "rewardRatio": [
+  0,
+  0.24,
+  0.6499999999999999,
+  1,
+  0,
+  1
+ ],
+ "dayStep": [
+  {
+   "day": {
+    "d": 100,
+    "n": 4,
+    "work": 1,
+    "st": 0,
+    "ws": 100
+   },
+   "full": true,
+   "fast": true,
+   "work": 1
+  },
+  {
+   "day": {
+    "d": 100,
+    "n": 5,
+    "work": 0,
+    "st": 0,
+    "ws": 500
+   },
+   "full": false,
+   "fast": false,
+   "work": 0
+  },
+  {
+   "day": {
+    "d": 101,
+    "n": 1,
+    "work": 0,
+    "st": 1,
+    "ws": 500
+   },
+   "full": true,
+   "fast": false,
+   "work": 0
+  },
+  {
+   "day": {
+    "d": 5,
+    "n": 1,
+    "work": 0,
+    "st": 0,
+    "ws": 0
+   },
+   "full": true,
+   "fast": false,
+   "work": 0
+  },
+  {
+   "day": {
+    "d": 1,
+    "n": 1,
+    "work": 2,
+    "st": 0,
+    "ws": 0
+   },
+   "full": true,
+   "fast": false,
+   "work": 0
+  }
+ ],
+ "giveRenameCard": [
+  {
+   "renameCard": 2
+  },
+  {
+   "renameCard": 2
+  },
+  {
+   "renameCard": 0
+  }
+ ]
+}

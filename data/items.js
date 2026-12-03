@@ -38,7 +38,7 @@ export function buildItemIndex(T = DEFAULT_TABLES) {
   const weaponTables = [['starter', T.STARTERS], ['gift', T.GIFT_WEAPONS], ['extra', T.EXTRA_WEAPONS]];
   for (const [from, tb] of weaponTables) for (const [k, w] of Object.entries(tb)) {
     const defs = Object.entries(T.GEAR_DEFS).filter(([, d]) => d.slot === 'weapon' && d.wk === k);
-    const sources = defs.map(([gk, d]) => ({ type: 'craft', gear: gk, bp: d.bp }));
+    /** @type {any[]} */ const sources = defs.map(([gk, d]) => ({ type: 'craft', gear: gk, bp: d.bp }));
     if (from === 'gift') sources.push({ type: 'mail' });
     add({
       uid: uidOf('weapon', k), kind: 'weapon', key: k, name: w.name, slot: 'weapon',
@@ -58,18 +58,18 @@ export function buildItemIndex(T = DEFAULT_TABLES) {
   ]);
   for (const [id, [name, color]] of Object.entries(T.MAT_INFO)) {
     if (id.startsWith('bp_')) {
-      const sources = [...dropsOf(id), ...questsGiving(r => [].concat(r.bp || []).includes(id))];
+      /** @type {any[]} */ const sources = [...dropsOf(id), ...questsGiving(r => [].concat(r.bp || []).includes(id))];
       if (T.CLOTH_BPS.includes(id)) sources.push({ type: 'npc', who: 'smith' });
       add({ uid: uidOf('bp', id), kind: 'bp', key: id, name, rarity: color, sources, art: `bp:${id}`, stage: forgeStage, makes: gearsOfBp(id) });
     } else {
-      const sources = [...dropsOf(id), ...questsGiving(r => !!(r.mats && r.mats[id]))];
+      /** @type {any[]} */ const sources = [...dropsOf(id), ...questsGiving(r => !!(r.mats && r.mats[id]))];
       if (T.SHOP[color]) sources.push({ type: 'shop', price: T.SHOP[color].price, perDay: T.SHOP[color].day });
       add({ uid: uidOf('mat', id), kind: 'mat', key: id, name, rarity: color, sources, art: `mat:${id}`, stage: sources.some(s => s.type === 'drop') ? '1' : shopStage });
     }
   }
   /* 道具 */
   for (const [k, d] of Object.entries(T.ITEM_DEFS)) {
-    const sources = questsGiving(r => !!(r.items && r.items[k]));
+    /** @type {any[]} */ const sources = questsGiving(r => !!(r.items && r.items[k]));
     if (T.SHOP[k]) sources.push({ type: 'shop', price: T.SHOP[k].price, perDay: T.SHOP[k].day });
     sources.push({ type: 'mail' });
     add({ uid: uidOf('item', k), kind: 'item', key: k, name: d.name, sources, art: `item:${d.pixel || k}`, stage: T.SHOP[k] ? shopStage : '1' });

@@ -43,7 +43,7 @@ async function ensureServer() {
 /* ── 頁面 ── */
 const { chromium } = require('playwright');
 const css = require('./tw.js')(OUT);
-const NOTICE_ID = /export const NOTICES = \[\s*\{ id: '([^']+)'/.exec(fs.readFileSync(path.join(ROOT, 'nw-data.js'), 'utf8'))[1];
+const NOTICE_ID = /export const NOTICES = \[\s*\{ id: '([^']+)'/.exec(fs.readFileSync(path.join(ROOT, 'data/notices.js'), 'utf8'))[1];
 const RICH_NW = () => ({
   v: 1, savedAt: 5, look: { style: 1, hair: 2, skin: 1 }, starter: 'dagger', hunts: 12, hr: 5, hrExp: 30, coins: 500,
   mats: { shroom_cap: 3, coo_feather: 6 }, items: {}, bp: ['bp_cloth_hat'], zone: { grass: 5 }, dex: { coo: 3, frog: 2, shroom: 1 },

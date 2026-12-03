@@ -17,10 +17,17 @@ const BASELINE = path.join(HERE, 'baseline.json');
 const a = process.argv.slice(2);
 
 /* 現況分層（TARGET §1 的「現在在哪一層」）。數字越小越底層：只能 import 同層或更底層。 */
+const SHIMS = new Set(['nw-data.js', 'nw-board-rot.js', 'nw-elite.js', 'nw-side.js', 'nw-events.js']);
+/* teacher/ 底下的舊檔名轉接檔：直接 re-export core/，不算「教師頁繞過 teacher/nw.js」 */
+const TEACHER_SHIMS = new Set(['teacher/rank-calc.js', 'teacher/bug-calc.js', 'teacher/ev-calc.js']);
 const LAYER = f => {
   if (f.startsWith('config/')) return { name: 'config', n: -1 };
-  if (f === 'nw-data.js' || f.startsWith('data/')) return { name: 'data', n: 0 };
-  if (['nw-board-rot.js', 'nw-elite.js', 'nw-side.js', 'nw-events.js', 'nw-access.js'].includes(f)) return { name: 'core', n: 1 };
+  if (f.startsWith('data/')) return { name: 'data', n: 0 };
+  if (f.startsWith('core/')) return { name: 'core', n: 1 };
+  if (f.startsWith('svc/')) return { name: 'svc', n: 2 };
+  /* 舊檔名的轉接檔（export … from core/、svc/、data/）：路徑為了 R6 保留，位置跟 svc 同層，才能 re-export 它們 */
+  if (SHIMS.has(f)) return { name: 'shim', n: 2 };
+  if (f === 'nw-access.js') return { name: 'core', n: 1 };
   if (['teacher/rank-calc.js', 'teacher/ev-calc.js', 'teacher/bug-calc.js', 'teacher/ids.js', 'teacher/export-speed.js'].includes(f)) return { name: 'tcore', n: 1 };
   if (['pixel.js', 'nw-ui.js'].includes(f)) return { name: 'art', n: 1 };
   if (f === 'teacher/fb.js') return { name: 'svc', n: 1 };
@@ -31,8 +38,18 @@ const LAYER = f => {
 };
 /* 這幾層是「純邏輯」候選，目標是之後搬進 core/：不該碰瀏覽器全域或 Firestore。 */
 const PURE_FILES = new Set(['nw-data.js', 'nw-board-rot.js', 'nw-elite.js', 'nw-side.js', 'teacher/rank-calc.js', 'teacher/ev-calc.js', 'teacher/bug-calc.js']);
-/* data/ 全是純資料（config/flags.js 是唯一讀 window 的地方，不算） */
-const PURE = { has: f => PURE_FILES.has(f) || f.startsWith('data/') };
+/* data/ 全是純資料（config/flags.js 是唯一讀 window 的地方，不算）；core/ 是純邏輯 */
+const PURE = { has: f => PURE_FILES.has(f) || f.startsWith('data/') || f.startsWith('core/') };
+/* core/ 的硬規則（不走 baseline，一律要 0）：不碰瀏覽器全域、不寫 'mg_ 字串、不直接呼叫 Firestore、不呼叫 Date.now()。
+   Date.now() 唯一允許的寫法是「函式參數的預設值」（now = Date.now()），讓呼叫端與測試能傳固定時間，行為與原本相同。
+   delete x.y 不在硬規則內（搬家要逐字，行為不能變），照 baseline 棘輪只准減不准增。
+   例外清單：檔 → { 規則: 允許幾處 }，每一條都要寫理由。 */
+const CORE_HARD = ['envAccess', 'dateNow', 'mgStrings', 'firestoreCalls'];
+const CORE_ALLOW = {
+  /* normalizeState 與 updateBoards 兩句「顯示給老師看的警告文字」，字串裡提到文件名；不是讀寫集合 */
+  'core/ranking/rank-calc.js': { mgStrings: 2 }
+};
+const DATE_NOW_DEFAULT = /[(,]\s*[A-Za-z_$][\w$]*\s*=\s*Date\.now\(\)/g;
 /* 學生端不能 import teacher/ 的例外（R8：已知，P6 解除） */
 const STUDENT_TO_TEACHER_OK = new Set(['index.html>teacher/rank-io.js']);
 
@@ -59,7 +76,9 @@ for (const f of files) {
   for (const [k, [re]] of Object.entries(METRICS)) {
     if (PURE_ONLY.has(k) && !PURE.has(f)) continue;
     // firestoreCalls／mgStrings／deleteKey 的目標是「不在 svc／core 之外出現」，現況都算
-    const n = count(t, re); if (n) m[k] = n;
+    let n = count(t, re);
+    if (k === 'dateNow' && f.startsWith('core/')) n -= count(t, DATE_NOW_DEFAULT);   // 預設參數的寫法不算
+    if (n) m[k] = n;
   }
   if (Object.keys(m).length) cur.metrics[f] = m;
 }
@@ -72,11 +91,15 @@ for (const e of g.edges) {
   if (!e.from.startsWith('teacher/') && e.from !== 'teacher.html' && e.to.startsWith('teacher/') && !STUDENT_TO_TEACHER_OK.has(key)) dirViolations.push({ key, why: '學生端 import 了 teacher/' });
   else if (L2.n > L1.n && L1.name !== 'shell') dirViolations.push({ key, why: `${L1.name} 往上 import ${L2.name}` });
   else if (L1.name === 'art' && L2.name !== 'data' && L1.n === L2.n && e.from !== e.to) dirViolations.push({ key, why: 'art 只能依賴 data' });
-  if (e.from.startsWith('teacher/') && !e.to.startsWith('teacher/') && !/^(config|data)\//.test(e.to) && !['teacher/nw.js'].includes(e.from)) dirViolations.push({ key, why: '教師頁應只透過 teacher/nw.js 取學生端程式（唯一入口）' });
+  if (e.from.startsWith('teacher/') && !e.to.startsWith('teacher/') && !/^(config|data)\//.test(e.to) && !['teacher/nw.js'].includes(e.from) && !TEACHER_SHIMS.has(e.from)) dirViolations.push({ key, why: '教師頁應只透過 teacher/nw.js 取學生端程式（唯一入口）' });
   /* config/ 只能 import config/；data/ 只能 import data/、config/（資料表不依賴任何函式或畫面）；nw-data.js 只能拿 config/、data/ */
   if (e.from.startsWith('config/') && !e.to.startsWith('config/')) dirViolations.push({ key, why: 'config/ 只能 import config/' });
   if (e.from.startsWith('data/') && !/^(config|data)\//.test(e.to)) dirViolations.push({ key, why: 'data/ 只能 import data/、config/' });
-  if (e.from === 'nw-data.js' && !/^(config|data)\//.test(e.to)) dirViolations.push({ key, why: 'nw-data.js 只能 import config/、data/' });
+  /* core/ 只能 import core/、data/、config/（不能反向拿 svc、舊轉接檔、畫面） */
+  if (e.from.startsWith('core/') && !/^(config|data|core)\//.test(e.to)) dirViolations.push({ key, why: 'core/ 只能 import core/、data/、config/' });
+  /* 轉接檔只能 re-export 新位置，不放自己的邏輯依賴別的舊檔 */
+  if (SHIMS.has(e.from) && !/^(config|data|core|svc)\//.test(e.to)) dirViolations.push({ key, why: '轉接檔只能 re-export config/、data/、core/、svc/' });
+  if (e.from.startsWith('svc/') && !/^(config|data|core|svc)\//.test(e.to) && e.to !== 'svc/lazy.js') dirViolations.push({ key, why: 'svc/ 只能 import svc/、core/、data/、config/' });
 }
 cur.edges = [...new Set(dirViolations.map(v => v.key))].sort();
 const whyOf = Object.fromEntries(dirViolations.map(v => [v.key, v.why]));
@@ -92,6 +115,11 @@ const base = JSON.parse(fs.readFileSync(BASELINE, 'utf8'));
 const fresh = [];    // 新增違規
 const known = {};    // 現況（已允許）統計
 const add = (kind, file, msg) => fresh.push({ kind, file, msg });
+for (const f of Object.keys(cur.lines)) if (f.startsWith('core/')) {
+  const m = cur.metrics[f] || {};
+  for (const k of CORE_HARD) { const ok = (CORE_ALLOW[f] || {})[k] || 0; if ((m[k] || 0) > ok) add('core', f, `core/ 不准有 ${METRICS[k][1]}：${m[k]} 處（允許 ${ok}）`); }
+  if (cur.lines[f] > 400) add('lines', f, `core/ 每檔 ≤ 400 行，現在 ${cur.lines[f]} 行`);
+}
 for (const [f, n] of Object.entries(cur.lines)) {
   const b = base.lines[f];
   if (b === undefined) { if (n > 400) add('lines', f, `新檔 ${n} 行，超過 400 行上限`); }

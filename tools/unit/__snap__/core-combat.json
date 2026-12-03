@@ -1,0 +1,399 @@
+{
+ "strikeDamage": [
+  10,
+  17,
+  60,
+  2,
+  45
+ ],
+ "regionLv": [
+  1,
+  4,
+  7,
+  9,
+  12,
+  10,
+  13,
+  16,
+  19,
+  22
+ ],
+ "monSp": [
+  "新芽草原：沒有特別的能力。迷霧森林：啄得很快，但每下都不太痛。",
+  "沒有特別的能力，專心打字就好。",
+  "啄得很快，但每下都不太痛。",
+  "會吐泡泡，泡泡會遮住字旁邊的注音小字。",
+  "沒有特別的能力，專心打字就好。",
+  "會吐泡泡，泡泡會遮住字旁邊的注音小字。",
+  "新芽草原：沒有特別的能力。迷霧森林：會灑孢子，題目的字會變得很小。",
+  "沒有特別的能力，專心打字就好。",
+  "會灑孢子，題目的字會變得很小。",
+  "生氣以後，攻擊會變成兩倍快！",
+  "沒有特別的能力，專心打字就好。",
+  "生氣以後，攻擊會變成兩倍快！"
+ ],
+ "spKeyOf/statusOf": [
+  "rage",
+  "",
+  "x"
+ ],
+ "hpPlayersMul": [
+  1,
+  1.75,
+  2.4,
+  3
+ ],
+ "monMaxHp": [
+  137,
+  272,
+  619,
+  161,
+  320,
+  728,
+  161,
+  320,
+  728,
+  185,
+  368,
+  837
+ ],
+ "monDmg": [
+  7,
+  15,
+  50,
+  4
+ ],
+ "atkInterval": [
+  30,
+  21.944444444444443,
+  22.5,
+  10.972222222222221
+ ],
+ "castTime": [
+  12,
+  9,
+  6,
+  12
+ ],
+ "attacksFor": [
+  [
+   "single",
+   "pair"
+  ],
+  [
+   "single",
+   "pair"
+  ],
+  [
+   "single",
+   "pair"
+  ],
+  [
+   "single",
+   "pair"
+  ],
+  [
+   "single",
+   "pair"
+  ],
+  [
+   "single",
+   "pair"
+  ],
+  [
+   "slam",
+   "single"
+  ],
+  [
+   "slam",
+   "single"
+  ],
+  [
+   "slam",
+   "single"
+  ],
+  [
+   "slam",
+   "single"
+  ],
+  [
+   "slam",
+   "single"
+  ],
+  [
+   "slam",
+   "single"
+  ],
+  [
+   "single",
+   "slam"
+  ],
+  [
+   "single",
+   "slam"
+  ],
+  [
+   "single",
+   "slam"
+  ],
+  [
+   "single",
+   "slam"
+  ],
+  [
+   "single",
+   "slam"
+  ],
+  [
+   "single",
+   "slam"
+  ],
+  [
+   "single",
+   "pair",
+   "sweep",
+   "fake",
+   "slam"
+  ],
+  [
+   "single",
+   "pair",
+   "sweep",
+   "fake",
+   "slam"
+  ],
+  [
+   "single",
+   "pair",
+   "sweep",
+   "fake",
+   "slam"
+  ],
+  [
+   "single",
+   "pair",
+   "sweep",
+   "fake",
+   "slam"
+  ],
+  [
+   "single",
+   "pair",
+   "sweep",
+   "fake",
+   "slam"
+  ],
+  [
+   "single",
+   "pair",
+   "sweep",
+   "fake",
+   "slam"
+  ]
+ ],
+ "attackMul": [
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  0.5,
+  1
+ ],
+ "nwLaneW": [
+  3,
+  2.5,
+  2.2,
+  2.5
+ ],
+ "nwMaxHp": [
+  231,
+  708,
+  313,
+  958
+ ],
+ "stdSecs": [
+  [
+   129,
+   171,
+   203
+  ],
+  [
+   147,
+   196,
+   245
+  ],
+  [
+   139,
+   197,
+   244
+  ],
+  [
+   0,
+   0,
+   0
+  ],
+  [
+   178,
+   214,
+   267
+  ],
+  [
+   0,
+   0,
+   0
+  ],
+  [
+   218,
+   242,
+   299
+  ],
+  [
+   231,
+   271,
+   320
+  ]
+ ],
+ "flowOf": [
+  "",
+  ""
+ ],
+ "eliteArmor": 26,
+ "eliteStrength": {
+  "phi": 0.6081871345029239,
+  "D": 26
+ },
+ "eliteBase": [
+  {
+   "rk": "forest",
+   "mk": "shroom",
+   "star": 1,
+   "T": 132.58479532163742,
+   "E": 6
+  },
+  {
+   "rk": "forest",
+   "mk": "coo",
+   "star": 1,
+   "T": 108.25730994152046,
+   "E": 6
+  },
+  {
+   "rk": "forest",
+   "mk": "coo",
+   "star": 1,
+   "T": 108.25730994152046,
+   "E": 6
+  }
+ ],
+ "eliteHm": [
+  3,
+  3,
+  3,
+  2.5,
+  1
+ ],
+ "eliteAm": [
+  1,
+  1.5,
+  2,
+  4
+ ],
+ "eliteRoll": {
+  "d": 20425,
+  "on": 1,
+  "b": "grass:frog:5",
+  "hm": 2.01,
+  "am": 2,
+  "s": 2,
+  "sm": 1,
+  "n": 0,
+  "wk": 2918,
+  "wn": 0,
+  "won": 0,
+  "ent": 1
+ },
+ "eliteCard": {
+  "rk": "grass",
+  "mk": "frog",
+  "star": 5,
+  "lv": 12,
+  "hm": 2.01,
+  "am": 2,
+  "s": 2,
+  "n": 0,
+  "left": 3,
+  "state": "on",
+  "id": "elite:grass:frog:5"
+ },
+ "eliteAfter": {
+  "d": 20425,
+  "on": 2,
+  "b": "grass:frog:5",
+  "hm": 2.01,
+  "am": 2,
+  "s": 2,
+  "sm": 1,
+  "n": 2,
+  "wk": 2918,
+  "wn": 1,
+  "won": 1,
+  "ent": 1
+ },
+ "eliteWinReward": [
+  {
+   "exp": 70,
+   "coins": 50,
+   "mats": [
+    {
+     "id": "coo_feather",
+     "name": "羽毛",
+     "color": "gray",
+     "n": 5
+    }
+   ],
+   "bonus": {
+    "id": "coo_down",
+    "name": "柔軟絨毛",
+    "color": "green",
+    "n": 1
+   },
+   "bp": {
+    "id": "bp_coo_gloves",
+    "name": "羽毛護手圖紙",
+    "color": "green"
+   }
+  },
+  {
+   "exp": 112,
+   "coins": 92,
+   "mats": [
+    {
+     "id": "coo_feather",
+     "name": "羽毛",
+     "color": "gray",
+     "n": 5
+    }
+   ],
+   "bonus": {
+    "id": "wolf_fur",
+    "name": "狼毛",
+    "color": "green",
+    "n": 1
+   },
+   "bp": {
+    "id": "bp_flame_dagger",
+    "name": "炎牙刀圖紙",
+    "color": "blue"
+   }
+  }
+ ],
+ "eliteName": [
+  "暴風咕咕鳥",
+  "巨浪泡泡蛙",
+  "毒霧跳跳菇",
+  "烈焰炎牙狼",
+  "菁英魔物"
+ ]
+}

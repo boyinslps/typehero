@@ -1,0 +1,588 @@
+{
+ "defaultNw": {
+  "v": 1,
+  "savedAt": 0,
+  "look": null,
+  "starter": null,
+  "swaps": 0,
+  "hunts": 0,
+  "hr": 1,
+  "hrExp": 0,
+  "stars": 0,
+  "coins": 0,
+  "mats": {},
+  "items": {},
+  "bp": [],
+  "zone": {
+   "grass": 0,
+   "forest": 0
+  },
+  "dex": {},
+  "fastest": {},
+  "quest": {
+   "done": []
+  },
+  "title": "",
+  "titleParts": [],
+  "words": [],
+  "used": {},
+  "wwin": {},
+  "stat": {
+   "dodgeOk": 0,
+   "dodgeAll": 0,
+   "defOk": 0,
+   "defAll": 0,
+   "accN": 0,
+   "accSum": 0,
+   "wins": 0,
+   "fails": 0,
+   "flowWin": 0
+  },
+  "flags": 0,
+  "fb": {},
+  "gw": [],
+  "equip": "",
+  "gifts": [],
+  "giftedEarly": false,
+  "tm": {},
+  "bugLog": {},
+  "bugs": 0,
+  "bugsSent": 0,
+  "tut": {},
+  "intro": {},
+  "awards": {},
+  "seenNotice": "",
+  "seenNews": 0,
+  "seenEv": {},
+  "seenBug": 0,
+  "name0": "",
+  "bugScore": 0,
+  "evDone": [],
+  "nameFlagged": {},
+  "mail": {},
+  "nameLog": [],
+  "nameSet": 0,
+  "nameNote": 0,
+  "starterPack": 0,
+  "ev": {},
+  "fastMk": {},
+  "cpmHist": {},
+  "runQ": [],
+  "gearV": 0,
+  "gear": [],
+  "eq": {
+   "weapon": null,
+   "helm": null,
+   "armor": null,
+   "gloves": null,
+   "boots": null
+  },
+  "bpDry": {},
+  "forge": {
+   "made": 0,
+   "ups": 0,
+   "top": 0,
+   "gift": 0
+  },
+  "board": null,
+  "shop": {
+   "day": 0,
+   "buy": {},
+   "spent": 0,
+   "n": 0
+  },
+  "unl": {},
+  "unlV": 0,
+  "side": {
+   "done": {},
+   "p": {},
+   "wk": 0,
+   "wq": "",
+   "wp": {},
+   "wd": 0,
+   "wb": 0
+  },
+  "elite": {
+   "d": 0,
+   "on": 0,
+   "b": "",
+   "hm": 1,
+   "am": 1,
+   "s": 0,
+   "sm": 1,
+   "n": 0,
+   "wk": 0,
+   "wn": 0,
+   "won": 0,
+   "ent": 0
+  },
+  "questV": 0,
+  "flow": "",
+  "esc": {}
+ },
+ "normalizeNw-dirty": {
+  "v": 1,
+  "savedAt": 0,
+  "look": null,
+  "starter": null,
+  "swaps": 0,
+  "hunts": 0,
+  "hr": "x",
+  "hrExp": 0,
+  "stars": 0,
+  "coins": -5,
+  "mats": {
+   "a": 3,
+   "b": -1,
+   "c": "x"
+  },
+  "items": {},
+  "bp": [],
+  "zone": {
+   "grass": 2.9,
+   "forest": "z"
+  },
+  "dex": [
+   1
+  ],
+  "fastest": {},
+  "quest": {
+   "done": []
+  },
+  "title": 5,
+  "titleParts": [],
+  "words": [
+   "a",
+   5
+  ],
+  "used": {},
+  "wwin": {},
+  "stat": {
+   "dodgeOk": 0,
+   "dodgeAll": 0,
+   "defOk": 0,
+   "defAll": 0,
+   "accN": 0,
+   "accSum": 0,
+   "wins": 0,
+   "fails": 0,
+   "flowWin": 0
+  },
+  "flags": 7,
+  "fb": {},
+  "gw": [],
+  "equip": "",
+  "gifts": [],
+  "giftedEarly": false,
+  "tm": {},
+  "bugLog": {},
+  "bugs": 0,
+  "bugsSent": 0,
+  "tut": {},
+  "intro": {},
+  "awards": {},
+  "seenNotice": "",
+  "seenNews": 0,
+  "seenEv": {},
+  "seenBug": 0,
+  "name0": "",
+  "bugScore": 0,
+  "evDone": [],
+  "nameFlagged": {},
+  "mail": {},
+  "nameLog": [],
+  "nameSet": 0,
+  "nameNote": 0,
+  "starterPack": 0,
+  "ev": {},
+  "fastMk": {},
+  "cpmHist": {},
+  "runQ": [],
+  "gearV": 1,
+  "gear": [],
+  "eq": {
+   "weapon": null,
+   "helm": null,
+   "armor": null,
+   "gloves": null,
+   "boots": null
+  },
+  "bpDry": {},
+  "forge": {
+   "made": 0,
+   "ups": 0,
+   "top": 0,
+   "gift": 0
+  },
+  "board": null,
+  "shop": {
+   "day": 0,
+   "buy": {},
+   "spent": 0,
+   "n": 0
+  },
+  "unl": {},
+  "unlV": 1,
+  "side": {
+   "done": {},
+   "p": {},
+   "wk": 0,
+   "wq": "",
+   "wp": {},
+   "wd": 0,
+   "wb": 0
+  },
+  "elite": {
+   "d": 0,
+   "on": 0,
+   "b": "",
+   "hm": 1,
+   "am": 1,
+   "s": 0,
+   "sm": 1,
+   "n": 0,
+   "wk": 0,
+   "wn": 0,
+   "won": 0,
+   "ent": 0
+  },
+  "questV": 0,
+  "flow": "",
+  "esc": {},
+  "pos": [
+   1,
+   2
+  ],
+  "posV": 2
+ },
+ "normalizeNw-twice": {
+  "v": 1,
+  "savedAt": 0,
+  "look": null,
+  "starter": null,
+  "swaps": 0,
+  "hunts": 0,
+  "hr": "x",
+  "hrExp": 0,
+  "stars": 0,
+  "coins": -5,
+  "mats": {
+   "a": 3,
+   "b": -1,
+   "c": "x"
+  },
+  "items": {},
+  "bp": [],
+  "zone": {
+   "grass": 2.9,
+   "forest": "z"
+  },
+  "dex": [
+   1
+  ],
+  "fastest": {},
+  "quest": {
+   "done": []
+  },
+  "title": 5,
+  "titleParts": [],
+  "words": [
+   "a",
+   5
+  ],
+  "used": {},
+  "wwin": {},
+  "stat": {
+   "dodgeOk": 0,
+   "dodgeAll": 0,
+   "defOk": 0,
+   "defAll": 0,
+   "accN": 0,
+   "accSum": 0,
+   "wins": 0,
+   "fails": 0,
+   "flowWin": 0
+  },
+  "flags": 7,
+  "fb": {},
+  "gw": [],
+  "equip": "",
+  "gifts": [],
+  "giftedEarly": false,
+  "tm": {},
+  "bugLog": {},
+  "bugs": 0,
+  "bugsSent": 0,
+  "tut": {},
+  "intro": {},
+  "awards": {},
+  "seenNotice": "",
+  "seenNews": 0,
+  "seenEv": {},
+  "seenBug": 0,
+  "name0": "",
+  "bugScore": 0,
+  "evDone": [],
+  "nameFlagged": {},
+  "mail": {},
+  "nameLog": [],
+  "nameSet": 0,
+  "nameNote": 0,
+  "starterPack": 0,
+  "ev": {},
+  "fastMk": {},
+  "cpmHist": {},
+  "runQ": [],
+  "gearV": 1,
+  "gear": [],
+  "eq": {
+   "weapon": null,
+   "helm": null,
+   "armor": null,
+   "gloves": null,
+   "boots": null
+  },
+  "bpDry": {},
+  "forge": {
+   "made": 0,
+   "ups": 0,
+   "top": 0,
+   "gift": 0
+  },
+  "board": null,
+  "shop": {
+   "day": 0,
+   "buy": {},
+   "spent": 0,
+   "n": 0
+  },
+  "unl": {},
+  "unlV": 1,
+  "side": {
+   "done": {},
+   "p": {},
+   "wk": 0,
+   "wq": "",
+   "wp": {},
+   "wd": 0,
+   "wb": 0
+  },
+  "elite": {
+   "d": 0,
+   "on": 0,
+   "b": "",
+   "hm": 1,
+   "am": 1,
+   "s": 0,
+   "sm": 1,
+   "n": 0,
+   "wk": 0,
+   "wn": 0,
+   "won": 0,
+   "ent": 0
+  },
+  "questV": 0,
+  "flow": "",
+  "esc": {},
+  "pos": [
+   1,
+   2
+  ],
+  "posV": 2
+ },
+ "normalizeSide": [
+  {
+   "done": {
+    "a": 1,
+    "b": 1
+   },
+   "p": {
+    "x": 3
+   },
+   "wk": 5,
+   "wq": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "wp": {},
+   "wd": 2,
+   "wb": 1
+  },
+  {
+   "done": {},
+   "p": {},
+   "wk": 0,
+   "wq": "",
+   "wp": {},
+   "wd": 0,
+   "wb": 0
+  },
+  {
+   "done": {},
+   "p": {},
+   "wk": 0,
+   "wq": "",
+   "wp": {},
+   "wd": 0,
+   "wb": 0
+  }
+ ],
+ "normalizeElite": [
+  {
+   "d": 5,
+   "on": 1,
+   "b": "",
+   "hm": 2.5,
+   "am": 3,
+   "s": 4,
+   "sm": 2,
+   "n": 0,
+   "wk": 0,
+   "wn": 0,
+   "won": 3,
+   "ent": 0
+  },
+  {
+   "d": 0,
+   "on": 0,
+   "b": "",
+   "hm": 1,
+   "am": 1,
+   "s": 0,
+   "sm": 1,
+   "n": 0,
+   "wk": 0,
+   "wn": 0,
+   "won": 0,
+   "ent": 0
+  },
+  {
+   "d": 0,
+   "on": 0,
+   "b": "",
+   "hm": 1,
+   "am": 1,
+   "s": 0,
+   "sm": 1,
+   "n": 0,
+   "wk": 0,
+   "wn": 0,
+   "won": 0,
+   "ent": 0
+  }
+ ],
+ "normalizeShop": [
+  {
+   "day": 3,
+   "buy": {
+    "renameCard": 99
+   },
+   "spent": 0,
+   "n": 2
+  },
+  {
+   "day": 0,
+   "buy": {},
+   "spent": 0,
+   "n": 0
+  },
+  {
+   "day": 0,
+   "buy": {},
+   "spent": 0,
+   "n": 0
+  }
+ ],
+ "normalizeBoard": [
+  {
+   "v": 1,
+   "seed": 5,
+   "day": 3,
+   "n": 2,
+   "done": 1,
+   "swap": 0,
+   "swapN": 0,
+   "swapCoin": 0,
+   "lose": 0,
+   "last": "",
+   "recent": [],
+   "out": [],
+   "slots": {
+    "a": {
+     "id": "",
+     "k": "",
+     "at": 0,
+     "m": 0
+    },
+    "b": {
+     "id": "",
+     "k": "",
+     "at": 0,
+     "m": 0
+    },
+    "c": {
+     "id": "",
+     "k": "",
+     "at": 0,
+     "m": 0
+    },
+    "d": {
+     "id": "",
+     "k": "",
+     "at": 0,
+     "m": 0
+    },
+    "e": {
+     "id": "",
+     "k": "",
+     "at": 0,
+     "m": 0
+    }
+   }
+  },
+  {
+   "v": 1,
+   "seed": 0,
+   "day": 0,
+   "n": 0,
+   "done": 0,
+   "swap": 0,
+   "swapN": 0,
+   "swapCoin": 0,
+   "lose": 0,
+   "last": "",
+   "recent": [],
+   "out": [],
+   "slots": {
+    "a": {
+     "id": "",
+     "k": "",
+     "at": 0,
+     "m": 0
+    },
+    "b": {
+     "id": "",
+     "k": "",
+     "at": 0,
+     "m": 0
+    },
+    "c": {
+     "id": "",
+     "k": "",
+     "at": 0,
+     "m": 0
+    },
+    "d": {
+     "id": "",
+     "k": "",
+     "at": 0,
+     "m": 0
+    },
+    "e": {
+     "id": "",
+     "k": "",
+     "at": 0,
+     "m": 0
+    }
+   }
+  },
+  null
+ ]
+}

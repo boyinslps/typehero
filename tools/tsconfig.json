@@ -10,6 +10,6 @@
     "skipLibCheck": true,
     "lib": ["ES2022", "DOM"]
   },
-  /* 現在只放「單獨就能過 checkJs」的小檔；nw-data.js、pixel.js 等還有型別錯，等 D 包加 JSDoc 後再把 core/ data/ config/ 納入並開 strict */
-  "include": ["globals.d.ts", "../nw-access.js", "../teacher/ids.js", "../teacher/bug-calc.js"]
+  /* D 包起納入 core/ data/ config/ svc/events-io.js（舊檔名轉接檔是 re-export，不用單獨檢查）。pixel.js、畫面檔等還有型別錯，之後的包再加進來並開 strict */
+  "include": ["globals.d.ts", "../nw-access.js", "../teacher/ids.js", "../core/**/*.js", "../data/**/*.js", "../config/**/*.js", "../svc/events-io.js"]
 }
