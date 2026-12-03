@@ -95,10 +95,13 @@ const dismissGifts = async p => { for (let i = 0; i < 14; i++) { if (!(await p.$
 (async () => {
   /* ── 靜態：設定與分頁檔 ── */
   {
-    const idx = fs.readFileSync(path.join(__dirname, '../../oldworld/fb.js'), 'utf8'), tf = fs.readFileSync(path.join(__dirname, '../../teacher/fb.js'), 'utf8');
-    const cfg = t => { const m = /const firebaseConfig = (\{[\s\S]*?\});/.exec(t) || /export const firebaseConfig = (\{[\s\S]*?\});/.exec(t); return m ? m[1].replace(/\s+/g, '') : ''; };
-    ok(cfg(idx) && cfg(idx) === cfg(tf), 'teacher/fb.js 的 Firebase 設定跟 oldworld/fb.js 一樣（抄的，要一起改）');
-    ok(/initializeApp\(firebaseConfig, 'admin'\)/.test(tf) && /firebasejs\/11\.0\.1\//.test(tf), '具名 app admin、Firebase 11.0.1');
+    /* F 包起設定只有一份（config/firebase.js），兩邊的 fb.js 都是 svc/fb.js 的薄轉接；SDK 只在 svc/fb.js import */
+    const rd = f => fs.readFileSync(path.join(__dirname, '../..', f), 'utf8');
+    ok(/export const firebaseConfig = \{[\s\S]*?projectId: "school-4c9bf"/.test(rd('config/firebase.js')), 'Firebase 設定只在 config/firebase.js 一份');
+    ok(!/firebaseConfig = \{/.test(rd('oldworld/fb.js')) && !/firebaseConfig = \{/.test(rd('teacher/fb.js')), 'oldworld/fb.js、teacher/fb.js 不再各抄一份設定');
+    const sf = rd('svc/fb.js');
+    ok(/initializeApp\(firebaseConfig, name\)/.test(sf) && (sf.match(/firebasejs\/11\.0\.1\//g) || []).length === 3, 'svc/fb.js：具名 app、Firebase 11.0.1 三個網址');
+    ok(/adminApp\(\)/.test(rd('teacher/fb.js')) && !/studentApp/.test(rd('teacher/fb.js')), '教師頁只開具名 app admin');
     const T = fs.readFileSync(path.join(__dirname, '../../teacher/tabs.js'), 'utf8');
     const ids = [...T.matchAll(/id: '(\w+)'.*import\('\.\/(tab-[\w-]+\.js)'\)/g)];
     ok(ids.length === 9 && ids.every(m => fs.existsSync(path.join(__dirname, '../../teacher', m[2]))), '9 個分頁、每個都有對應的 tab-*.js 檔：' + ids.map(m => m[1]).join(','));

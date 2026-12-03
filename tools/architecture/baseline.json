@@ -25,11 +25,11 @@
     "pixel.js": 2,
     "teacher.html": 46,
     "teacher/bug-calc.js": 3,
-    "teacher/data.js": 135,
+    "teacher/data.js": 136,
     "teacher/ev-calc.js": 3,
     "teacher/export-bugs.js": 363,
     "teacher/export-speed.js": 229,
-    "teacher/fb.js": 38,
+    "teacher/fb.js": 22,
     "teacher/gift-ui.js": 57,
     "teacher/gifts.js": 145,
     "teacher/ids.js": 3,
@@ -39,19 +39,20 @@
     "teacher/pc.js": 141,
     "teacher/rank-calc.js": 4,
     "teacher/rank-io.js": 201,
-    "teacher/tab-bugs.js": 380,
-    "teacher/tab-events.js": 483,
-    "teacher/tab-feedback.js": 68,
-    "teacher/tab-mail.js": 229,
-    "teacher/tab-news.js": 105,
+    "teacher/tab-bugs.js": 381,
+    "teacher/tab-events.js": 484,
+    "teacher/tab-feedback.js": 69,
+    "teacher/tab-mail.js": 230,
+    "teacher/tab-news.js": 106,
     "teacher/tab-overview.js": 75,
-    "teacher/tab-rank.js": 357,
-    "teacher/tab-settings.js": 121,
-    "teacher/tab-students.js": 256,
+    "teacher/tab-rank.js": 358,
+    "teacher/tab-settings.js": 122,
+    "teacher/tab-students.js": 257,
     "teacher/tabs.js": 17,
-    "teacher/title-ui.js": 80,
-    "teacher/util.js": 141,
-    "config/flags.js": 25,
+    "teacher/title-ui.js": 81,
+    "teacher/util.js": 142,
+    "config/firebase.js": 15,
+    "config/flags.js": 30,
     "config/stages.js": 4,
     "config/time.js": 4,
     "config/version.js": 4,
@@ -82,47 +83,50 @@
     "data/schema/monsters.js": 71,
     "data/schema/quests.js": 79,
     "data/schema/shop.js": 45,
-    "svc/events-io.js": 177,
+    "svc/events-io.js": 180,
+    "svc/fb.js": 85,
     "svc/lazy.js": 40,
-    "oldworld/admin.js": 227,
+    "svc/paths.js": 69,
+    "svc/save.js": 205,
+    "oldworld/admin.js": 229,
     "oldworld/adminproof.js": 88,
-    "oldworld/adminscores.js": 319,
+    "oldworld/adminscores.js": 321,
     "oldworld/adminviz.js": 268,
     "oldworld/assets.js": 150,
-    "oldworld/auth.js": 183,
+    "oldworld/auth.js": 185,
     "oldworld/banks.js": 545,
     "oldworld/battle.js": 291,
     "oldworld/battledraw.js": 196,
     "oldworld/battleui.js": 256,
-    "oldworld/boot.js": 147,
+    "oldworld/boot.js": 149,
     "oldworld/boss.js": 120,
     "oldworld/bosses.js": 222,
     "oldworld/combat.js": 206,
-    "oldworld/endbattle.js": 177,
-    "oldworld/fb.js": 42,
+    "oldworld/endbattle.js": 178,
+    "oldworld/fb.js": 25,
     "oldworld/fx.js": 96,
     "oldworld/game.js": 97,
-    "oldworld/hist.js": 101,
+    "oldworld/hist.js": 102,
     "oldworld/icons.js": 139,
-    "oldworld/loadout.js": 128,
+    "oldworld/loadout.js": 129,
     "oldworld/lobby.js": 72,
     "oldworld/monsters.js": 303,
     "oldworld/profile.js": 69,
-    "oldworld/punct.js": 426,
+    "oldworld/punct.js": 428,
     "oldworld/questions.js": 221,
     "oldworld/rank.js": 289,
-    "oldworld/ranking.js": 95,
+    "oldworld/ranking.js": 97,
     "oldworld/result.js": 204,
     "oldworld/state.js": 48,
-    "oldworld/talents.js": 237,
+    "oldworld/talents.js": 242,
     "oldworld/tuning.js": 350,
-    "oldworld/tutorial.js": 213,
+    "oldworld/tutorial.js": 215,
     "oldworld/ui.js": 43,
     "oldworld/verlog.js": 36,
     "app/css.js": 55,
     "app/ctx.js": 194,
     "app/main.js": 188,
-    "app/nw-bridge.js": 59,
+    "app/nw-bridge.js": 61,
     "app/nw.js": 147,
     "app/reward.js": 218,
     "app/store.js": 130,
@@ -181,9 +185,10 @@
     "core/ranking/rank-calc.js": 390,
     "core/ranking/rank-run.js": 132,
     "core/ranking/sus.js": 28,
-    "core/save/normalize.js": 160,
+    "core/save/migrations.js": 56,
+    "core/save/normalize.js": 173,
     "core/save/types.js": 118,
-    "core/util/flags.js": 29,
+    "core/util/flags.js": 35,
     "core/util/hash.js": 7,
     "core/util/name-rule.js": 15,
     "core/util/name.js": 34,
@@ -191,8 +196,6 @@
   },
   "metrics": {
     "teacher/data.js": {
-      "firestoreCalls": 7,
-      "mgStrings": 7,
       "deleteKey": 1
     },
     "teacher/export-bugs.js": {
@@ -201,113 +204,20 @@
     "teacher/export-speed.js": {
       "deleteKey": 2
     },
-    "teacher/fb.js": {
-      "firestoreCalls": 1
-    },
     "teacher/gift-ui.js": {
       "deleteKey": 1
     },
-    "teacher/main.js": {
-      "firestoreCalls": 1,
-      "mgStrings": 1
-    },
-    "teacher/rank-io.js": {
-      "firestoreCalls": 7,
-      "mgStrings": 10
-    },
-    "teacher/tab-bugs.js": {
-      "firestoreCalls": 10,
-      "mgStrings": 16
-    },
-    "teacher/tab-events.js": {
-      "firestoreCalls": 8,
-      "mgStrings": 9
-    },
-    "teacher/tab-feedback.js": {
-      "firestoreCalls": 1,
-      "mgStrings": 1
-    },
     "teacher/tab-mail.js": {
-      "firestoreCalls": 2,
-      "mgStrings": 2,
       "deleteKey": 1
-    },
-    "teacher/tab-news.js": {
-      "firestoreCalls": 4,
-      "mgStrings": 4
     },
     "teacher/tab-rank.js": {
-      "firestoreCalls": 2,
-      "mgStrings": 3,
       "deleteKey": 1
     },
-    "teacher/tab-settings.js": {
-      "firestoreCalls": 4,
-      "mgStrings": 7
-    },
-    "teacher/tab-students.js": {
-      "firestoreCalls": 2,
-      "mgStrings": 2
-    },
-    "teacher/title-ui.js": {
-      "firestoreCalls": 2,
-      "mgStrings": 2
-    },
-    "teacher/util.js": {
-      "firestoreCalls": 1,
-      "mgStrings": 1
-    },
     "svc/events-io.js": {
-      "firestoreCalls": 4,
-      "mgStrings": 6,
       "deleteKey": 2
     },
     "svc/lazy.js": {
       "deleteKey": 1
-    },
-    "oldworld/admin.js": {
-      "firestoreCalls": 8,
-      "mgStrings": 9
-    },
-    "oldworld/adminscores.js": {
-      "firestoreCalls": 3,
-      "mgStrings": 1
-    },
-    "oldworld/auth.js": {
-      "firestoreCalls": 2,
-      "mgStrings": 2
-    },
-    "oldworld/boot.js": {
-      "firestoreCalls": 2,
-      "mgStrings": 1
-    },
-    "oldworld/endbattle.js": {
-      "firestoreCalls": 3
-    },
-    "oldworld/fb.js": {
-      "mgStrings": 3
-    },
-    "oldworld/hist.js": {
-      "mgStrings": 1
-    },
-    "oldworld/loadout.js": {
-      "mgStrings": 2
-    },
-    "oldworld/punct.js": {
-      "firestoreCalls": 2,
-      "mgStrings": 1
-    },
-    "oldworld/ranking.js": {
-      "firestoreCalls": 1
-    },
-    "oldworld/talents.js": {
-      "firestoreCalls": 3
-    },
-    "oldworld/tutorial.js": {
-      "firestoreCalls": 2
-    },
-    "app/nw-bridge.js": {
-      "mgStrings": 2
     },
     "app/store.js": {
       "firestoreCalls": 5,

@@ -91,7 +91,7 @@ export function normalizeNw(d) {
   o.ev = (d.ev && typeof d.ev === 'object' && !Array.isArray(d.ev)) ? d.ev : {};
   o.fastMk = (d.fastMk && typeof d.fastMk === 'object' && !Array.isArray(d.fastMk)) ? d.fastMk : {};
   /* 村莊座標：posV 不是 2 的是舊地圖（22×15）的座標，在新地圖上可能站在牆裡，一律丟掉回出生點 */
-  if (d.posV !== 2 || !Array.isArray(d.pos) || d.pos.length !== 2 || !d.pos.every(Number.isInteger)) { delete o.pos; delete o.posV; }
+  fixPos(o, d);
   cleanGear(o, d);
   /* 每場紀錄（2b-9）：cpmHist＝每個題目等級最近 5 場的打字速度（「進步太跳」用）；runQ＝還沒寫進雲端的紀錄（最多 5 筆） */
   o.cpmHist = (d.cpmHist && typeof d.cpmHist === 'object' && !Array.isArray(d.cpmHist)) ? d.cpmHist : {};
@@ -106,9 +106,22 @@ export function normalizeNw(d) {
   if (!o.unlV) { legacyUnlock(o); o.unlV = 1; }
   return o;
 }
+/* 村莊座標：posV 不是 2 的是舊地圖的座標，丟掉（獨立成函式，給 core/save/migrations.js 當「pos」那一步） */
+/**
+ * @param {any} o
+ * @param {any} d
+ * @returns {void}
+ */
+export function fixPos(o, d) {
+  if (d.posV !== 2 || !Array.isArray(d.pos) || d.pos.length !== 2 || !d.pos.every(Number.isInteger)) { delete o.pos; delete o.posV; }
+}
 /* 舊存檔相容（只跑一次）：用過那個建築、或等級本來就夠的人，直接解開、不慶祝（他們升級時本來就看得到）。
    裝備要排除初始武器（s＝1）：每個人都有它，不代表用過鐵匠鋪 */
-function legacyUnlock(o) {
+/**
+ * @param {any} o
+ * @returns {void}
+ */
+export function legacyUnlock(o) {
   const it = o.intro || {}, f = o.forge || {}, sh = o.shop || {};
   const forgeUsed = !!(it.forge || f.made > 0 || f.ups > 0 || f.gift > 0 || (o.gear || []).some(g => g && !g.s));
   const used = { storage: !!it.storage || forgeUsed, forge: forgeUsed, shop: !!(it.shop || sh.n > 0 || sh.spent > 0) };

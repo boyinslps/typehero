@@ -2,7 +2,9 @@
 import { paintLoadout } from './battleui.js';
 import { runBossSequence } from './boss.js';
 import { makeBossRun, applyDamage } from './combat.js';
-import { doc, REF, getDoc, serverTimestamp, setDoc, query, where, getDocs } from './fb.js';
+import { db, serverTimestamp, where } from './fb.js';
+import { fb } from '../svc/fb.js';
+import * as P from '../svc/paths.js';
 import { histFromDoc, mergeHist, readLocalHist, writeLocalHist } from './hist.js';
 import { zoneForLevel } from './monsters.js';
 import { PUNCT_TOTAL } from './punct.js';
@@ -50,11 +52,11 @@ export async function endBattle(quick = false) {
              歷史最高分與老師的分布圖照樣拿得到資料。
    ══════════════════════════════════════════════════════════════ */
 async function saveScore() {
-  const ref = doc(REF.scores, ME.docId);
+  const path = P.scoreDoc(ME.docId);
   let cloud = null;
 
   try {
-    const prev = await withTimeout(getDoc(ref), 5000, '讀取逾時');
+    const prev = await withTimeout(fb.get(db, path), 5000, '讀取逾時');
     if (prev.exists()) cloud = histFromDoc(prev.data());
   } catch (e) {
     console.error('讀取歷史成績失敗', e);
@@ -145,7 +147,7 @@ async function saveScore() {
   });
 
   try {
-    await withTimeout(setDoc(ref, payload, { merge: true }), 8000, '上傳逾時');
+    await withTimeout(fb.set(db, path, payload, { merge: true }), 8000, '上傳逾時');
     S.G.uploadErr = null;                   // 寫進去了，前面讀取逾時就不用再報錯
   } catch (e) {
     console.error('上傳成績失敗', e);
@@ -157,10 +159,9 @@ async function saveScore() {
 export async function fetchClassData() {
   let rows = [], err = null;
   try {
-    const q = S.ROUND.roundId
-      ? query(REF.scores, where('roundId', '==', S.ROUND.roundId))
-      : query(REF.scores);
-    const snap = await withTimeout(getDocs(q), 8000, '讀取逾時');
+    const snap = await withTimeout(S.ROUND.roundId
+      ? fb.list(db, P.scoresCol(), where('roundId', '==', S.ROUND.roundId))
+      : fb.list(db, P.scoresCol()), 8000, '讀取逾時');
     snap.forEach(d => rows.push({ id: d.id, ...d.data() }));
   } catch (e) {
     console.error(e); err = e;

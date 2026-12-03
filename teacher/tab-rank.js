@@ -8,7 +8,8 @@
    不重讀新紀錄（只用已經吸收的狀態重新彙總），所以一連審十筆不會每按一下就讀一次全校。
    撤銷要從原始紀錄重新吸收：先把那一場從私有狀態拿掉再讀回來（rank-calc 故意不讓重複讀到的場次被打回待審）。
    學生不會收到任何通知；結算畫面與學生端不寫「作弊」「可疑」。 */
-import { db, collection, doc, getDoc, getDocs, query, where, orderBy, limit, writeBatch, deleteField } from './fb.js';
+import { db, deleteField, fb } from './fb.js';
+import * as P from '../svc/paths.js';
 import { clsShort, MONSTERS, FASTEST_FLOOR, IMPROVE_SANE_MAX, SUS_WHY, NICK_EMPTY, weaponInfo, stageOpen } from './nw.js';
 import { publish, updateBoards, setBlocked, normalizeRun, GRADES, RANK } from './rank-calc.js';
 import * as IO from './rank-io.js';
@@ -35,7 +36,7 @@ const upHtml = up => (up > 0 ? `<span class="ok" data-up>▲${up}</span>` : up =
 const pct = a => (Number.isFinite(a) ? Math.round(a * 1000) / 10 + '%' : '—');
 
 export default async function mount(el, ctx, params = {}) {
-  const env = { db, fs: { collection, doc, getDoc, getDocs, query, where, orderBy, limit, writeBatch } };
+  const env = { db };
   let priv = {}, boards = {}, flags = [], pub = null, loadErr = '', dataErr = '', last = null, busy = false;
   let gsel = '5', tsel = 'improve', fkey = '', zone = ZONES.some(z => z[0] === params.zone) ? params.zone : 'pending', showPrev = false;
   const details = {};   // rid → { cpm, acc, secs, win }｜null：私有狀態裡沒有那一場時，才去讀原始紀錄
@@ -98,7 +99,7 @@ export default async function mount(el, ctx, params = {}) {
     const need = items().filter(i => i.status === 'pending' && !i.d && i.rid && !(i.rid in details)).slice(0, 40);
     await Promise.all(need.map(async i => {
       try {
-        const s = await getDoc(doc(db, 'mg_nw_runs', i.rid));
+        const s = await fb.get(db, P.nwRun(i.rid));
         const n = s.exists() ? normalizeRun(Object.assign({}, s.data() || {}, { _rid: i.rid })) : null;
         details[i.rid] = n && n.ok ? { cpm: n.run.cpm, acc: n.run.acc, secs: n.run.secs, win: n.run.win } : null;
       } catch (e) { details[i.rid] = null; }
@@ -262,7 +263,7 @@ export default async function mount(el, ctx, params = {}) {
     const [title, text, okLabel, cls] = SAY[kind];
     const yes = await modal({ title, html: `<p><b>${esc(label)}</b></p><p>${esc(text)}</p>`, buttons: [{ id: 'no', label: '取消' }, { id: 'ok', label: okLabel, cls }] });
     if (yes !== 'ok') return;
-    const runRef = doc(db, 'mg_nw_runs', rid), runSnap = await getDoc(runRef);
+    const runPath = P.nwRun(rid), runSnap = await fb.get(db, runPath);
     if (kind === 'undo' && !runSnap.exists()) { toast('找不到這場的原始紀錄，沒辦法撤銷', true); return; }
     const status = kind === 'approve' ? 'approved' : kind === 'reject' ? 'rejected' : 'pending';
     const nf = Object.assign({ id: 'run_' + rid, type: 'run', runId: rid }, it.f || {}, { status });
@@ -272,8 +273,8 @@ export default async function mount(el, ctx, params = {}) {
     const r = updateBoards(base, runs, { now: Date.now(), verdicts: IO.verdictsOf(flagsNew) });
     await IO.commitBoards(env, r, b => {
       const p = idParts(it.id);
-      b.set(doc(db, 'mg_nw_flags', 'run_' + rid), it.f ? { status } : { type: 'run', status, docId: it.id, cls: p.className, seat: p.seat, runId: rid, mk: it.mk, star: it.star, t: it.ts, why: it.why.slice(0, 4) }, { merge: true });
-      if (runSnap.exists()) b.update(runRef, { ok: kind === 'approve' ? 1 : kind === 'reject' ? -1 : deleteField() });
+      b.set(P.nwFlag('run_' + rid), it.f ? { status } : { type: 'run', status, docId: it.id, cls: p.className, seat: p.seat, runId: rid, mk: it.mk, star: it.star, t: it.ts, why: it.why.slice(0, 4) }, { merge: true });
+      if (runSnap.exists()) b.update(runPath, { ok: kind === 'approve' ? 1 : kind === 'reject' ? -1 : deleteField() });
       log('rank', rid, `${{ approve: '放行', reject: '不採用', undo: '撤銷審核' }[kind]}：${shortWho(it.id)} ${monName(it.mk)}★${it.star}${it.why.length ? '（' + it.why.map(c => SUS_WHY[c] || c).join('、') + '）' : ''}`, b);
     });
     priv = r.states; boards = r.boards; flags = flagsNew;

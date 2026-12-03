@@ -189,7 +189,17 @@ const qText = p => p.$$eval('#q-text .zy-han', els => els.map(e => e.textContent
     ok(d.talents[id2] === 30 && d.talentCount === 2 && d.growthPts === 160, '買第 2 個：花 30 點，剩 160');
     await p.click('#tal-reset'); await p.waitForTimeout(700);
     d = await doc(p, S5);
-    ok(d.talentCount === 0 && d.growthPts === 200, '重置：點數全數退回 200、talentCount=0（雲端 merge 不清掉空 map，以面板為準）');
+    ok(d.talentCount === 0 && d.growthPts === 200, '重置：點數全數退回 200、talentCount=0');
+    /* F 包修的 bug：以前重置送 talents: {} 加 merge，Firestore 往下合併、舊天賦鍵留在雲端，換電腦或雲端較新時天賦會連同已退的點數一起回來 */
+    ok(Object.keys(d.talents || {}).length === 0, '重置：雲端文件裡也沒有任何天賦鍵（不只是 talentCount=0）' + JSON.stringify(d.talents));
+    {
+      const cloud = JSON.parse(JSON.stringify(d));
+      const q = await open(b, { seed: { ['mg_scores/' + S5]: cloud } });   // 另一台電腦：沒有本機紀錄，只讀雲端
+      await login(q, 5);
+      await q.click('#btn-talent'); await q.waitForTimeout(300);
+      ok((await q.textContent('#tal-pts')).trim() === '200' && await q.$$eval('.tal-node.tn-on', e => e.length) === 0, '換電腦載入重置後的雲端：點數 200、沒有點亮的節點（天賦沒有復活）');
+      await q.close();
+    }
     ok(await p.$$eval('.tal-node.tn-on', e => e.length) === 0, '面板沒有點亮的節點');
     await p.click('#tal-reset'); await p.waitForTimeout(300);
     ok((await p.textContent('#toast-body')).includes('還沒點亮任何天賦'), '沒有天賦時按重置：提示');

@@ -57,6 +57,11 @@
 
 假 Firebase（`mock/fs.js:122 deepMerge`）有照這個語意做，但**沒有任何測試走「刪鍵→存→重新載入」**。受影響位置見 [CURRENT-STATE.md §3](CURRENT-STATE.md)。正確寫法二選一：歸 0 不刪（團隊慣例），或送 `deleteField()`。
 
+**F 包（2026-12-03）後的狀態**：
+- 所有 Firestore 路徑都在 `svc/paths.js`、所有讀寫走 `svc/fb.js`（唯一 import SDK 的地方）；`oldworld/`、`teacher/`、`svc/events-io.js` 已搬完，`newworld.js` 與 `nw-*.js` 畫面檔等 G 包合併後再搬（守門 baseline 記著還剩多少處）。
+- 新世界存檔層 `svc/save.js` 已備好並有單元測試（`tools/unit/save.test.mjs`），**尚未接進 newworld.js**；接線步驟寫在該檔檔尾。它的「刪鍵 diff」（旗標 `SAVE_DELKEYS`，預設開）會把本機消失的 map 鍵改送 `deleteField()`，修掉上表「`delete obj[k]` 雲端保留舊值」那一列。
+- 已修一個同類 bug：舊世界「重置天賦」以前送 `talents: {}`＋merge，雲端舊天賦鍵留著，換電腦會連同已退的點數一起復活；現在送 `deleteField()`（`oldworld/talents.js resetTalents`，測試在 `ow1`）。
+
 ## 4. 客戶端不可信資料的影響
 
 | 結果 | 依據的資料 | 伺服器端保護 | 只靠客戶端 |

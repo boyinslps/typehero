@@ -2,7 +2,9 @@
 import { loadXlsx } from '../svc/lazy.js';
 import { ensureAdmin, adminErr } from './admin.js';
 import { TALENTS, TALENT_TREES } from './combat.js';
-import { getDocs, query, REF, deleteDoc, doc } from './fb.js';
+import { db } from './fb.js';
+import { fb } from '../svc/fb.js';
+import * as P from '../svc/paths.js';
 import { tierFromWpm, tierOf } from './monsters.js';
 import { QUALITIES } from './profile.js';
 import { rankOf } from './rank.js';
@@ -18,7 +20,7 @@ export async function loadScores() {
     /* 不能用 orderBy('damage')：Firestore 的排序會直接跳過沒有那個欄位的
        文件，而 damage 只有正式比賽才寫——學生九成時間在練習，結果 142 筆
        紀錄裡只有 1 筆撈得到，整張表幾乎是空的。整包讀回來自己排。 */
-    const snap = await getDocs(query(REF.scores));
+    const snap = await fb.list(db, P.scoresCol());
     S.scoreCache = [];
     snap.forEach(d => S.scoreCache.push({ id: d.id, ...d.data() }));
   } catch (e) {
@@ -308,8 +310,8 @@ export async function clearScores() {
   btn.disabled = true; btn.textContent = '刪除中…';
   try {
     const adb = await ensureAdmin();
-    const snap = await getDocs(REF.scores);
-    await Promise.all(snap.docs.map(d => deleteDoc(doc(adb, 'mg_scores', d.id))));
+    const snap = await fb.list(db, P.scoresCol());
+    await Promise.all(snap.docs.map(d => fb.del(adb, P.scoreDoc(d.id))));
     S.scoreCache = [];
     renderScores();
     toast('已清空所有成績');

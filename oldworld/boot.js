@@ -4,7 +4,9 @@ import { loadAssets, loadBanks } from './assets.js';
 import { paintLoginNw, scheduleHistoryLookup } from './auth.js';
 import { buildQualityRack, paintLoadout, startBattle } from './battleui.js';
 import { endBattle } from './endbattle.js';
-import { signInAnonymously, auth, onAuthStateChanged, onSnapshot, REF, ADMIN_PASSWORD } from './fb.js';
+import { signInAnonymously, auth, db, onAuthStateChanged, ADMIN_PASSWORD } from './fb.js';
+import { fb } from '../svc/fb.js';
+import * as P from '../svc/paths.js';
 import { hydrateIcons } from './icons.js';
 import { loadSavedLoadout, buildWeaponRack } from './loadout.js';
 import { gotoLobby } from './lobby.js';
@@ -46,10 +48,10 @@ export async function boot() {
 
   onAuthStateChanged(auth, user => {
     if (!user) return;
-    onSnapshot(REF.config,
+    fb.onSnap(db, P.settingsDoc(),
       snap => { S.ONLINE = true; applyConfig(snap.exists() ? snap.data() : {}); },
       err => { console.error(err); setOffline(fbReason(err)); });
-    onSnapshot(REF.round,
+    fb.onSnap(db, P.roundDoc(),
       snap => { applyRound(snap.exists() ? snap.data() : {}); },
       err => { console.error(err); setOffline(fbReason(err)); });
   });
@@ -113,7 +115,7 @@ function fillClassSelects() {
   c.innerHTML = CFG.classes.map(x => `<option>${x}</option>`).join('');
   if (gv) g.value = gv;
   if (cv) c.value = cv;
-  const saved = JSON.parse(localStorage.getItem('mg_me') || '{}');
+  const saved = JSON.parse(localStorage.getItem(P.LS.me) || '{}');
   if (saved.grade && CFG.grades.includes(saved.grade)) g.value = saved.grade;
   if (saved.cls   && CFG.classes.includes(saved.cls))  c.value = saved.cls;
   if (saved.seat && !$('in-seat').value) $('in-seat').value = saved.seat;

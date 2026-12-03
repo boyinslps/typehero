@@ -1,7 +1,8 @@
 /* 👥 學生（SPEC §2.3）：整份 mg_scores 的表格（可篩選、排序、勾選）＋學生卡。
    這一頁不直接改存檔：給東西一律寄信。寫入只有兩種：mg_bugboard（隱藏暱稱），
    與「改名字」（mg_scores 的 name／nwNick／nw.name0）。學生自己改名不用等老師，老師這裡隨時能看、能改。 */
-import { db, doc, setDoc, writeBatch } from './fb.js';
+import { db, fb } from './fb.js';
+import * as P from '../svc/paths.js';
 import { loadScores, loadBoard, loadFlags, loadMails, loadClassSizes, invalidate, byClsSeat } from './data.js';
 import { clsShort, MONSTERS, REGIONS, MAIN_QUESTS, currentQuest, qText, unlockedNames, wordById, twDay, MAT_INFO, normName, gearPower } from './nw.js';
 import { ownedSummary } from './gifts.js';
@@ -208,7 +209,7 @@ export default async function mount(el, ctx, params) {
   async function toggleHide(s) {
     const b = bd(s), to = !b.hideNick;
     if (to && !await ask('隱藏暱稱', `<p>隱藏 <b>${esc(label(s))}</b> 的暱稱後，所有榜單都會顯示「神秘獵人」。要恢復隨時可以。</p>`, '隱藏')) return false;
-    await setDoc(doc(db, 'mg_bugboard', s.id), { className: s.className, seat: s.seat, hideNick: to }, { merge: true });
+    await fb.set(db, P.bugboard(s.id), { className: s.className, seat: s.seat, hideNick: to }, { merge: true });
     await log(to ? '隱藏暱稱' : '恢復暱稱', s.id, `${label(s)}（暱稱：${s.nick || '—'}）`);
     invalidate('board'); board = await loadBoard(true);
     toast(to ? '已隱藏暱稱' : '已恢復暱稱');
@@ -239,8 +240,8 @@ export default async function mount(el, ctx, params) {
       data.nwNick = n;
       data.nw = { name0: n, nameLog: (s.nw.nameLog || []).concat([{ t: Date.now(), from, to: n, card: 0, via: 'teacher' }]).slice(-5) };
     }
-    const b = writeBatch(db);
-    b.set(doc(db, 'mg_scores', s.id), data, { merge: true });
+    const b = fb.batch(db);
+    b.set(P.scoreDoc(s.id), data, { merge: true });
     await log('改名字', s.id, `${label(s)}：「${from}」→「${n}」`, b);
     await b.commit();
     /* 開著的卡片還拿著舊的列物件，直接補上新名字它才會重畫成新的 */

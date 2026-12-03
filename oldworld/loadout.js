@@ -1,4 +1,5 @@
 /* 武器與品質的選擇、武器詳細。 */
+import { LS } from '../svc/paths.js';
 import { selectWeapon, startBattle } from './battleui.js';
 import { TALENTS, TALENT_TREES } from './combat.js';
 import { ico, hydrateIcons } from './icons.js';
@@ -15,13 +16,13 @@ export const LOADOUT = { weapon: 'staff', quality: 'normal', wanted: 'normal' };
 
 export function loadSavedLoadout() {
   try {
-    const v = JSON.parse(localStorage.getItem('mg_loadout') || '{}');
+    const v = JSON.parse(localStorage.getItem(LS.loadout) || '{}');
     if (WEAPONS[v.weapon]) LOADOUT.weapon = v.weapon;
     if (QUALITIES[v.quality]) LOADOUT.quality = LOADOUT.wanted = v.quality;
   } catch (e) { /* 沒存過就用預設 */ }
 }
 export function saveLoadout() {
-  try { localStorage.setItem('mg_loadout', JSON.stringify(LOADOUT)); } catch (e) {}
+  try { localStorage.setItem(LS.loadout, JSON.stringify(LOADOUT)); } catch (e) {}
 }
 
 export function buildWeaponRack() {

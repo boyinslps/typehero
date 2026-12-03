@@ -1,5 +1,7 @@
 /* 學生自己看得到的排行榜。 */
-import { getDocs, query, REF } from './fb.js';
+import { db } from './fb.js';
+import { fb } from '../svc/fb.js';
+import * as P from '../svc/paths.js';
 import { nwTitleChip } from './profile.js';
 import { rankOf } from './rank.js';
 import { ME } from './state.js';
@@ -33,7 +35,7 @@ export async function loadRankRows() {
   RANKVIEW.loading = true;
   $('rank-list').innerHTML = '<p class="text-sm text-center" style="color:var(--dim)">載入中…</p>';
   try {
-    const snap = await withTimeout(getDocs(query(REF.scores)), 8000, '讀取逾時');
+    const snap = await withTimeout(fb.list(db, P.scoresCol()), 8000, '讀取逾時');
     RANKVIEW.rows = [];
     snap.forEach(d => RANKVIEW.rows.push({ id: d.id, ...d.data() }));
   } catch (e) {

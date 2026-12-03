@@ -1,7 +1,8 @@
 /* 教師頁共用的資料讀取（有快取）。分頁之間會用到同一份資料（學生、抓蟲榜、回報…），
    所以集中在這裡讀一次；寫入之後呼叫 invalidate('board') 之類，下次再讀才是新的。
    快取只活在這個分頁的記憶體，重新整理就沒了。 */
-import { db, collection, doc, getDoc, getDocs, query, orderBy, limit } from './fb.js';
+import { db, orderBy, limit, fb } from './fb.js';
+import * as P from '../svc/paths.js';
 import { toMs, normName, normalizeNw, curWeapon, weaponInfo, clsShort, normalizeEvent, phaseOf, gearPower } from './nw.js';
 
 const cache = {};
@@ -24,7 +25,7 @@ export const byClsSeat = (a, b) => (clsShort(a.className) < clsShort(b.className
    每個學生整理成一列：raw＝原始文件，nw＝整理過的新世界存檔（沒玩過新世界就是 null） */
 export function loadScores(force) {
   return cached('scores', force, async () => {
-    const snap = await getDocs(collection(db, 'mg_scores'));
+    const snap = await fb.list(db, P.scoresCol());
     const list = [];
     snap.forEach(d => {
       const x = d.data() || {}, p = idParts(d.id);
@@ -50,7 +51,7 @@ export function loadScores(force) {
    寫入時一定要分開寫，真名與理由不能進 mg_bugboard。 */
 export function loadBoard(force) {
   return cached('board', force, async () => {
-    const [pub, priv] = await Promise.all([getDocs(collection(db, 'mg_bugboard')), getDocs(collection(db, 'mg_bugboard_private'))]), m = {};
+    const [pub, priv] = await Promise.all([fb.list(db, P.bugboardCol()), fb.list(db, P.bugboardPrivateCol())]), m = {};
     pub.forEach(d => { m[d.id] = d.data() || {}; });
     priv.forEach(d => { const x = d.data() || {}; m[d.id] = Object.assign(m[d.id] || {}, { notes: Array.isArray(x.notes) ? x.notes : [], nameOk: typeof x.nameOk === 'string' ? x.nameOk : '' }); });
     return m;
@@ -59,14 +60,14 @@ export function loadBoard(force) {
 /* 回報、回饋、換名紀錄：只有老師讀得到。回 [{ id, ...欄位 }] */
 export function loadFlags(force) {
   return cached('flags', force, async () => {
-    const snap = await getDocs(collection(db, 'mg_nw_flags')), list = [];
+    const snap = await fb.list(db, P.nwFlagsCol()), list = [];
     snap.forEach(d => list.push(Object.assign({ id: d.id }, d.data() || {})));
     return list;
   });
 }
 export function loadEvents(force) {
   return cached('events', force, async () => {
-    const snap = await getDocs(collection(db, 'mg_events')), list = [];
+    const snap = await fb.list(db, P.eventsCol()), list = [];
     snap.forEach(d => list.push(Object.assign({ id: d.id }, d.data() || {})));
     return list;
   });
@@ -78,18 +79,18 @@ export function pendingAwards(events, now = Date.now()) {
 }
 /* 榮譽碑榜單（mg_nw_board 3 份，學生讀的那份）：總覽只用來看上次更新時間。2a 沒開放、規則還沒貼時讀不到，由呼叫的人 try/catch */
 export function loadRankBoards(force) {
-  return cached('rankboards', force, () => readBoards({ db, fs: { doc, getDoc } }));
+  return cached('rankboards', force, () => readBoards({ db }));
 }
 /* 信：新的在前。沒有 t 的舊信（理論上沒有）不會出現，因為 orderBy 會跳過沒欄位的文件 */
 export function loadMails(force) {
   return cached('mails', force, async () => {
-    const snap = await getDocs(query(collection(db, 'mg_mail'), orderBy('t', 'desc'), limit(300))), list = [];
+    const snap = await fb.list(db, P.mailCol(), orderBy('t', 'desc'), limit(300)), list = [];
     snap.forEach(d => list.push(Object.assign({ id: d.id }, d.data() || {})));
     return list;
   });
 }
 export async function loadClassSizes() {
-  const s = await getDoc(doc(db, 'mg_config', 'class_sizes'));
+  const s = await fb.get(db, P.classSizesDoc());
   const z = s.exists() ? (s.data() || {}).sizes : null;
   return (z && typeof z === 'object') ? z : {};
 }

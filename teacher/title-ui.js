@@ -1,7 +1,8 @@
 /* 🏷 頒稱號：學生卡、人物卡上的捷徑。選一個稱號詞條 → 寫一封信寄給他（學生到信箱領，領了就解鎖）。
    信件用固定 ID `title_{詞條id}_{學生docId}`：同一個稱號對同一個學生只會有一封，重按、兩位老師同時按都不會寄兩次。
    不直接改學生存檔（老師頁一律用寄信給東西，學生端領取時才寫進存檔，雙分頁、離線都不會壞）。 */
-import { db, doc, getDoc, writeBatch } from './fb.js';
+import { db, fb } from './fb.js';
+import * as P from '../svc/paths.js';
 import { loadMails, invalidate } from './data.js';
 import { WORDS, WORD_GROUPS, clsShort } from './nw.js';
 import { modal, esc, log, toast, errText, mailCardHtml, $ } from './util.js';
@@ -66,10 +67,10 @@ export async function awardTitle(s) {
     /* 送出前再讀一次：另一位老師可能剛頒過；已經有就不寫，不蓋掉原本的信 */
     mails = await loadMails(true);
     /* 寄出紀錄只讀最近 300 封，所以直接問這個固定 ID 的信在不在 */
-    const exists = (await getDoc(doc(db, 'mg_mail', id))).exists();
+    const exists = (await fb.get(db, P.mail(id))).exists();
     if (exists || titleState(s, pick, mails) !== '') { toast('這個稱號已經頒過了（他已經有或信已經寄出）', true); return false; }
-    const b = writeBatch(db);
-    b.set(doc(db, 'mg_mail', id), titleMail(s, pick));
+    const b = fb.batch(db);
+    b.set(P.mail(id), titleMail(s, pick));
     await log('頒稱號', id, `${who(s)}：稱號詞條「${w.w}」`, b);
     await b.commit();
   } catch (e) { toast('寄出失敗：' + errText(e), true); return false; }

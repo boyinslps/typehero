@@ -1,5 +1,6 @@
 /* 活動的 Firestore 接口（學生端）。為什麼不在 core/：要讀 mg_events／mg_scores、用 Date.now 當快取時鐘、對存檔 delete 鍵。
    純函式（normalizeEvent、applyRun、composeBoard…）都在 core/ranking/events.js；欄位與規則說明見那個檔的檔頭。 */
+import * as P from './paths.js';
 import { IMPROVE_SANE_MAX } from '../data/events.js';
 import { NICK_EMPTY, clsShort, displayName } from '../core/util/name.js';
 import { BOARD_SIZE, CACHE_MS, KEEP_MS, WINDOW_MS, applyRun, boostFor, classReached, clsMatch, composeBoard, gradeTop, normalizeEvent, pctOf, phaseOf, runCounts, saneFloor, saneScore, scoreText, sortDir, timeText } from '../core/ranking/events.js';
@@ -7,6 +8,8 @@ import { BOARD_SIZE, CACHE_MS, KEEP_MS, WINDOW_MS, applyRun, boostFor, classReac
 const gradeOf = cls => { const m = /^(.+?年級)/.exec(cls || ''); return m ? m[1] : ''; };
 
 /* ── 接 Firestore ──
+   fb 由合約物件 C.fb 注入（svc/fb.js 的介面），不在這裡 import：舊檔名轉接檔 nw-events.js 會 re-export 這支，
+   node 單元測試與教師頁載入轉接檔時不能被拖進 Firebase 的 https import。
    h = { now(), me(), nw(), save(), saveNow(), myName(), grant(items) → gift 陣列或 null（有不認得的東西）}；
    C 要有 classNames() → ['1班',…]（同年級各班的名單，活動沒指定班級時用） */
 export function createEvents(C, h) {
@@ -20,7 +23,7 @@ export function createEvents(C, h) {
     if (!C.online()) return cache.list;
     if (!force && cache.at && Date.now() - cache.at < CACHE_MS) return cache.list;
     try {
-      const snap = await C.withTimeout(C.getDocs(C.query(C.collection(C.db, 'mg_events'), C.where('endAt', '>=', h.now() - WINDOW_MS))), 6000, 'nw-events');
+      const snap = await C.withTimeout(C.fb.list(C.db, P.eventsCol(), C.fb.where('endAt', '>=', h.now() - WINDOW_MS)), 6000, 'nw-events');
       const list = [];
       snap.forEach(d => { const e = normalizeEvent(d.id, d.data()); if (e) list.push(e); });
       cache = { at: Date.now(), list, ok: true };
@@ -95,7 +98,7 @@ export function createEvents(C, h) {
   async function classSizes() {
     if (sizesCache.at && Date.now() - sizesCache.at < CACHE_MS) return sizesCache.v;
     try {
-      const s = await C.withTimeout(C.getDoc(C.doc(C.db, 'mg_config', 'class_sizes')), 5000, 'nw-ev-sizes');
+      const s = await C.withTimeout(C.fb.get(C.db, P.classSizesDoc()), 5000, 'nw-ev-sizes');
       const z = s.exists() ? (s.data() || {}).sizes : null;
       sizesCache = { at: Date.now(), v: (z && typeof z === 'object') ? z : {} };
     } catch (err) { console.warn('讀班級人數失敗', err); }
@@ -107,9 +110,9 @@ export function createEvents(C, h) {
     const c = classes[e.id];
     if (!force && c && Date.now() - c.at < CACHE_MS) return c.v;
     const cls = mine().className, grade = gradeOf(cls);
-    const count = async cn => (await C.withTimeout(C.getCountFromServer(C.query(C.collection(C.db, 'mg_scores'), C.where('nwEvDone', 'array-contains', e.id + '|' + cn))), 6000, 'nw-ev-n')).data().count;
+    const count = async cn => (await C.withTimeout(C.fb.count(C.db, P.scoresCol(), C.fb.where('nwEvDone', 'array-contains', e.id + '|' + cn)), 6000, 'nw-ev-n')).data().count;
     const cfg = await classSizes();
-    const size = async cn => e.clsSize[cn] > 0 ? +e.clsSize[cn] : cfg[cn] > 0 ? +cfg[cn] : (await C.withTimeout(C.getCountFromServer(C.query(C.collection(C.db, 'mg_scores'), C.where('nwCls', '==', cn))), 6000, 'nw-ev-d')).data().count;
+    const size = async cn => e.clsSize[cn] > 0 ? +e.clsSize[cn] : cfg[cn] > 0 ? +cfg[cn] : (await C.withTimeout(C.fb.count(C.db, P.scoresCol(), C.fb.where('nwCls', '==', cn)), 6000, 'nw-ev-d')).data().count;
     const names = new Set([cls]);
     const pool = e.cls.length ? e.cls.filter(x => gradeOf(x) === grade) : (C.classNames ? C.classNames() : []).map(x => grade + x);
     pool.forEach(x => names.add(x));
@@ -147,14 +150,14 @@ export function createEvents(C, h) {
     if (!force && c && Date.now() - c.at < CACHE_MS) return c.v;
     const field = `nw.ev.${e.id}.s`;
     /* 範圍條件跟排序同一個欄位，不用建索引；不合理的分數在查詢就排除，才不會佔掉前 10 名的位子 */
-    const range = e.metric === 'improve' ? [C.where(field, '<=', IMPROVE_SANE_MAX)] : e.metric === 'fastest' ? [C.where(field, '>=', saneFloor(e))] : [];
-    const snap = await C.withTimeout(C.getDocs(C.query(C.collection(C.db, 'mg_scores'), ...range, C.orderBy(field, sortDir(e)), C.limit(BOARD_SIZE))), 6000, 'nw-ev-board');
+    const range = e.metric === 'improve' ? [C.fb.where(field, '<=', IMPROVE_SANE_MAX)] : e.metric === 'fastest' ? [C.fb.where(field, '>=', saneFloor(e))] : [];
+    const snap = await C.withTimeout(C.fb.list(C.db, P.scoresCol(), ...range, C.fb.orderBy(field, sortDir(e)), C.fb.limit(BOARD_SIZE)), 6000, 'nw-ev-board');
     const raw = [];
     snap.forEach(d => { const x = d.data() || {}; const st = x.nw && x.nw.ev && x.nw.ev[e.id]; if (st && saneScore(e, st.s)) raw.push({ id: d.id, className: x.className || '', seat: x.seat, nick: x.nwNick || '', s: st.s }); });
     const hidden = new Set();
     if (raw.length) {
       try {
-        const bs = await C.withTimeout(C.getDocs(C.query(C.collection(C.db, 'mg_bugboard'), C.where(C.documentId(), 'in', raw.map(r => r.id)))), 6000, 'nw-ev-hide');
+        const bs = await C.withTimeout(C.fb.list(C.db, P.bugboardCol(), C.fb.where(C.fb.documentId(), 'in', raw.map(r => r.id))), 6000, 'nw-ev-hide');
         bs.forEach(d => { if ((d.data() || {}).hideNick) hidden.add(d.id); });
       } catch (err) { console.warn('讀暱稱隱藏失敗，先一律顯示神秘獵人', err); raw.forEach(r => hidden.add(r.id)); }
     }

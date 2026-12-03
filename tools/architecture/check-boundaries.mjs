@@ -17,7 +17,8 @@ const BASELINE = path.join(HERE, 'baseline.json');
 const a = process.argv.slice(2);
 
 /* 現況分層（TARGET §1 的「現在在哪一層」）。數字越小越底層：只能 import 同層或更底層。 */
-const SHIMS = new Set(['nw-data.js', 'nw-board-rot.js', 'nw-elite.js', 'nw-side.js', 'nw-events.js']);
+/* oldworld/fb.js、teacher/fb.js：F 包起只是 svc/fb.js 的薄轉接（保留匯出名字給 app/nw-bridge.js 與教師頁），同樣只能 re-export svc/config */
+const SHIMS = new Set(['nw-data.js', 'nw-board-rot.js', 'nw-elite.js', 'nw-side.js', 'nw-events.js', 'oldworld/fb.js', 'teacher/fb.js']);
 /* 工作包 G：根目錄舊檔名轉接檔，re-export screens/、app/（畫面層）。位置跟畫面層同層，才能 re-export 它們；
    學生端 index.html 與 teacher/nw.js 照舊從這些舊檔名 import（R6） */
 const SCREEN_SHIMS = new Set(['newworld.js', 'nw-village.js', 'nw-board.js', 'nw-battle.js', 'nw-forge.js', 'nw-shop.js', 'nw-rank.js', 'nw-academy.js', 'nw-notice.js', 'nw-preview.js']);
@@ -33,7 +34,6 @@ const LAYER = f => {
   if (f === 'nw-access.js') return { name: 'core', n: 1 };
   if (['teacher/rank-calc.js', 'teacher/ev-calc.js', 'teacher/bug-calc.js', 'teacher/ids.js', 'teacher/export-speed.js'].includes(f)) return { name: 'tcore', n: 1 };
   if (['pixel.js', 'nw-ui.js'].includes(f)) return { name: 'art', n: 1 };
-  if (f === 'teacher/fb.js') return { name: 'svc', n: 1 };
   if (f === 'index.html' || f === 'teacher.html' || f.startsWith('app/')) return { name: 'shell', n: 4 };
   if (f.startsWith('teacher/')) return { name: 'teacher', n: 3 };
   if (SCREEN_SHIMS.has(f)) return { name: 'shim', n: 3 };
@@ -66,9 +66,13 @@ const METRICS = {
   envAccess: [/\b(?:window|document|localStorage|sessionStorage|location)\b|\bfetch\s*\(/g, '純邏輯不碰瀏覽器全域（時間與環境由參數傳入）'],
   dateNow: [/\bDate\.now\s*\(/g, '純邏輯不呼叫 Date.now()（時間由參數傳入）'],
   deleteKey: [/\bdelete\s+[A-Za-z_$][\w$]*(?:\.[\w$]+|\[[^\]]+\])+/g, '刪鍵陷阱：merge 寫入不會把刪除傳到雲端（歸 0 不刪，或送 deleteField()）'],
+  sdkImport: [/firebasejs\//g, '只有 svc/fb.js 可以 import Firebase SDK（網址 gstatic.com/firebasejs）'],
   flagReads: [/\bwindow\.__[A-Za-z0-9_]+__/g, '測試旗標只在一處讀（目標：config/flags.js）']
 };
 const PURE_ONLY = new Set(['envAccess', 'dateNow']);   // 這兩項只對純邏輯檔計算
+/* 這幾項「svc/ 才是正確的家」：svc/ 裡不算違規，其他地方照 baseline 棘輪（G 包拆完的畫面檔搬完呼叫點後歸零）；sdkImport 在 svc/ 以外一律 0，不走 baseline */
+const SVC_HOME = new Set(['firestoreCalls', 'mgStrings', 'sdkImport']);
+const SDK_HARD_ZERO = true;
 
 const g = scan();
 const files = listSources();
@@ -80,6 +84,7 @@ for (const f of files) {
   const m = {};
   for (const [k, [re]] of Object.entries(METRICS)) {
     if (PURE_ONLY.has(k) && !PURE.has(f)) continue;
+    if (SVC_HOME.has(k) && f.startsWith('svc/')) continue;
     // firestoreCalls／mgStrings／deleteKey 的目標是「不在 svc／core 之外出現」，現況都算
     let n = count(t, re);
     if (k === 'dateNow' && f.startsWith('core/')) n -= count(t, DATE_NOW_DEFAULT);   // 預設參數的寫法不算
@@ -97,7 +102,7 @@ for (const e of g.edges) {
   if (!e.from.startsWith('teacher/') && e.from !== 'teacher.html' && e.to.startsWith('teacher/') && !STUDENT_TO_TEACHER_OK.has(key)) dirViolations.push({ key, why: '學生端 import 了 teacher/' });
   else if (L2.n > L1.n && L1.name !== 'shell') dirViolations.push({ key, why: `${L1.name} 往上 import ${L2.name}` });
   else if (L1.name === 'art' && L2.name !== 'data' && L1.n === L2.n && e.from !== e.to) dirViolations.push({ key, why: 'art 只能依賴 data' });
-  if (e.from.startsWith('teacher/') && !e.to.startsWith('teacher/') && !/^(config|data)\//.test(e.to) && !['teacher/nw.js'].includes(e.from) && !TEACHER_SHIMS.has(e.from)) dirViolations.push({ key, why: '教師頁應只透過 teacher/nw.js 取學生端程式（唯一入口）' });
+  if (e.from.startsWith('teacher/') && !e.to.startsWith('teacher/') && !/^(config|data|svc)\//.test(e.to) && !['teacher/nw.js'].includes(e.from) && !TEACHER_SHIMS.has(e.from)) dirViolations.push({ key, why: '教師頁應只透過 teacher/nw.js 取學生端程式（唯一入口）' });
   /* config/ 只能 import config/；data/ 只能 import data/、config/（資料表不依賴任何函式或畫面）；nw-data.js 只能拿 config/、data/ */
   if (e.from.startsWith('config/') && !e.to.startsWith('config/')) dirViolations.push({ key, why: 'config/ 只能 import config/' });
   if (e.from.startsWith('data/') && !/^(config|data)\//.test(e.to)) dirViolations.push({ key, why: 'data/ 只能 import data/、config/' });
@@ -135,7 +140,7 @@ for (const [f, n] of Object.entries(cur.lines)) {
   else if (n > b) add('lines', f, `行數 ${b} → ${n}（舊大檔只減不增）`);
 }
 for (const [f, m] of Object.entries(cur.metrics)) for (const [k, n] of Object.entries(m)) {
-  const b = (base.metrics[f] || {})[k] || 0;
+  const b = k === 'sdkImport' && SDK_HARD_ZERO ? 0 : ((base.metrics[f] || {})[k] || 0);
   if (n > b) add(k, f, `${METRICS[k][1]}：${b} → ${n}`);
   known[k] = (known[k] || 0) + Math.min(n, b);
 }

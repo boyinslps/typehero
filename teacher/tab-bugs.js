@@ -11,7 +11,8 @@
 
    Claude 的建議（export-bugs.js 匯入）只放在這個分頁的記憶體／sessionStorage，在回報卡旁邊顯示。
    「採用」只是把確認／重複／不採用的視窗預填好，老師按視窗裡的按鈕才寫入；一則一則寫與「全部採用」走同一組 commit 函式，規則不會分岔。 */
-import { db, doc, getDoc, writeBatch, deleteField } from './fb.js';
+import { db, deleteField, fb } from './fb.js';
+import * as P from '../svc/paths.js';
 import { loadScores, loadBoard, loadFlags, invalidate } from './data.js';
 import { clsShort, toMs, bugCmp, bugCoins, BUG_REWARD_MAX } from './nw.js';
 import { boardCalc, approvedCount, bugText, putReport, dropReport, publicBoard, SEV_NAME, clampSev, planBulk } from './bug-calc.js';
@@ -78,16 +79,16 @@ export default async function mount(el, ctx) {
   /* ── 寫入：flag＋bugboard＋信，同一個 batch ── */
   let busy = false;
   const guard = fn => async (...a) => { if (busy) return; busy = true; try { await fn(...a); } catch (e) { toast('失敗：' + errText(e), true); console.error(e); } finally { busy = false; } };
-  const freshBoard = async id => { const s = await getDoc(doc(db, 'mg_bugboard', id)); return s.exists() ? (s.data() || {}) : {}; };
-  const freshPriv = async id => { const s = await getDoc(doc(db, 'mg_bugboard_private', id)); return s.exists() ? (s.data() || {}) : {}; };
-  const mailExists = async id => (await getDoc(doc(db, 'mg_mail', id))).exists();
+  const freshBoard = async id => { const s = await fb.get(db, P.bugboard(id)); return s.exists() ? (s.data() || {}) : {}; };
+  const freshPriv = async id => { const s = await fb.get(db, P.bugboardPrivate(id)); return s.exists() ? (s.data() || {}) : {}; };
+  const mailExists = async id => (await fb.get(db, P.mail(id))).exists();
   /* 寫進 mg_bugboard 的資料一律過 publicBoard()；notes 只用來算 firstAt，不會被寫進去 */
   const boardPatch = (id, f0, cur, reports, extra, notes) => {
     const p = idParts(id), c = boardCalc(reports, cur.bonus, notes);
     return publicBoard(Object.assign({ className: cur.className || (f0 && f0.cls) || p.className, seat: cur.seat !== undefined && cur.seat !== '' ? cur.seat : (f0 && f0.seat !== undefined && f0.seat !== '' ? +f0.seat : p.seat),
       score: c.score, n: c.n, firstAt: c.firstAt, reports }, extra || {}));
   };
-  const flagWrite = (b, f, data) => b.set(doc(db, 'mg_nw_flags', f.id), data, { merge: true });
+  const flagWrite = (b, f, data) => b.set(P.nwFlag(f.id), data, { merge: true });
   const mailDoc = (f, title, body, items) => { const now = Date.now(); return { aud: ['id:' + f.docId], title, body: clipS(body, 200), items, from: '老師', sendAt: now, expireAt: 0, t: now, src: 'bug' }; };
   const replyLine = r => r ? `\n老師說：${r}` : '';
   /* 信裡先引用他回報的內容：學生才知道老師講的是哪一則（信 200 字上限，引用最多 44 字） */
@@ -102,11 +103,11 @@ export default async function mount(el, ctx) {
     const before = approvedCount(rs0.filter(r => r.id !== f.id)), coins = before < BUG_REWARD_MAX;
     /* 已經算過的回報（兩個分頁同時按、畫面沒更新）：只補寫 flag 的狀態，分數、信都不動 */
     const sev = already ? clampSev(already.sev) : clampSev(sevIn), reply = already ? String(already.reply || '') : replyIn;
-    const b = writeBatch(db), n = bugCoins(sev);
+    const b = fb.batch(db), n = bugCoins(sev);
     flagWrite(b, f, { status: 'approved', sev, reply, dupOf: deleteField() });
     if (!already) {
-      b.set(doc(db, 'mg_bugboard', f.docId), boardPatch(f.docId, f, cur, putReport(rs0, { id: f.id, st: 'approved', sev, reply, t: f.t || 0 }), null, notes), { merge: true });
-      if (!(await mailExists('bug_' + f.id))) b.set(doc(db, 'mg_mail', 'bug_' + f.id), mailDoc(f, MAIL_BUG_TITLE,
+      b.set(P.bugboard(f.docId), boardPatch(f.docId, f, cur, putReport(rs0, { id: f.id, st: 'approved', sev, reply, t: f.t || 0 }), null, notes), { merge: true });
+      if (!(await mailExists('bug_' + f.id))) b.set(P.mail('bug_' + f.id), mailDoc(f, MAIL_BUG_TITLE,
         quoteLine(f) + (coins ? `老師確認了，幫了大忙！依問題大小，送你 ${n} 字元。` : '老師確認了，幫了大忙，謝謝你！') + replyLine(reply),
         coins ? [{ type: 'coins', n }] : []));
     }
@@ -118,21 +119,21 @@ export default async function mount(el, ctx) {
   const commitDup = async (f, dupOf) => {
     const cur = await freshBoard(f.docId), rs0 = Array.isArray(cur.reports) ? cur.reports : [], notes = (await freshPriv(f.docId)).notes;
     const entry = { id: f.id, st: 'dup', sev: 0, reply: '', t: f.t || 0 };
-    const b = writeBatch(db);
+    const b = fb.batch(db);
     flagWrite(b, f, { status: 'dup', dupOf, sev: deleteField() });
-    b.set(doc(db, 'mg_bugboard', f.docId), boardPatch(f.docId, f, cur, putReport(rs0, entry), null, notes), { merge: true });
-    if (!(await mailExists('bug_' + f.id))) b.set(doc(db, 'mg_mail', 'bug_' + f.id), mailDoc(f, MAIL_BUG_TITLE, quoteLine(f) + '老師已經收到其他同學的回報了，謝謝你也告訴老師！', []));
+    b.set(P.bugboard(f.docId), boardPatch(f.docId, f, cur, putReport(rs0, entry), null, notes), { merge: true });
+    if (!(await mailExists('bug_' + f.id))) b.set(P.mail('bug_' + f.id), mailDoc(f, MAIL_BUG_TITLE, quoteLine(f) + '老師已經收到其他同學的回報了，謝謝你也告訴老師！', []));
     await log('回報標成重複', f.id, `${flagWho(f)}：跟 ${dupOf} 一樣，不加分，寄感謝信`, b);
     await b.commit();
     dropSugg(f.id); sugg = loadSugg();
   };
   const commitReject = async (f, reply) => {
     const cur = await freshBoard(f.docId), rs0 = Array.isArray(cur.reports) ? cur.reports : [], notes = (await freshPriv(f.docId)).notes;
-    const b = writeBatch(db);
+    const b = fb.batch(db);
     flagWrite(b, f, { status: 'rejected', reply, sev: deleteField(), dupOf: deleteField() });
-    b.set(doc(db, 'mg_bugboard', f.docId), boardPatch(f.docId, f, cur, putReport(rs0, { id: f.id, st: 'rejected', sev: 0, reply, t: f.t || 0 }), null, notes), { merge: true });
+    b.set(P.bugboard(f.docId), boardPatch(f.docId, f, cur, putReport(rs0, { id: f.id, st: 'rejected', sev: 0, reply, t: f.t || 0 }), null, notes), { merge: true });
     /* 有寫回覆才寄信（本人的主要管道）。用 bugr_ 而不是 bug_：之後要是改成確認，bug_ 那封獎勵信才寄得出去 */
-    if (reply && !(await mailExists('bugr_' + f.id))) b.set(doc(db, 'mg_mail', 'bugr_' + f.id), mailDoc(f, MAIL_BUG_TITLE, quoteLine(f) + '這次沒有採用，謝謝你回報。' + replyLine(reply), []));
+    if (reply && !(await mailExists('bugr_' + f.id))) b.set(P.mail('bugr_' + f.id), mailDoc(f, MAIL_BUG_TITLE, quoteLine(f) + '這次沒有採用，謝謝你回報。' + replyLine(reply), []));
     await log('不採用回報', f.id, `${flagWho(f)}${reply ? '：' + reply : ''}`, b);
     await b.commit();
     dropSugg(f.id); sugg = loadSugg();
@@ -227,9 +228,9 @@ export default async function mount(el, ctx) {
     if (!await ask(z === 'approved' ? '撤銷確認？' : '退回待審核？', `<p>${esc(flagWho(f))} 的這則回報會回到「待審核」，${z === 'approved' ? `分數會重算（扣回 ${clampSev(f.sev)} 分）` : '不影響分數'}。</p>
       ${z === 'approved' || z === 'dup' ? '<p class="warn"><b>已經寄出的信不收回</b>，學生領了的字元也不會扣。之後再確認，不會重寄同一封。</p>' : ''}`, z === 'approved' ? '撤銷確認' : '退回', '先不要', true)) return;
     const cur = await freshBoard(f.docId), rs0 = Array.isArray(cur.reports) ? cur.reports : [], notes = (await freshPriv(f.docId)).notes;
-    const b = writeBatch(db);
+    const b = fb.batch(db);
     flagWrite(b, f, { status: 'pending', sev: deleteField(), reply: deleteField(), dupOf: deleteField() });
-    b.set(doc(db, 'mg_bugboard', f.docId), boardPatch(f.docId, f, cur, dropReport(rs0, f.id), null, notes), { merge: true });
+    b.set(P.bugboard(f.docId), boardPatch(f.docId, f, cur, dropReport(rs0, f.id), null, notes), { merge: true });
     await log(z === 'approved' ? '撤銷確認回報' : '退回待審核', f.id, `${flagWho(f)}（原本：${z}）；已寄出的信沒有收回`, b);
     await b.commit();
     await refresh(); paintAll(); toast('已退回待審核');
@@ -262,8 +263,8 @@ export default async function mount(el, ctx) {
   const doHide = guard(async id => {
     const hide = !(board[id] && board[id].hideNick), s = sOf(id);
     if (hide && !await ask('隱藏暱稱', `<p>隱藏 <b>${esc(label(id))}</b> 的暱稱後，所有榜單都會顯示「神秘獵人」。要恢復隨時可以。</p>`, '隱藏')) return;
-    const p = idParts(id), b = writeBatch(db);
-    b.set(doc(db, 'mg_bugboard', id), { className: (s && s.className) || p.className, seat: s ? s.seat : p.seat, hideNick: hide }, { merge: true });
+    const p = idParts(id), b = fb.batch(db);
+    b.set(P.bugboard(id), { className: (s && s.className) || p.className, seat: s ? s.seat : p.seat, hideNick: hide }, { merge: true });
     await log(hide ? '隱藏暱稱' : '恢復暱稱', id, `${label(id)}（暱稱：${s ? s.nick || '—' : '—'}）`, b);
     await b.commit(); await refresh(); paintAll(); toast(hide ? '已隱藏暱稱' : '已恢復暱稱');
   });
@@ -274,8 +275,8 @@ export default async function mount(el, ctx) {
     if (await mailExists(mid)) { toast(`${label(id)} 已經頒發過職業除錯師了（信件 ${mid}）`, true); return; }
     const now = Date.now(), m = { aud: ['id:' + id], title: MAIL_AWARD_TITLE, body: '你是抓蟲抓得最多的人，老師頒給你特別稱號「職業除錯師」！到背包的稱號裡就能戴上。', items: [{ type: 'word', key: 'bugking' }], from: '老師', sendAt: now, expireAt: 0, t: now, src: 'award' };
     if (!await previewMail(m, `寄給 ${label(id)}：🏅 稱號詞條「職業除錯師」`, '確認頒發')) return;
-    const b = writeBatch(db);
-    b.set(doc(db, 'mg_mail', mid), m);
+    const b = fb.batch(db);
+    b.set(P.mail(mid), m);
     await log('頒發職業除錯師', id, label(id), b);
     await b.commit(); invalidate('mails'); toast('已寄出職業除錯師');
   });
@@ -327,13 +328,13 @@ export default async function mount(el, ctx) {
     if (r !== 'ok') return;
     const ids = [...chosen], pts = Number($('[data-pts]', box).value), why = $('[data-why]', box).value.trim(), t = Date.now(), thanks = $('[data-mail]', box).checked && pts > 0;
     const curs = await Promise.all(ids.map(async id => [id, await freshBoard(id), await freshPriv(id)]));
-    const b = writeBatch(db);
+    const b = fb.batch(db);
     for (const [id, cur, priv] of curs) {
       const s = sOf(id), rs0 = Array.isArray(cur.reports) ? cur.reports : [];
       const bonus = (+cur.bonus || 0) + pts, notes = (Array.isArray(priv.notes) ? priv.notes : []).concat([{ pts, why, t }]);
-      b.set(doc(db, 'mg_bugboard', id), boardPatch(id, { cls: s && s.className, seat: s && s.seat }, Object.assign({}, cur, { bonus }), rs0, { bonus }, notes), { merge: true });
-      b.set(doc(db, 'mg_bugboard_private', id), { notes }, { merge: true });
-      if (thanks) b.set(doc(db, 'mg_mail', `bonus_${id}_${t}`), { aud: ['id:' + id], title: MAIL_BUG_TITLE, body: `老師幫你補了抓蟲分 +${pts} 分，謝謝你幫忙找問題！`, items: [], from: '老師', sendAt: t, expireAt: 0, t, src: 'bug' });
+      b.set(P.bugboard(id), boardPatch(id, { cls: s && s.className, seat: s && s.seat }, Object.assign({}, cur, { bonus }), rs0, { bonus }, notes), { merge: true });
+      b.set(P.bugboardPrivate(id), { notes }, { merge: true });
+      if (thanks) b.set(P.mail(`bonus_${id}_${t}`), { aud: ['id:' + id], title: MAIL_BUG_TITLE, body: `老師幫你補了抓蟲分 +${pts} 分，謝謝你幫忙找問題！`, items: [], from: '老師', sendAt: t, expireAt: 0, t, src: 'bug' });
       await log('抓蟲手動加分', id, `${label(id)}：${pts > 0 ? '+' : ''}${pts} 分（${why}）${ids.length > 1 ? `；同一批共 ${ids.length} 人` : ''}${thanks ? '；寄了感謝信' : ''}`, b);
     }
     await b.commit(); await refresh(); paintAll(); toast(`已幫 ${ids.length} 位同學${pts > 0 ? '加' : '扣'} ${Math.abs(pts)} 分`);

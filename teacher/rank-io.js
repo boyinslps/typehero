@@ -1,15 +1,15 @@
 /* 榮譽碑（2a）老師端彙總的 Firestore 讀寫：教師頁 tab-rank.js 與舊控制台 index.html 的背景更新共用同一份，
    兩邊的「讀哪些、怎麼寫」才不會分岔。純計算在 rank-calc.js，這裡只負責把資料讀進來、把結果寫出去。
 
-   不 import fb.js：舊控制台（index.html）有自己載入的 Firebase，不能在那邊再多載一份教師頁的。
-   所以呼叫的人把 db 與要用的 Firestore 函式傳進來：
-     env = { db, fs: { collection, doc, getDoc, getDocs, query, where, orderBy, limit, writeBatch } }
-   教師頁：db 與函式都從 fb.js 拿；舊控制台：adminDb（老師身分）與 index.html 已經 import 的那幾個。
+   讀寫一律走 svc/fb.js（教師頁與舊控制台共用同一個 SDK 模組，不會多載一份）；
+   呼叫的人只要把「老師身分的 db」傳進來：env = { db }（教師頁用 teacher/fb.js 的 db，舊控制台用 adminDb）。
 
    updateRank(env, { now, rebuild, onProgress, log }) 一步到位：
      讀 mg_nw_board_private 3 份 → where('ts','>', 游標) 分批讀 mg_nw_runs 新紀錄 → 讀名字（mg_scores、mg_bugboard.hideNick）
      → 讀 mg_nw_flags 裡 type 'run' 的審核結果（verdicts）→ updateBoards → 同一個 batch 寫 3 份榜單＋3 份私有狀態＋操作紀錄。
    now 用老師電腦的時間：只拿來切「這週／上週」與「先不上榜」的期限；紀錄本身的 ts 是伺服器時間。 */
+import { fb, where, orderBy, limit } from '../svc/fb.js';
+import * as P from '../svc/paths.js';
 import { updateBoards, cursorOf, tsMs, checkDoc, gradeOf, normalizeRun, GRADES } from './rank-calc.js';
 
 export const READ_PAGE = 300;             // 一頁讀幾筆
@@ -19,16 +19,16 @@ export const STALE_DAYS = 7;              // 總覽提醒：幾天沒更新
 
 const isObj = o => !!o && typeof o === 'object' && !Array.isArray(o);
 
-async function readGrades(env, col) {
-  const { db, fs } = env, out = {};
+async function readGrades(env, docOf) {
+  const { db } = env, out = {};
   await Promise.all(GRADES.map(async g => {
-    const s = await fs.getDoc(fs.doc(db, col, g));
+    const s = await fb.get(db, docOf(g));
     out[g] = s.exists() ? (s.data() || null) : null;
   }));
   return out;
 }
-export const readPrivate = env => readGrades(env, 'mg_nw_board_private');
-export const readBoards = env => readGrades(env, 'mg_nw_board');
+export const readPrivate = env => readGrades(env, P.nwBoardPrivate);
+export const readBoards = env => readGrades(env, P.nwBoard);
 
 /* 學生讀的榜單上次更新（ms）；三份是同一個 batch 寫的，取最小的那份 */
 export const lastUpdate = boards => {
@@ -39,10 +39,10 @@ export const lastUpdate = boards => {
 /* 讀 ts 比 since 新的場次紀錄。一頁讀滿就從「最後一筆 ts 往前 1 毫秒」再讀下一頁，用文件 ID 去重：
    伺服器時間同一毫秒的兩筆剛好卡在頁界，也不會漏。 */
 export async function readRuns(env, since, { page = READ_PAGE, maxPages = READ_MAX_PAGES, onProgress } = {}) {
-  const { db, fs } = env, runs = [], seen = new Set();
+  const { db } = env, runs = [], seen = new Set();
   let cur = Math.max(0, +since || 0), pages = 0, capped = false;
   for (;;) {
-    const snap = await fs.getDocs(fs.query(fs.collection(db, 'mg_nw_runs'), fs.where('ts', '>', new Date(cur)), fs.orderBy('ts'), fs.limit(page)));
+    const snap = await fb.list(db, P.nwRunsCol(), where('ts', '>', new Date(cur)), orderBy('ts'), limit(page));
     let fresh = 0, last = cur;
     snap.docs.forEach(d => {
       const x = d.data() || {}, t = tsMs(x.ts);
@@ -63,8 +63,8 @@ export async function readRuns(env, since, { page = READ_PAGE, maxPages = READ_M
 
 /* 名字：mg_scores.name（登入名字）；hide：mg_bugboard.hideNick（榜上顯示「神秘獵人」） */
 export async function readPeople(env) {
-  const { db, fs } = env;
-  const [sc, bb] = await Promise.all([fs.getDocs(fs.collection(db, 'mg_scores')), fs.getDocs(fs.collection(db, 'mg_bugboard'))]);
+  const { db } = env;
+  const [sc, bb] = await Promise.all([fb.list(db, P.scoresCol()), fb.list(db, P.bugboardCol())]);
   const hide = {}, people = {};
   bb.forEach(d => { const x = d.data() || {}; if (x.hideNick) hide[d.id] = true; });
   sc.forEach(d => { const x = d.data() || {}; people[d.id] = { name: typeof x.name === 'string' ? x.name : '', hide: !!hide[d.id] }; });
@@ -73,8 +73,8 @@ export async function readPeople(env) {
 
 /* 老師對場次的審核（mg_nw_flags，type 'run'）。flag 文件 ID 是 run_{runId} */
 export async function readRunFlags(env) {
-  const { db, fs } = env, list = [];
-  const snap = await fs.getDocs(fs.query(fs.collection(db, 'mg_nw_flags'), fs.where('type', '==', 'run')));
+  const { db } = env, list = [];
+  const snap = await fb.list(db, P.nwFlagsCol(), where('type', '==', 'run'));
   snap.forEach(d => list.push(Object.assign({ id: d.id }, d.data() || {})));
   return list;
 }
@@ -122,7 +122,7 @@ export function boardPeople(boards) {
 /* 操作紀錄文件，格式跟 teacher/util.js 的 log() 一樣；舊控制台沒有 util.js，所以這裡自己寫 */
 export function putLog(env, batch, act, target, summary) {
   const id = `l_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
-  batch.set(env.fs.doc(env.db, 'mg_admin_log', id), { act, target: String(target || ''), summary: String(summary || '').slice(0, 300), t: Date.now() });
+  batch.set(P.adminLog(id), { act, target: String(target || ''), summary: String(summary || '').slice(0, 300), t: Date.now() });
 }
 
 /* 寫 3 份榜單＋3 份私有狀態（同一個 batch）。寫之前再檢查一次：假資料庫不會擋巢狀陣列、undefined，真的 Firestore 會整批失敗。
@@ -131,10 +131,10 @@ export async function commitBoards(env, r, logFn) {
   const bad = [];
   GRADES.forEach(g => { bad.push(...checkDoc(r.boards[g]).map(x => `board/${g} ${x}`), ...checkDoc(r.states[g]).map(x => `private/${g} ${x}`)); });
   if (bad.length) throw new Error('榜單資料不能寫進 Firestore：' + bad.slice(0, 3).join('；'));
-  const { db, fs } = env, b = fs.writeBatch(db);
+  const b = fb.batch(env.db);
   GRADES.forEach(g => {
-    b.set(fs.doc(db, 'mg_nw_board', g), r.boards[g]);
-    b.set(fs.doc(db, 'mg_nw_board_private', g), r.states[g]);
+    b.set(P.nwBoard(g), r.boards[g]);
+    b.set(P.nwBoardPrivate(g), r.states[g]);
   });
   if (logFn) logFn(b);
   await b.commit();
@@ -160,7 +160,7 @@ export async function updateRank(env, { now, rebuild, onProgress, log } = {}) {
 /* 舊控制台背景更新用：只讀 1 份看上次更新時間，離上次不到 gap 就不跑 */
 export async function updateIfStale(env, { gap = BG_GAP_MS, now } = {}) {
   const t = Number.isFinite(now) ? now : Date.now();
-  const s = await env.fs.getDoc(env.fs.doc(env.db, 'mg_nw_board', GRADES[0]));
+  const s = await fb.get(env.db, P.nwBoard(GRADES[0]));
   const last = s.exists() && s.data() && Number.isFinite(s.data().t) ? s.data().t : 0;
   if (last && t - last < gap) return null;
   return updateRank(env, {

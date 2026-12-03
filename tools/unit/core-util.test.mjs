@@ -5,7 +5,7 @@ import { goldenSet } from './_golden.mjs';
 import { hash32 } from '../../core/util/hash.js';
 import { twDay, twWeek } from '../../core/util/time.js';
 import { NICK_EMPTY, clsShort, displayName, normName } from '../../core/util/name.js';
-import { NW_V2, boardRotOn, eliteOn, lvGateOn, openStages, sideOn, stageOpen, v2On } from '../../core/util/flags.js';
+import { NW_V2, boardRotOn, eliteOn, lvGateOn, openStages, saveDelKeysOn, sideOn, stageOpen, v2On } from '../../core/util/flags.js';
 
 const G = goldenSet('core-util');
 
@@ -53,6 +53,7 @@ test('旗標函式：預設值＝config/flags.js；localhost 的 window.__NW_*__
   assert.equal(eliteOn(), true);
   assert.equal(lvGateOn(), true);
   assert.equal(boardRotOn(), true);
+  assert.equal(saveDelKeysOn(), true, '存檔刪鍵 diff 預設開');
   assert.equal(NW_V2.on, true);
   assert.ok(NW_V2.laneW > 0 && NW_V2.k > 0);
   G.check('NW_V2', { ...NW_V2 });
@@ -60,7 +61,7 @@ test('旗標函式：預設值＝config/flags.js；localhost 的 window.__NW_*__
   const save = { location: globalThis.location, window: globalThis.window };
   try {
     globalThis.location = { hostname: 'localhost' };
-    globalThis.window = { __NW_STAGES__: ['1'], __NW_V2__: false, __NW_SIDE__: false, __NW_ELITE__: false, __NW_LVGATE__: false, __BOARD_ROT__: false };
+    globalThis.window = { __NW_STAGES__: ['1'], __NW_V2__: false, __NW_SIDE__: false, __NW_ELITE__: false, __NW_LVGATE__: false, __BOARD_ROT__: false, __NW_DELKEYS__: false };
     assert.deepEqual(openStages(), ['1']);
     assert.equal(stageOpen('2b'), false);
     assert.equal(v2On(), false);
@@ -69,6 +70,7 @@ test('旗標函式：預設值＝config/flags.js；localhost 的 window.__NW_*__
     assert.equal(eliteOn(), false);
     assert.equal(lvGateOn(), false);
     assert.equal(boardRotOn(), false);
+    assert.equal(saveDelKeysOn(), false);
     /* 不是布林的覆寫值不採用 */
     globalThis.window = { __NW_V2__: 'no' };
     assert.equal(v2On(), stageOpen('2b'));

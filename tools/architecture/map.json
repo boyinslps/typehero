@@ -121,7 +121,8 @@
     "BOARD_ROT": ["nw-data.js", "config/flags.js", "docs/SPEC-BOARD-ROTATION.md"],
     "SIDE_ON": ["nw-data.js", "config/flags.js", "docs/SPEC-QUESTS-ELITE.md"],
     "ELITE_ON": ["nw-data.js", "config/flags.js", "docs/SPEC-QUESTS-ELITE.md"],
-    "LV_GATE": ["nw-data.js", "config/flags.js", "docs/SPEC-UNLOCK-ROUTE.md"]
+    "LV_GATE": ["nw-data.js", "config/flags.js", "docs/SPEC-UNLOCK-ROUTE.md"],
+    "SAVE_DELKEYS": ["config/flags.js", "svc/save.js", "docs/architecture/FIREBASE-DATA.md"]
   },
   "collections": {
     "oldworld/": ["mg_scores", "mg_round", "mg_config", "mg_admins", "mg_gift_used", "mg_nw_runs"],
@@ -152,6 +153,8 @@
     "screens/result.js": ["mg_scores(nw)", "mg_nw_runs", "mg_nw_flags", "mg_mail", "mg_rooms", "mg_gift_used", "mg_clock"],
     "nw-events.js": ["mg_events", "mg_scores(nw.ev)"],
     "svc/events-io.js": ["mg_events", "mg_scores(nw.ev)"],
+    "svc/save.js": ["mg_scores(nw)"],
+    "svc/paths.js": ["（全部集合名的唯一出處）"],
     "nw-notice.js": ["mg_news", "mg_bugboard", "mg_events"],
     "screens/notice.js": ["mg_news", "mg_bugboard", "mg_events"],
     "nw-rank.js": ["mg_nw_board"],
