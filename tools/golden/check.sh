@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # 黃金輸出：跑 tools/nw-sim 裡「確定性」的模擬器，輸出跟 tools/golden/*.txt 逐字比對。
+export NODE_NO_WARNINGS=1   # package.json 沒有 type 時 node 會印警告，混進比對輸出造成誤報
 # 為什麼：之後搬 nw-data.js（P2、P3）時，數值若有任何一點被改到，這裡馬上會顯示 diff；不靠感覺。
 #   bash tools/golden/check.sh            比對，全部相同 exit 0，有差異 exit 1
 #   bash tools/golden/check.sh --update   重新產生 *.txt（只有「刻意改了數值」時才做，並在 commit 說明原因）
