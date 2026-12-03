@@ -7,6 +7,8 @@ bash tools/run-tests.sh                 # 全部＋規則測試
 bash tools/run-tests.sh nw12 t1 seg0    # 只跑這幾支
 bash tools/run-tests.sh --list
 ```
+**換埠（多個工作區同時跑時）**：`TH_PORT=8801 bash tools/run-tests.sh nw12`；單支手動跑改用 `TH_BASE=http://localhost:8801`（所有測試都讀 `TH_BASE`，預設 `http://localhost:8765`）。
+**單元測試與寫入基準**：`npm run unit`（`tools/unit/`，含存檔快照，`UPDATE_SNAP=1` 更新）；`node tools/browser-test/writes-baseline.mjs [--check]` 錄製／比對 Firestore 寫入（`__writes__/*.json`，假 Firebase 的 `window.__WRITES` 現在也記 `keys`）。
 判斷方式、哪些測試對應哪些模組、`FAIL 0` 結尾行的說明在 [`docs/development/TESTING-GUIDE.md`](../../docs/development/TESTING-GUIDE.md)。下面是單支手動跑的方法。
 
 雲端開發環境連不到 CDN（Firebase、Tailwind 都會被擋），所以用 Playwright 攔截

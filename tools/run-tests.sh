@@ -12,12 +12,13 @@
 #   一般測試：退出碼 0，而且輸出裡沒有「真正的 FAIL 行」＝開頭是 `FAIL ` 但不是 `FAIL 0` 總結。
 #   seg0：它不會用退出碼回報失敗，改看輸出有沒有 `no page errors` 那一行（有 page error 就會逐行印出來）。
 #   輸出含 SKIP（例如 nw16 沒有 playwright）會在備註標出來，但不算失敗。
-# 伺服器：8765 埠已經有人在跑就沿用，沒有就自己起 python3 -m http.server，結束時只關自己起的。
+# 伺服器：TH_PORT（預設 8765）埠已經有人在跑就沿用，沒有就自己起 python3 -m http.server，結束時只關自己起的。
 # 記錄：每支測試的完整輸出在 $TH_LOGS（預設 /tmp/typehero-test-logs/<名稱>.log）。截圖等放 $TH_OUT（預設 /tmp，tw.css 也快取在那）。
 set -u
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT" || exit 2
-PORT=8765
+PORT="${TH_PORT:-8765}"
+export TH_BASE="${TH_BASE:-http://localhost:$PORT}"   # 測試檔讀這個，跟伺服器埠保持一致
 OUT="${TH_OUT:-/tmp}"
 LOGS="${TH_LOGS:-/tmp/typehero-test-logs}"
 mkdir -p "$LOGS"
@@ -62,12 +63,12 @@ fi
 
 # ── 伺服器 ──
 started_server=0; server_pid=""
-if curl -s -o /dev/null --max-time 2 "http://localhost:$PORT/index.html"; then
+if curl -s -o /dev/null --max-time 2 "$TH_BASE/index.html"; then
   echo "[伺服器] 沿用已在跑的 localhost:$PORT"
 elif [ ${#browser[@]} -gt 0 ]; then
   python3 -m http.server "$PORT" >"$LOGS/http-server.log" 2>&1 &
   server_pid=$!; started_server=1
-  for _ in $(seq 1 20); do curl -s -o /dev/null --max-time 1 "http://localhost:$PORT/index.html" && break; sleep 0.3; done
+  for _ in $(seq 1 20); do curl -s -o /dev/null --max-time 1 "$TH_BASE/index.html" && break; sleep 0.3; done
   echo "[伺服器] 已啟動 python3 http.server $PORT（pid $server_pid），結束時會關掉"
 fi
 cleanup() { [ $started_server -eq 1 ] && [ -n "$server_pid" ] && kill "$server_pid" 2>/dev/null; }

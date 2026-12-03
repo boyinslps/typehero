@@ -177,7 +177,7 @@ async function browserPart() {
       if (m) return rt.fulfill({ contentType: 'application/javascript', body: m === 'fs.js' ? fsSrc : fs.readFileSync(M + m, 'utf8') });
       return rt.abort();
     });
-    await p.goto('http://localhost:8765/index.html'); await p.waitForFunction(() => window.__NWG, null, { timeout: 15000 }); await p.waitForTimeout(500);
+    await p.goto((process.env.TH_BASE || 'http://localhost:8765') + '/index.html'); await p.waitForFunction(() => window.__NWG, null, { timeout: 15000 }); await p.waitForTimeout(500);
     await p.selectOption('#in-grade', grade); await p.selectOption('#in-class', cls); await p.fill('#in-seat', String(seat)); await p.waitForTimeout(900);
     await p.click('#btn-enter'); await p.waitForTimeout(1000);
     await p.click('#nw-door'); await p.waitForTimeout(1800);
