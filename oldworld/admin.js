@@ -5,7 +5,7 @@ import { buildProofreader } from './adminproof.js';
 import { loadScores } from './adminscores.js';
 import { buildViz } from './adminviz.js';
 import { runBossSequence } from './boss.js';
-import { adminAuth, adminDb, collection, doc, getDoc, getDocs, query, where, orderBy, limit, writeBatch, setPersistence, browserLocalPersistence, browserSessionPersistence, signInWithEmailAndPassword, signOut, db, deleteField } from './fb.js';
+import { adminAuth, adminDb, where, setPersistence, browserLocalPersistence, browserSessionPersistence, signInWithEmailAndPassword, signOut, db, deleteField } from './fb.js';
 import { fb } from '../svc/fb.js';
 import * as P from '../svc/paths.js';
 import { freshGame } from './game.js';
