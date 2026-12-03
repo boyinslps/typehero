@@ -39,11 +39,11 @@ while [ $# -gt 0 ]; do
   shift
 done
 
-# 自然排序：seg0 nw nw1 nw2 … nw36 t1 … t7（nw3b 跟在 nw3 後面）
+# 自然排序：seg0 nw nw1 nw2 … nw36 ow1 ow2 t1 … t7（nw3b 跟在 nw3 後面）
 all=()
 while IFS= read -r f; do all+=("$f"); done < <(
   ls tools/browser-test/*.test.js | sed 's#.*/##; s#\.test\.js$##' |
-  awk '{ k=$0; if (k=="seg0") p=0; else if (k=="nw") p=1; else if (k ~ /^nw[0-9]/) p=2; else p=3;
+  awk '{ k=$0; if (k=="seg0") p=0; else if (k=="nw") p=1; else if (k ~ /^nw[0-9]/) p=2; else if (k ~ /^ow[0-9]/) p=3; else p=4;
          n=k; gsub(/[^0-9]/,"",n); printf "%d %05d %s\n", p, n+0, k }' | sort | awk '{print $3}')
 if [ $list_only -eq 1 ]; then printf '%s\n' "${all[@]}" rules golden arch; exit 0; fi
 

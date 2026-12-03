@@ -12,12 +12,12 @@ import { fileURLToPath } from 'node:url';
 
 export const ROOT = process.env.TYPEHERO_ROOT ? path.resolve(process.env.TYPEHERO_ROOT) : path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
-/* 被掃的檔：根目錄 *.js、teacher/、config/、data/、svc/、core/ 各子資料夾底下的 *.js、兩個 html 的 inline module。tools/ 與 assets/ 不算遊戲程式。 */
+/* 被掃的檔：根目錄 *.js、teacher/、config/、data/、svc/、oldworld/、app/、screens/、core/ 各子資料夾底下的 *.js、兩個 html 的 inline module。tools/ 與 assets/ 不算遊戲程式。 */
 export function listSources(root = ROOT) {
   const out = [];
   for (const f of fs.readdirSync(root).sort()) if (f.endsWith('.js') || f === 'index.html' || f === 'teacher.html') out.push(f);
-  /* teacher/、config/、data/（含 data/schema/）：資料與旗標搬進 config/、data/ 之後也要掃，不然循環與越層 import 看不到 */
-  for (const dir of ['teacher', 'config', 'data', 'data/schema', 'svc', ...(fs.existsSync(path.join(root, 'core')) ? fs.readdirSync(path.join(root, 'core'), { withFileTypes: true }) : []).filter(e => e.isDirectory()).map(e => 'core/' + e.name)]) {
+  /* 搬出大檔的新資料夾都要掃，不然循環與越層 import 看不到 */
+  for (const dir of ['teacher', 'config', 'data', 'data/schema', 'svc', 'oldworld', 'app', 'screens', ...(fs.existsSync(path.join(root, 'core')) ? fs.readdirSync(path.join(root, 'core'), { withFileTypes: true }) : []).filter(e => e.isDirectory()).map(e => 'core/' + e.name)]) {
     const d = path.join(root, dir);
     if (fs.existsSync(d)) for (const f of fs.readdirSync(d).sort()) if (f.endsWith('.js') && fs.statSync(path.join(d, f)).isFile()) out.push(dir + '/' + f);
   }
@@ -25,8 +25,10 @@ export function listSources(root = ROOT) {
 }
 
 function stripComments(src) {
-  // 保守去除：只去掉整行註解與區塊註解，避免把字串裡的 // 當註解（例如 https://）
-  return src.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' ')).replace(/^\s*\/\/.*$/gm, '');
+  // 保守去除：只去掉整行註解與區塊註解，避免把字串裡的 // 當註解（例如 https://）。
+  // 區塊與行註解放在同一個 regex 由左到右比對：行註解裡常有 `assets/banks/*.json` 這種 `/*`，
+  // 分兩步做的話會從那裡開始吃到下一個 `*/`，把後面的 export 全吃掉（舊世界拆檔時踩到）。
+  return src.replace(/\/\*[\s\S]*?\*\/|(?<![:'"\w/\\])\/\/.*$/gm, m => m.replace(/[^\n]/g, ' '));
 }
 
 function moduleText(file, src) {

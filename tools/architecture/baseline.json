@@ -2,9 +2,125 @@
   "note": "現況允許清單；數字只准下降。由 check-boundaries.mjs --update-baseline 產生。",
   "commit": "f086e3d+",
   "lines": {
+    "index.html": 969,
+    "newworld.js": 2451,
+    "nw-academy.js": 332,
+    "nw-access.js": 9,
+    "nw-battle.js": 780,
+    "nw-board-rot.js": 3,
+    "nw-board.js": 329,
+    "nw-card.js": 2,
+    "nw-data.js": 48,
+    "nw-elite.js": 3,
+    "nw-events.js": 4,
+    "nw-forge.js": 380,
+    "nw-notice.js": 107,
+    "nw-preview.js": 422,
+    "nw-rank.js": 266,
+    "nw-rankboard.js": 2,
+    "nw-shop.js": 191,
+    "nw-side.js": 3,
+    "nw-ui.js": 2,
+    "nw-village.js": 421,
+    "pixel.js": 2,
+    "teacher.html": 46,
+    "teacher/bug-calc.js": 3,
+    "teacher/data.js": 135,
+    "teacher/ev-calc.js": 3,
+    "teacher/export-bugs.js": 363,
+    "teacher/export-speed.js": 229,
+    "teacher/fb.js": 38,
+    "teacher/gift-ui.js": 57,
+    "teacher/gifts.js": 145,
+    "teacher/ids.js": 3,
+    "teacher/main.js": 95,
+    "teacher/migrate.js": 60,
+    "teacher/nw.js": 20,
+    "teacher/pc.js": 141,
+    "teacher/rank-calc.js": 4,
+    "teacher/rank-io.js": 201,
+    "teacher/tab-bugs.js": 380,
+    "teacher/tab-events.js": 483,
+    "teacher/tab-feedback.js": 68,
+    "teacher/tab-mail.js": 229,
+    "teacher/tab-news.js": 105,
+    "teacher/tab-overview.js": 75,
+    "teacher/tab-rank.js": 357,
+    "teacher/tab-settings.js": 121,
+    "teacher/tab-students.js": 256,
+    "teacher/tabs.js": 17,
+    "teacher/title-ui.js": 80,
+    "teacher/util.js": 141,
     "config/flags.js": 25,
     "config/stages.js": 4,
     "config/time.js": 4,
+    "config/version.js": 4,
+    "data/balance.js": 86,
+    "data/bigmap.js": 11,
+    "data/board.js": 16,
+    "data/events.js": 34,
+    "data/gear.js": 56,
+    "data/items.js": 85,
+    "data/look.js": 8,
+    "data/mats.js": 22,
+    "data/monsters.js": 63,
+    "data/notices.js": 71,
+    "data/quests.js": 78,
+    "data/rank.js": 9,
+    "data/regions.js": 18,
+    "data/rewards.js": 51,
+    "data/shop.js": 12,
+    "data/side.js": 43,
+    "data/std-secs.js": 13,
+    "data/versions.js": 361,
+    "data/village.js": 61,
+    "data/weapons.js": 23,
+    "data/words.js": 74,
+    "data/schema/gear.js": 55,
+    "data/schema/items.js": 42,
+    "data/schema/kit.js": 39,
+    "data/schema/monsters.js": 71,
+    "data/schema/quests.js": 79,
+    "data/schema/shop.js": 45,
+    "svc/events-io.js": 177,
+    "svc/lazy.js": 40,
+    "oldworld/admin.js": 227,
+    "oldworld/adminproof.js": 88,
+    "oldworld/adminscores.js": 319,
+    "oldworld/adminviz.js": 268,
+    "oldworld/assets.js": 150,
+    "oldworld/auth.js": 183,
+    "oldworld/banks.js": 545,
+    "oldworld/battle.js": 291,
+    "oldworld/battledraw.js": 196,
+    "oldworld/battleui.js": 256,
+    "oldworld/boot.js": 147,
+    "oldworld/boss.js": 120,
+    "oldworld/bosses.js": 222,
+    "oldworld/combat.js": 206,
+    "oldworld/endbattle.js": 177,
+    "oldworld/fb.js": 42,
+    "oldworld/fx.js": 96,
+    "oldworld/game.js": 97,
+    "oldworld/hist.js": 101,
+    "oldworld/icons.js": 139,
+    "oldworld/loadout.js": 128,
+    "oldworld/lobby.js": 72,
+    "oldworld/monsters.js": 303,
+    "oldworld/profile.js": 69,
+    "oldworld/punct.js": 426,
+    "oldworld/questions.js": 221,
+    "oldworld/rank.js": 289,
+    "oldworld/ranking.js": 95,
+    "oldworld/result.js": 204,
+    "oldworld/state.js": 48,
+    "oldworld/talents.js": 237,
+    "oldworld/tuning.js": 350,
+    "oldworld/tutorial.js": 213,
+    "oldworld/ui.js": 43,
+    "oldworld/verlog.js": 36,
+    "app/main.js": 188,
+    "app/nw-bridge.js": 59,
     "core/board/quests.js": 27,
     "core/board/rot-goal.js": 257,
     "core/board/rot.js": 294,
@@ -37,100 +153,9 @@
     "core/util/flags.js": 29,
     "core/util/hash.js": 7,
     "core/util/name.js": 34,
-    "core/util/time.js": 11,
-    "data/balance.js": 86,
-    "data/bigmap.js": 11,
-    "data/board.js": 16,
-    "data/events.js": 34,
-    "data/gear.js": 56,
-    "data/items.js": 85,
-    "data/look.js": 8,
-    "data/mats.js": 22,
-    "data/monsters.js": 63,
-    "data/notices.js": 71,
-    "data/quests.js": 78,
-    "data/rank.js": 9,
-    "data/regions.js": 18,
-    "data/rewards.js": 51,
-    "data/schema/gear.js": 55,
-    "data/schema/items.js": 42,
-    "data/schema/kit.js": 39,
-    "data/schema/monsters.js": 71,
-    "data/schema/quests.js": 79,
-    "data/schema/shop.js": 45,
-    "data/shop.js": 12,
-    "data/side.js": 43,
-    "data/std-secs.js": 13,
-    "data/village.js": 61,
-    "data/weapons.js": 23,
-    "data/words.js": 74,
-    "index.html": 8586,
-    "newworld.js": 2451,
-    "nw-academy.js": 332,
-    "nw-access.js": 9,
-    "nw-battle.js": 780,
-    "nw-board-rot.js": 3,
-    "nw-board.js": 329,
-    "nw-card.js": 65,
-    "nw-data.js": 48,
-    "nw-elite.js": 3,
-    "nw-events.js": 4,
-    "nw-forge.js": 380,
-    "nw-notice.js": 107,
-    "nw-preview.js": 422,
-    "nw-rank.js": 266,
-    "nw-rankboard.js": 137,
-    "nw-shop.js": 191,
-    "nw-side.js": 3,
-    "nw-ui.js": 33,
-    "nw-village.js": 421,
-    "pixel.js": 1186,
-    "svc/events-io.js": 177,
-    "svc/lazy.js": 40,
-    "teacher.html": 150,
-    "teacher/bug-calc.js": 3,
-    "teacher/data.js": 135,
-    "teacher/ev-calc.js": 3,
-    "teacher/export-bugs.js": 363,
-    "teacher/export-speed.js": 229,
-    "teacher/fb.js": 38,
-    "teacher/gift-ui.js": 57,
-    "teacher/gifts.js": 145,
-    "teacher/ids.js": 3,
-    "teacher/main.js": 95,
-    "teacher/migrate.js": 60,
-    "teacher/nw.js": 20,
-    "teacher/pc.js": 141,
-    "teacher/rank-calc.js": 4,
-    "teacher/rank-io.js": 201,
-    "teacher/tab-bugs.js": 380,
-    "teacher/tab-events.js": 483,
-    "teacher/tab-feedback.js": 68,
-    "teacher/tab-mail.js": 229,
-    "teacher/tab-news.js": 105,
-    "teacher/tab-overview.js": 75,
-    "teacher/tab-rank.js": 357,
-    "teacher/tab-settings.js": 121,
-    "teacher/tab-students.js": 256,
-    "teacher/tabs.js": 17,
-    "teacher/title-ui.js": 80,
-    "teacher/util.js": 141
+    "core/util/time.js": 11
   },
   "metrics": {
-    "core/gear/forge.js": {
-      "deleteKey": 2
-    },
-    "core/ranking/rank-calc.js": {
-      "mgStrings": 2,
-      "deleteKey": 7
-    },
-    "core/save/normalize.js": {
-      "deleteKey": 5
-    },
-    "index.html": {
-      "firestoreCalls": 24,
-      "mgStrings": 22
-    },
     "newworld.js": {
       "firestoreCalls": 20,
       "mgStrings": 16,
@@ -139,9 +164,6 @@
     },
     "nw-battle.js": {
       "flagReads": 3
-    },
-    "nw-card.js": {
-      "deleteKey": 1
     },
     "nw-notice.js": {
       "firestoreCalls": 4,
@@ -155,14 +177,6 @@
     "nw-rank.js": {
       "firestoreCalls": 1,
       "mgStrings": 1,
-      "deleteKey": 1
-    },
-    "svc/events-io.js": {
-      "firestoreCalls": 4,
-      "mgStrings": 6,
-      "deleteKey": 2
-    },
-    "svc/lazy.js": {
       "deleteKey": 1
     },
     "teacher/data.js": {
@@ -231,10 +245,77 @@
     "teacher/util.js": {
       "firestoreCalls": 1,
       "mgStrings": 1
+    },
+    "svc/events-io.js": {
+      "firestoreCalls": 4,
+      "mgStrings": 6,
+      "deleteKey": 2
+    },
+    "svc/lazy.js": {
+      "deleteKey": 1
+    },
+    "oldworld/admin.js": {
+      "firestoreCalls": 8,
+      "mgStrings": 9
+    },
+    "oldworld/adminscores.js": {
+      "firestoreCalls": 3,
+      "mgStrings": 1
+    },
+    "oldworld/auth.js": {
+      "firestoreCalls": 2,
+      "mgStrings": 2
+    },
+    "oldworld/boot.js": {
+      "firestoreCalls": 2,
+      "mgStrings": 1
+    },
+    "oldworld/endbattle.js": {
+      "firestoreCalls": 3
+    },
+    "oldworld/fb.js": {
+      "mgStrings": 3
+    },
+    "oldworld/hist.js": {
+      "mgStrings": 1
+    },
+    "oldworld/loadout.js": {
+      "mgStrings": 2
+    },
+    "oldworld/punct.js": {
+      "firestoreCalls": 2,
+      "mgStrings": 1
+    },
+    "oldworld/ranking.js": {
+      "firestoreCalls": 1
+    },
+    "oldworld/talents.js": {
+      "firestoreCalls": 3
+    },
+    "oldworld/tutorial.js": {
+      "firestoreCalls": 2
+    },
+    "app/nw-bridge.js": {
+      "mgStrings": 2
+    },
+    "core/gear/forge.js": {
+      "deleteKey": 2
+    },
+    "core/ranking/rank-calc.js": {
+      "mgStrings": 2,
+      "deleteKey": 7
+    },
+    "core/save/normalize.js": {
+      "deleteKey": 5
     }
   },
   "edges": [
+    "oldworld/admin.js>teacher/rank-io.js",
+    "oldworld/boot.js>app/main.js",
     "teacher/gifts.js>nw-data.js",
     "teacher/main.js>nw-ui.js"
+  ],
+  "cycles": [
+    "app/main.js ⇄ app/nw-bridge.js ⇄ oldworld/admin.js ⇄ oldworld/adminproof.js ⇄ oldworld/adminscores.js ⇄ oldworld/adminviz.js ⇄ oldworld/assets.js ⇄ oldworld/auth.js ⇄ oldworld/battle.js ⇄ oldworld/battledraw.js ⇄ oldworld/battleui.js ⇄ oldworld/boot.js ⇄ oldworld/boss.js ⇄ oldworld/endbattle.js ⇄ oldworld/game.js ⇄ oldworld/hist.js ⇄ oldworld/loadout.js ⇄ oldworld/lobby.js ⇄ oldworld/punct.js ⇄ oldworld/result.js ⇄ oldworld/talents.js ⇄ oldworld/tutorial.js"
   ]
 }

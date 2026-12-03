@@ -165,7 +165,7 @@ const leaks = text => leakStrings().filter(s => text.includes(s)).concat(/_\d+�
     const stamp = (d => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`)(new Date());
     ok(j1.name === `typehero-speed-${stamp}.json`, '日期是今天');
     const J1 = JSON.parse(j1.text);
-    ok(J1.rows.length === 18 && J1.meta.rows === 18 && /^\d{4}-\d{2}-\d{2}$/.test(J1.meta.exportedAt) && J1.meta.appVersion && J1.meta.appVersion !== '?', 'JSON 結構與版本號（從 index.html 讀到）：' + J1.meta.appVersion);
+    ok(J1.rows.length === 18 && J1.meta.rows === 18 && /^\d{4}-\d{2}-\d{2}$/.test(J1.meta.exportedAt) && J1.meta.appVersion && J1.meta.appVersion !== '?', 'JSON 結構與版本號（從 config/version.js 讀到）：' + J1.meta.appVersion);
     const lk = leaks(j1.text);
     ok(lk.length === 0, '下載的 JSON 全文沒有任何姓名／暱稱／班級名稱／docId／座號欄位：' + lk);
     ok(J1.rows.every(r => Object.keys(r).every(k => ['id', 'grade', 'bestWpm', 'lastWpm', 'bestAcc', 'lastAcc', 'tier', 'plays', 'bestLevel', 'bestScore', 'lastWeapon', 'byWeapon', 'nw'].includes(k))), '每一列只有白名單欄位');

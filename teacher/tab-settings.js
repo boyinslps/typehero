@@ -102,9 +102,9 @@ export default async function mount(el) {
     toast('已儲存'); paintLog();
   });
 
-  /* ── 匯出打字速度（匿名）── 邏輯在 export-speed.js；版本號在遊戲本體 index.html，抓不到就寫「?」不擋匯出 */
+  /* ── 匯出打字速度（匿名）── 邏輯在 export-speed.js；版本號在 config/version.js，抓不到就寫「?」不擋匯出 */
   let appVersion = '?';
-  fetch('index.html').then(r => r.text()).then(t => { const m = /const APP_VERSION\s*=\s*'([^']+)'/.exec(t); if (m) appVersion = m[1]; }).catch(() => {});
+  fetch('config/version.js').then(r => r.text()).then(t => { const m = /const APP_VERSION\s*=\s*'([^']+)'/.exec(t); if (m) appVersion = m[1]; }).catch(() => {});
   mountSpeedExport($('[data-speedexp]', el), () => scores, { esc, ask, toast, appVersion: () => appVersion, log: async (...a) => { await log(...a); paintLog(); } });
 
   /* ── 操作紀錄 ── */

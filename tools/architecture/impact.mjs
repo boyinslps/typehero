@@ -35,7 +35,7 @@ for (const t of targets) {
 const known = t => !!g.nodes[t];
 /* index.html、newworld.js 是樞紐：幾乎所有模組最後都會被它們 import，算進去會變成「全部都受影響」，沒有資訊量。
    所以間接影響不經過樞紐；只在備註提醒。 */
-const HUBS = new Set(['index.html', 'newworld.js', 'teacher/main.js', 'teacher/tabs.js']);
+const HUBS = new Set(['index.html', 'app/main.js', 'newworld.js', 'teacher/main.js', 'teacher/tabs.js']);
 const touched = new Set([...targets, ...[...all].filter(f => !HUBS.has(f))]);
 
 const testsDirect = new Set(), testsIndirect = new Set();
@@ -50,9 +50,9 @@ for (const t of targets) {
   if (t === 'firestore-rules.txt') notes.push('規則檔：必跑 tools/rules-test（npm test，145 條）；不要改欄位語意，貼規則前先備份');
   if (t.startsWith('tools/nw-sim/')) notes.push(`${t}：跑 tools/golden/check.sh 看黃金輸出有沒有變`);
   if (t.startsWith('tools/browser-test/mock/')) notes.push(`${t}：假 Firebase 變了，要全跑瀏覽器測試`);
-  if (t === 'index.html') notes.push('index.html 是 6,850 行 inline module：用 grep 找函式，不要整檔讀；改完要手動看舊世界（seg0 只測一小部分）');
+  if (t === 'index.html' || t.startsWith('oldworld/') || t.startsWith('app/')) notes.push(`${t}：舊世界（oldworld/、app/main.js）有特徵測試 ow1、ow2；改完跑 seg0 nw3 nw3b nw6 nw33 ow1 ow2`);
   if (t === 'nw-data.js') notes.push('nw-data.js 被最多檔 import：改資料表或函式簽名後，跑全部測試＋ tools/golden/check.sh＋ validate-data.mjs');
-  if (/^(nw-.*|newworld|pixel)\.js$/.test(t) || t.startsWith('teacher/') || t === 'index.html') notes.push(`${t}：快取風險（R6）— 新增 export 先上線一版，下一版才讓別的檔 import；不要刪舊 export`);
+  if (/^(nw-.*|newworld|pixel)\.js$/.test(t) || t.startsWith('teacher/') || t.startsWith('oldworld/') || t.startsWith('app/')) notes.push(`${t}：快取風險（R6）— 新增 export 先上線一版，下一版才讓別的檔 import；不要刪舊 export`);
 }
 const docs = new Set(), flags = new Set(), cols = new Set();
 const mapKey = (obj, f) => Object.entries(obj).filter(([k]) => k === f || (k.endsWith('/') && f.startsWith(k))).flatMap(([, v]) => v);

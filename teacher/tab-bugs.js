@@ -374,6 +374,6 @@ export default async function mount(el, ctx) {
   });
   /* 版本號在遊戲本體 index.html，抓不到就寫「?」不擋匯出 */
   let appVersion = '?';
-  fetch('index.html').then(r => r.text()).then(t => { const m = /const APP_VERSION\s*=\s*'([^']+)'/.exec(t); if (m) appVersion = m[1]; }).catch(() => {});
+  fetch('config/version.js').then(r => r.text()).then(t => { const m = /const APP_VERSION\s*=\s*'([^']+)'/.exec(t); if (m) appVersion = m[1]; }).catch(() => {});
   paintAll();
 }

@@ -9,7 +9,7 @@
 /* ══════════════════════════════════════════════════════════════
    打字勇者・平衡驗算器
 
-   直接讀 ../index.html，把裡面那個 `const BALANCE = {...};` 物件抓出來
+   直接讀 ../oldworld/tuning.js，把裡面那個 `const BALANCE = {...};` 物件抓出來
    （不是另外複製一份數字——改了 BALANCE 馬上就能跑這支看有沒有跑偏），
    印出跟 docs/BALANCE.md 對得上的三張表：
      1. 血量表（§3）——每個等級、每種品質的血量
@@ -23,12 +23,12 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const indexPath = path.join(here, '..', 'index.html');
+const indexPath = path.join(here, '..', 'oldworld', 'tuning.js');
 
 const src = fs.readFileSync(indexPath, 'utf8');
 const m = src.match(/const BALANCE = (\{[\s\S]*?\n\};)/);
 if (!m) {
-  console.error('找不到 index.html 裡的 `const BALANCE = {...};`，平衡書的格式可能被改動了。');
+  console.error('找不到 oldworld/tuning.js 裡的 `const BALANCE = {...};`，平衡書的格式可能被改動了。');
   process.exit(1);
 }
 // eslint-disable-next-line no-new-func
