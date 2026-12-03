@@ -18,7 +18,8 @@ const a = process.argv.slice(2);
 
 /* 現況分層（TARGET §1 的「現在在哪一層」）。數字越小越底層：只能 import 同層或更底層。 */
 const LAYER = f => {
-  if (f === 'nw-data.js') return { name: 'data', n: 0 };
+  if (f.startsWith('config/')) return { name: 'config', n: -1 };
+  if (f === 'nw-data.js' || f.startsWith('data/')) return { name: 'data', n: 0 };
   if (['nw-board-rot.js', 'nw-elite.js', 'nw-side.js', 'nw-events.js', 'nw-access.js'].includes(f)) return { name: 'core', n: 1 };
   if (['teacher/rank-calc.js', 'teacher/ev-calc.js', 'teacher/bug-calc.js', 'teacher/ids.js', 'teacher/export-speed.js'].includes(f)) return { name: 'tcore', n: 1 };
   if (['pixel.js', 'nw-ui.js'].includes(f)) return { name: 'art', n: 1 };
@@ -29,7 +30,9 @@ const LAYER = f => {
   return { name: 'screens', n: 2 };
 };
 /* 這幾層是「純邏輯」候選，目標是之後搬進 core/：不該碰瀏覽器全域或 Firestore。 */
-const PURE = new Set(['nw-data.js', 'nw-board-rot.js', 'nw-elite.js', 'nw-side.js', 'teacher/rank-calc.js', 'teacher/ev-calc.js', 'teacher/bug-calc.js']);
+const PURE_FILES = new Set(['nw-data.js', 'nw-board-rot.js', 'nw-elite.js', 'nw-side.js', 'teacher/rank-calc.js', 'teacher/ev-calc.js', 'teacher/bug-calc.js']);
+/* data/ 全是純資料（config/flags.js 是唯一讀 window 的地方，不算） */
+const PURE = { has: f => PURE_FILES.has(f) || f.startsWith('data/') };
 /* 學生端不能 import teacher/ 的例外（R8：已知，P6 解除） */
 const STUDENT_TO_TEACHER_OK = new Set(['index.html>teacher/rank-io.js']);
 
@@ -69,8 +72,11 @@ for (const e of g.edges) {
   if (!e.from.startsWith('teacher/') && e.from !== 'teacher.html' && e.to.startsWith('teacher/') && !STUDENT_TO_TEACHER_OK.has(key)) dirViolations.push({ key, why: '學生端 import 了 teacher/' });
   else if (L2.n > L1.n && L1.name !== 'shell') dirViolations.push({ key, why: `${L1.name} 往上 import ${L2.name}` });
   else if (L1.name === 'art' && L2.name !== 'data' && L1.n === L2.n && e.from !== e.to) dirViolations.push({ key, why: 'art 只能依賴 data' });
-  if (e.from.startsWith('teacher/') && !e.to.startsWith('teacher/') && !['teacher/nw.js'].includes(e.from)) dirViolations.push({ key, why: '教師頁應只透過 teacher/nw.js 取學生端程式（唯一入口）' });
-  if (e.from === 'nw-data.js') dirViolations.push({ key, why: 'nw-data.js 應該是最底層，不 import 別人' });
+  if (e.from.startsWith('teacher/') && !e.to.startsWith('teacher/') && !/^(config|data)\//.test(e.to) && !['teacher/nw.js'].includes(e.from)) dirViolations.push({ key, why: '教師頁應只透過 teacher/nw.js 取學生端程式（唯一入口）' });
+  /* config/ 只能 import config/；data/ 只能 import data/、config/（資料表不依賴任何函式或畫面）；nw-data.js 只能拿 config/、data/ */
+  if (e.from.startsWith('config/') && !e.to.startsWith('config/')) dirViolations.push({ key, why: 'config/ 只能 import config/' });
+  if (e.from.startsWith('data/') && !/^(config|data)\//.test(e.to)) dirViolations.push({ key, why: 'data/ 只能 import data/、config/' });
+  if (e.from === 'nw-data.js' && !/^(config|data)\//.test(e.to)) dirViolations.push({ key, why: 'nw-data.js 只能 import config/、data/' });
 }
 cur.edges = [...new Set(dirViolations.map(v => v.key))].sort();
 const whyOf = Object.fromEntries(dirViolations.map(v => [v.key, v.why]));

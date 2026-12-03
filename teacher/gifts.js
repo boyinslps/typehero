@@ -7,8 +7,9 @@
    學生端 REWARD 加一列 gear，兩邊的 label 要一樣。
 
    teacher/nw.js 是各分頁共用的入口、目前有別人在改；新加的幾個名稱先直接從 nw-data.js 拿（見下面第二個 import）。 */
-import { GIFT_WEAPONS, ITEM_DEFS, WORDS, WORD_GROUPS, MONSTERS, REGIONS, HR_MAX, weaponInfo, ownedWeapons } from './nw.js';
-import { MAIN_QUESTS, SIDE_QUESTS, CHAPTERS, SIDE_KINDS, MAT_INFO, isBpId, TUT_LESSONS, ZONE_STAR_MAX, COLOR_NAME, GEAR_DEFS, GEAR_SLOTS, GEAR_MAX_P, gearDef, defColors, giftGearOk, itemName, lvBuildings, stageOpen } from '../nw-data.js';
+import { GIFT_KINDS } from '../data/rewards.js';
+import { GIFT_WEAPONS, ITEM_DEFS, WORDS, WORD_GROUPS, MONSTERS, REGIONS, weaponInfo, ownedWeapons } from './nw.js';
+import { MAIN_QUESTS, SIDE_QUESTS, CHAPTERS, SIDE_KINDS, MAT_INFO, isBpId, TUT_LESSONS, COLOR_NAME, GEAR_DEFS, GEAR_SLOTS, GEAR_MAX_P, gearDef, defColors, giftGearOk, itemName, lvBuildings, stageOpen } from '../nw-data.js';
 
 /* 材料與圖紙的名稱（顯示用，含圖紙）；每次現查 MAT_INFO，資料表之後加東西不用重開 */
 const matName = id => (MAT_INFO[id] || [id])[0];
@@ -30,46 +31,30 @@ const pickMats = () => { const o = dropOwner(); return Object.keys(MAT_INFO).fil
 const pickBps = () => { const o = dropOwner(); return Object.keys(MAT_INFO).filter(isBpId).map(id => ({ value: id, label: matName(id), group: o[id] ? `${o[id]}掉的` : id.startsWith('bp_cloth') ? '鐵匠送的布裝' : '初心武器' })); };
 const regionsOpen = () => Object.entries(REGIONS).filter(([, r]) => !r.wip);
 
-/* 一種禮物一列：
+/* 一種禮物一列：文字與數量範圍在 data/rewards.js 的 GIFT_KINDS（單一來源）；這裡只補要查資料表的函式：
    pick()    下拉選項 { value, label, group?, hint? }；group 有的話依組別顯示，hint 是選了以後顯示在旁邊的小字（稱號的解鎖條件）
-   qty/def/min/max/unit  要不要數量、預設、範圍、數量前面的小字
-   search    選項很多，附搜尋框
-   note      這種禮物的提醒（老師看的）
-   mailOnly  補發／救援用的種類，只在信箱出現，活動獎勵不放
-   big(it)   超過平常用量就再確認一次（util.js 的 confirmBig） */
-export const GIFT_TYPES = [
-  { type: 'weapon', label: '🗡 武器', pick: () => Object.entries(GIFT_WEAPONS).map(([k, w]) => ({ value: k, label: w.name, hint: w.fam })), qty: false },
-  { type: 'coins', label: '🪙 字元', qty: true, def: 100, big: it => it.n > 1000, bigNorm: 1000 },
-  { type: 'potion', label: '🧪 回復藥', qty: true, def: 3, big: it => it.n > 20, bigNorm: 20 },
-  { type: 'exp', label: '⭐ 獵人經驗（加上去）', qty: true, def: 50, big: it => it.n > 500, bigNorm: 500 },
-  { type: 'item', label: '🎴 道具（改名卡等）', pick: () => Object.entries(ITEM_DEFS).filter(([k]) => k !== 'potion').map(([k, d]) => ({ value: k, label: d.name, hint: d.desc })), qty: true, def: 1,
-    big: it => it.key === 'renameCard' && it.n > 5, bigNorm: 5 },
-  { type: 'mat', label: '📦 材料', pick: pickMats, qty: true, def: 1, search: true, big: it => it.n > 50, bigNorm: 50 },
-  { type: 'bp', label: '📜 圖紙', pick: pickBps, qty: false, search: true,
-    note: '學生學會這張圖紙；已經會了就什麼都不加。' },
-  /* 裝備（2b）：一件做好的裝備，顏色只能選那件做得出來的、強化 +0～+5。學生背包滿 60 件就先留著不領 */
-  { type: 'gear', label: '🛡 裝備', gear: true, pick: () => Object.entries(GEAR_DEFS).map(([k, d]) => ({ value: k, label: d.name, group: (GEAR_SLOTS.find(s => s[0] === d.slot) || ['', '其他'])[1] })), qty: false, search: true,
-    note: '寄一件做好的裝備（選顏色、強化幾）。裝備遺失或被弄壞時，補寄同樣的就好。學生的裝備滿 60 件時這封信會先留著。' },
-  { type: 'word', label: '🏅 稱號詞條', pick: () => WORDS.map(w => ({ value: w.id, label: w.w, group: w.g, hint: w.how })), qty: false, search: true,
-    note: '任何稱號詞條都能頒，領到就解鎖，不用達成條件。學生要到背包點名字下面的稱號才能戴上。' },
-  { type: 'hr', label: '⭐ 獵人等級（直接升到）', qty: true, def: 5, min: 2, max: HR_MAX, unit: '升到 HR', mailOnly: true, big: it => it.n > 15, bigNorm: 15,
-    note: '補發用：直接升到這個等級，已經比這高就不變（不會往下）。星星跟著等級走。想加一點經驗請用「獵人經驗」。' },
-  { type: 'zone', label: '🗺 區域進度（打贏到 ★幾）', pick: () => regionsOpen().map(([k, r]) => ({ value: k, label: `${r.icon} ${r.name}` })), qty: true, def: 1, min: 1, max: ZONE_STAR_MAX, unit: '★', mailOnly: true,
-    big: it => it.n >= 5, bigNorm: 4,
-    note: '補發用：★n 以下都算打贏，只往上不往下。★5 會開放下一個區域；「草原王」等詞條與主線任務也會跟著算達成。' },
-  { type: 'dex', label: '📖 魔物圖鑑（標成打過）', pick: () => Object.keys(MONSTERS).filter(k => !MONSTERS[k].wip).map(k => ({ value: k, label: monName(k) })), qty: false, mailOnly: true,
-    note: '補發用：圖鑑標成「打過」（至少 1 次）。不會改打倒次數，也不給字元。「博學」「測試員」等詞條會跟著算達成。' },
-  /* 直接解鎖建築：不用等獵人等級。只能解開老師已經開放的段，施工中的不會因此打開；解開就不會再鎖回去。全班請在寄件對象選「班級」 */
-  { type: 'unl', label: '🔓 直接解鎖建築', pick: () => [{ value: '*', label: '全部（已允許的）' }, ...lvBuildings().filter(b => b.act && (!b.wip || stageOpen(b.wip))).map(b => ({ value: b.id, label: b.name, hint: `獵人等級 ${b.lv}` }))], qty: false, mailOnly: true,
-    note: '不用等獵人等級。只能解開老師已經開放的段；施工中的不會因此打開。解開就不會再鎖回去。學生要打開郵筒領信才生效。' },
-  /* 補發任務：沒做過的標完成並給獎勵、做過的不重給。主線的解鎖任務（等級到了自己會過）不列 */
-  { type: 'quest', label: '📌 補發任務', pick: () => [...MAIN_QUESTS.filter(q => !q.unlock).map(q => ({ value: q.id, label: `${q.id} ${q.t}`, group: `主線 第 ${q.ch} 章 ${CHAPTERS[q.ch]}` })), ...SIDE_QUESTS.map(q => ({ value: q.id, label: q.t, group: `支線 ${SIDE_KINDS[q.kind]}` }))], qty: false, mailOnly: true, search: true,
-    note: '補發用：沒做過的標成完成，並給那個任務的獎勵；已經做過的不會再給一次。主線的後面任務會自己往前。' },
-  { type: 'elite', label: '👑 補發菁英獎勵', qty: true, def: 1, min: 1, max: 3, unit: '次', mailOnly: true,
-    note: '補發用：照學生現在的底，給打贏菁英的獎勵（經驗 ×2、字元、材料、圖紙），打贏數加上去（任務「菁英獵人」「菁英剋星」會算）。不動菁英的階梯。' },
-  { type: 'tut', label: '🏫 教學課（標成學會）', pick: () => TUT_LESSONS.map(([k, n]) => ({ value: k, label: `${n}課` })), qty: false, mailOnly: true,
-    note: '補發用：標成學會，不給那堂課的 200 字元（要給請另外放字元）。三堂都學會，主線任務與測試員任務會自己往前。' }
-];
+   big(it)   超過平常用量就再確認一次（util.js 的 confirmBig）
+   其他欄位（qty/def/min/max/unit、search、note、mailOnly）見 data/rewards.js */
+const GIFT_FN = {
+  weapon: { pick: () => Object.entries(GIFT_WEAPONS).map(([k, w]) => ({ value: k, label: w.name, hint: w.fam })) },
+  coins: { big: it => it.n > 1000 },
+  potion: { big: it => it.n > 20 },
+  exp: { big: it => it.n > 500 },
+  item: { pick: () => Object.entries(ITEM_DEFS).filter(([k]) => k !== 'potion').map(([k, d]) => ({ value: k, label: d.name, hint: d.desc })), big: it => it.key === 'renameCard' && it.n > 5 },
+  mat: { pick: pickMats, big: it => it.n > 50 },
+  bp: { pick: pickBps },
+  gear: { pick: () => Object.entries(GEAR_DEFS).map(([k, d]) => ({ value: k, label: d.name, group: (GEAR_SLOTS.find(s => s[0] === d.slot) || ['', '其他'])[1] })) },
+  word: { pick: () => WORDS.map(w => ({ value: w.id, label: w.w, group: w.g, hint: w.how })) },
+  hr: { big: it => it.n > 15 },
+  zone: { pick: () => regionsOpen().map(([k, r]) => ({ value: k, label: `${r.icon} ${r.name}` })), big: it => it.n >= 5 },
+  dex: { pick: () => Object.keys(MONSTERS).filter(k => !MONSTERS[k].wip).map(k => ({ value: k, label: monName(k) })) },
+  unl: { pick: () => [{ value: '*', label: '全部（已允許的）' }, ...lvBuildings().filter(b => b.act && (!b.wip || stageOpen(b.wip))).map(b => ({ value: b.id, label: b.name, hint: `獵人等級 ${b.lv}` }))] },
+  quest: {
+    pick: () => [...MAIN_QUESTS.filter(q => !q.unlock).map(q => ({ value: q.id, label: `${q.id} ${q.t}`, group: `主線 第 ${q.ch} 章 ${CHAPTERS[q.ch]}` })), ...SIDE_QUESTS.map(q => ({ value: q.id, label: q.t, group: `支線 ${SIDE_KINDS[q.kind]}` }))]
+  },
+  tut: { pick: () => TUT_LESSONS.map(([k, n]) => ({ value: k, label: `${n}課` })) }
+};
+export const GIFT_TYPES = GIFT_KINDS.map(r => Object.assign({}, r, GIFT_FN[r.type]));
 export const giftType = t => GIFT_TYPES.find(x => x.type === t);
 
 /* 下拉要分幾組：選項有 group 就依出現順序分組；稱號固定照 WORD_GROUPS 的順序（等級、武器、成就） */

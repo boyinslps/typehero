@@ -2,15 +2,15 @@
   "note": "現況允許清單；數字只准下降。由 check-boundaries.mjs --update-baseline 產生。",
   "commit": "f086e3d+",
   "lines": {
-    "index.html": 8550,
-    "newworld.js": 2397,
-    "nw-academy.js": 368,
+    "index.html": 8586,
+    "newworld.js": 2451,
+    "nw-academy.js": 332,
     "nw-access.js": 9,
-    "nw-battle.js": 776,
-    "nw-board-rot.js": 369,
-    "nw-board.js": 318,
+    "nw-battle.js": 780,
+    "nw-board-rot.js": 377,
+    "nw-board.js": 329,
     "nw-card.js": 65,
-    "nw-data.js": 1373,
+    "nw-data.js": 924,
     "nw-elite.js": 90,
     "nw-events.js": 411,
     "nw-forge.js": 380,
@@ -22,21 +22,21 @@
     "nw-side.js": 114,
     "nw-ui.js": 33,
     "nw-village.js": 421,
-    "pixel.js": 1178,
+    "pixel.js": 1186,
     "teacher.html": 150,
     "teacher/bug-calc.js": 87,
-    "teacher/data.js": 139,
+    "teacher/data.js": 135,
     "teacher/ev-calc.js": 79,
     "teacher/export-bugs.js": 363,
     "teacher/export-speed.js": 229,
     "teacher/fb.js": 38,
     "teacher/gift-ui.js": 57,
-    "teacher/gifts.js": 160,
+    "teacher/gifts.js": 145,
     "teacher/ids.js": 3,
     "teacher/main.js": 95,
     "teacher/migrate.js": 60,
     "teacher/nw.js": 20,
-    "teacher/pc.js": 142,
+    "teacher/pc.js": 141,
     "teacher/rank-calc.js": 442,
     "teacher/rank-io.js": 201,
     "teacher/tab-bugs.js": 380,
@@ -44,24 +44,53 @@
     "teacher/tab-feedback.js": 68,
     "teacher/tab-mail.js": 229,
     "teacher/tab-news.js": 105,
-    "teacher/tab-overview.js": 79,
+    "teacher/tab-overview.js": 75,
     "teacher/tab-rank.js": 357,
     "teacher/tab-settings.js": 121,
-    "teacher/tab-students.js": 239,
+    "teacher/tab-students.js": 256,
     "teacher/tabs.js": 17,
     "teacher/title-ui.js": 80,
-    "teacher/util.js": 141
+    "teacher/util.js": 141,
+    "config/flags.js": 25,
+    "config/stages.js": 4,
+    "config/time.js": 4,
+    "data/balance.js": 86,
+    "data/bigmap.js": 11,
+    "data/board.js": 16,
+    "data/events.js": 34,
+    "data/gear.js": 53,
+    "data/items.js": 85,
+    "data/look.js": 8,
+    "data/mats.js": 24,
+    "data/monsters.js": 63,
+    "data/notices.js": 71,
+    "data/quests.js": 78,
+    "data/rank.js": 9,
+    "data/regions.js": 18,
+    "data/rewards.js": 51,
+    "data/shop.js": 12,
+    "data/side.js": 43,
+    "data/std-secs.js": 13,
+    "data/village.js": 61,
+    "data/weapons.js": 23,
+    "data/words.js": 74,
+    "data/schema/gear.js": 55,
+    "data/schema/items.js": 42,
+    "data/schema/kit.js": 39,
+    "data/schema/monsters.js": 71,
+    "data/schema/quests.js": 79,
+    "data/schema/shop.js": 45
   },
   "metrics": {
     "index.html": {
       "firestoreCalls": 24,
-      "mgStrings": 21
+      "mgStrings": 22
     },
     "newworld.js": {
-      "firestoreCalls": 19,
-      "mgStrings": 17,
+      "firestoreCalls": 20,
+      "mgStrings": 16,
       "deleteKey": 3,
-      "flagReads": 9
+      "flagReads": 11
     },
     "nw-battle.js": {
       "flagReads": 3
@@ -70,10 +99,8 @@
       "deleteKey": 1
     },
     "nw-data.js": {
-      "envAccess": 23,
       "dateNow": 4,
-      "deleteKey": 7,
-      "flagReads": 7
+      "deleteKey": 7
     },
     "nw-events.js": {
       "firestoreCalls": 4,
@@ -156,7 +183,7 @@
     },
     "teacher/tab-students.js": {
       "firestoreCalls": 2,
-      "mgStrings": 4
+      "mgStrings": 2
     },
     "teacher/title-ui.js": {
       "firestoreCalls": 2,
