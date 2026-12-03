@@ -17,7 +17,7 @@ export function listSources(root = ROOT) {
   const out = [];
   for (const f of fs.readdirSync(root).sort()) if (f.endsWith('.js') || f === 'index.html' || f === 'teacher.html') out.push(f);
   /* teacher/、config/、data/（含 data/schema/）：資料與旗標搬進 config/、data/ 之後也要掃，不然循環與越層 import 看不到 */
-  for (const dir of ['teacher', 'config', 'data', 'data/schema', 'svc', ...(fs.existsSync(path.join(root, 'core')) ? fs.readdirSync(path.join(root, 'core'), { withFileTypes: true }) : []).filter(e => e.isDirectory()).map(e => 'core/' + e.name)]) {
+  for (const dir of ['teacher', 'config', 'data', 'data/schema', 'svc', 'screens', 'app', ...(fs.existsSync(path.join(root, 'core')) ? fs.readdirSync(path.join(root, 'core'), { withFileTypes: true }) : []).filter(e => e.isDirectory()).map(e => 'core/' + e.name)]) {
     const d = path.join(root, dir);
     if (fs.existsSync(d)) for (const f of fs.readdirSync(d).sort()) if (f.endsWith('.js') && fs.statSync(path.join(d, f)).isFile()) out.push(dir + '/' + f);
   }
