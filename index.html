@@ -6391,6 +6391,7 @@ async function saveScore() {
     dda:          before.dda,              // v3 不再使用，原樣帶著不覆蓋也不刪
     tutorialDone: true,                    // 走得到這裡代表教學一定做過（或跳過）了
     /* 這個物件會整個取代 MY_HIST 與本機紀錄，沒帶的欄位等於被清掉：標點挑戰的進度要原樣留著 */
+    talentIntroDone: !!before.talentIntroDone,   // 漏帶的話打完一場回營地天賦介紹又會跳
     punctDone:    !!before.punctDone,
     punctStage:   before.punctDone ? PUNCT_TOTAL : (before.punctStage || 0),
     plays:        (before.plays || 0) + 1,
