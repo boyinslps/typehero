@@ -744,11 +744,11 @@ export function initNewWorld(C) {
     return `
       <div class="label mb-1">主線 第 ${q ? q.ch : 3} 章　${CHAPTERS[q ? q.ch : 3]}</div>
       ${q ? `<div class="text-2xl px-title">${escHtml(qText(NW, q))}</div>
-        <p class="mt-2 px-text">${escHtml(q.hint)}</p>
+        <p class="mt-2 px-text" style="white-space:pre-line">${escHtml(q.hint)}</p>
         ${q.prog ? `<p class="mt-2 font-bold" style="color:#ffd98a">${q.prog(NW)}</p>` : ''}
         <p class="mt-2 text-sm px-text">獎勵：<b style="color:#ffd98a">${escHtml(q.rewardText)}</b></p>`
       : '<div class="text-xl px-title">第 3 章完成了！新的地方開放時，會有新的任務。</div>'}
-      ${also.length ? `<h3 class="text-lg mt-4 mb-2">也可以先做</h3><div class="grid gap-2">${also.map(d => `<div class="px-panel in"><div class="flex justify-between gap-2"><span>⬜ ${escHtml(qText(NW, d))}</span><span class="text-sm" style="color:#ffd98a;text-align:right">${escHtml(d.rewardText)}</span></div>${d.prog ? `<div class="text-sm mt-1" style="color:#aab0d8">${d.prog(NW)}</div>` : ''}</div>`).join('')}</div>` : ''}
+      ${also.length ? `<h3 class="text-lg mt-4 mb-2">也可以先做</h3><div class="grid gap-2">${also.map(d => `<div class="px-panel in"><div class="flex justify-between gap-2"><span>⬜ ${escHtml(qText(NW, d))}</span><span class="text-sm" style="color:#ffd98a;text-align:right">${escHtml(d.rewardText)}</span></div>${d.prog ? `<div class="text-sm mt-1" style="color:#aab0d8">${d.prog(NW)}</div>` : ''}${d.early && d.hint ? `<div class="text-sm mt-1" style="color:#aab0d8;white-space:pre-line">${escHtml(d.hint)}</div>` : ''}</div>`).join('')}</div>` : ''}
       ${done.length ? `<h3 class="text-lg mt-4 mb-2">完成了</h3><div class="grid gap-2">${done.map(d => `<div class="px-panel in flex justify-between gap-2"><span>✅ ${escHtml(d.t)}</span>
         <span class="text-sm" style="color:#aab0d8;text-align:right">${escHtml(d.rewardText)}</span></div>`).join('')}</div>` : ''}
       <p class="text-xs mt-3" style="color:#aab0d8">${stageOpen('2b') ? '' : '還有幾個任務要等鐵匠鋪開張才會出現。'}</p>`;
