@@ -816,6 +816,8 @@ select option{background:var(--panel2);color:var(--ink)}
 
   <button id="btn-enter" class="btn btn-gold w-full py-4 text-xl">
     <span class="ico-slot" data-ico="door" data-ico-size="22"></span>進入戰場</button>
+  <button id="btn-nw-enter" class="btn btn-ghost w-full py-3 text-lg mt-3" style="color:var(--gold);border-color:var(--gold)">
+    🌋 登入後直接進新世界</button>
   <button id="btn-nw" class="btn btn-ghost w-full py-3 text-lg mt-3" style="color:var(--gold)">
     🌋 新世界預告・提名投票</button>
   <p id="login-err" class="text-base mt-3 hidden" style="color:#e5705f"></p>
@@ -4992,6 +4994,7 @@ function applyConfig(d) {
   CFG.legacyConfig = legacy;
   CFG.legacyDifficulty = d.difficulty;
   fillClassSelects();
+  paintLoginNw();
   if (ONLINE) {                                  // 離線訊息不要被蓋掉
     $('hdr-sub').textContent =
       `${CFG.mode === 'hanzi' ? '中文模式' : '注音模式'}・每場 ${CFG.duration} 秒・難度 ${CFG.difficulty.toFixed(1)}×`;
@@ -5110,8 +5113,16 @@ function paintLoginHistory(h) {
 }
 
 let LOGIN_BUSY = false;
-async function doLogin() {
+/* 登入頁的「直接進新世界」：老師關閉（closed）時不顯示；有通關密語的人照樣看得到。
+   「只開 LV8 以上」要登入後才知道等級，所以按鈕照常顯示、登入後交給 NWG.gate() 擋並說明原因 */
+function paintLoginNw() {
+  let hasCode = false; try { hasCode = !!localStorage.getItem('mg_nw_code'); } catch (e) { /* 沒權限就當沒有 */ }
+  show('btn-nw-enter', CFG.nwMode !== 'closed' || hasCode);
+}
+let NW_AFTER_LOGIN = false;
+async function doLogin(toNw) {
   if (LOGIN_BUSY) return;
+  NW_AFTER_LOGIN = toNw === true;
   const grade = $('in-grade').value, cls = $('in-class').value;
   const seat = normSeat($('in-seat').value);
   const name = $('in-name').value.trim();
@@ -5165,7 +5176,15 @@ async function doLogin() {
      老師已經開戰中就不打斷，直接進戰場（這位學生那堂課就先跳過教學）。 */
   if (ROUND.state === 'running') startBattle(false);
   else if (!MY_HIST || (!MY_HIST.tutorialDone && !MY_HIST.plays)) startTutorial();
-  else gotoLobby();
+  else {
+    gotoLobby();
+    /* 跟點「新世界之門」同一套判斷（NWG.gate）：不能進就留在主畫面，gate 會用白話說明原因 */
+    if (NW_AFTER_LOGIN && NWG) NWG.refresh().then(() => {
+      const g = NWG.gate();
+      if (g.ok) NWG.enter(); else toast(g.why, 3600);
+    });
+  }
+  NW_AFTER_LOGIN = false;
 }
 
 /* 回登入畫面：同一台電腦換下一個同學用。
@@ -5182,6 +5201,7 @@ function gotoLogin() {
   show('app-header', true);
   show('screen-login', true);
   show('login-err', false);
+  paintLoginNw();
   show('btn-verlog', true);           // 版本紀錄按鈕：登入、營地才看得到
   show('btn-escape', false);
   paintLoadout();
@@ -7502,7 +7522,8 @@ function wireEvents() {
     const g = NWG.gate();
     if (g.ok) NWG.enter(); else toast(g.why, 3200);
   });
-  $('btn-enter').addEventListener('click', doLogin);
+  $('btn-enter').addEventListener('click', () => doLogin());
+  $('btn-nw-enter').addEventListener('click', () => doLogin(true));
   $('in-name').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
 
   /* 新手教學 */

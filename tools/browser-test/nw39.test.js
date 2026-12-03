@@ -6,6 +6,7 @@ const css = require('./tw.js')(OUT);
 const NOTICE_ID = /export const NOTICES = \[\s*\{ id: '([^']+)'/.exec(fs.readFileSync(path.join(__dirname, '../../nw-data.js'), 'utf8'))[1];
 let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
 const ID = '五年級3班_5號';
+const SCR = '/tmp/claude-0/-home-user-typehero/4a26663e-2b4e-5d34-ae7d-3ca2e25dea4b/scratchpad'; fs.mkdirSync(SCR, { recursive: true });
 
 async function open(browser, o = {}) {
   const p = await browser.newPage({ viewport: { width: 1200, height: 900 }, deviceScaleFactor: 2 });
@@ -58,6 +59,30 @@ const visible = (p, s) => p.evaluate(s => { const e = document.querySelector(s);
     ok(!(await p.$('[data-bag-act="starter"]')) && !t.includes('換武器') && !t.includes('免費換'), '背包裝備頁：沒有「換武器」按鈕、沒有「免費換」的字');
     ok(t.includes('第一把武器選了就不能再換'), '背包裝備頁：寫明第一把武器不能再換');
     noErr(p); await p.close();
+  }
+
+  /* ── A：登入頁「直接進新世界」 ── */
+  {
+    const p = await open(b);
+    await fill(p);
+    ok(await visible(p, '#btn-nw-enter') && (await p.textContent('#btn-nw-enter')).includes('新世界'), '登入頁有「直接進新世界」按鈕（預設全開）');
+    await p.screenshot({ path: SCR + '/login.png' });
+    await p.click('#btn-enter'); await p.waitForTimeout(1500);
+    ok(!(await inNw(p)) && await visible(p, '#screen-lobby'), '一般登入：照舊到主畫面，沒有直接進新世界');
+    await p.close();
+    const q = await open(b); await fill(q); await q.click('#btn-nw-enter'); await q.waitForTimeout(2500);
+    ok(await inNw(q), '按「直接進新世界」：登入後直接進新世界');
+    /* 只開 LV8 以上：LV 不夠登入後回主畫面並說明；夠的人直接進 */
+    const lo = await open(b, { level: 3, cfg: { nwMode: 'epic' } }); await fill(lo); await lo.click('#btn-nw-enter'); await lo.waitForTimeout(2500);
+    ok(!(await inNw(lo)) && await visible(lo, '#screen-lobby'), 'nwMode=只開 LV8 以上、等級不夠：回主畫面');
+    ok(/LV/.test(await lo.evaluate(() => document.body.innerText)) , '有白話說明（要練到幾級）'); await lo.close();
+    const hi = await open(b, { level: 10, cfg: { nwMode: 'epic' } }); await fill(hi); await hi.click('#btn-nw-enter'); await hi.waitForTimeout(2500);
+    ok(await inNw(hi), 'nwMode=只開 LV8 以上、等級夠：直接進'); await hi.close();
+    /* 關閉：按鈕不顯示；就算被觸發也進不去 */
+    const cl = await open(b, { cfg: { nwMode: 'closed' } }); await fill(cl);
+    ok(!(await visible(cl, '#btn-nw-enter')), 'nwMode=關閉：登入頁不顯示按鈕');
+    await cl.evaluate(() => document.getElementById('btn-nw-enter').click()); await cl.waitForTimeout(2500);
+    ok(!(await inNw(cl)) && await visible(cl, '#screen-lobby'), 'nwMode=關閉：硬點也進不去，回主畫面'); noErr(cl); await cl.close();
   }
   console.log(fails ? `FAIL ${fails}` : 'FAIL 0'); await b.close(); process.exit(fails ? 1 : 0);
 })();
