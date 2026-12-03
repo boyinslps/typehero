@@ -1,7 +1,7 @@
 /* 標點符號挑戰：三關教學、練習、打怪、通關。 */
 import { PX } from '../pixel.js';
 import { db, serverTimestamp } from './fb.js';
-import { fb } from '../svc/fb.js';
+import { fb as store } from '../svc/fb.js';
 import * as P from '../svc/paths.js';
 import { writeLocalHist } from './hist.js';
 import { paintNwButton, gotoLobby } from './lobby.js';
@@ -180,7 +180,7 @@ async function ptSaveProgress(next) {
   S.MY_HIST = Object.assign({}, S.MY_HIST, { punctStage: next });
   writeLocalHist(ME.docId, S.MY_HIST);
   try {
-    await withTimeout(fb.set(db, P.scoreDoc(ME.docId), {
+    await withTimeout(store.set(db, P.scoreDoc(ME.docId), {
       className: ME.className, seat: ME.seat, name: ME.name, punctStage: next
     }, { merge: true }), 6000, '上傳逾時');
   } catch (e) { console.error('標點進度上傳失敗', e); }
@@ -404,7 +404,7 @@ async function finishPunctDrill() {
   });
   writeLocalHist(ME.docId, S.MY_HIST);
   try {
-    await withTimeout(fb.set(db, P.scoreDoc(ME.docId), {
+    await withTimeout(store.set(db, P.scoreDoc(ME.docId), {
       className: ME.className, seat: ME.seat, name: ME.name,
       growthPts: S.MY_HIST.growthPts, growthTotal: S.MY_HIST.growthTotal,
       punctDone: true, punctStage: PUNCT_TOTAL, lastPlayedAt: serverTimestamp()
