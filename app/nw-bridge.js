@@ -11,6 +11,7 @@ import { ME, CFG, BANK, DEFAULT_BANK, S } from '../oldworld/state.js';
 import { BALANCE } from '../oldworld/tuning.js';
 import { $, normSeat, show, toast, escHtml, setTxt, withTimeout } from '../oldworld/ui.js';
 import { LS } from '../svc/paths.js';
+import { fb } from '../svc/fb.js';
 import { APP_VERSION } from '../config/version.js';
 
 // 新世界預告＋提名投票的畫面與資料在 nw-preview.js（資料在 mg_config/nw_vote）
@@ -31,7 +32,7 @@ export function initNw() {
    拆檔後 main.js 的事件綁定不該知道合約長什麼樣子。 */
 export function initNwBridge() {
   S.NWG = initNewWorld({
-    $, show, toast, escHtml, ME, db, doc, getDoc, setDoc, deleteDoc, collection, getDocs, query, where, documentId, increment, REF, withTimeout, gotoLobby,
+    $, show, toast, escHtml, ME, db, fb, doc, getDoc, setDoc, deleteDoc, collection, getDocs, query, where, documentId, increment, REF, withTimeout, gotoLobby,
     orderBy, limit, getCountFromServer, serverTimestamp, adminDb: ensureAdmin,
     online: () => S.ONLINE,
     /* 每場紀錄（mg_nw_runs）要帶匿名登入的 uid 與程式版本 */

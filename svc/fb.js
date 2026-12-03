@@ -75,7 +75,7 @@ export { deleteField };
 /** 存檔層（svc/save.js）與測試共用的介面型別；假的 fb 只要實作這幾個就能代替。
  * @typedef {{ get: Function, set: Function, deleteField: () => any, serverTs: () => any, now: () => number }} FbPort */
 /** @type {FbPort & Record<string, any>} */
-export const fb = { get, set, update, del, query, list, count, batch, onSnap, now, serverTs, deleteField, ref, col, commitAll };
+export const fb = { get, set, update, del, query, list, count, batch, onSnap, now, serverTs, deleteField, ref, col, commitAll, where, orderBy, limit, documentId };
 
 /* ── SDK 同名（過渡用）：還沒搬完的檔案、以及需要「查詢條件」的呼叫端用 ── */
 export { doc, collection, getDoc, getDocs, setDoc, updateDoc, deleteDoc, onSnapshot, orderBy, where, limit, documentId,

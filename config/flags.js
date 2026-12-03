@@ -18,6 +18,11 @@ export const BOARD_ROT = true;
 /* 四種魔物都會出招（與 ATTACKS_V2 同一張，V2 沒開才用這張）：草原的三隻各兩種，炎牙狼五種全開。
    跳跳菇試過加夾擊，但森林的菁英魔物勝率會掉到 55% 以下（tools/nw-sim/elite.mjs），所以維持規格 §1.3 的表 */
 export const ATTACKS_OPEN = { coo: ['single', 'pair'], frog: ['slam', 'single'], shroom: ['single', 'slam'], wolf: ['single', 'pair', 'sweep', 'fake', 'slam'] };
+/* ── 新世界存檔的「刪鍵 diff」（svc/save.js）──
+   本機從存檔物件刪掉的鍵（材料、活動、天賦那類 map），merge 寫入不會傳到雲端；開著＝這些鍵改送 deleteField()。
+   預設開（老師 2026-12-03：沒有學生在線、可完整驗證）。關掉＝跟過去一模一樣的純 merge 寫入。
+   測試在 localhost 用 window.__NW_DELKEYS__ = true／false 強制。 */
+export const SAVE_DELKEYS = true;
 /* 測試覆寫：localhost 才回 window[name]，其他一律 undefined（沒有 window 的 node 也是）。nw-data.js 的 openStages 與各 xxxOn() 都經過它 */
 export const override = name => (typeof location !== 'undefined' && location.hostname === 'localhost' && typeof window !== 'undefined') ? window[name] : undefined;
 /* 布林旗標：覆寫值是布林才採用，否則用預設值 d */
