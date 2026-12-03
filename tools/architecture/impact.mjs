@@ -35,7 +35,7 @@ for (const t of targets) {
 const known = t => !!g.nodes[t];
 /* index.html、newworld.js 是樞紐：幾乎所有模組最後都會被它們 import，算進去會變成「全部都受影響」，沒有資訊量。
    所以間接影響不經過樞紐；只在備註提醒。 */
-const HUBS = new Set(['index.html', 'newworld.js', 'teacher/main.js', 'teacher/tabs.js']);
+const HUBS = new Set(['index.html', 'newworld.js', 'app/nw.js', 'teacher/main.js', 'teacher/tabs.js']);
 const touched = new Set([...targets, ...[...all].filter(f => !HUBS.has(f))]);
 
 const testsDirect = new Set(), testsIndirect = new Set();
