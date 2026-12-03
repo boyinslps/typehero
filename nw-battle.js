@@ -1,4 +1,8 @@
-import { BAL, MONSTERS, GIFT_WEAPONS, weaponBase, curWeapon, hpPlayersMul, gearStats, gearMul, RANK_MIN_ACC, SUS, qBand, MAX_CHARS, CHANT_MAX, SHORT_CHANTS, regionLv, monMaxHp, monDmg, strikeDamage, atkInterval, castTime, STATUS, NW_V2, FLOWS, v2On, nwMaxHp, nwTier, nwLaneW, stdSecs, attacksFor, attackMul, spKeyOf, statusOf } from './nw-data.js';
+import { BAL, MONSTERS, GIFT_WEAPONS, weaponBase, curWeapon, hpPlayersMul, gearStats, gearMul, RANK_MIN_ACC, SUS, qBand, MAX_CHARS, CHANT_MAX, SHORT_CHANTS, regionLv, monMaxHp, monDmg, strikeDamage, atkInterval, castTime, STATUS, NW_V2, FLOWS, v2On, nwMaxHp, nwTier, nwLaneW, stdSecs, attacksFor, attackMul, REGIONS } from './nw-data.js';
+/* R6：nw-data.js 新增的 export 這版先不跨檔 import（Pages 快取讓新舊檔混搭），以下是 nw-data.js 同名函式的本地複本；下一版改回 import 並刪掉 */
+const plainRegion = rk => !!(REGIONS[rk] && REGIONS[rk].plain);
+const spKeyOf = (mk, rk, elite) => (plainRegion(rk) && !elite ? '' : (MONSTERS[mk] && MONSTERS[mk].spKey) || '');
+const statusOf = (atk, rk, elite) => (plainRegion(rk) && !elite ? undefined : atk && atk.status);
 
 const CSS = `
 #nwb-root{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;background:#000;color:var(--ink);font-size:clamp(13px,1.5vmin + 7px,21px);font-weight:700}

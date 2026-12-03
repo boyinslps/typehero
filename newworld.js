@@ -2,7 +2,7 @@ import { PX } from './pixel.js';
 import {
   LOOK, DEFAULT_LOOK, heroLook, STARTERS, LOCKED_WEAPONS, REGIONS, MAP_POS, ELEM, STATUS, MONSTERS,
   regionLv, MAIN_QUESTS, normalizeNw, currentQuest, zoneOpen, starOpen, addHrExp, hrNeed, huntExp, huntCoins,
-  COLOR_NAME, COLOR_HEX, HR_MAX, VILLAGE, doorTile, buildingOpen, goalOf, monSp, FB_COINS, FB_MINLEN, BUG_COINS, bugCoins, BUG_REWARD_MAX, LESSON_COINS, lessonCoins, TESTER_MISSIONS, checkMissions, GIFT_WEAPONS, weaponInfo, weaponBase, curWeapon, WORDS, WORD_GROUPS, checkWords, setTitleParts, wordById, normName, ITEM_DEFS, displayName, NOTICES, MAT_INFO, isBpId, isMatId, TUT_LESSONS, ZONE_STAR_MAX
+  COLOR_NAME, COLOR_HEX, HR_MAX, VILLAGE, doorTile, buildingOpen, goalOf, FB_COINS, FB_MINLEN, BUG_COINS, bugCoins, BUG_REWARD_MAX, LESSON_COINS, lessonCoins, TESTER_MISSIONS, checkMissions, GIFT_WEAPONS, weaponInfo, weaponBase, curWeapon, WORDS, WORD_GROUPS, checkWords, setTitleParts, wordById, normName, ITEM_DEFS, displayName, NOTICES, MAT_INFO, isBpId, isMatId, TUT_LESSONS, ZONE_STAR_MAX
 } from './nw-data.js';
 import { buildingLocked, syncUnlocks, grantUnlock, nextLock, lvBuildings, qText, expTotal, lvGateOn } from './nw-data.js';
 import { injectUi } from './nw-ui.js';
@@ -23,6 +23,15 @@ import { createEvents, ruleLines, finalRows, awardList, dateText, METRIC_NAME, M
 import { createNotice, newsLatest, BUG_MILESTONES } from './nw-notice.js';
 import { rankBoardHtml, mountRankBoard } from './nw-rankboard.js';
 import { DEFAULT_CODE_HASH, sha256Hex, cleanCode } from './nw-access.js';
+/* R6：nw-data.js 新增的 export 這版先不跨檔 import（Pages 快取讓新舊檔混搭），以下是 nw-data.js 同名函式的本地複本；下一版改回 import 並刪掉 */
+const plainRegion = rk => !!(REGIONS[rk] && REGIONS[rk].plain);
+const monSp = (mk, rk, elite) => {
+  const m = MONSTERS[mk]; if (!m) return '';
+  if (rk) return plainRegion(rk) && !elite ? '沒有特別的能力，專心打字就好。' : m.sp;
+  const rs = Object.keys(REGIONS).filter(k => (REGIONS[k].mons || []).includes(mk));
+  const hasPlain = rs.some(plainRegion), other = rs.find(k => !plainRegion(k));
+  return hasPlain && other ? `${REGIONS.grass.name}：沒有特別的能力。${REGIONS[other].name}：${m.sp}` : m.sp;
+};
 
 /* 第一次打贏這三隻（新手最先遇到的）會問一次測試回饋；之前靠名字的「測試」標籤認，標籤拿掉後改成直接列出 */
 const FEEDBACK_MONS = ['coo', 'frog', 'shroom'];

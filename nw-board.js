@@ -1,4 +1,14 @@
-import { MONSTERS, REGIONS, ELEM, STATUS, COLOR_HEX, COLOR_NAME, BIGMAP, boardQuests, statusOf, monSp } from './nw-data.js';
+import { MONSTERS, REGIONS, ELEM, STATUS, COLOR_HEX, COLOR_NAME, BIGMAP, boardQuests } from './nw-data.js';
+/* R6：nw-data.js 新增的 export 這版先不跨檔 import（Pages 快取讓新舊檔混搭），以下是 nw-data.js 同名函式的本地複本；下一版改回 import 並刪掉 */
+const plainRegion = rk => !!(REGIONS[rk] && REGIONS[rk].plain);
+const statusOf = (atk, rk, elite) => (plainRegion(rk) && !elite ? undefined : atk && atk.status);
+const monSp = (mk, rk, elite) => {
+  const m = MONSTERS[mk]; if (!m) return '';
+  if (rk) return plainRegion(rk) && !elite ? '沒有特別的能力，專心打字就好。' : m.sp;
+  const rs = Object.keys(REGIONS).filter(k => (REGIONS[k].mons || []).includes(mk));
+  const hasPlain = rs.some(plainRegion), other = rs.find(k => !plainRegion(k));
+  return hasPlain && other ? `${REGIONS.grass.name}：沒有特別的能力。${REGIONS[other].name}：${m.sp}` : m.sp;
+};
 
 const CSS = `
 .nwbd-wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;align-items:start}

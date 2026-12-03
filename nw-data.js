@@ -121,6 +121,8 @@ export const LANE_W = { A: 3.0, B: 2.5, C: 2.2, D: 2.0 };
 /* 四種魔物都會出招（與 ATTACKS_V2 同一張，V2 沒開才用這張）：草原的三隻各兩種，炎牙狼五種全開。
    跳跳菇試過加夾擊，但森林的菁英魔物勝率會掉到 55% 以下（tools/nw-sim/elite.mjs），所以維持規格 §1.3 的表 */
 export const ATTACKS_OPEN = { coo: ['single', 'pair'], frog: ['slam', 'single'], shroom: ['single', 'slam'], wolf: ['single', 'pair', 'sweep', 'fake', 'slam'] };
+/* 舊 export 保留（R6：不刪舊 export，舊 newworld.js 可能還在 import）；測試魔物的名稱後綴已拿掉，這張表不再有作用 */
+export const TEST_TAGS = { coo: '閃避測試', frog: '防禦測試', shroom: '攻擊測試' };
 /* 草原的魔物沒有特殊能力、招式也不帶狀態（老師 2026-12-03）：能力與狀態寫在魔物身上、森林也共用同一隻，
    所以不能直接從 MONSTERS 刪，改成「在哪個區域遇到」才決定生不生效。戰鬥、模擬器都問這幾個函式，不要直接讀 spKey／status。
    菁英魔物（👑）例外：在草原也有能力與狀態（老師 2026-12-03，名字「毒霧跳跳菇」才對得上），一般草原魔物仍然沒有 */
