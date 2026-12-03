@@ -20,7 +20,7 @@
    P 裡的是模型假設（速度分布、反應時間、題長…），每一項在 BALANCE-CURVES.md §1 寫了出處或「設計決定」。
    已知近似：每個字獨立打錯、燃燒／中毒／寒冰不算、連擊不算開場爬升、材料只分顏色不分魔物。 */
 import { BAL, TIERS, MONSTERS, REGIONS, regionLv, monMaxHp, monDmg, atkInterval, castTime, HP_TIER,
-  ATTACKS_OPEN, MAX_CHARS, hrNeed, huntExp, huntCoins, HR_MAX, LANE_W, GEAR_TB, POWER_BASE, spKeyOf } from '../../nw-data.js';
+  ATTACKS_OPEN, MAX_CHARS, hrNeed, huntExp, huntCoins, HR_MAX, LANE_W, GEAR_TB, POWER_BASE, ELEM_UP, ELEM_DOWN, spKeyOf } from '../../nw-data.js';
 import { readFileSync } from 'node:fs';
 import { DEFAULT_ASSUME } from './sim.mjs';
 import { NW_V2, FLOWS as NW_FLOWS, ATTACK_FROM, ATTACK_DMG, ATTACKS_V2 } from './rules-v2.mjs';   // 遊戲端的 NW_V2／FLOWS 等還沒加時用 rules-v2.mjs 的後備值（同名同值）
@@ -270,8 +270,8 @@ function buildPresets() { Object.assign(PRESETS, { '無': NOGEAR, '灰全身+0':
   '綠武器+5': gearStats({ weapon: { c: 'green', n: 5 } }), '藍火刀+5＋綠+5': set('green', 5, 'blue', 5, 'fire') }); }
 /* V2 的裝備數值提案（docs/SPEC-BALANCE-V2.md §9）：[灰, 綠, 藍] 與每 +1。規則：下一色 +0 ＝ 上一色 +5（強化到頂再換顏色不吃虧，換了還能繼續長）；
    戰力 綠 22／藍 34 讓「綠 +0」嚴格高於「灰 +5」（穿上按鈕會變金色）。武器×屬性另外硬封頂 1.32（v2.gCap）。 */
-export const GEAR_V2 = { weapon: [[100, 110, 120], 2], helm: [[10, 25, 40], 3], armor: [[0.05, 0.10, 0.15], 0.01], gloves: [[0.2, 0.4, 0.6], 0.04], boots: [[0.10, 0.20, 0.30], 0.03],
-  power: { gray: 10, green: 22, blue: 34 }, elem: { up: 1.05, down: 0.95 } };   // 護腳不動：G6a +0pp，等遙測
+export const GEAR_V2 = { ...Object.fromEntries(Object.entries(GEAR_TB).map(([k, t]) => [k, [[...t.base], t.per]])),
+  power: { ...POWER_BASE }, elem: { up: ELEM_UP, down: ELEM_DOWN } };   // 直接讀 data/gear.js（遊戲用的同一份），不再手抄；護腳不動：G6a +0pp，等遙測
 /* 只改這個 node 行程裡的表（curves 自己的 SLOT／PRESETS，和 nw-data.js 的 GEAR_TB／POWER_BASE），檔案不動 */
 export function applyGearV2() {
   for (const [k, v] of Object.entries(GEAR_V2)) { if (!SLOT[k]) continue; const [b, per] = v;

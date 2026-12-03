@@ -12,12 +12,15 @@ import { fileURLToPath } from 'node:url';
 
 export const ROOT = process.env.TYPEHERO_ROOT ? path.resolve(process.env.TYPEHERO_ROOT) : path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
-/* 被掃的檔：根目錄 *.js、teacher/*.js、兩個 html 的 inline module。tools/ 與 assets/ 不算遊戲程式。 */
+/* 被掃的檔：根目錄 *.js、teacher/、config/、data/ 底下的 *.js、兩個 html 的 inline module。tools/ 與 assets/ 不算遊戲程式。 */
 export function listSources(root = ROOT) {
   const out = [];
   for (const f of fs.readdirSync(root).sort()) if (f.endsWith('.js') || f === 'index.html' || f === 'teacher.html') out.push(f);
-  const td = path.join(root, 'teacher');
-  if (fs.existsSync(td)) for (const f of fs.readdirSync(td).sort()) if (f.endsWith('.js')) out.push('teacher/' + f);
+  /* teacher/、config/、data/（含 data/schema/）：資料與旗標搬進 config/、data/ 之後也要掃，不然循環與越層 import 看不到 */
+  for (const dir of ['teacher', 'config', 'data', 'data/schema']) {
+    const d = path.join(root, dir);
+    if (fs.existsSync(d)) for (const f of fs.readdirSync(d).sort()) if (f.endsWith('.js') && fs.statSync(path.join(d, f)).isFile()) out.push(dir + '/' + f);
+  }
   return out;
 }
 
