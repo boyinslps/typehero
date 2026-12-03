@@ -6,7 +6,7 @@
    【尚未接進 newworld.js】G 包正在拆那個檔；G 合併後照檔尾「接線計畫」一個函式一個函式換，寫入與讀取的路徑、欄位、
    merge 語意與舊版逐字相同（唯一新增行為：刪鍵 diff，旗標 SAVE_DELKEYS 預設開，見下）。
 
-   ── 取代 newworld.js（v3.18.0，行號會隨 G 包移動，以函式名為準）的這些東西 ──
+   ── 取代 newworld.js（v3.18.0）的這些東西（對照用，舊函式已刪）──
      lkey()（L106）                  → save.localKey()
      docRef()（L107）                → save.path()（路徑字串；讀寫走 fb.get/fb.set，不再拿 SDK 參照）
      loadNw() 的前半（L109–120）      → NW = await save.load()（本機／雲端擇新＋normalizeNw）
@@ -188,17 +188,3 @@ export function createSave(deps) {
     knownTree: () => (known.get(me().docId) || {}).tree || null
   };
 }
-
-/* ═══ 接線計畫（G 合併後；newworld.js 的 initNewWorld(C)）═══
-   1. 建立：const save = createSave({ fb: C.fb, db: C.db, me: () => ME, online: C.online, withTimeout: C.withTimeout,
-        storage: localStorage, normalize: normalizeNw, delKeys: saveDelKeysOn });
-      （C.fb 已在 app/nw-bridge.js 的合約物件裡；saveDelKeysOn 來自 core/util/flags.js）
-   2. 刪掉 lkey、docRef、pushCloud、saveTimer 與 saveNw、saveNwNow 的本體，改成
-        const saveNw = () => save.save();  const saveNwNow = () => save.saveNow();
-      35 處 saveNw()／saveNwNow() 呼叫不用動，forgeCtx／shopCtx／createEvents 的 save、saveNow 照舊傳。
-   3. loadNw：`NW = await save.load();` 取代 local／cloud／pick／normalizeNw 那幾行，其餘後半不動。
-      NW 這個閉包變數要保留（到處在用），所有「NW = …」的地方改成 NW = save.nw() 或 save.adopt()。
-   4. syncGear：`const cloud = await save.readCloud(4000, 'nw-gear-sync'); if (cloud && cloud.savedAt > NW.savedAt) { NW = save.adopt(cloud); return true; }`
-   5. 信件、禮包、兌換券三處讀雲端存檔：save.readCloud(5000, 'nw-mail-read' …)。giftPending：save.readLocal()。
-   6. 驗證：writes-baseline --check 的 login／hunt／craft／shop／mail／bug 應該全同（沒有刪鍵時送出的鍵集合不變）；
-      nw7／nw13／nw36／nw5／nw15 全過；再加一支「刪鍵→存→換電腦載入」的瀏覽器測試（材料、ev 子鍵）。 */

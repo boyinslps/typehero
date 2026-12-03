@@ -1,6 +1,6 @@
 # 瀏覽器實測（假 Firebase）
 
-共 **47 支**瀏覽器測試（`seg0`、`nw`、`nw1`～`nw37`、`nw3b`、`t1`～`t7`；純 node 不開瀏覽器的有 `nw13`、`nw18`、`nw24`，前半純 node 的有 `nw8`、`nw9`、`nw11`、`nw16`、`nw17`、`nw26`、`nw27`），另有 `tools/rules-test` 145 條規則測試。
+共 **48 支**瀏覽器測試（`seg0`、`nw`、`nw1`～`nw42`、`nw3b`、`t1`～`t7`；純 node 不開瀏覽器的有 `nw13`、`nw18`、`nw24`，前半純 node 的有 `nw8`、`nw9`、`nw11`、`nw16`、`nw17`、`nw26`、`nw27`），另有 `tools/rules-test` 145 條規則測試。
 **一個指令全跑**（自動起 8765 伺服器、判斷通過與否、輸出表格；可只跑指定的）：
 ```bash
 bash tools/run-tests.sh                 # 全部＋規則測試
