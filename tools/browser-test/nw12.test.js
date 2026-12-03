@@ -85,7 +85,7 @@ const heroSig = (p, sel) => p.evaluate(s => { const c = document.querySelector(s
   while (D.rollBlueprints(dry, 'coo', () => 0.99).length === 0 && guard < 20) guard++;
   ok(guard === 5 && dry.bp.length === 1 && dry.bpDry.coo === 0, `圖紙保底：連續 5 場沒掉，第 6 場一定掉一張（第 ${guard + 1} 場）`);
   const withV2Off = fn => { const l = globalThis.location, w = globalThis.window; globalThis.location = { hostname: 'localhost' }; globalThis.window = { __NW_V2__: false }; try { return fn(); } finally { if (l === undefined) delete globalThis.location; else globalThis.location = l; if (w === undefined) delete globalThis.window; else globalThis.window = w; } };   // node 沒有 location，要測「V2 關著」的舊行為只能暫時假裝是 localhost
-  ok(withV2Off(() => D.attackingMons().join() === 'coo,frog' && D.slotNote('armor').includes('咕咕鳥、泡泡蛙')) && !D.slotNote('weapon').includes('魔物才有用'), '防具說明從 ATTACKS_OPEN 自動列出會攻擊的魔物（V2 關著）');
+  ok(withV2Off(() => D.attackingMons().join() === 'coo,frog,shroom,wolf' && D.slotNote('armor').includes('咕咕鳥、泡泡蛙、跳跳菇、炎牙狼')) && !D.slotNote('weapon').includes('魔物才有用'), '防具說明從 ATTACKS_OPEN 自動列出會攻擊的魔物（V2 關著）');
   ok(D.attackingMons().join() === 'coo,frog,shroom,wolf' && D.slotNote('armor').includes('炎牙狼'), '預設（V2 開）：防具說明列出 4 種會攻擊的魔物');
 
   const b = await chromium.launch();

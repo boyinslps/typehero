@@ -20,7 +20,7 @@
    P 裡的是模型假設（速度分布、反應時間、題長…），每一項在 BALANCE-CURVES.md §1 寫了出處或「設計決定」。
    已知近似：每個字獨立打錯、燃燒／中毒／寒冰不算、連擊不算開場爬升、材料只分顏色不分魔物。 */
 import { BAL, TIERS, MONSTERS, REGIONS, regionLv, monMaxHp, monDmg, atkInterval, castTime, HP_TIER,
-  ATTACKS_OPEN, MAX_CHARS, hrNeed, huntExp, huntCoins, HR_MAX, LANE_W, GEAR_TB, POWER_BASE } from '../../nw-data.js';
+  ATTACKS_OPEN, MAX_CHARS, hrNeed, huntExp, huntCoins, HR_MAX, LANE_W, GEAR_TB, POWER_BASE, spKeyOf } from '../../nw-data.js';
 import { readFileSync } from 'node:fs';
 import { DEFAULT_ASSUME } from './sim.mjs';
 import { NW_V2, FLOWS as NW_FLOWS, ATTACK_FROM, ATTACK_DMG, ATTACKS_V2 } from './rules-v2.mjs';   // 遊戲端的 NW_V2／FLOWS 等還沒加時用 rules-v2.mjs 的後備值（同名同值）
@@ -200,11 +200,11 @@ export function battle(v, a, rk, mk, star, gear = NOGEAR, p = P, tierOverride) {
   const hpMax = BAL.playerHp + gear.hp;
   let T = Ttype, downs = 0, pFail = 0, X = 0;
   if (usable.length) {
-    const quick = m.spKey === 'quick', dur = castTime(lv, tier) * (quick ? 0.75 : 1);
+    const quick = spKeyOf(mk, rk) === 'quick', dur = castTime(lv, tier) * (quick ? 0.75 : 1);
     for (let it = 0; it < 4; it++) {
       const act0 = T - downs * BAL.downRest;           // 倒下的時候魔物不出招
       const ta1 = act0 * t1 / Ttype, ta2 = act0 - ta1;
-      const I1 = atkInterval(lv, tier, false) * (quick ? BAL.quickMul : 1), I2 = atkInterval(lv, tier, m.spKey === 'rage') * (quick ? BAL.quickMul : 1);
+      const I1 = atkInterval(lv, tier, false) * (quick ? BAL.quickMul : 1), I2 = atkInterval(lv, tier, spKeyOf(mk, rk) === 'rage') * (quick ? BAL.quickMul : 1);
       casts = Math.max(0, (Math.min(ta1, act0) - 6 - dur) / I1 + (ta1 > 6 + dur ? 1 : 0)) + Math.max(0, ta2 / I2);
       // 每次攻擊：隨機選招，dodge 招再隨機選樣式
       hitsE = 0; dmgHit = 0; act = 0; okSum = 0; okN = 0; kinds = {};
@@ -420,8 +420,8 @@ export function battleV2(v, a, rk, mk, star, gear = NOGEAR, p = P, flow = 'none'
       hitsE += w * hitP; dmgHit += w * hitP * dmg;
       act += w * s.act; okSum += w * (1 - hitP);
       succ += w * sc; } }   // 反擊只算「真的有危險、而且舉盾擋下」，站著不動沒被打到、換線躲開都不算
-  const quick = m.spKey === 'quick', dur = castTime(lv, 'B') * (quick ? 0.75 : 1);
-  const I1 = atkInterval(lv, 'B', false) * (quick ? BAL.quickMul : 1), I2 = atkInterval(lv, 'B', m.spKey === 'rage') * (quick ? BAL.quickMul : 1);
+  const quick = spKeyOf(mk, rk) === 'quick', dur = castTime(lv, 'B') * (quick ? 0.75 : 1);
+  const I1 = atkInterval(lv, 'B', false) * (quick ? BAL.quickMul : 1), I2 = atkInterval(lv, 'B', spKeyOf(mk, rk) === 'rage') * (quick ? BAL.quickMul : 1);
   // 積分到打倒（活動時間；倒下與換線的時間之後再加）
   const dt = Math.max(V.dt, H / P1.rate / 400), cum = [0], cumF = [0]; let t = 0, d = 0, t1 = null, vines = 0, dType = 0, dFlow = 0;
   while (d < H && t < stopAt) {
@@ -470,13 +470,13 @@ export function afkV2(p = P, g = 1.2) {
   const run = (mk, rk, star, flow, nQ, rule) => {
     const lv = regionLv(rk, star), H = v2H(mk, lv, V), F = V.flows[flow], m = MONSTERS[mk];
     const tStop = nQ * tq, dType = Math.min(H, nQ * perQ * (F.typeMul || 1));
-    const quick = m.spKey === 'quick', dur = castTime(lv, 'B') * (quick ? 0.75 : 1);
+    const quick = spKeyOf(mk, rk) === 'quick', dur = castTime(lv, 'B') * (quick ? 0.75 : 1);
     let d = dType, dF = 0, t = 0, vines = 0, nextCast = 6 + dur, angry = false;
     for (; t < V.cap && d < H; t += 1) {
       const alive = !rule || t <= tStop + V.afkWin;
       let rf = 0;
       if (F.n) { if (t <= tStop) vines = Math.min(F.n, t / tq); rf = alive ? vines * F.rho * H * g / F.every : 0; }
-      else if (F.rho && t >= nextCast) { rf = alive ? F.rho * H * g : 0; nextCast = t + atkInterval(lv, 'B', m.spKey === 'rage' && angry) * (quick ? BAL.quickMul : 1); }   // 只點 Alt：每一招都「擋下」
+      else if (F.rho && t >= nextCast) { rf = alive ? F.rho * H * g : 0; nextCast = t + atkInterval(lv, 'B', spKeyOf(mk, rk) === 'rage' && angry) * (quick ? BAL.quickMul : 1); }   // 只點 Alt：每一招都「擋下」
       if (rule && V.flowCap != null) rf = Math.max(0, Math.min(rf, dType * V.flowCap - dF));
       dF += rf; d += rf; if (d <= H * BAL.angryAt) angry = true;
     }

@@ -19,7 +19,7 @@ const weaponKeys = new Set(Object.values(WEAPON_TABLES).flatMap(t => Object.keys
 /* 魔物 */
 const BIG = { spotsFor: k => Object.keys(D.BIGMAP.spots).some(s => s.split(':')[1] === k) };
 for (const [k, m] of Object.entries(D.MONSTERS)) {
-  for (const f of ['name', 'elem', 'fear', 'resist', 'ask', 'sp', 'spKey']) if (!isStr(m[f])) bad('MONSTERS', k, `缺欄位 ${f}`);
+  for (const f of ['name', 'elem', 'fear', 'resist', 'ask', 'sp']) if (!isStr(m[f])) bad('MONSTERS', k, `缺欄位 ${f}`);
   for (const f of ['elem', 'fear', 'resist']) if (isStr(m[f]) && !ELEMS.includes(m[f])) bad('MONSTERS', k, `${f}=${m[f]} 不在 ELEM`);
   if (!isNum(m.hpMul) || m.hpMul <= 0) bad('MONSTERS', k, 'hpMul 要是正數');
   if (!Array.isArray(m.attacks) || !m.attacks.length) bad('MONSTERS', k, '沒有 attacks');

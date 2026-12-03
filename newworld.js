@@ -2,7 +2,7 @@ import { PX } from './pixel.js';
 import {
   LOOK, DEFAULT_LOOK, heroLook, STARTERS, LOCKED_WEAPONS, REGIONS, MAP_POS, ELEM, STATUS, MONSTERS,
   regionLv, MAIN_QUESTS, normalizeNw, currentQuest, zoneOpen, starOpen, addHrExp, hrNeed, huntExp, huntCoins,
-  COLOR_NAME, COLOR_HEX, HR_MAX, VILLAGE, doorTile, buildingOpen, goalOf, TEST_TAGS, FB_COINS, FB_MINLEN, BUG_COINS, bugCoins, BUG_REWARD_MAX, LESSON_COINS, lessonCoins, TESTER_MISSIONS, checkMissions, GIFT_WEAPONS, weaponInfo, weaponBase, curWeapon, WORDS, WORD_GROUPS, checkWords, setTitleParts, wordById, normName, ITEM_DEFS, displayName, NOTICES, MAT_INFO, isBpId, isMatId, TUT_LESSONS, ZONE_STAR_MAX
+  COLOR_NAME, COLOR_HEX, HR_MAX, VILLAGE, doorTile, buildingOpen, goalOf, monSp, FB_COINS, FB_MINLEN, BUG_COINS, bugCoins, BUG_REWARD_MAX, LESSON_COINS, lessonCoins, TESTER_MISSIONS, checkMissions, GIFT_WEAPONS, weaponInfo, weaponBase, curWeapon, WORDS, WORD_GROUPS, checkWords, setTitleParts, wordById, normName, ITEM_DEFS, displayName, NOTICES, MAT_INFO, isBpId, isMatId, TUT_LESSONS, ZONE_STAR_MAX
 } from './nw-data.js';
 import { buildingLocked, syncUnlocks, grantUnlock, nextLock, lvBuildings, qText, expTotal, lvGateOn } from './nw-data.js';
 import { injectUi } from './nw-ui.js';
@@ -24,6 +24,8 @@ import { createNotice, newsLatest, BUG_MILESTONES } from './nw-notice.js';
 import { rankBoardHtml, mountRankBoard } from './nw-rankboard.js';
 import { DEFAULT_CODE_HASH, sha256Hex, cleanCode } from './nw-access.js';
 
+/* 第一次打贏這三隻（新手最先遇到的）會問一次測試回饋；之前靠名字的「測試」標籤認，標籤拿掉後改成直接列出 */
+const FEEDBACK_MONS = ['coo', 'frog', 'shroom'];
 const CSS = `
 #nw-root{position:fixed;inset:0;z-index:60;overflow-y:auto}
 #nw-root h2,#nw-root h3{color:#ffd98a;text-shadow:3px 3px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000}
@@ -807,7 +809,7 @@ export function initNewWorld(C) {
     const own = Object.entries(STARTERS).map(([k, st]) => `<div class="px-panel in text-center" style="padding:6px;${k === NW.starter ? 'outline:3px solid #e8b64c' : ''}"><div class="px-img" data-sprite="weapon:${k}:3"></div><div class="text-sm font-bold">${st.kind}</div></div>`).join('');
     const locked = LOCKED_WEAPONS.map(([k, n, seg]) => `<div class="px-panel in text-center" style="padding:6px"><div class="px-img" data-sprite="weapon:${k}:3" style="filter:grayscale(1) brightness(.4)"></div><div class="text-sm font-bold" style="color:#aab0b8">🔒 ${n}</div><div class="text-xs" style="color:#aab0d8">施工中</div></div>`).join('');
     const dm = bagDex && MONSTERS[bagDex] && (NW.dex[bagDex] || 0) ? MONSTERS[bagDex] : null;
-    const dinfo = dm ? `<div class="px-panel in mt-2" data-dexinfo><b>${dm.name}</b>　${ELEM[dm.elem]}<div class="text-sm mt-1">怕：${ELEM[dm.fear] || '—'}　不怕：${ELEM[dm.resist] || '—'}</div><div class="text-sm">${dm.sp}</div></div>` : '<p class="text-xs mt-2" style="color:#aab0d8">點一隻打倒過的魔物，看看牠怕什麼。</p>';
+    const dinfo = dm ? `<div class="px-panel in mt-2" data-dexinfo><b>${dm.name}</b>　${ELEM[dm.elem]}<div class="text-sm mt-1">怕：${ELEM[dm.fear] || '—'}　不怕：${ELEM[dm.resist] || '—'}</div><div class="text-sm">${monSp(bagDex)}</div></div>` : '<p class="text-xs mt-2" style="color:#aab0d8">點一隻打倒過的魔物，看看牠怕什麼。</p>';
     return `<h3 class="text-lg mb-2">魔物圖鑑</h3><div class="grid gap-2" style="grid-template-columns:repeat(auto-fill,minmax(110px,1fr))">${mons}</div>${dinfo}
       <h3 class="text-lg mt-4 mb-2">武器圖鑑</h3><div class="grid gap-2" style="grid-template-columns:repeat(auto-fill,minmax(110px,1fr))">${own}${locked}</div>`;
   }
@@ -2077,7 +2079,7 @@ export function initNewWorld(C) {
       for (const g of sum.evGifts || []) await showGift(g);
       if (sum.quests.length) toast(`任務完成：${sum.quests[0].t}　獎勵：${sum.quests[0].rewardText}`, 3600);
       sideNotify(sum.side);
-      if (sum.win && TEST_TAGS[res.mk] && !NW.fb[res.mk]) await askFeedback(res);
+      if (sum.win && FEEDBACK_MONS.includes(res.mk) && !NW.fb[res.mk]) await askFeedback(res);
       await awardMissions();
       viewBoard();
     });

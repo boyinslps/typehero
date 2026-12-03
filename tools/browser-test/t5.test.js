@@ -152,7 +152,7 @@ const me = ['id:' + ID5];
     await p.check('input[name="mode"][value="stu"]'); await p.fill('[data-q]', '小明'); await p.click(`[data-add="${ID5}"]`);
     await p.fill('[data-title]', '全部種類');
     const chips = await p.$$eval('[data-preview-card] .chip', c => c.map(x => x.textContent.trim()));
-    ok(chips.includes('📜 圖紙「咕咕帽圖紙」') && chips.includes('⭐ 獵人等級升到 8') && chips.includes('🗺 新芽草原 ★3 以下都算過關') && chips.includes('📖 圖鑑：泡泡蛙（防禦測試）') && chips.includes('🏫 教學大樓：打字課學會了') && chips.includes('🏅 稱號詞條「賢者」'), '預覽的禮物標籤（學生看到的字）：' + chips.join('｜'));
+    ok(chips.includes('📜 圖紙「咕咕帽圖紙」') && chips.includes('⭐ 獵人等級升到 8') && chips.includes('🗺 新芽草原 ★3 以下都算過關') && chips.includes('📖 圖鑑：泡泡蛙') && chips.includes('🏫 教學大樓：打字課學會了') && chips.includes('🏅 稱號詞條「賢者」'), '預覽的禮物標籤（學生看到的字）：' + chips.join('｜'));
 
     /* 防呆：區域星數超出範圍、等級太高要再確認 */
     await p.fill(`[data-n="${ix('zone')}"]`, '6'); await p.click('[data-submit]');

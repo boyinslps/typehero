@@ -51,7 +51,7 @@ export const LOCKED_WEAPONS = [
 ];
 
 export const REGIONS = {
-  grass: { name: '新芽草原', icon: '🌱', lv: [1, 12], mons: ['coo', 'frog', 'shroom'], note: '沒有特別的麻煩，最適合新手。' },
+  grass: { name: '新芽草原', icon: '🌱', lv: [1, 12], mons: ['coo', 'frog', 'shroom'], plain: true, note: '沒有特別的麻煩，最適合新手。' },
   forest: { name: '迷霧森林', icon: '🌲', lv: [10, 22], mons: ['shroom', 'coo', 'wolf'], needs: 'grass', note: '木屬性的招式變強，大霧一直飄。' },
   coast: { name: '珊瑚海岸', icon: '🌊', wip: 3 },
   volcano: { name: '熔岩火山', icon: '🌋', wip: 3 },
@@ -118,8 +118,22 @@ export const regionLv = (rk, star) => {
 
 /* 紅線預警秒數（出手前多久出現）。放在這裡：戰鬥與 tools/nw-sim 共用，護腳的預警也是加在這個數字上 */
 export const LANE_W = { A: 3.0, B: 2.5, C: 2.2, D: 2.0 };
-export const ATTACKS_OPEN = { coo: ['single', 'pair'], frog: ['slam'], shroom: [], wolf: [] };
-export const TEST_TAGS = { coo: '閃避測試', frog: '防禦測試', shroom: '攻擊測試' };
+/* 四種魔物都會出招（與 ATTACKS_V2 同一張，V2 沒開才用這張）：草原的三隻各兩種，炎牙狼五種全開。
+   跳跳菇試過加夾擊，但森林的菁英魔物勝率會掉到 55% 以下（tools/nw-sim/elite.mjs），所以維持規格 §1.3 的表 */
+export const ATTACKS_OPEN = { coo: ['single', 'pair'], frog: ['slam', 'single'], shroom: ['single', 'slam'], wolf: ['single', 'pair', 'sweep', 'fake', 'slam'] };
+/* 草原的魔物沒有特殊能力、招式也不帶狀態（老師 2026-12-03）：能力與狀態寫在魔物身上、森林也共用同一隻，
+   所以不能直接從 MONSTERS 刪，改成「在哪個區域遇到」才決定生不生效。戰鬥、模擬器都問這兩個函式，不要直接讀 spKey／status */
+export const plainRegion = rk => !!(REGIONS[rk] && REGIONS[rk].plain);
+export const spKeyOf = (mk, rk) => (plainRegion(rk) ? '' : (MONSTERS[mk] && MONSTERS[mk].spKey) || '');
+export const statusOf = (atk, rk) => (plainRegion(rk) ? undefined : atk && atk.status);
+/* 魔物的特殊能力說明：有指定區域就照那裡；沒指定（圖鑑）而且牠在草原也在別處出現，就分開寫 */
+export const monSp = (mk, rk) => {
+  const m = MONSTERS[mk]; if (!m) return '';
+  if (rk) return plainRegion(rk) ? '沒有特別的能力，專心打字就好。' : m.sp;
+  const rs = Object.keys(REGIONS).filter(k => (REGIONS[k].mons || []).includes(mk));
+  const hasPlain = rs.some(plainRegion), other = rs.find(k => !plainRegion(k));
+  return hasPlain && other ? `${REGIONS.grass.name}：沒有特別的能力。${REGIONS[other].name}：${m.sp}` : m.sp;
+};
 export const attacksOn = () => Object.values(ATTACKS_OPEN).some(a => a.length > 0);
 export const MAX_CHARS = star => (star <= 2 ? 4 : star <= 4 ? 6 : 8);
 export const CHANT_MAX = 6;
@@ -133,9 +147,9 @@ export const LESSON_COINS_FLOW = 30;   // 第 4 堂 2026-12-03 拿掉；舊存�
 export const lessonCoins = id => (id === 'flow' ? LESSON_COINS_FLOW : LESSON_COINS);
 export const BUG_REWARD_MAX = 5;
 export const TESTER_MISSIONS = [
-  { id: 'm_dodge', icon: '💨', t: '閃避測試員', how: '打贏咕咕鳥（閃避測試）', test: n => (n.dex.coo || 0) > 0, coins: 20 },
-  { id: 'm_defend', icon: '🛡', t: '防禦測試員', how: '打贏泡泡蛙（防禦測試）', test: n => (n.dex.frog || 0) > 0, coins: 20 },
-  { id: 'm_attack', icon: '⌨', t: '攻擊測試員', how: '打贏跳跳菇（攻擊測試）', test: n => (n.dex.shroom || 0) > 0, coins: 20 },
+  { id: 'm_dodge', icon: '💨', t: '閃避測試員', how: '打贏咕咕鳥', test: n => (n.dex.coo || 0) > 0, coins: 20 },
+  { id: 'm_defend', icon: '🛡', t: '防禦測試員', how: '打贏泡泡蛙', test: n => (n.dex.frog || 0) > 0, coins: 20 },
+  { id: 'm_attack', icon: '⌨', t: '攻擊測試員', how: '打贏跳跳菇', test: n => (n.dex.shroom || 0) > 0, coins: 20 },
   { id: 'm_school', icon: '🏫', t: '教學大樓畢業', how: '完成教學大樓的三堂課', test: n => !!(n.tut && n.tut.dodge && n.tut.defend && n.tut.attack), coins: 30 },
   { id: 'm_fb', icon: '📝', t: '評論家', how: '寫 3 份測試回饋', test: n => Object.values(n.fb || {}).filter(v => v === 1).length >= 3, coins: 40 },
   { id: 'm_bug1', icon: '🐛', t: '除蟲員', how: '回報 1 個問題（老師確認才算）', test: n => (n.bugs || 0) >= 1, coins: 20 },
@@ -163,8 +177,6 @@ export const SHORT_CHANTS = [
   { t: '日出，天大亮', z: 'ㄖˋ ㄔㄨ - ㄊㄧㄢ ㄉㄚˋ ㄌㄧㄤˋ' },
   { t: '花開，蝴蝶來', z: 'ㄏㄨㄚ ㄎㄞ - ㄏㄨˊ ㄉㄧㄝˊ ㄌㄞˊ' }
 ];
-
-Object.entries(TEST_TAGS).forEach(([k, t]) => { if (MONSTERS[k]) MONSTERS[k].name += `（${t}）`; });
 
 export const BAL = {
   playerHp: 100,
@@ -263,8 +275,8 @@ export const flowOf = (nw, on = v2On()) => {
 /* 魔物招式倍率另乘多少（乘在 atk.mul 上，在 monDmg 的最低 4 點「之前」：SPEC-BALANCE-V2 §1.3。
    v2.2 的 ×0.5：森林狼 Lv10～22 每下 7～14 點，一樣碰不到下限，先乘後乘結果只差四捨五入；放在 monDmg 之前，被打到至少 4 點的保證才不會被打折） */
 export const ATTACK_DMG = { wolf: 0.5 };
-/* V2 的攻擊表（§1.3）：咕咕鳥不變；泡泡蛙重壓＋舌頭彈（單線，新開）；跳跳菇、炎牙狼全開。
-   ATTACKS_OPEN 還是現在上線的那張，V2 沒開時照舊 */
+/* V2 的攻擊表（§1.3）：咕咕鳥不變；泡泡蛙重壓＋舌頭彈（單線）；炎牙狼全開。
+   V2 沒開時用 ATTACKS_OPEN（內容相同，只是不分星級） */
 export const ATTACKS_V2 = {
   coo: ['single', 'pair'], frog: ['slam', 'single'], shroom: ['single', 'slam'],
   wolf: ['single', 'pair', 'sweep', 'fake', 'slam']
@@ -356,7 +368,7 @@ export function unlockTarget(nw, q) {
   }
   const e = huntExp(regionLv(t.rk, t.star), true);
   t.n = Math.max(1, Math.min(3, Math.ceil(Math.max(0, D) / e)));
-  t.X = t.mk ? MONSTERS[t.mk].name.replace(/（.*?）/g, '') :   // 名字後面的「（閃避測試）」是教學標籤，念起來很長
+  t.X = t.mk ? MONSTERS[t.mk].name.replace(/（.*?）/g, '') :   // 名字可能帶括號備註，念起來很長
     `${REGIONS[t.rk].name} ★${t.star} 的魔物`;
   return t;
 }
@@ -678,7 +690,7 @@ export function valueText(slot, v) {
   return `紅線早 ${v} 秒出現`;
 }
 export const itemText = it => { const d = gearDef(it.k); return d ? valueText(d.slot, itemValue(it)) : ''; };
-/* 現在會攻擊玩家的魔物（從 ATTACKS_OPEN 算：之後開放更多攻擊，說明文字自動更新）。名字去掉「（閃避測試）」 */
+/* 現在會攻擊玩家的魔物（從 ATTACKS_OPEN 算：之後開放更多攻擊，說明文字自動更新） */
 export const monShortName = k => (MONSTERS[k] ? MONSTERS[k].name.replace(/（.*?）/g, '') : k);
 export const attackingMons = () => { const T = v2On() ? ATTACKS_V2 : ATTACKS_OPEN; return Object.keys(T).filter(k => MONSTERS[k] && T[k].length); };
 /* 防具／武器的一句話說明；防具一律多一行「對會攻擊的魔物才有用」 */
@@ -1042,7 +1054,7 @@ export const WORDS = [
   { id: 'wise', w: '博學', g: '成就', how: '開放的魔物都討伐過', test: n => Object.keys(MONSTERS).filter(k => !MONSTERS[k].wip).every(k => (n.dex[k] || 0) > 0) },
   { id: 'afterimage', w: '殘影', g: '成就', how: '閃避成功 30 次', test: n => n.stat.dodgeOk >= 30 },
   { id: 'mountain', w: '不動如山', g: '成就', how: '防禦成功 30 次', test: n => n.stat.defOk >= 30 },
-  { id: 'tester', w: '測試員', g: '成就', how: '打贏三隻測試魔物', test: n => ['coo', 'frog', 'shroom'].every(k => (n.dex[k] || 0) > 0) },
+  { id: 'tester', w: '測試員', g: '成就', how: '打贏咕咕鳥、泡泡蛙、跳跳菇', test: n => ['coo', 'frog', 'shroom'].every(k => (n.dex[k] || 0) > 0) },
   { id: 'critic', w: '評論家', g: '成就', how: '寫 3 份測試回饋', test: n => Object.values(n.fb || {}).filter(v => v === 1).length >= 3 },
   { id: 'bughunter', w: '除蟲員', g: '成就', how: '回報 1 個問題（老師確認才算）', test: n => (n.bugs || 0) >= 1 },
   { id: 'bugmaster', w: '蟲蟲剋星', g: '成就', how: '回報 5 個問題（老師確認才算）', test: n => (n.bugs || 0) >= 5 },

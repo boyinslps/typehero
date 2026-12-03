@@ -96,7 +96,7 @@ async function winHunt(p, rk, mk, star) {
     await p.click('.vb[data-bld="board"]'); await p.waitForSelector('#nwbd-board');
     ok(await p.$('.qs-wrap.goal .qs-goal') !== null && (await p.textContent('.qs-goal')).includes('任務目標') && (await p.textContent('.nwbd-goal')).includes('討伐泡泡蛙'), '委託板：現在的任務目標那張單子有紅色「任務目標」標籤，並寫出任務');
     ok(await p.$('.qs-wrap.on.goal') !== null, '一打開就選好任務目標那張');
-    ok((await p.textContent('#nwbd-list')).includes('（防禦測試）') && (await p.textContent('#nwbd-list')).includes('（閃避測試）') && (await p.textContent('#nwbd-list')).includes('（攻擊測試）'), '三隻測試魔物名字後面有（閃避／防禦／綜合測試）');
+    ok(!(await p.textContent('#nwbd-list')).includes('測試）'), '魔物名字後面沒有（閃避／防禦／攻擊測試）標籤');
     await p.screenshot({ path: OUT + '/nw4-board.png' });
     await p.click('[data-act="hub"]'); await p.waitForTimeout(800);
     const done = await winHunt(p, 'grass', 'coo', 1);

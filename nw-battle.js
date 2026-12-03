@@ -1,4 +1,4 @@
-import { BAL, MONSTERS, GIFT_WEAPONS, weaponBase, curWeapon, hpPlayersMul, gearStats, gearMul, RANK_MIN_ACC, SUS, qBand, MAX_CHARS, CHANT_MAX, SHORT_CHANTS, regionLv, monMaxHp, monDmg, strikeDamage, atkInterval, castTime, STATUS, NW_V2, FLOWS, v2On, nwMaxHp, nwTier, nwLaneW, stdSecs, attacksFor, attackMul } from './nw-data.js';
+import { BAL, MONSTERS, GIFT_WEAPONS, weaponBase, curWeapon, hpPlayersMul, gearStats, gearMul, RANK_MIN_ACC, SUS, qBand, MAX_CHARS, CHANT_MAX, SHORT_CHANTS, regionLv, monMaxHp, monDmg, strikeDamage, atkInterval, castTime, STATUS, NW_V2, FLOWS, v2On, nwMaxHp, nwTier, nwLaneW, stdSecs, attacksFor, attackMul, spKeyOf, statusOf } from './nw-data.js';
 
 const CSS = `
 #nwb-root{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;background:#000;color:var(--ink);font-size:clamp(13px,1.5vmin + 7px,21px);font-weight:700}
@@ -57,7 +57,7 @@ const rnd = arr => arr[Math.floor(Math.random() * arr.length)];
 export function startBattle(env, cfg, done) {
   const { C, PX } = env;
   const NW = env.NW();
-  const mon0 = MONSTERS[cfg.mk];
+  const mon0 = MONSTERS[cfg.mk], SPK = spKeyOf(cfg.mk, cfg.rk);   // 草原的魔物沒有特殊能力
   const EL = cfg.elite || null, MNAME = EL ? `👑 ${EL.name}` : mon0.name;   // 菁英：血量 ×hm、招式倍率 ×am，出招頻率、題目長度不變
   const lv = regionLv(cfg.rk, cfg.star);
   const tier = env.tier();
@@ -470,19 +470,19 @@ export function startBattle(env, cfg, done) {
     const usable = mon0.attacks.filter(a => a.type === 'defend' ? enabled.includes('slam') : enabled.some(k => k !== 'slam'));
     if (!usable.length) { S.nextCast = T + 8; return; }
     const atk = rnd(usable);
-    const quick = mon0.spKey === 'quick';
+    const quick = SPK === 'quick';
     const dur = castTime(lv, tierE) * (quick ? .75 : 1);
     S.cast = { atk, start: T, dur, hitAt: T + dur };
     Object.assign(S.cast, buildStrikes(atk, T + dur)); S.cast.hitAt = Math.max(...S.cast.strikes.map(x => x.hit));
     S.cast.w0 = Math.min(...S.cast.strikes.map(x => x.warn));
-    const rage = mon0.spKey === 'rage' && S.mon.angry;
+    const rage = SPK === 'rage' && S.mon.angry;
     S.nextCast = T + atkInterval(lv, tierE, rage) * (quick ? BAL.quickMul : 1);
     const box = $q('nwb-cast');
     box.style.display = 'block'; box.className = 'nwb2-cast ' + atk.type;
     $q('nwb-cast-t').textContent = `⚠ ${MNAME}要用「${atk.name}」！`;
     $q('nwb-cast-h').textContent = S.cast.kind === 'slam' ? '👉 整排都會危險，按 Alt 舉盾' : '👉 紅色的線出現後，站到沒有紅色的線（左右 Ctrl 換線）';
-    if (mon0.spKey === 'bubble') { S.bubUntil = T + 5; showBubbles(); host.classList.add('nwb2-nozy'); }
-    if (mon0.spKey === 'spore') { S.sporeUntil = T + 5; host.classList.add('nwb2-spore'); }
+    if (SPK === 'bubble') { S.bubUntil = T + 5; showBubbles(); host.classList.add('nwb2-nozy'); }
+    if (SPK === 'spore') { S.sporeUntil = T + 5; host.classList.add('nwb2-spore'); }
   }
   function showBubbles() {
     const b = $q('nwb-bub'); b.innerHTML = '';
@@ -500,7 +500,7 @@ export function startBattle(env, cfg, done) {
     else if (S.lane !== st.lane) return;
     else if (shielded) { c.blocked = true; dmg = Math.ceil(dmg / 2); banner('盾只擋了一部分…', '#ffd24a', true); }
     c.hurt = true;
-    hurt(dmg, c.atk.status);
+    hurt(dmg, statusOf(c.atk, cfg.rk));
   }
   function laneResolve(T) {
     const c = S.cast;

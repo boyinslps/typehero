@@ -5,7 +5,7 @@
    學生的反應假設（新手 → 練熟用 exp 0～1 內插）跟 curves.mjs 同一套，來源是 SPEC §3.4：
    反應時間 1.0 → 0.7 秒（標準差 0.35）、按鍵 0.15 秒、夾擊選對安全線 80% → 95%、
    太早舉盾後會再按一次 50% → 90%、換線／舉盾打斷打字 0.3 秒。 */
-import { ATTACKS_OPEN, LANE_W, MONSTERS, castTime, monDmg, atkInterval, BAL } from '../../nw-data.js';
+import { ATTACKS_OPEN, LANE_W, MONSTERS, castTime, monDmg, atkInterval, BAL, spKeyOf } from '../../nw-data.js';
 
 export const REACT = {
   react: [1.0, 0.7], reactSd: 0.35, keyLag: 0.15, pick: [0.8, 0.95], hold: [0.5, 0.9], actCost: 0.3, floor: 0.3
@@ -31,12 +31,12 @@ function pickPattern(r, star, enabled) {
 }
 
 /* 同 buildStrikes。T＝開始讀條的時間；warnBonus＝護腳；laneW＝預警秒數整個換掉（V2 拿掉層級＝一律 3.0；沒給就看層級） */
-export function buildCast(r, { mk, lv, star, tier, enabled, T, warnBonus = 0, mood, laneW }) {
+export function buildCast(r, { mk, rk, lv, star, tier, enabled, T, warnBonus = 0, mood, laneW }) {
   const m = MONSTERS[mk];
   const usable = usableAttacks(mk, enabled);
   if (!usable.length) return null;
   const atk = usable[Math.floor(r() * usable.length)];
-  const quick = m.spKey === 'quick';
+  const quick = spKeyOf(mk, rk) === 'quick';
   const dur = castTime(lv, tier) * (quick ? .75 : 1);
   const H = T + dur, W = laneW != null ? laneW : (LANE_W[tier] || 2.5), B = warnBonus, rl = () => Math.floor(r() * 3);
   const kind = atk.type === 'defend' ? 'slam' : pickPattern(r, star, enabled);
@@ -46,7 +46,7 @@ export function buildCast(r, { mk, lv, star, tier, enabled, T, warnBonus = 0, mo
   else if (kind === 'pair') { const safe = rl(); strikes = [0, 1, 2].filter(l => l !== safe).map(l => ({ lane: l, warn: H - W - B, hit: H, mul: 1 })); }
   else if (kind === 'sweep') { const o = r() < .5 ? [0, 1, 2] : [2, 1, 0]; strikes = o.map((l, i) => ({ lane: l, warn: H + i * .7 - W * .8 - B, hit: H + i * .7, mul: .5 })); }
   else { const a = rl(), b = (a + 1 + Math.floor(r() * 2)) % 3; strikes = [{ lane: a, warn: H - W - B, hit: H, cancel: H - W * .5, mul: 1 }, { lane: b, warn: H - W * .5 - B, hit: H + .4, mul: 1 }]; }
-  const rage = m.spKey === 'rage' && mood && mood.angry;
+  const rage = spKeyOf(mk, rk) === 'rage' && mood && mood.angry;
   return {
     atk, kind, strikes, base: monDmg(lv, atk.mul), dur, start: T, H, quick,
     next: T + atkInterval(lv, tier, rage) * (quick ? BAL.quickMul : 1)

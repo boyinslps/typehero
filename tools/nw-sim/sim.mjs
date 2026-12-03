@@ -4,7 +4,7 @@
    題目長度讀 assets/banks 真實詞庫（含 MAX_CHARS 過濾），不再用固定字數。
    舊版（打字閃避、每隻魔物都攻擊）已經拿掉；舊數字不能跟新數字比。 */
 import { readFileSync } from 'node:fs';
-import { BAL, TIERS, MONSTERS, MAX_CHARS, CHANT_MAX, regionLv, monMaxHp, monDmg, ATTACKS_OPEN } from '../../nw-data.js';
+import { BAL, TIERS, MONSTERS, MAX_CHARS, CHANT_MAX, regionLv, monMaxHp, monDmg, ATTACKS_OPEN, statusOf } from '../../nw-data.js';
 import { buildCast, respond, respondGuard, openFor, usableAttacks, REACT } from './lanes.mjs';
 
 export function rng(seed) {
@@ -158,7 +158,7 @@ export function simulate(p, mk, rk, star, exp, seed, A = DEFAULT_ASSUME, overrid
       if (d && !me.down) { me.hp -= d; S.hpLost += d; if (me.hp <= 0) { goDown(); if (me.downs >= BAL.downMax) return out('fail'); } }
     }
     if (enabled.length && !cast && S.T >= nextCast && !me.down) {
-      const c = buildCast(r, { mk, lv, star, tier, enabled, T: S.T, warnBonus: gear.warn, mood: mon, laneW: R && R.tierless ? R.laneW : undefined });
+      const c = buildCast(r, { mk, rk, lv, star, tier, enabled, T: S.T, warnBonus: gear.warn, mood: mon, laneW: R && R.tierless ? R.laneW : undefined });
       if (!c) nextCast = S.T + 8;
       else {
         c.dur *= A.castMul;
@@ -169,7 +169,7 @@ export function simulate(p, mk, rk, star, exp, seed, A = DEFAULT_ASSUME, overrid
         const resp = FL && FL.shield != null ? respondGuard(r, c, pl, exp, gear, { ...AA, guardShield: A.guardShield != null ? A.guardShield : FL.shield }) : respond(r, c, pl, exp, gear, AA);
         S.moves += resp.moves; qEnd += resp.moves * A.actCost;
         c.resp = resp; c.hitAt = Math.max(...c.strikes.map(x => x.hit));
-        resp.hits.forEach(h => pending.push({ at: h.at, mul: h.mul, status: c.atk.status, half: h.half, slam: c.kind === 'slam' }));
+        resp.hits.forEach(h => pending.push({ at: h.at, mul: h.mul, status: statusOf(c.atk, rk), half: h.half, slam: c.kind === 'slam' }));
         pending.sort((a, b) => a.at - b.at);
       }
     }

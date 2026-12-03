@@ -87,14 +87,14 @@ const castTiming = p => p.evaluate(() => new Promise(res => {
   const A = (mk, st, on) => D.attacksFor(mk, st, on).join('+');
   ok(A('shroom', 1, true) === '' && A('shroom', 2, true) === 'single+slam' && A('shroom', 5, true) === 'single+slam', 'V2：跳跳菇 ★1 不攻擊，★2 起才會（單線＋重壓）');
   ok(A('wolf', 1, true) === 'single+pair+sweep+fake+slam' && A('frog', 1, true) === 'slam+single' && A('coo', 1, true) === 'single+pair', 'V2：炎牙狼全開；泡泡蛙重壓＋單線（舌頭彈）；咕咕鳥不變');
-  ok(['coo', 'frog', 'shroom', 'wolf'].map(mk => A(mk, 3, false)).join('|') === 'single+pair|slam||', '旗標關：跟 V2 之前一樣（只有咕咕鳥、泡泡蛙重壓），與星級無關');
-  ok(D.ATTACKS_OPEN.shroom.length === 0 && D.ATTACKS_OPEN.frog.join() === 'slam', 'ATTACKS_OPEN 原封不動（模擬器還在用）');
+  ok(['coo', 'frog', 'shroom', 'wolf'].map(mk => A(mk, 3, false)).join('|') === 'single+pair|slam+single|single+slam|single+pair+sweep+fake+slam', '旗標關：四種魔物都會出招（不分星級），跟 ATTACKS_V2 同一張');
+  ok(D.ATTACKS_OPEN.shroom.join() === 'single,slam' && D.ATTACKS_OPEN.frog.join() === 'slam,single', 'ATTACKS_OPEN：草原三隻與炎牙狼都會出招（模擬器還在用）');
   ok(D.attackMul('wolf', true) === 0.5 && D.attackMul('wolf', false) === 1 && ['coo', 'frog', 'shroom'].every(k => D.attackMul(k, true) === 1), '炎牙狼招式 ×0.5（V2），其他 ×1；旗標關都是 ×1');
   /* ×0.5（v2.2）乘在 atk.mul 上（monDmg 最低 4 點「之前」）：森林狼 Lv10～22 三招都碰不到下限，所以跟「先 monDmg 再 ×0.5」只差四捨五入 */
   const wolfs = [10, 13, 16, 19, 22].flatMap(lv => D.MONSTERS.wolf.attacks.map(a => [lv, a.mul]));
   ok(wolfs.every(([lv, m]) => D.monDmg(lv, m * 0.5) === Math.max(4, Math.round((D.BAL.atkBase + D.BAL.atkPerLv * lv) * m * 0.5)) && D.monDmg(lv, m * 0.5) > 4 && Math.abs(D.monDmg(lv, m * 0.5) - 0.5 * D.monDmg(lv, m)) <= 1), '狼＝monDmg(lv, mul×0.5)：每一招都高於下限 4 點，跟「先算再 ×0.5」最多差 1');
   ok(D.monDmg(1, 0.01) === 4 && D.monDmg(1, 0.01 * 0.5) === 4, '最低 4 點的保證仍在（乘在 mul 上、monDmg 之前，不會被打折）');
-  ok((() => { const l = globalThis.location, w = globalThis.window; globalThis.location = { hostname: 'localhost' }; globalThis.window = { __NW_V2__: false }; try { return D.attackingMons().join() === 'coo,frog'; } finally { if (l === undefined) delete globalThis.location; else globalThis.location = l; if (w === undefined) delete globalThis.window; else globalThis.window = w; } })(), '（V2 關著）attackingMons 仍是咕咕鳥、泡泡蛙');
+  ok((() => { const l = globalThis.location, w = globalThis.window; globalThis.location = { hostname: 'localhost' }; globalThis.window = { __NW_V2__: false }; try { return D.attackingMons().join() === 'coo,frog,shroom,wolf'; } finally { if (l === undefined) delete globalThis.location; else globalThis.location = l; if (w === undefined) delete globalThis.window; else globalThis.window = w; } })(), '（V2 關著）attackingMons 是四種魔物都會攻擊');
 
   const b = await chromium.launch();
 
@@ -110,10 +110,10 @@ const castTiming = p => p.evaluate(() => new Promise(res => {
   const [xa, xd] = await Promise.all([a1, d1].map(barW));
   ok(Math.abs(xa - xd) < 1e-9 && Math.abs((100 - xa) * 157 / 100 - 17) < .6, `V2：同一下，A 層、D 層血條掉的一樣多（${(100 - xa).toFixed(2)}%＝${((100 - xa) * 157 / 100).toFixed(1)} 點，最大血量 157）`);
 
-  /* ── 預警秒數：從招式出現到紅線出現（蓄力時間 − 預警）。V2 兩層都是 9 − 3.0 = 6.0 秒；旗標關 A 層 11.25 − 3.0＝8.25、D 層 5.625 − 2.0＝3.6 ── */
+  /* ── 預警秒數：從招式出現到紅線出現（蓄力時間 − 預警）。V2 兩層都是 12 − 3.0 = 9.0 秒；旗標關 A 層 15 − 3.0＝12.0、D 層 7.5 − 2.0＝5.5（草原咕咕鳥沒有「啄得很快」，蓄力不打 75 折）── */
   const [ta1, td1, ta0, td0] = await Promise.all([a1, d1, a0, d0].map(castTiming));
-  ok(Math.abs(ta1.warn - 6.0) < .5 && Math.abs(td1.warn - 6.0) < .5, `V2：A 層 ${ta1.warn.toFixed(2)} 秒、D 層 ${td1.warn.toFixed(2)} 秒（都是 9.0 − 3.0 ＝ 6.0）`);
-  ok(Math.abs(ta0.warn - 8.25) < .5 && Math.abs(td0.warn - 3.6) < .5, `旗標關：A 層 ${ta0.warn.toFixed(2)} 秒（11.25 − 3.0）、D 層 ${td0.warn.toFixed(2)} 秒（5.625 − 2.0），跟 V2 之前一樣`);
+  ok(Math.abs(ta1.warn - 9.0) < .5 && Math.abs(td1.warn - 9.0) < .5, `V2：A 層 ${ta1.warn.toFixed(2)} 秒、D 層 ${td1.warn.toFixed(2)} 秒（都是 12.0 − 3.0 ＝ 9.0）`);
+  ok(Math.abs(ta0.warn - 12.0) < .5 && Math.abs(td0.warn - 5.5) < .5, `旗標關：A 層 ${ta0.warn.toFixed(2)} 秒（15 − 3.0）、D 層 ${td0.warn.toFixed(2)} 秒（7.5 − 2.0），跟 V2 之前一樣`);
   const errs = [a1, d1, a0, d0].flatMap(p => p.errs);
   ok(errs.length === 0, '沒有 JS 錯誤 ' + errs.join('|'));
   await Promise.all([a1, d1, a0, d0].map(p => p.close()));
