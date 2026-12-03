@@ -237,7 +237,7 @@ const mail = (aud, o = {}) => Object.assign({ aud, title: '信 ' + aud.join(',')
     ok((await p.textContent('#nw-bag [data-card]')).includes('閃電貓'), '人物卡顯示新名字');
     ok(JSON.parse(await p.evaluate(() => localStorage.getItem('mg_me'))).name === '閃電貓', '登入畫面下次帶出新名字（mg_me）');
     await p.click('#nw-bag [data-bag-tab="items"]'); await p.waitForTimeout(200);
-    ok((await p.textContent('#nw-bag [data-body]')).includes('改名卡') && (await p.$('#nw-bag [data-body] canvas')) !== null, '道具分頁看得到「改名卡」與像素圖示');
+    ok(!!(await p.$('#nw-bag [data-body] [data-item="renameCard"]')) && (await p.$('#nw-bag [data-body] [data-item="renameCard"] canvas')) !== null, '道具分頁看得到「改名卡」格子與像素圖示');
     noErr(p); await p.close();
   }
   /* 改完以後：用新名字或舊名字登入都不鎖、不寫 namechg，名字仍是新的 */

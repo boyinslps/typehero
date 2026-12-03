@@ -767,7 +767,7 @@ export function initNewWorld(C) {
       ${Object.entries(SIDE_KINDS).map(([k, name]) => { const l = vis.filter(q => q.kind === k); return l.length ? `<h3 class="text-lg mt-4 mb-2">${name}</h3><div class="grid gap-2">${[...l.filter(q => !NW.side.done[q.id]), ...l.filter(q => NW.side.done[q.id])].map(item).join('')}</div>` : ''; }).join('')}`;
   }
 
-  let bagSort = 'color', bagSel = null, bagMat = null, bagDex = '';
+  let bagSort = 'color', bagSel = null, bagMat = null, bagDex = '', bagItem = null;
   function bagBody(tab) {
     if (tab === 'equip') {
       const cur = curWeapon(NW), w = weaponInfo(cur);
@@ -779,9 +779,20 @@ export function initNewWorld(C) {
           <p class="text-xs mt-2" style="color:#aab0d8">第一把武器選了就不能再換。${stageOpen('2b') ? '想用別的武器，到鐵匠鋪打造。' : '之後要打造新武器才能換。'}格子裡的裝備，點一下就能穿上。打造出來的裝備會放在這個背包裡。</p></div>`;
     }
     if (tab === 'items') {
-      const rows = Object.entries(NW.items).filter(([, n]) => n > 0).map(([id, n]) => { const d = ITEM_DEFS[id] || { name: id, icon: '📦' }; return `<div class="px-panel in flex justify-between items-center"><span class="flex items-center gap-2">${d.pixel ? `<span data-sprite="item:${d.pixel}:2"></span>` : d.icon} ${escHtml(d.name)}${d.desc && d.pixel ? `<small style="color:#aab0d8">　${escHtml(d.desc)}</small>` : ''}</span><span class="flex items-center gap-2">${id === 'weaponVoucher' ? '<button class="px-btn gold" style="white-space:nowrap" data-voucher>兌換</button>' : ''}<b>×${n}</b></span></div>`; });
-      return `<h3 class="text-lg mb-2">道具</h3>${rows.length ? `<div class="grid gap-2">${rows.join('')}</div>` : '<p class="px-text">還沒有道具。</p>'}
-        <p class="text-xs mt-3" style="color:#aab0d8">回復藥要等商店開張才能在戰鬥中使用，先幫你存著。</p>`;
+      /* 道具跟商店沒關係：有就顯示、點了就用，不看商店開了沒、獵人等級幾級。格子沿用裝備背包的 fg-cell／fg-grid（樣式在 nw-forge.js 的 css()，
+         背包直接開在道具頁時還沒人注入，所以先呼叫一次 gearTab 讓它補上，回傳值不用） */
+      gearTab(forgeCtx(), bagSort, bagSel);
+      const list = Object.entries(NW.items).filter(([, n]) => n > 0 && Number.isFinite(+n));
+      if (!(bagItem && list.some(([id]) => id === bagItem))) bagItem = list.length ? list[0][0] : null;
+      const cells = list.map(([id, n]) => { const d = ITEM_DEFS[id] || { name: id, icon: '📦' };
+        return `<button class="fg-cell ${bagItem === id ? 'sel' : ''}" data-item="${escHtml(id)}"${id === 'weaponVoucher' ? ' data-voucher' : ''} title="${escHtml(d.name)}：${escHtml(d.desc || '')}" style="border-color:#6a5ab0">${d.pixel ? `<span class="px-img" data-sprite="item:${d.pixel}:3"></span>` : `<span style="font-size:30px;line-height:1">${d.icon}</span>`}<i class="fg-up">×${n}</i></button>`; }).join('');
+      const empties = Array.from({ length: Math.max(0, 20 - list.length) }, () => '<div class="fg-empty" aria-hidden="true"></div>').join('');
+      const sel = bagItem && (ITEM_DEFS[bagItem] || { name: bagItem, desc: '' });
+      const usable = bagItem === 'renameCard' || bagItem === 'weaponVoucher';
+      return `<h3 class="text-lg mb-2">道具</h3><div class="fg-wrap"><div class="fg-grid" data-item-cells>${cells}${empties}</div></div>
+        ${list.length ? '' : '<p class="px-text mt-2">還沒有道具。</p>'}
+        ${sel ? `<div class="px-panel in mt-3" data-item-info><b class="px-title">${escHtml(sel.name)}</b> <span class="px-chip">×${NW.items[bagItem]}</span><br><span class="px-text" style="font-weight:800">${escHtml(sel.desc || '')}</span></div>` : ''}
+        <p class="text-xs mt-3" style="color:#aab0d8">${usable || !list.length ? '點一格道具就能使用。' : '這個道具現在還不能用，先幫你存著。'}</p>`;
     }
     if (tab === 'mats') return matsTab(forgeCtx(), bagMat);
     if (tab === 'bp') return bpTab(forgeCtx());
@@ -845,7 +856,7 @@ export function initNewWorld(C) {
     },
     potion: {
       known: posN,
-      apply: r => { NW.items.potion = (NW.items.potion || 0) + +r.n; return { icon: '🧪', title: `回復藥 ×${r.n}`, note: '回復藥要等商店開張才能在戰鬥中使用，先幫你存著。' }; },
+      apply: r => { NW.items.potion = (NW.items.potion || 0) + +r.n; return { icon: '🧪', title: `回復藥 ×${r.n}`, note: '回復藥現在還不能用，先幫你存著。' }; },
       label: r => `🧪 回復藥 ×${r.n}`
     },
     exp: {
@@ -1758,7 +1769,7 @@ export function initNewWorld(C) {
   }
   function openRename(after) {
     return new Promise(res => {
-      if (cards() < 1) { toast('名字已經設定好了，要有「改名卡」才能換（商店有賣）', 3600); res(); return; }
+      if (cards() < 1) { toast('名字已經設定好了，要有「改名卡」才能換', 3600); res(); return; }
       const ed = document.createElement('div');
       ed.id = 'nw-rename'; ed.className = 'nw-sheet fixed inset-0 grid place-items-center p-4'; ed.style.zIndex = 93; ed.style.background = 'rgba(9,8,18,.9)';
       ed.innerHTML = `<div class="px-panel" style="max-width:460px;width:100%;padding:16px">
@@ -1920,7 +1931,7 @@ export function initNewWorld(C) {
       const c = sheet.querySelector('[data-card]');
       c.innerHTML = `<div class="text-center px-text" style="font-size:1.25em;font-weight:900">${escHtml(ME.name)}</div>
         ${cards() > 0 ? `<button class="px-btn mt-1" data-name-edit style="display:block;width:100%" title="名字會顯示在抓蟲榜上">✏ 改名字　用 1 張改名卡（有 ${cards()} 張）</button>`
-          : '<p class="text-xs mt-1" style="color:#8a86b0">名字已經設定好了。想換名字，要用「改名卡」（商店有賣）。</p>'}
+          : '<p class="text-xs mt-1" style="color:#8a86b0">名字已經設定好了。想換名字，要用「改名卡」。</p>'}
         <button class="bp-title mt-1" data-title-edit title="點一下編輯稱號">${titleLine()}</button>
         ${flowText(NW) ? `<div class="px-text text-sm mt-1" data-bag-flow style="color:#8ec96b">裝備打法：${flowText(NW)}</div>` : ''}
         <div class="flex items-center justify-between gap-1 mt-3" style="padding-bottom:20px">
@@ -1956,7 +1967,13 @@ export function initNewWorld(C) {
       if (mt) { bagMat = mt.dataset.mat; render('mats'); return; }
       const eq = e.target.closest('[data-equip]');
       if (eq) { doEquip(NW, eq.dataset.equip); bagSel = eq.dataset.equip; saveNw(); const fx = afterGear(); renderCard(); render('equip'); if (e.detail === 0) { const nb = sheet.querySelector(`[data-equip="${bagSel}"]`); if (nb) nb.focus(); } if (fx.note) toast(fx.note, 3600); return; }   // 鍵盤操作（Enter／空白鍵）重畫後把焦點放回同一格，不然要從頭 Tab
-      if (e.target.closest('[data-voucher]')) { openVoucher(() => render('items')); return; }
+      const it = e.target.closest('[data-item]');
+      if (it) {
+        bagItem = it.dataset.item;
+        if (bagItem === 'renameCard') { render('items'); openRename(() => { renderCard(); render('items'); }); return; }
+        if (bagItem === 'weaponVoucher') { render('items'); openVoucher(() => render('items')); return; }
+        render('items'); return;   // 不能直接用的道具：只換選中格，下面顯示白話說明
+      }
       const a = e.target.closest('[data-bag-act]');
       if (a) { closeBag(); viewCreator(false); }
     });

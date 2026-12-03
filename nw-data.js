@@ -591,7 +591,7 @@ export const normName = s => String(s || '')
 export const NICK_EMPTY = '神秘獵人';
 /* 名字固定，要換用「改名卡」（SPEC §8）。道具定義放這裡，背包、信箱共用 */
 export const ITEM_DEFS = {
-  potion: { name: '回復藥', desc: '要等商店開張才能在戰鬥中使用，先幫你存著。', icon: '🧪' },
+  potion: { name: '回復藥', desc: '現在還不能用，先幫你存著。', icon: '🧪' },
   renameCard: { name: '改名卡', desc: '可以改一次名字。', pixel: 'renameCard' },
   weaponVoucher: { name: '武器兌換券', desc: '在背包點「兌換」，從 4 種新手武器選 1 把，換進背包。', pixel: 'weaponVoucher' }
 };
