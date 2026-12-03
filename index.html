@@ -5,748 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="author" content="資訊老師黃博胤">
 <title>打字勇者 - 全班討伐戰</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-<script src="https://cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js"></script>
-<style>
-:root{
-  --ink:#f0eee8; --dim:#9a927f; --dim2:#6f6857;
-  --bg:#14110d; --panel:#221d16; --panel2:#2c261d; --panel3:#3a3226;
-  --line:#453b2c; --line2:#5c4f3b;
-  --gold:#e8b64c; --gold2:#c8912f; --hp:#c0392b; --mp:#5b9bd5; --gr:#6aa84f;
-  --staff:#b9a4e0; --bow:#9dc3e6; --dagger:#e8c37a;
-  --r:10px;
-}
-*{scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
-html,body{height:100%}
-body{
-  background:var(--bg);
-  background-image:
-    radial-gradient(ellipse 90% 60% at 50% 0%, rgba(70,58,40,.45), transparent 65%),
-    radial-gradient(ellipse 70% 50% at 50% 100%, rgba(40,32,22,.6), transparent 60%);
-  background-attachment:fixed;
-  color:var(--ink);
-  font-family:"Noto Sans TC","Microsoft JhengHei",ui-sans-serif,system-ui,sans-serif;
-  -webkit-font-smoothing:antialiased; overflow:hidden;
-}
-/* RPG 風格的實邊框，不用螢光暈染 */
-.panel{background:var(--panel);border:2px solid var(--line2);border-radius:var(--r);
-       box-shadow:0 2px 0 rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.05)}
-.panel-flat{background:var(--panel2);border:2px solid var(--line);border-radius:var(--r)}
-.mono{font-family:ui-monospace,"Cascadia Mono",Consolas,"Courier New",monospace;
-      font-variant-numeric:tabular-nums}
-.label{font-size:14px;letter-spacing:.04em;color:var(--dim)}
-.nw-px canvas{display:block;margin:0 auto;image-rendering:pixelated;image-rendering:crisp-edges}
-#nw-modal .dim{color:var(--dim)}
-.nwp-wrap{height:100%;max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:8px;padding:10px 12px;box-sizing:border-box}
-.nwp-head{display:flex;justify-content:space-between;align-items:center}
-.nwp-nav{display:flex;flex-wrap:wrap;gap:6px}
-.nwp-chip{padding:5px 11px;border:2px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:8px;font-weight:800;font-size:14px;cursor:pointer}
-.nwp-chip[aria-pressed="true"]{background:var(--gold);color:#1a1409;border-color:var(--gold2)}
-.nwp-page{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:8px;background:var(--panel);border:2px solid var(--line);border-radius:var(--r);padding:12px}
-.nwp-foot{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.nwp-foot button{padding:9px 20px;font-weight:900;border-radius:10px;background:var(--gold);color:#1a1409;border:0;font-size:16px;cursor:pointer}
-.nwp-foot button:disabled{opacity:.3;cursor:default}
-.nwp-cols{display:flex;gap:14px;align-items:center;flex:1;min-height:0}
-.nwp-cols.col{flex-direction:column;align-items:stretch;gap:8px}
-.nwp-cols>.nw-px,.nwp-cols>.nwp-wood,.nwp-cols>.nwp-doll,.nwp-cols>.nwp-badges{flex:0 0 48%;min-width:0}
-.nwp-cols.col>.nw-px{flex:0 0 auto}
-.nwp-text{flex:1;min-width:0;line-height:1.55;font-size:17px}
-.nwp-text h3,.nwp-page>h3{font-size:22px;font-weight:900;color:var(--gold);margin:0 0 4px}
-.nwp-text p{margin:4px 0}
-.nwp-sm{font-size:14px;color:var(--dim);line-height:1.45}
-#nw-door{position:relative}
-#nw-door[data-gift="1"]::after{content:'🎁';position:absolute;top:-8px;right:-4px;font-size:30px;animation:nwGiftBob .8s ease-in-out infinite}
-@keyframes nwGiftBob{50%{transform:translateY(-6px) rotate(10deg)}}
-.nwp-cta{padding:12px;border-radius:12px;background:var(--gold);color:#1a1409;font-weight:900;font-size:18px;border:0;cursor:pointer}
-.nwp-note{border:2px dashed var(--gold2);border-radius:var(--r);padding:8px 12px}
-.nwp-tag{display:inline-block;font-size:12px;font-weight:800;padding:1px 8px;border-radius:99px;border:1px solid var(--dim2);color:var(--dim);white-space:nowrap}
-.nwp-tag.ok{border-color:var(--gr);color:var(--gr)}
-.nwp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;flex:1;min-height:0;align-content:center}
-.nwp-card{background:var(--panel2);border:2px solid var(--line);border-radius:var(--r);padding:10px;min-width:0}
-.nwp-steps{list-style:none;margin:6px 0;padding:0;display:flex;flex-direction:column;gap:6px}
-.nwp-steps li{display:flex;gap:8px;align-items:flex-start;line-height:1.4}
-.nwp-steps li>b{flex:none;width:1.7em;height:1.7em;border-radius:50%;background:var(--gold);color:#1a1409;display:grid;place-items:center;font-size:14px}
-.nwp-wood{display:flex;justify-content:center;gap:8px;padding:14px 8px;background:#5a3a1c;border:4px solid #2a1a0c;border-radius:6px}
-.nwp-sheet{background:#e8d8b0;color:#3a2814;padding:6px 4px;text-align:center;display:flex;flex-direction:column;align-items:center;font-size:13px;min-width:0}
-.nwp-sheet .nw-px{background:none;padding:0}
-.nwp-doll{display:flex;align-items:center;justify-content:center;gap:6px}
-.nwp-b{display:flex;flex-direction:column;gap:14px}
-.nwp-doll .nw-px{width:170px;flex:none}
-.nwp-slot{width:56px;height:56px;border:3px solid #3a3070;background:#0e0b16;position:relative}
-.nwp-slot i{position:absolute;left:-6px;right:-6px;bottom:-15px;text-align:center;font-style:normal;font-size:10px;font-weight:800;color:var(--dim)}
-.nwp-four{display:flex;gap:6px}
-.nwp-four>div{flex:1;text-align:center;font-size:12px;min-width:0}
-.nwp-four .nw-stage{padding:2px}
-.nwp-badges{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center}
-.nwp-badges>div{display:flex;flex-direction:column;align-items:center;gap:2px}
-.nwp-badges p{flex-basis:100%}
-.nwp-mix{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:18px;margin:8px 0}
-.nwp-mix span{background:var(--panel2);border:2px solid var(--gold2);border-radius:8px;padding:2px 10px;font-weight:800}
-.nwp-mix b{color:var(--gold)}
-.nwp-stance{background:#0a0714;border:2px solid #8ec96b;padding:2px 6px;font-weight:900;margin-bottom:3px}
-.nwp-sbar{height:.5em;background:#14102a;margin-top:2px}
-.nwp-sbar i{display:block;height:100%;width:70%;background:#8ec96b}
-.nwp-vbanner{border:3px solid var(--gold);border-radius:var(--r);padding:8px 12px;background:rgba(232,182,76,.1)}
-.nwp-vh{font-size:20px;font-weight:900;color:var(--gold)}
-.nwp-who{font-size:14px}
-.nwp-cats{display:flex;gap:6px;flex-wrap:wrap}
-.nwp-cat{flex:1;min-width:120px;padding:9px 6px;border:3px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:10px;font-weight:900;font-size:15px;cursor:pointer}
-.nwp-cat[aria-pressed="true"]{background:var(--gold);color:#1a1409;border-color:var(--gold2)}
-.nwp-input{display:flex;gap:8px}
-.nwp-input input{flex:1;min-width:0;padding:12px;font-size:18px;border-radius:10px;background:var(--panel2);border:3px solid var(--gold2);color:var(--ink)}
-.nwp-input input:disabled{border-color:var(--line);opacity:.6}
-.nw-add,.nw-vote{padding:10px 18px;border-radius:10px;background:var(--gold);color:#1a1409;font-weight:900;border:0;cursor:pointer;white-space:nowrap}
-.nw-vote{padding:8px 14px;background:#6aa84f;color:#fff;font-size:15px}
-.nw-vote.done{background:var(--panel2);color:var(--gr);border:2px solid var(--gr)}
-.nwp-rank{min-width:1.6em;text-align:center;color:var(--gold);font-size:18px}
-.nw-add:disabled,.nw-vote:disabled{opacity:.35;cursor:default}
-.nwp-list{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:6px}
-.nwp-ell{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.nwp-vfoot{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.nwp-vfoot .nwp-sm{margin-right:auto}
-.nwp-mini{padding:4px 10px;border:2px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:8px;font-size:13px;cursor:pointer}
-.nwp-adm{display:flex;gap:6px}
-.nwp-adm input{flex:1;padding:6px;border-radius:8px;background:var(--panel2);border:2px solid var(--line);color:var(--ink)}
-.nwp-adm button{padding:6px 14px;border-radius:8px;background:var(--gold);color:#1a1409;font-weight:900;border:0}
-@media(max-width:760px){
-  .nwp-cols{flex-direction:column;align-items:stretch;gap:8px}
-  .nwp-cols>.nw-px,.nwp-cols>.nwp-wood,.nwp-cols>.nwp-doll,.nwp-cols>.nwp-badges{flex:0 0 auto}
-  .nwp-text{font-size:14px;line-height:1.4}.nwp-text h3,.nwp-page>h3{font-size:19px;margin:0}
-  .nwp-text p{margin:2px 0}.nwp-steps{gap:3px;margin:3px 0}
-  .nwp-grid{grid-template-columns:1fr 1fr;gap:8px}.nwp-card{padding:6px}
-  .nwp-vbanner{padding:5px 8px}.nwp-vh{font-size:16px}.nwp-vbanner .nwp-steps{font-size:12.5px}
-  .nwp-input input{padding:8px;font-size:16px}.nwp-cat{padding:6px 4px;font-size:13px}
-  .nwp-doll .nw-px{width:120px}.nwp-slot{width:44px;height:44px}
-  .nwp-chip{padding:4px 8px;font-size:13px}
-  .nwp-cat{min-width:46%}
-}
-.nw-stage{background:#0e0b16;border-radius:6px;padding:8px}
-.nwb{position:relative;margin:0 auto;font-size:max(10px,calc(var(--u)*2.6));line-height:1.25}
-.nwb-sc{position:relative}
-.nwb-sc canvas{display:block}
-.nwb-plate{position:absolute;left:1%;top:2%;width:36%;background:rgba(10,8,18,.82);border:1px solid var(--line2);border-radius:6px;padding:.3em .5em;font-weight:800}
-.nwb-bar{height:.6em;background:#2a1c1c;border-radius:99px;overflow:hidden;margin-top:.2em}
-.nwb-bar i{display:block;height:100%;background:#d8402a}
-.nwb-bar.g i{background:#6aa84f}
-.nwb-timer{position:absolute;right:1%;top:2%;background:rgba(10,8,18,.82);border:1px solid var(--line2);border-radius:6px;padding:.3em .6em;font-weight:800}
-.nwb-call{position:absolute;left:50%;top:2%;transform:translateX(-50%);background:#d83a3a;color:#fff;font-weight:900;padding:.25em .8em;border-radius:99px;white-space:nowrap;animation:nwbBlink 1s steps(2) infinite}
-@keyframes nwbBlink{50%{background:#a02828}}
-.nwb-tag{position:absolute;transform:translateX(-50%);background:rgba(10,8,18,.78);border:1px solid var(--line2);border-radius:5px;padding:.05em .4em;font-weight:800;text-align:center;white-space:nowrap}
-.nwb-tag small{display:block;font-weight:400;font-size:.8em;color:var(--dim)}
-.nwb-tag.me{border-color:#ffd24a;color:#ffd24a}
-.nwb-n{position:absolute;width:1.7em;height:1.7em;border-radius:50%;background:var(--gold);color:#1a1409;font-weight:900;display:grid;place-items:center;transform:translate(-50%,-50%)}
-.nwb-bottom{display:flex;align-items:center;gap:.9em;background:#120e1c;border:1px solid var(--line2);border-top:0;padding:.5em .8em}
-.nwb-bottom .nwb-n{position:static;transform:none;flex:none}
-.nwb-q{flex:1;min-width:0;background:var(--panel2);border:1px solid var(--line2);border-radius:6px;padding:.35em .6em;font-weight:800}
-.nwb-in{color:var(--gold);animation:nwbBlink 1s steps(2) infinite}
-.nw-nom{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;background:var(--panel);
-  border:1px solid var(--line)}
-.nw-nom.hid{opacity:.45}
-.nw-nom.fresh{border-color:var(--gold)}
-
-
-.ico{display:inline-block;vertical-align:-.18em;flex:none}
-[data-ico],.ico-slot{display:inline-flex;align-items:center;justify-content:center}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5em;
-     border-radius:8px;font-weight:800;transition:filter .12s,transform .1s;
-     border:2px solid var(--line2)}
-.btn:hover{filter:brightness(1.1)} .btn:active{transform:translateY(1px)}
-.btn-gold{background:linear-gradient(180deg,var(--gold),var(--gold2));
-          color:#231c10;border-color:#8c6420;
-          box-shadow:0 2px 0 #7a5518, inset 0 1px 0 rgba(255,255,255,.35)}
-.btn-ghost{background:var(--panel2);color:var(--ink)}
-.btn-ghost:hover{background:var(--panel3)}
-
-/* ══════════ 遊戲畫面：滿版、不捲動 ══════════ */
-#screen-game:not(.hidden){display:flex;flex-direction:column;
-  height:100dvh;padding:10px 16px 12px;gap:8px}
-
-/* 最上面：討伐進度條 */
-#mon-track{flex:0 0 auto;display:flex;gap:4px;height:14px}
-.mon-dot{flex:1 1 0;border-radius:3px;background:#332b20;
-         border:2px solid var(--line);transition:background .3s,border-color .3s}
-.mon-dot.dead{background:var(--gr);border-color:#4f7a3a}
-.mon-dot.cur{background:var(--gold);border-color:#8c6420}
-
-/* 上排：左邊武器資訊、右邊傷害與時間 */
-#topbar{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.chip{font-size:20px;padding:7px 16px;border-radius:8px;font-weight:900;
-      border:2px solid var(--line2);background:var(--panel2);
-      display:inline-flex;align-items:center;gap:8px}
-.chip-hot{border-color:var(--gold);background:rgba(232,182,76,.18);color:var(--gold)}
-
-/* 戰鬥舞台 */
-#stage{flex:1 1 auto;min-height:0;position:relative;overflow:hidden;display:flex;
-       flex-direction:column;align-items:center}
-/* min-height 以前是 150px，矮螢幕（尤其普通品質多一排鍵盤）下這個下限
-   會逼 flexbox 硬是撐出比舞台實際能給的還高的空間，圖案就會溢出舞台
-   底部，跟弓箭的爆擊條、右下角數字疊在一起。降到 60px 當安全下限，
-   真正的縮放交給 fitMonsterArt()（比照武器的 fitViewmodel() 做法）
-   即時量測、需要就用 transform:scale 縮小——套在 #monster-slot（外層），
-   不是 #monster-art（內層），因為內層自己的 mon-idle/mon-hit/mon-die
-   已經用 animation 佔掉 transform 了，套在外層才不會打架。 */
-#monster-slot{flex:1 1 auto;min-height:60px;width:100%;
-              display:flex;align-items:center;justify-content:center;position:relative;
-              transform-origin:50% 50%}
-#monster-art{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;
-  white-space:pre;line-height:1.05;font-size:17px;text-align:center;margin:0;
-  transition:transform .09s,filter .09s}
-@media (max-height:820px){ #monster-art{font-size:14px} }
-@media (max-height:680px){ #monster-art{font-size:11px} }
-.mon-idle{animation:monIdle 3.6s ease-in-out infinite}
-@keyframes monIdle{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-.mon-hit{animation:monHit .4s steps(2) 3}
-@keyframes monHit{0%{filter:brightness(3);transform:translateX(-8px)}
-                  100%{filter:none;transform:translateX(8px)}}
-.mon-die{animation:monDie 1.2s ease-in forwards}
-@keyframes monDie{0%{opacity:1;transform:scale(1)}
-                  100%{opacity:0;transform:scale(.35) translateY(50px)}}
-.shake{animation:shake .5s}
-@keyframes shake{0%,100%{transform:translate(0)}
-  25%{transform:translate(-6px,3px)}50%{transform:translate(5px,-3px)}
-  75%{transform:translate(-4px,-2px)}}
-
-/* 怪獸名牌與血條 */
-.mon-hud{flex:0 0 auto;width:min(560px,86%);margin:0 auto 4px}
-.hpbar{height:24px;background:#241e17;border:2px solid var(--line2);
-       border-radius:5px;overflow:hidden;position:relative}
-.hpfill{height:100%;background:linear-gradient(180deg,#d9503f,#a5291c);
-        transition:width .45s cubic-bezier(.2,.9,.3,1);position:relative;z-index:2}
-.hpghost{position:absolute;inset:0;height:100%;background:rgba(255,255,255,.22);
-         transition:width .9s ease .3s;z-index:1}
-
-/* 第一人稱武器：白色、無光暈，貼著舞台下緣、靠左側（不是正中央）。
-   整把都要看得到——fitViewmodel() 會依舞台實際高度即時算縮放，
-   不管螢幕多矮都不會被切掉一截（縮放從底部往上，握的位置不會跑掉）。
-   實測發現置中會直接疊在怪獸身上（怪獸本來就水平置中，兩個擠在
-   同一塊），所以水平位置維持靠左，跟怪獸的位置錯開，兩個都看得清楚。 */
-#vm-wrap{position:absolute;left:6%;bottom:0;z-index:2;pointer-events:none;
-  transform-origin:50% 100%}
-#viewmodel{margin:0;font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;
-  white-space:pre;line-height:1.02;font-size:19px;color:#e8e4da;
-  text-shadow:2px 3px 0 rgba(0,0,0,.5)}
-@media (max-height:820px){ #viewmodel{font-size:16px} }
-@media (max-height:680px){ #viewmodel{font-size:13px} }
-.vm-staff{animation:vmCast .55s ease-out}
-@keyframes vmCast{0%{transform:none}28%{transform:translateY(-34px) rotate(-6deg) scale(1.04)}100%{transform:none}}
-.vm-bow{animation:vmShoot .45s ease-out}
-@keyframes vmShoot{0%{transform:none}22%{transform:translateY(16px) scale(.97)}
-  55%{transform:translateY(-12px)}100%{transform:none}}
-/* 匕首是握在下面的握把揮的。
-   原本沒設 transform-origin＝繞著圖的正中央轉，加上一段往右的位移，
-   剛好抵銷掉刀尖的移動，看起來變成「上面不動、下面往前甩」，
-   像是拿劍柄在砍人。
-   支點放在「圖自己的最底部」——現在整把武器都完整顯示、底部貼齊舞台
-   下緣（見 #vm-wrap），底部就是握把的位置，所以直接用固定的 50% 100%
-   當支點就對了，不用再像以前那樣每次量螢幕高度換算（那是舊版「武器
-   下半截被切出畫面外」時代的作法，現在整把都看得到，量了也沒意義）。
-   這樣握把定在左下角不動，刀刃從直立掃到接近水平，是往前下方劈的一刀。 */
-.vm-dagger{transform-origin:50% 100%;animation:vmSlash .45s ease-out}
-@keyframes vmSlash{
-    0%{transform:rotate(0deg)}
-   18%{transform:rotate(-14deg)}                     /* 先往後舉一點 */
-   55%{transform:rotate(72deg) translateY(10px)}     /* 往前下方劈到接近水平 */
-  100%{transform:rotate(0deg)}}
-/* 連擊標籤現在是 topbar 裡的一顆 chip（正常排版流），
-   不再用絕對定位疊在舞台上——那個位置矮螢幕下容易被武器圖或
-   正確率／每分鐘字的區塊撞到。樣式沿用 .chip，連擊持續中會再疊
-   .combo-flame（見下面）跟 .chip-hot 的金色框，斷線時疊 .combo-break。 */
-#combo-tag{color:var(--gold)}
-
-/* 右側：正確率與每分鐘字 */
-#hud-right{position:absolute;right:0;bottom:4px;z-index:2;
-  display:flex;flex-direction:column;gap:22px;pointer-events:none}
-.hud-item{display:flex;flex-direction:column;align-items:center;line-height:1}
-.hud-val{font-family:ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums;
-  font-size:32px;font-weight:900;color:var(--ink)}
-.hud-key{font-size:16px;font-weight:700;letter-spacing:.2em;color:var(--dim);margin-top:8px;
-  writing-mode:vertical-rl;text-orientation:upright}
-@media (max-height:680px){ .hud-val{font-size:23px} .hud-key{font-size:12px} }
-
-/* 弓箭爆擊條 */
-#gauge-wrap{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);
-  z-index:2;width:min(300px,50%);text-align:center;pointer-events:none}
-#gauge-bar{height:12px;border-radius:4px;background:#241e17;
-  border:2px solid var(--line2);overflow:hidden}
-#gauge-fill{height:100%;width:0;background:linear-gradient(180deg,#7ab0e0,#3d78ad);
-  transition:width .35s ease}
-#gauge-wrap.gauge-hot #gauge-fill{background:linear-gradient(180deg,var(--gold),var(--gold2))}
-#gauge-wrap.gauge-hot #gauge-text{color:var(--gold);font-weight:900}
-
-/* ══════════ 注音排版 ══════════ */
-.zy{display:inline-flex;align-items:flex-start;vertical-align:top;
-    margin:0 .14em;padding:.08em .12em;border-radius:6px;
-    transition:background-color .12s,color .12s}
-.zy-han{font-size:1em;line-height:1.12}
-.zy-bpmf{display:grid;grid-template-columns:auto auto;
-         font-size:.44em;line-height:1.06;margin-left:.1em;
-         font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif}
-.zy-syms{grid-column:1;display:flex;flex-direction:column;align-items:center}
-.zy-tone{grid-column:2;align-self:end;padding-left:.06em;line-height:1;font-weight:700}
-.zy-light{line-height:.8}
-
-.st-pending .zy-han{color:#8a8172}
-.st-pending .zy-bpmf{color:#6b6354}
-.st-current{background:rgba(232,182,76,.25);box-shadow:0 0 0 3px var(--gold);
-            border-radius:6px;position:relative;z-index:2}
-.st-correct .zy-han{color:#8ec96b}
-.st-correct .zy-bpmf{color:#5f9445}
-.st-wrong .zy-han{color:#e5705f}
-.st-wrong .zy-bpmf{color:#b04a3c}
-.st-wrong{background:rgba(192,57,43,.2)}
-
-/* ══════════ 營地：三欄橫排、不捲動 ══════════ */
-#screen-lobby:not(.hidden){display:flex;flex-direction:column;height:100dvh;
-  padding:14px 20px 14px;gap:8px;max-width:1400px;margin:0 auto;overflow:hidden}
-/* 武器改成小卡：一排塞得下 5～6 把，之後加新武器會自己換行，
-   不用再動版面。詳細說明搬進點擊彈出的視窗（#weapon-modal）。 */
-#lobby-weapon-rack{flex:0 0 auto;display:grid;gap:10px;justify-content:start;
-  grid-template-columns:repeat(auto-fill,minmax(128px,150px))}
-.weapon.wcol{position:relative;flex-direction:column;justify-content:center;
-  text-align:center;gap:6px;padding:12px 10px 10px}
-.weapon.wcol .weapon-ico{width:38px;height:38px}
-.weapon.wcol .weapon-txt{width:100%}
-.weapon.wcol .weapon-name{font-size:18px}
-.weapon.wcol .weapon-sub{font-size:12px;color:var(--dim);line-height:1.4}
-.weapon-long{display:none}            /* 長說明只在彈窗裡出現 */
-/* 右上角的「ⓘ」：點它看詳細，點卡片本身＝直接選這把 */
-.w-info{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;
-  display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;
-  color:var(--dim2);background:rgba(0,0,0,.25);border:1px solid var(--line);z-index:2}
-.w-info:hover{color:var(--gold);border-color:var(--gold)}
-.weapon.wcol.sel .w-info{border-color:var(--gold)}
-@media (max-height:720px){
-  #lobby-weapon-rack{grid-template-columns:repeat(auto-fill,minmax(112px,132px));gap:8px}
-  .weapon.wcol{padding:9px 8px 8px;gap:4px}
-  .weapon.wcol .weapon-ico{width:30px;height:30px}
-  .weapon.wcol .weapon-name{font-size:16px}
-  .weapon.wcol .weapon-sub{font-size:11px}
-}
-/* ── 營地三個區域：武器 → 難度 → （留白）→ 選擇戰場 ──
-   留白那一塊吃掉所有多餘高度，所以「選擇戰場」永遠貼在畫面最下面，
-   不會整頁擠在上半部。 */
-.lobby-sec{flex:0 0 auto}
-#lobby-gap{flex:1 1 auto;min-height:0}
-#lobby-battle{display:grid;gap:12px;
-  grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
-.battle-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:8px;padding:20px 14px;border-radius:var(--r);
-  background:var(--panel2);border:2px solid var(--line2);
-  font-weight:900;font-size:20px;transition:border-color .15s,background .15s,transform .1s}
-.battle-btn:hover{border-color:var(--gold);background:var(--panel3);transform:translateY(-2px)}
-.battle-btn .bb-ico{width:30px;height:30px;color:var(--gold)}
-/* 主要出擊鍵：金色，一眼看得出是預設要按的那個 */
-.battle-btn.primary{background:linear-gradient(180deg,var(--gold),var(--gold2));
-  border-color:var(--gold);color:#231c10}
-.battle-btn.primary .bb-ico{color:#231c10}
-.battle-btn.primary:hover{background:linear-gradient(180deg,#f2c85c,#d79b33)}
-@media (max-height:720px){
-  .battle-btn{padding:13px 12px;font-size:17px;gap:5px}
-  .battle-btn .bb-ico{width:24px;height:24px}
-}
-
-/* ══════════ 標點符號練習 ══════════ */
-#screen-punct:not(.hidden){display:flex;flex-direction:column;height:100dvh;
-  padding:12px 20px 14px;gap:10px;max-width:1100px;margin:0 auto}
-#pt-stage{min-height:0}
-/* 稿紙格：標點單獨放大會看不出是什麼（「。」就是一個圓圈），
-   套進一個十字虛線的格子裡，位置與佔一格的概念一起教。 */
-#pt-hint{font-size:22px}
-#pt-stage{background-image:radial-gradient(2px 2px at 20px 30px,#ffd98a,transparent),radial-gradient(2px 2px at 140px 90px,#c9a6ff,transparent),radial-gradient(1.5px 1.5px at 80px 160px,#fff,transparent),radial-gradient(1.5px 1.5px at 180px 20px,#8fd0ea,transparent);background-size:200px 200px;animation:ptStars 14s linear infinite}
-@keyframes ptStars{to{background-position:200px 200px}}
-.pt-ticket{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:4px}
-.pt-ticket .st{padding:1px 10px;border:2px dashed var(--line2);border-radius:6px;font-size:12px;font-weight:900;color:var(--dim2)}
-.pt-ticket .st.on{border:2px solid var(--gold);background:var(--gold);color:#1a1409}
-.pt-ticket .st.pop{animation:ptlPop .5s ease-out}
-.pt-ticket .tk{font-size:12px;font-weight:800;color:var(--gold)}
-.pt-orn{position:absolute;width:12px;height:12px;background:var(--gold);transform:rotate(45deg);box-shadow:0 0 8px rgba(232,182,76,.7);animation:ptOrn 1.6s ease-in-out infinite}
-@keyframes ptOrn{50%{transform:rotate(45deg) scale(.6);opacity:.6}}
-#pt-cell.pt-spark{animation:ptSpark .5s ease-out}
-@keyframes ptSpark{0%{box-shadow:0 0 0 0 rgba(255,210,74,.9)}100%{box-shadow:0 0 0 26px rgba(255,210,74,0)}}
-.pt-fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:89}
-.pt-fx i{position:absolute;font-style:normal;animation:ptFly 1.3s ease-out forwards}
-@keyframes ptFly{0%{opacity:1;transform:translate(0,0) scale(.5)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(1.2)}}
-.pt-banner{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:95;pointer-events:none;font-size:46px;font-weight:900;color:#ffd24a;text-shadow:0 4px 0 #6b4a12,0 0 30px rgba(255,210,74,.6);white-space:nowrap;animation:ptBan 1.5s ease-out forwards}
-@keyframes ptBan{0%{opacity:0;transform:translate(-50%,-30%) scale(.4)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-70%) scale(1)}}
-.pt-prac{display:flex;gap:28px;align-items:center;justify-content:center;flex-wrap:wrap;width:100%}
-.pt-left{display:flex;flex-direction:column;align-items:center;gap:8px}
-.pt-right{width:min(460px,100%)}
-.ptl-demo.compact .ptl-kb{padding:6px;gap:3px}
-@keyframes ptlNudge{0%,100%{box-shadow:0 0 0 0 rgba(255,210,74,0)}30%{box-shadow:0 0 0 6px rgba(255,210,74,.9)}}
-.ptl-nudge{animation:ptlNudge .9s ease-out 2}
-.compact .dk{width:25px;height:25px;font-size:11px;border-bottom-width:3px}
-.compact .dk.wide{width:56px}.compact .dk.space{width:140px}
-.compact .ptl-input{min-height:40px;margin-top:6px;padding:3px 10px;font-size:22px}
-.compact .ptl-cap{font-size:15px;margin-top:6px;min-height:22px}
-.compact .ptl-cand{margin-top:4px;padding:3px}
-.compact .ptl-c{font-size:17px;padding:1px 8px}
-.pt-mon{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
-#ptm-cv canvas{image-rendering:pixelated;display:block}
-#ptm-cv.hit{animation:ptmHit .3s}
-@keyframes ptmHit{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
-.ptm-hp{width:min(420px,90%);height:16px;background:#2a1c1c;border:2px solid #6a5ab0}
-.ptm-hp i{display:block;height:100%;width:100%;background:repeating-linear-gradient(90deg,#d8402a 0 8px,transparent 8px 10px);transition:width .3s}
-#ptm-text{user-select:none;-webkit-user-select:none;font-size:54px;font-weight:900;letter-spacing:.08em;color:var(--gold);text-align:center}
-#pt-hint .pt-key{display:inline-block;min-width:2.2em;padding:.1em .6em;border:2px solid var(--gold);border-bottom-width:5px;border-radius:8px;background:var(--panel2);font-size:1.1em;text-align:center}
-.ptl-badge{background:var(--gold);color:#1a1409;font-weight:900;border-radius:99px;padding:2px 12px;font-size:14px}
-.ptl-mark{width:64px;height:64px;display:grid;place-items:center;border:3px solid var(--gold);border-radius:12px;background:var(--panel2);color:var(--gold)}
-.ptl-card{max-width:680px;max-height:96vh;overflow-y:auto}
-.ptl-kb{background:#0e0b16;border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:4px;align-items:center}
-.dk-row{display:flex;gap:4px}
-.dk{width:34px;height:34px;display:grid;place-items:center;border:2px solid #3a3a60;border-bottom-width:4px;border-radius:6px;background:#1a1a30;color:#aab0d8;font-weight:800;font-size:14px;transition:transform .12s,background .12s}
-.dk.wide{width:78px}.dk.space{width:200px}
-.dk-mod,.dk-target{outline:2px dashed rgba(255,210,74,.55);outline-offset:2px}
-.ptl-kb[data-step="1"] .dk-mod,.ptl-kb[data-step="2"] .dk-mod{background:#e8b64c;color:#1a1409;border-color:#ffd24a;transform:translateY(3px);border-bottom-width:1px}
-.ptl-kb[data-step="2"] .dk-target{background:#6aa84f;color:#fff;border-color:#9fe07c;transform:translateY(3px);border-bottom-width:1px}
-.ptl-input{display:flex;align-items:center;gap:10px;margin-top:10px;padding:8px 12px;border:2px solid var(--line2);border-radius:10px;font-size:26px;font-weight:900;min-height:56px}
-.ptl-in-label{font-size:12px;color:var(--dim2);font-weight:700}
-.ptl-typed.pop{display:inline-block;animation:ptlPop .4s ease-out;color:var(--gold)}
-@keyframes ptlPop{0%{transform:scale(.3)}70%{transform:scale(1.35)}100%{transform:scale(1)}}
-.ptl-cur{color:var(--gold);animation:nwbBlink 1s steps(2) infinite}
-.ptl-cand{display:none;margin-top:6px;gap:4px;flex-wrap:wrap;padding:6px;border:2px solid #4a4a80;border-radius:8px;background:#14102a}
-.ptl-cand.show{display:flex}
-.ptl-c{padding:2px 10px;border-radius:6px;font-size:22px;font-weight:800;color:#aab0d8}
-.ptl-c small{font-size:12px;margin-right:4px;color:var(--dim2)}
-.ptl-c.on{background:var(--gold);color:#1a1409}
-.ptl-c.on small{color:#1a1409}
-.ptl-cap{margin-top:10px;font-size:20px;font-weight:900;color:var(--gold);min-height:30px;text-align:center}
-#pt-cell{position:relative;width:180px;height:180px;flex:0 0 auto;
-  border:3px solid var(--line2);border-radius:10px;background:var(--panel2)}
-#pt-cell::before,#pt-cell::after{content:'';position:absolute;background:var(--line);
-  opacity:.75}
-#pt-cell::before{left:50%;top:6%;bottom:6%;width:1px;transform:translateX(-.5px);
-  background:repeating-linear-gradient(to bottom,var(--line) 0 7px,transparent 7px 14px)}
-#pt-cell::after{top:50%;left:6%;right:6%;height:1px;transform:translateY(-.5px);
-  background:repeating-linear-gradient(to right,var(--line) 0 7px,transparent 7px 14px)}
-#pt-mark svg{width:100%;height:100%;filter:drop-shadow(0 3px 0 #6b4a12) drop-shadow(0 0 14px rgba(232,182,76,.35))}
-#pt-mark{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-  font-size:126px;line-height:1;font-weight:900;color:var(--gold);
-  text-shadow:0 3px 0 #6b4a12,0 0 26px rgba(232,182,76,.35)}
-/* 鍵盤沿用普通難度那排的樣式（.zk / .zp-row），只是把標點標在鍵上 */
-#pt-keys{display:flex;flex-direction:column;gap:5px}
-#pt-keys .zk{height:44px;position:relative;justify-content:flex-end;padding-bottom:3px}
-#pt-keys .zk .zk-sym{font-size:14px;color:var(--dim2)}
-.ptk-marks{position:absolute;top:2px;left:0;right:0;display:flex;justify-content:center;gap:3px}
-.ptk-mark{font-size:15px;font-weight:900;color:var(--gold);line-height:1}
-.zk.has-punct{border-color:var(--line2)}
-.zk.lit{background:rgba(232,182,76,.92);border-color:#fff0c4}
-.zk.lit .zk-sym{color:#6b5a30}
-.zk.lit .zk-key{color:#5c4611}
-.zk.lit .ptk-mark{color:#3a2c08;opacity:.45}
-.zk.lit .ptk-mark.want{color:#231c10;opacity:1;text-shadow:0 0 8px #fff}
-/* 提示裡的按鍵做成鍵帽的樣子 */
-.pt-key{display:inline-block;min-width:30px;padding:2px 8px;border-radius:6px;
-  background:var(--panel3);border:1px solid var(--line2);color:var(--ink);
-  font-family:ui-monospace,Consolas,monospace;font-size:16px}
-@media (max-height:760px){
-  #pt-cell{width:126px;height:126px}
-  #pt-mark{font-size:88px}
-  #ptm-text{font-size:40px}
-  .ptk{min-width:64px;padding:4px 8px}
-}
-
-/* ══════════ 結算畫面：滿版、不捲動 ══════════ */
-#screen-result:not(.hidden){display:flex;flex-direction:column;height:100dvh;
-  padding:12px 20px 14px;gap:10px}
-#res-mid{flex:1 1 auto;min-height:0;display:grid;
-  grid-template-columns:minmax(300px,1fr) minmax(320px,1.05fr);gap:12px}
-/* 自己練習：沒有排行榜可看，成績卡自己置中就好 */
-#res-mid.solo{grid-template-columns:minmax(360px,560px);justify-content:center}
-#res-mid > *{min-height:0;display:flex;flex-direction:column}
-#c-rank{flex:1 1 auto;min-height:0;overflow-y:auto}
-#result-card{overflow-y:auto}
-.rank-row{display:flex;align-items:center;justify-content:space-between;
-  padding:7px 12px;border-radius:7px;background:var(--panel2);
-  border:2px solid transparent}
-.rank-row.me{background:rgba(232,182,76,.16);border-color:var(--gold)}
-#rank-list .rank-row{display:flex;align-items:center;gap:10px;margin-bottom:6px}
-#rank-list .rank-no{width:34px;text-align:center;font-weight:900;color:var(--dim)}
-#rank-list .rank-name{font-weight:800;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#rank-list .rank-cls{font-size:12px;color:var(--dim);white-space:nowrap}
-#rank-list .rank-val{font-weight:900;color:var(--gold);min-width:74px;text-align:right}
-#rank-list .rank-gap{text-align:center;color:var(--dim);letter-spacing:.3em;padding:4px 0}
-/* ── 天賦面板 ── */
-.tal-tree{background:var(--panel);border:2px solid var(--line2);border-radius:var(--r);padding:14px}
-.tal-tree h3{font-weight:900;font-size:18px;margin-bottom:2px}
-.tal-ring{font-size:11px;color:var(--dim);margin:10px 0 6px;letter-spacing:.08em}
-.tal-node{width:100%;text-align:left;background:var(--panel2);border:2px solid var(--line);
-  border-radius:10px;padding:9px 11px;margin-bottom:7px;transition:border-color .15s,background .15s}
-.tal-node .tn-top{display:flex;align-items:center;gap:7px}
-.tal-node .tn-name{font-weight:800;font-size:14px}
-.tal-node .tn-cost{margin-left:auto;font-weight:900;font-size:13px;color:var(--gold)}
-.tal-node .tn-desc{font-size:12px;color:var(--dim);margin-top:3px;line-height:1.45}
-.tal-node.tn-big{border-style:dashed}
-.tal-node.tn-on{background:rgba(232,182,76,.14);border-color:var(--gold)}
-.tal-node.tn-can{border-color:var(--gold);cursor:pointer}
-.tal-node.tn-can:hover{background:var(--panel3)}
-.tal-node.tn-no{opacity:.45}
-.tn-tag{font-size:10px;font-weight:900;padding:1px 6px;border-radius:5px;
-  background:rgba(0,0,0,.3);border:1px solid currentColor}
-#talent-dot{display:none;width:8px;height:8px;border-radius:50%;background:#ff6b81;margin-left:5px;
-  vertical-align:2px}
-#talent-dot.on{display:inline-block}
-/* v3.3：有點數可以點天賦時，整顆按鈕發亮並寫「可以點了！」——
-   實測 39% 的孩子有點數卻一個天賦都沒點，一顆小紅點太容易忽略 */
-#btn-talent.can-buy{border-color:var(--gold);color:var(--gold);animation:talGlow 1.4s ease-in-out infinite}
-#btn-talent .can-txt{display:none;font-size:12px;margin-left:4px}
-#btn-talent.can-buy .can-txt{display:inline}
-@keyframes talGlow{0%,100%{box-shadow:0 0 0 0 rgba(232,182,76,.0)}50%{box-shadow:0 0 0 4px rgba(232,182,76,.45)}}
-.rank-no{font-family:ui-monospace,Consolas,monospace;font-weight:900;
-  width:34px;color:var(--dim)}
-.rank-row.me .rank-no{color:var(--gold)}
-#r-rank-art{flex:none;width:108px;height:100px}
-#r-stats .label{font-size:12px;line-height:1.15}
-#r-stats .panel-flat{padding:6px 2px;text-align:center}
-/* 教室常見的 1366×768：把成績卡收緊一點，才不會逼出捲軸 */
-@media (max-height:830px){
-  #r-rank-art{width:76px;height:72px}
-  #result-card{padding:14px}
-  #r-stats .label{font-size:11px}
-  #r-stats .panel-flat{padding:4px 2px}
-  #r-quote{display:none}
-}
-.deco-line{text-align:center;color:var(--line2);font-family:ui-monospace,Consolas,monospace;
-  white-space:pre;line-height:1;font-size:13px;letter-spacing:-.5px}
-
-/* ══════════ 武器卡：選取只換邊框與底色，不蓋住文字 ══════════ */
-.weapon{cursor:pointer;border:2px solid var(--line);border-radius:9px;
-        background:var(--panel2);transition:border-color .14s,background .14s;
-        display:flex;align-items:center;gap:14px;padding:14px 16px;width:100%;text-align:left}
-.weapon:hover{border-color:var(--line2);background:var(--panel3)}
-.weapon.sel{border-color:var(--gold);background:var(--panel3)}
-.weapon-ico{width:54px;height:54px;border-radius:8px;flex:none;
-        display:grid;place-items:center;background:#241e17;border:2px solid var(--line)}
-.weapon.sel .weapon-ico{border-color:var(--gold)}
-.weapon-txt{min-width:0}
-.weapon-name{font-weight:900;font-size:23px;color:var(--ink)}
-.weapon-sub{font-size:17px;color:var(--gold);margin-top:4px;font-weight:700}
-
-.qbtn{cursor:pointer;border:2px solid var(--line);border-radius:8px;padding:15px 4px;
-      background:var(--panel2);font-weight:900;font-size:20px;color:var(--ink);
-      transition:border-color .14s,background .14s}
-.qbtn:hover{background:var(--panel3)}
-.qbtn.sel{border-color:var(--gold);background:rgba(232,182,76,.16);color:var(--gold)}
-.qbtn-name{display:block}
-.qbtn-lock{display:none}
-.qbtn.locked{cursor:not-allowed;opacity:.5;border-style:dashed;
-             color:var(--dim) !important;background:var(--panel)}
-.qbtn.locked:hover{background:var(--panel)}
-.qbtn.locked .qbtn-lock{display:flex;align-items:center;justify-content:center;gap:3px;
-  margin-top:3px;font-size:12px;font-weight:800;color:var(--dim2)}
-
-/* ══════════ 注音鍵盤輔助（只有「普通」品質會出現）══════════
-   標準大千鍵盤排列。該按的鍵會亮成金色，孩子照著找就好。 */
-#zhuyin-pad{flex:0 0 auto;display:flex;align-items:center;gap:14px;
-  padding:9px 12px;border-radius:11px;
-  background:var(--panel);border:2px solid var(--line2)}
-#zp-now{flex:none;width:118px;text-align:center;
-  border-right:2px solid var(--line);padding-right:12px}
-#zp-now-label{font-size:12px;color:var(--dim2);letter-spacing:.1em}
-#zp-now-han{font-size:34px;font-weight:900;line-height:1.1;color:var(--gold)}
-#zp-now-zy{font-size:16px;font-weight:800;color:var(--ink);letter-spacing:.06em}
-#zp-keys{flex:1 1 auto;display:flex;flex-direction:column;gap:4px}
-.zp-row{display:flex;gap:4px}
-.zk{flex:1 1 0;min-width:0;height:32px;border-radius:6px;
-  background:var(--panel2);border:2px solid var(--line);
-  display:flex;align-items:center;justify-content:center;gap:3px;
-  transition:background .12s,border-color .12s,color .12s}
-.zk-sym{font-size:17px;font-weight:900;color:var(--ink);line-height:1}
-.zk-key{font-size:10px;color:var(--dim2);font-family:ui-monospace,Consolas,monospace}
-.zk.lit{background:rgba(232,182,76,.9);border-color:#fff0c4}
-.zk.lit .zk-sym{color:#231c10}
-.zk.lit .zk-key{color:#5c4611}
-@media (max-height:860px){
-  .zk{height:26px} .zk-sym{font-size:15px} .zk-key{font-size:9px}
-  #zp-now-han{font-size:28px} #zhuyin-pad{padding:6px 10px}
-}
-
-/* ══════════ 解鎖橫幅 ══════════ */
-/* 壓在怪獸圖上方就好，不要蓋住名牌與血條 */
-#unlock-banner{position:absolute;left:50%;top:76px;z-index:8;
-  transform:translateX(-50%);display:flex;align-items:center;gap:12px;
-  padding:12px 22px;border-radius:12px;white-space:nowrap;
-  background:linear-gradient(135deg,rgba(232,182,76,.96),rgba(200,145,47,.96));
-  color:#231c10;border:2px solid #fff0c4;
-  box-shadow:0 8px 26px rgba(0,0,0,.45);
-  animation:unlockIn .5s cubic-bezier(.175,.885,.32,1.275) both}
-#unlock-title{font-size:21px;font-weight:900;line-height:1.15}
-#unlock-sub{font-size:15px;font-weight:700;opacity:.82}
-@keyframes unlockIn{from{opacity:0;transform:translate(-50%,-22px) scale(.9)}
-                      to{opacity:1;transform:translate(-50%,0) scale(1)}}
-
-/* 升級橫幅：跟解鎖橫幅同位置錯開播，顏色換成紫藍色區分 */
-#levelup-banner{position:absolute;left:50%;top:76px;z-index:7;
-  transform:translateX(-50%);display:flex;align-items:center;gap:12px;
-  padding:10px 20px;border-radius:12px;white-space:nowrap;
-  background:linear-gradient(135deg,rgba(185,164,224,.96),rgba(122,100,168,.96));
-  color:#1c1730;border:2px solid #ded4f5;
-  box-shadow:0 8px 26px rgba(0,0,0,.45);
-  animation:unlockIn .4s cubic-bezier(.175,.885,.32,1.275) both}
-#levelup-title{font-size:19px;font-weight:900;line-height:1.15}
-#levelup-sub{font-size:14px;font-weight:700;opacity:.85}
-
-/* 連鎖擊倒：更小、更快閃過 */
-#chainkill-banner{position:absolute;left:50%;top:120px;z-index:7;
-  transform:translateX(-50%);padding:6px 16px;border-radius:20px;white-space:nowrap;
-  background:rgba(232,182,76,.92);color:#231c10;font-weight:900;font-size:15px;
-  box-shadow:0 4px 14px rgba(0,0,0,.4);animation:unlockIn .3s ease both}
-
-/* 怪物名稱前的菁英／王級小標籤 */
-.mon-chip{display:inline-block;font-size:12px;font-weight:900;padding:2px 8px;
-  border-radius:6px;margin-right:6px;vertical-align:middle}
-.chip-lord{background:linear-gradient(135deg,#ffd98a,#c8912f);color:#2a2010}
-.chip-elite{background:rgba(232,182,76,.22);border:1px solid var(--gold);color:var(--gold)}
-.chip-affix{background:rgba(0,0,0,.35);border:1px solid currentColor}
-.dmg-pop.blocked-dmg{color:#8ea4f0;text-shadow:0 2px 0 #1b2350,0 0 14px rgba(142,164,240,.5)}
-#mon-timer{font-size:13px;font-weight:900;margin-left:8px}
-/* 菁英／王級血條換成金色漸層 */
-.hpfill.hp-special{background:linear-gradient(180deg,#ffd98a,#c8912f)}
-
-/* 局內等級與經驗條 */
-#lvbar{flex:0 0 auto;display:flex;align-items:center;gap:10px}
-#lv-badge{flex:none;font-weight:900;font-size:13px;color:var(--gold);
-  background:var(--panel2);border:2px solid var(--gold2);border-radius:6px;padding:2px 9px}
-#lvbar-track{flex:1 1 auto;height:9px;background:#241e17;border:1px solid var(--line2);
-  border-radius:4px;overflow:hidden}
-#lvbar-fill{height:100%;width:0;background:linear-gradient(90deg,var(--gold2),var(--gold));
-  transition:width .25s ease}
-#lvbar-text{flex:none;font-size:12px;color:var(--dim);font-family:ui-monospace,Consolas,monospace}
-
-/* ══════════ 特殊攻擊 ══════════ */
-.q-special{border-color:var(--gold) !important;background:rgba(232,182,76,.1) !important}
-#special-banner{position:absolute;left:50%;top:40%;z-index:6;pointer-events:none;
-  transform:translate(-50%,-50%);white-space:nowrap;font-weight:900;
-  font-size:clamp(34px,6vw,62px);opacity:0}
-.sb-hit{animation:sbHit 2.1s ease-out forwards;color:var(--gold);text-shadow:3px 4px 0 #6b4a12}
-.sb-miss{animation:sbMiss 1.5s ease-out forwards;color:var(--dim)}
-@keyframes sbHit{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}
-  22%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}
-  38%{transform:translate(-50%,-50%) scale(1)}
-  72%{opacity:1;transform:translate(-50%,-58%)}
-  100%{opacity:0;transform:translate(-50%,-76%)}}
-@keyframes sbMiss{0%{opacity:0}25%{opacity:.85}100%{opacity:0;transform:translate(-50%,-42%)}}
-
-/* ══════════ 傷害數字與特效 ══════════ */
-.dmg-pop{position:absolute;font-weight:900;pointer-events:none;z-index:5;
-         text-shadow:2px 3px 0 rgba(0,0,0,.55);animation:dmgFly 1.9s ease-out forwards}
-@keyframes dmgFly{0%{opacity:0;transform:translate(-50%,10px) scale(.5)}
-  18%{opacity:1;transform:translate(-50%,-14px) scale(1.2)}
-  40%{transform:translate(-50%,-26px) scale(1)}
-  100%{opacity:0;transform:translate(-50%,-80px) scale(.9)}}
-.crit{color:#ffd66b}.normal-dmg{color:#fff}.combo-dmg{color:#9fe07a}
-/* 連擊多打出來的「追加傷害」：比主傷害小一號、金色、慢半拍浮起 */
-.dmg-pop-bonus{position:absolute;font-weight:800;font-size:18px;color:var(--gold);
-  pointer-events:none;z-index:5;text-shadow:1px 2px 0 rgba(0,0,0,.5);
-  animation:dmgFlyBonus 1.9s .15s ease-out forwards}
-@keyframes dmgFlyBonus{0%{opacity:0;transform:translate(-50%,8px) scale(.6)}
-  22%{opacity:1;transform:translate(-50%,-8px) scale(1)}
-  100%{opacity:0;transform:translate(-50%,-54px) scale(.85)}}
-/* 第一人稱透視：特效從畫面下緣（玩家這裡）往怪物飛，越飛越小 */
-/* 第一人稱透視：特效從畫面下緣（玩家這裡）往怪物飛，越飛越小 */
-.fx{position:absolute;z-index:3;pointer-events:none;left:50%;bottom:2px;
-    font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;
-    white-space:pre;line-height:1.05;font-size:15px;font-weight:700;
-    transform-origin:50% 100%}
-.fx-shoot{animation:fxShoot .95s cubic-bezier(.25,.6,.4,1) forwards}
-@keyframes fxShoot{
-    0%{opacity:0;transform:translate(-50%,14px) scale(2.1)}
-   14%{opacity:1}
-   72%{opacity:1}
-  100%{opacity:0;transform:translate(-50%,-46vh) scale(.3)}}
-/* 匕首是近身揮砍，橫過怪物而不是射出去 */
-.fx-cut{animation:fxCut .5s ease-out forwards}
-@keyframes fxCut{
-    0%{opacity:0;transform:translate(-50%,-6vh) scale(.7) rotate(-16deg)}
-   32%{opacity:1;transform:translate(-50%,-22vh) scale(1.2) rotate(0deg)}
-  100%{opacity:0;transform:translate(-50%,-28vh) scale(1.4) rotate(12deg)}}
-
-.combo-flame{animation:flame .6s ease-in-out infinite alternate}
-@keyframes flame{from{opacity:.75}to{opacity:1}}
-/* 連擊中斷時標籤閃紅一下再消失 */
-.combo-break{animation:comboBreak .4s ease-out forwards}
-@keyframes comboBreak{0%{color:#ff6b81;opacity:1;transform:scale(1.15)}100%{opacity:0;transform:scale(.9)}}
-
-.pop-in{animation:popIn .45s cubic-bezier(.175,.885,.32,1.275) both}
-@keyframes popIn{0%{transform:scale(.85);opacity:0}100%{transform:scale(1);opacity:1}}
-.fade-in{animation:fadeIn .4s both}
-@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-#type-input{caret-color:var(--gold)}
-#type-input:focus{border-color:var(--gold)!important;outline:none}
-.scrolly{overflow-y:auto}
-.scrolly::-webkit-scrollbar{width:10px}
-.scrolly::-webkit-scrollbar-thumb{background:var(--line2);border-radius:5px}
-kbd{font-family:ui-monospace,Consolas,monospace;font-size:14px;padding:3px 8px;
-    border-radius:4px;background:var(--panel3);border:2px solid var(--line2);
-    box-shadow:0 2px 0 var(--line2)}
-/* Tailwind 的 .hidden 是 class 選擇器，會被上面那些 #id 規則的 display 蓋掉
-   （id 的優先度比較高）。統一補這一條：只要掛上 hidden 就一定不顯示。 */
-.hidden{display:none !important}
-
-input,select,textarea{color:var(--ink)}
-select option{background:var(--panel2);color:var(--ink)}
-.divider{height:2px;background:var(--line)}
-/* ══════════ 登入：表單在左、歷史成績在右，整頁不捲動 ══════════ */
-#screen-login:not(.hidden){display:flex;align-items:center;justify-content:center;
-  gap:18px;padding:10px 16px 16px;min-height:calc(100dvh - 88px)}
-#login-form{flex:0 0 auto;width:392px}
-#login-history{flex:0 0 auto;width:372px;align-self:center}
-/* 撈不到紀錄時右邊整塊不存在，表單自己置中 */
-@media (max-width:820px){
-  #screen-login:not(.hidden){flex-direction:column;min-height:0;align-items:stretch}
-  #login-form,#login-history{width:100%;max-width:392px;margin-inline:auto}
-}
-@media (max-height:720px){
-  #login-form{width:360px}
-  #login-icon{display:none}
-}
-/* ══════════ 班級數據圖（教師控制台） ══════════
-   一個指標固定一個顏色（藍＝打字速度、橘＝正確率、綠＝擊倒數），
-   同一張圖裡所有長條同色——長條長度已經在講大小了，不需要再用
-   深淺重複講一次。三個顏色都在面板底色 #221d16 上跑過色盲／對比
-   檢查（最差一對 ΔE 9.4、對比都過 3:1）。 */
-.viz{
-  --viz-surface:#221d16; --viz-grid:#332c21; --viz-axis:#453b2c;
-  --viz-dim:#9a927f; --viz-ink:#f0eee8;
-  --viz-wpm:#3987e5; --viz-acc:#d95926; --viz-kills:#199e70;
-}
-.viz-seg{display:inline-flex;gap:2px;padding:2px;border-radius:9px;
-  background:var(--panel2);border:1px solid var(--line)}
-.viz-seg button{padding:6px 12px;border-radius:7px;font-size:13px;font-weight:700;
-  color:var(--dim);background:transparent;transition:background .15s,color .15s}
-.viz-seg button:hover{color:var(--ink)}
-.viz-seg button[aria-pressed="true"]{background:var(--panel3);color:var(--ink)}
-.viz-tile{background:var(--panel2);border:1px solid var(--line);border-radius:10px;
-  padding:10px 12px}
-.viz-tile .k{font-size:11px;color:var(--dim);letter-spacing:.04em}
-.viz-tile .v{font-size:24px;font-weight:800;line-height:1.15;margin-top:2px}
-.viz-plot{position:relative}
-.viz-plot svg{display:block;width:100%;height:auto}
-/* 格線／軸線一律實線細髮絲，虛線在圖表裡會被誤讀成「預測」或「門檻」 */
-.viz-grid-line{stroke:var(--viz-grid);stroke-width:1}
-.viz-axis-line{stroke:var(--viz-axis);stroke-width:1}
-.viz-tick{fill:var(--viz-dim);font-size:11px;font-variant-numeric:tabular-nums}
-.viz-bar{transition:opacity .12s}
-.viz-hit{fill:transparent;cursor:pointer}
-.viz-plot.hot .viz-bar{opacity:.45}
-.viz-plot.hot .viz-bar.on{opacity:1}
-.viz-dot{stroke:var(--viz-surface);stroke-width:2}
-.viz-plot.hot .viz-dot{opacity:.45}
-.viz-plot.hot .viz-dot.on{opacity:1}
-.viz-tip{position:absolute;pointer-events:none;z-index:5;opacity:0;
-  transform:translate(-50%,-108%);transition:opacity .1s;
-  background:var(--panel3);border:1px solid var(--line2);border-radius:8px;
-  padding:6px 9px;font-size:12px;line-height:1.45;white-space:nowrap;
-  box-shadow:0 4px 14px rgba(0,0,0,.45)}
-.viz-tip.on{opacity:1}
-.viz-tip b{font-variant-numeric:tabular-nums}
-.viz-table{width:100%;font-size:12px;font-variant-numeric:tabular-nums}
-.viz-table th{color:var(--dim);font-weight:600;text-align:right;padding:5px 8px}
-.viz-table th:first-child,.viz-table td:first-child,
-.viz-table th.l,.viz-table td.l{text-align:left}
-.viz-table td{padding:5px 8px;text-align:right;border-top:1px solid var(--line)}
-</style>
+<!-- 樣式分兩份：app.css 是預編的 Tailwind（tools/css/build.mjs），game.css 是遊戲自己的。
+     順序不能換：原本 CDN 版的 Tailwind 在 head 一開始就建立 <style>，排在遊戲自己的 <style> 前面，
+     所以遊戲的 body／按鈕樣式會蓋過 Tailwind 的 preflight。換過來整頁會被 preflight 洗成白底黑字。 -->
+<link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="assets/game.css">
 </head>
 <body>
 <!-- ══════════ 頁首（進遊戲後整條隱藏）══════════ -->
@@ -1706,6 +969,7 @@ import { initNewWorld } from './newworld.js';
 import { initNwPreview } from './nw-preview.js';
 import { sha256Hex, cleanCode } from './nw-access.js';
 import { stageOpen } from './nw-data.js';
+import { fireConfetti, loadHtml2canvas, loadXlsx } from './svc/lazy.js';
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
 import { getAuth, signInAnonymously, onAuthStateChanged, signInWithEmailAndPassword, signOut, setPersistence,
          browserLocalPersistence, browserSessionPersistence } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
@@ -4646,7 +3910,7 @@ function playDeath(cb) {
   const art = document.getElementById('monster-art');
   art.classList.remove('mon-idle', 'mon-hit');
   art.classList.add('mon-die');
-  confetti({ particleCount: 90, spread: 70, origin: { y: .45 },
+  fireConfetti({ particleCount: 90, spread: 70, origin: { y: .45 },
              colors: ['#f5c451', '#ff8a3d', '#ffffff'] });
   setTimeout(() => { art.classList.remove('mon-die'); art.classList.add('mon-idle'); cb && cb(); }, 1200);
 }
@@ -4659,8 +3923,8 @@ function showSpecialBanner(text, hit) {
   el.className = '';
   void el.offsetWidth;                       // 重新觸發動畫
   el.className = hit ? 'sb-hit' : 'sb-miss';
-  if (hit && typeof confetti === 'function')
-    confetti({ particleCount: 46, spread: 58, origin: { y: .42 },
+  if (hit)
+    fireConfetti({ particleCount: 46, spread: 58, origin: { y: .42 },
                colors: ['#f5c451', '#ffb340', '#ffffff'] });
 }
 /* ══════════════════════════════════════════════════════════════
@@ -4789,8 +4053,7 @@ function showLevelUp(lv) {
     setTxt('levelup-sub', `攻擊力 +${Math.round(BALANCE.atkPerLv * 100)}%`);
     show('levelup-banner', true);
     el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
-    if (typeof confetti === 'function')
-      confetti({ particleCount: 30, spread: 55, origin: { y: .25 },
+    fireConfetti({ particleCount: 30, spread: 55, origin: { y: .25 },
                  colors: ['#f5c451', '#ffe29a', '#ffffff'] });
     clearTimeout(showLevelUp._hide);
     showLevelUp._hide = setTimeout(() => show('levelup-banner', false), 2000);
@@ -6978,8 +6241,7 @@ function showUnlockBanner(key) {
   setTxt('unlock-sub', '回營地就可以選了　傷害 ×' + q.mult.toFixed(1));
   show('unlock-banner', true);
   el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
-  if (typeof confetti === 'function')
-    confetti({ particleCount: 70, spread: 70, origin: { y: .22 },
+  fireConfetti({ particleCount: 70, spread: 70, origin: { y: .22 },
                colors: ['#f5c451', '#ffd98a', '#ffffff'] });
   clearTimeout(showUnlockBanner._t);
   showUnlockBanner._t = setTimeout(() => show('unlock-banner', false), 4600);
@@ -7239,7 +6501,7 @@ async function runBossSequence(skip = false) {
       $('boss-caption').textContent = `${m.name} 被擊倒了！`;
       const art = $('boss-art');
       art.classList.remove('mon-idle'); art.classList.add('mon-die');
-      if (!SKIP_ANIM) confetti({ particleCount: 70, spread: 65, origin: { y: .42 },
+      if (!SKIP_ANIM) fireConfetti({ particleCount: 70, spread: 65, origin: { y: .42 },
                                 colors: ['#f5c451', '#ff8a3d', '#ffffff'] });
       await sleep(SKIP_ANIM ? 30 : 800);
       art.classList.remove('mon-die'); art.classList.add('mon-idle');
@@ -7252,7 +6514,7 @@ async function runBossSequence(skip = false) {
     : killed >= run.length ? '全部清光！全班太強了！'
     : `全班擊倒了 ${killed} 隻怪獸！`;
   if (killed > 0 && !SKIP_ANIM)
-    confetti({ particleCount: 220, spread: 110, origin: { y: .4 } });
+    fireConfetti({ particleCount: 220, spread: 110, origin: { y: .4 } });
   await sleep(SKIP_ANIM ? 200 : 1600);
 
   show('screen-boss', false);
@@ -7377,7 +6639,7 @@ function showResult(data, killed) {
       setTxt('r-record-num',   '+' + fmt(G.damage - G.prevBest));
       setTxt('r-record-sub',   `原本最高 ${fmt(G.prevBest)} → 這場 ${fmt(G.damage)}`);
     }
-    confetti({ particleCount: 130, spread: 90, origin: { y: .5 } });
+    fireConfetti({ particleCount: 130, spread: 90, origin: { y: .5 } });
   } else {
     show('r-record', false);
     if (G.prevBest > 0) {
@@ -7472,7 +6734,7 @@ async function saveResultImage() {
   btn.textContent = '產生中…'; btn.disabled = true;
   btn.style.visibility = 'hidden';
   try {
-    const canvas = await html2canvas(card, { scale: 2, backgroundColor: '#191630', useCORS: true });
+    const canvas = await (await loadHtml2canvas())(card, { scale: 2, backgroundColor: '#191630', useCORS: true });
     const link = document.createElement('a');
     link.download = `打字勇者_${ME.className}_${ME.name}_${new Date().toLocaleDateString('zh-TW').replace(/\//g, '')}.jpg`;
     link.href = canvas.toDataURL('image/jpeg', .92);
@@ -7965,7 +7227,7 @@ function buildProofreader() {
 }
 function togglePolyFilter() { polyOnly = !polyOnly; buildProofreader(); }
 
-function exportProofSheet() {
+async function exportProofSheet() {
   const pm = polyMap();
   const polySet = new Set([...pm.entries()].filter(([, s]) => s.size > 1).map(([c]) => c));
   const rows = [['題庫', '題號', '題目', '第幾字', '字', '注音', '是否破音字']];
@@ -7976,6 +7238,8 @@ function exportProofSheet() {
       rows.push([POOL_LABEL(k), qi + 1, q.t, ci + 1, c, zs[ci] || '', polySet.has(c) ? '★ 請確認' : '']);
     });
   }));
+  const XLSX = await loadXlsx().catch(() => null);
+  if (!XLSX) { toast("Excel 工具載入失敗，請確認網路後再試"); return; }
   const ws = XLSX.utils.aoa_to_sheet(rows);
   ws['!cols'] = [{ wch: 16 }, { wch: 6 }, { wch: 34 }, { wch: 7 }, { wch: 6 }, { wch: 12 }, { wch: 12 }];
   const wb = XLSX.utils.book_new();
@@ -8196,7 +7460,7 @@ function showStudentDetail(id) {
   $('sc-detail').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
-function exportScoresExcel() {
+async function exportScoresExcel() {
   if (!scoreCache.length) { toast('沒有成績可以匯出'); return; }
   const rows = scFiltered();          // 匯出跟著畫面上的篩選與排序走
   if (!rows.length) { toast('目前的篩選沒有任何人'); return; }
@@ -8261,6 +7525,8 @@ function exportScoresExcel() {
       v.tiers.A || 0, v.tiers.B || 0, v.tiers.C || 0, v.tiers.D || 0
     ]));
 
+  const XLSX = await loadXlsx().catch(() => null);
+  if (!XLSX) { toast("Excel 工具載入失敗，請確認網路後再試"); return; }
   const wb = XLSX.utils.book_new();
   const ws1 = XLSX.utils.aoa_to_sheet(s1);
   ws1['!cols'] = s1[0].map((h, i) => ({ wch: i < 3 ? 11 : Math.max(8, h.length + 3) }));
