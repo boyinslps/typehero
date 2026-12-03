@@ -1,4 +1,4 @@
-/* A 版（教師管理頁規格 §1.4～§1.7）：房間、序號、回報、抓蟲榜同步、換名鎖、伺服器時差
+/* A 版（教師管理頁規格 §1.4～§1.7）：房間、序號、回報、抓蟲榜同步、名字固定不再鎖（不用老師審）、伺服器時差
    全程開 window.__RULES：照正式規則擋寫入，確認學生端沒有再碰「只有老師能寫」的地方。 */
 const { chromium } = require('playwright'); const fs = require('fs');
 const path = require('path'); const M = path.join(__dirname, 'mock') + '/'; const OUT = process.argv[2] || require('os').tmpdir();
@@ -189,63 +189,43 @@ const noErr = (p, m = '沒有 JS 錯誤') => ok(p.errs.length === 0, m + ' ' + p
     await p.close();
   }
 
-  /* ── 冒名鎖 ── */
-  const hash8 = async n => { const { sha256Hex } = await import('../../nw-access.js'); const { normName } = await import('../../nw-data.js'); return (await sha256Hex(normName(n))).slice(0, 8); };
+  /* ── 名字固定、不鎖、不寫待審（v3.18）：登入時打別的字不影響名字，也不用等老師 ── */
+  const relogin = async (p, name) => {
+    await p.click('[data-act="leave"]'); await p.waitForTimeout(300);
+    await p.click('#btn-relogin'); await p.waitForTimeout(400);
+    await p.selectOption('#in-grade', '五年級'); await p.selectOption('#in-class', '3班'); await p.fill('#in-seat', '5'); await p.waitForTimeout(700); await p.fill('#in-name', name); await p.click('#btn-enter'); await p.waitForTimeout(900);
+    await p.click('#nw-door'); await p.waitForTimeout(1300);
+  };
+  const noFlags = async p => (await keys(p, 'mg_nw_flags/namechg_')).length === 0;
   {
     const p = await open(b, { nw: { name0: '' } });
     const n = await nwLocal(p);
-    ok(n.name0 === '小明' && !(await p.evaluate(() => window.__NWG.nameLocked())), '第一次有名字：寫入 nw.name0（以後不覆蓋），沒有鎖');
-    ok((await keys(p, 'mg_nw_flags/namechg_')).length === 0, '沒有換名紀錄');
-    await p.close();
-  }
-  {
-    const p = await open(b, { name: '小 明　' });
-    ok(!(await p.evaluate(() => window.__NWG.nameLocked())) && (await keys(p, 'mg_nw_flags/namechg_')).length === 0, '名字多了空白：不算換名');
+    ok(n.name0 === '小明' && await noFlags(p), '第一次有名字：寫入 nw.name0，沒有換名紀錄');
+    ok(!(await p.evaluate(() => typeof window.__NWG.nameLocked === 'function')), '沒有名字鎖了');
     await p.close();
   }
   {
     const p = await open(b, { name: '小華' });
-    ok(await p.evaluate(() => window.__NWG.nameLocked()), '名字跟 name0 不一樣：鎖住（nameLocked() 是 true）');
-    ok(await p.isVisible('#nw-root'), '照舊讓他玩，不會進不去');
-    const h = await hash8('小華'), f = await FS(p, `mg_nw_flags/namechg_${ID}_${h}`);
-    ok(f && f.type === 'namechg' && f.status === 'pending' && f.name === '小華' && f.oldName === '小明' && f.docId === ID, '寫一筆 namechg_{班級_座號}_{新名字雜湊前 8 碼}：type、name、oldName（基準）');
-    ok((await nwLocal(p)).name0 === '小明', 'name0 沒被新名字蓋掉（冒名的人第二次登入不會自己解鎖）');
-    /* 再用同一個新名字登入：不再多寫、仍然鎖著 */
-    await p.click('[data-act="leave"]'); await p.waitForTimeout(300);
-    await p.click('#btn-relogin'); await p.waitForTimeout(400);
-    await p.selectOption('#in-grade', '五年級'); await p.selectOption('#in-class', '3班'); await p.fill('#in-seat', '5'); await p.waitForTimeout(700); await p.fill('#in-name', '小華'); await p.click('#btn-enter'); await p.waitForTimeout(900);
-    await p.click('#nw-door'); await p.waitForTimeout(1300);
-    ok(await p.evaluate(() => window.__NWG.nameLocked()) && (await keys(p, 'mg_nw_flags/namechg_')).length === 1, '第二次還用「小華」：仍然鎖著，同一個新名字只有一筆紀錄');
-    /* 換成另一個新名字：多一筆 */
-    await p.click('[data-act="leave"]'); await p.waitForTimeout(300);
-    await p.click('#btn-relogin'); await p.waitForTimeout(400);
-    await p.selectOption('#in-grade', '五年級'); await p.selectOption('#in-class', '3班'); await p.fill('#in-seat', '5'); await p.waitForTimeout(700); await p.fill('#in-name', '小美'); await p.click('#btn-enter'); await p.waitForTimeout(900);
-    await p.click('#nw-door'); await p.waitForTimeout(1300);
-    ok((await keys(p, 'mg_nw_flags/namechg_')).length === 2, '換成別的新名字：多一筆');
-    /* 改回原名：自動解鎖 */
-    await p.click('[data-act="leave"]'); await p.waitForTimeout(300);
-    await p.click('#btn-relogin'); await p.waitForTimeout(400);
-    await p.selectOption('#in-grade', '五年級'); await p.selectOption('#in-class', '3班'); await p.fill('#in-seat', '5'); await p.waitForTimeout(700); await p.fill('#in-name', '小明'); await p.click('#btn-enter'); await p.waitForTimeout(900);
-    await p.click('#nw-door'); await p.waitForTimeout(1300);
-    ok(!(await p.evaluate(() => window.__NWG.nameLocked())), '名字改回基準「小明」：自動解鎖');
+    ok(await p.isVisible('#nw-root'), '登入時打了不一樣的名字：照樣進得去');
+    ok((await FS(p, 'mg_scores/' + ID)).name === '小明' && (await nwLocal(p)).name0 === '小明', '名字還是原本的「小明」（登入打的字不改名字）');
+    ok(await noFlags(p), '不寫待審的換名紀錄（mg_nw_flags namechg）');
+    await relogin(p, '小美');
+    ok((await FS(p, 'mg_scores/' + ID)).name === '小明' && await noFlags(p), '再換別的名字登入：還是「小明」、還是沒有待審紀錄');
     noErr(p); await p.close();
   }
   {
-    /* mg_bugboard 所有學生都讀得到，所以老師核可的名字只存雜湊 nameOkH（正規化後的名字），學生端拿自己輸入的名字算雜湊比對 */
-    const { sha256Hex } = await import('../../nw-access.js'), hH = await sha256Hex('小華');
-    const p = await open(b, { name: '小華', seed: { ['mg_bugboard/' + ID]: { nameOkH: hH, n: 0, score: 0, reports: [] } } });
-    ok(!(await p.evaluate(() => window.__NWG.nameLocked())) && (await keys(p, 'mg_nw_flags/namechg_')).length === 0, '老師按了「沒問題」（nameOkH＝小華的雜湊）：小華就是新基準，不鎖也不再記錄');
+    /* 老師在後台改過名字：雲端 name 就是新名字，nw.name0 跟著對齊，不會被舊值蓋回去 */
+    const p = await open(b, { name: '小明' });
+    await p.evaluate(id => { const x = window.__FS['mg_scores/' + id]; x.name = '阿強'; x.nwNick = '阿強'; x.nw.name0 = '阿強'; }, ID);
+    await relogin(p, '小明');
+    ok((await FS(p, 'mg_scores/' + ID)).name === '阿強' && (await FS(p, 'mg_scores/' + ID)).nw.name0 === '阿強', '老師改成「阿強」之後：學生端用「阿強」，打舊名字也蓋不回去');
     await p.close();
-    const p2 = await open(b, { name: '小明', seed: { ['mg_bugboard/' + ID]: { nameOkH: hH, n: 0, score: 0, reports: [] } } });
-    ok(await p2.evaluate(() => window.__NWG.nameLocked()), '基準優先用老師寫的 nameOkH：核可的是小華時，用「小明」登入反而被鎖');
-    await p2.close();
-    const p3 = await open(b, { name: '小 華', seed: { ['mg_bugboard/' + ID]: { nameOkH: hH, n: 0, score: 0, reports: [] } } });
-    ok(!(await p3.evaluate(() => window.__NWG.nameLocked())), 'nameOkH 比對前先統一寫法：中間多一個空白的「小 華」不算換名');
-    await p3.close();
   }
   {
-    const p = await open(b, { name: 'ＡＢ', nw: { name0: 'ab' } });
-    ok(!(await p.evaluate(() => window.__NWG.nameLocked())), '全形半形、大小寫不同：不算換名');
+    /* 舊版老師按「名字沒問題」留下的雜湊、還在待審的 namechg：都不再影響任何事 */
+    const { sha256Hex } = await import('../../nw-access.js'), hH = await sha256Hex('小華');
+    const p = await open(b, { name: '小華', seed: { ['mg_bugboard/' + ID]: { nameOkH: hH, n: 0, score: 0, reports: [] }, ['mg_nw_flags/namechg_' + ID + '_aaaa1111']: { type: 'namechg', status: 'pending', docId: ID, cls: '五年級3班', seat: 5, name: '小華', oldName: '小明', t: 1 } } });
+    ok((await FS(p, 'mg_scores/' + ID)).name === '小明' && await p.isVisible('#nw-root') && Object.keys(await p.evaluate(() => window.__FS)).filter(k => k.startsWith('mg_nw_flags/namechg_')).length === 1, '舊的核可雜湊、舊的待審紀錄：不影響登入，也不再新增');
     await p.close();
   }
 

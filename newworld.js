@@ -181,44 +181,14 @@ export function initNewWorld(C) {
     return ch;
   }
 
-  /* ── 冒名鎖（SPEC §1.5）：只擋隨手亂打名字，打對同學的名字就過了 ──
-     v3.14.1 起名字固定（ME.name＝基準名字），登入時打的字放在 ME.typed，拿它跟基準比。
-     基準 = 存檔裡只寫一次的 nw.name0（用改名卡改名時會換成新名字）；
-     老師按「名字沒問題」時寫的 mg_bugboard.nameOkH（名字的雜湊，學生讀得到這份文件，所以不存真名）也算數，
-     而且那個名字會變成新基準。 */
-  let nameLock = false, nameBase = '';
+  /* ── 名字（v3.18 起不再有冒名鎖、不用等老師審）──
+     進新世界就用學生現有的名字（ME.name＝第一次登入填的、或老師改過的雲端名字），登入時亂打別的字不影響。
+     想換只能用「改名卡」。這裡只把存檔的 name0 對齊現在的名字（老師改名時雲端 name 變了，name0 要跟上）。 */
+  let nameBase = '';
   async function checkName() {
-    const typed = ME.typed || ME.name || '', okH = board && typeof board.nameOkH === 'string' ? board.nameOkH : '';
-    if (!NW.name0) { NW.name0 = ME.name || typed; saveNw(); }
-    nameBase = NW.name0;
-    const same0 = normName(typed) === normName(NW.name0), renamed = (NW.nameLog || []).length > 0;
-    let ok;
-    if (okH) {
-      const hit = !!typed && (await sha256Hex(normName(typed))) === okH;
-      ok = hit || (renamed && same0);
-      /* 老師核可的新名字：換成新基準。用過改名卡的人不跟著換，不然改名會被舊的核可蓋回去 */
-      if (hit && !same0 && !renamed) adoptName(typed);
-    } else ok = same0;
-    nameLock = !!typed && !ok;
-    if (nameLock) writeNameFlag(typed, nameBase);
-  }
-  function adoptName(n) {
-    NW.name0 = n; ME.name = n; nameBase = n;
-    if (C.onRename) C.onRename(n);
-    saveNw();
-  }
-  /* ID 帶新名字的雜湊：同一個新名字只有一筆，換成別的名字才會多一筆 */
-  async function writeNameFlag(cur, base) {
-    if (!C.online()) return;
-    const h8 = (await sha256Hex(normName(cur))).slice(0, 8);
-    if (NW.nameFlagged[h8]) return;
-    try {
-      await C.withTimeout(C.setDoc(C.doc(C.db, 'mg_nw_flags', `namechg_${ME.docId}_${h8}`), { type: 'namechg', status: 'pending', docId: ME.docId, cls: ME.className, seat: ME.seat, name: cur, oldName: base, t: Date.now() }), 6000, 'nw-namechg');
-      NW.nameFlagged[h8] = 1; saveNw();
-    } catch (e) {
-      /* 已經有同一筆（內容不同的第二次寫會被規則擋）也算送過了，不要每次進村都再試 */
-      if (e && e.code === 'permission-denied') { NW.nameFlagged[h8] = 1; saveNw(); } else console.warn('寫換名紀錄失敗', e);
-    }
+    const cur = ME.name || ME.typed || '';
+    if (cur && NW.name0 !== cur) { NW.name0 = cur; saveNw(); }
+    nameBase = NW.name0 || cur;
   }
   function saveNw() {
     NW.savedAt = Date.now();
@@ -1640,7 +1610,7 @@ export function initNewWorld(C) {
   const MAIL_KEEP_MS = 30 * 24 * 3600 * 1000;
   const toMs = v => !v ? 0 : typeof v === 'number' ? v : v.toMillis ? v.toMillis() : (v.seconds ? v.seconds * 1000 : 0);
   const mailItems = m => Array.isArray(m.items) ? m.items : [];
-  const mailBlock = () => nameLock ? 'lock' : !C.online() ? 'offline' : '';
+  const mailBlock = () => !C.online() ? 'offline' : '';
   /* 已領超過 30 天的收起來；沒領的不管多久都留著（過期由 expireAt 決定） */
   const mailVisible = () => mailList.filter(m => !NW.mail[m.id] || now() - toMs(NW.mail[m.id]) <= MAIL_KEEP_MS)
     .sort((a, b) => (NW.mail[a.id] ? 1 : 0) - (NW.mail[b.id] ? 1 : 0) || (b.t || b._sendAt) - (a.t || a._sendAt));
@@ -1754,7 +1724,7 @@ export function initNewWorld(C) {
     paintMail();
   }
 
-  /* ── 改名字（SPEC §8）：名字是登入名字、固定。
+  /* ── 改名字（SPEC §8）：改了馬上生效，不用等老師。
      兩個入口：背包「改名字」用 1 張改名卡；第一次進新世界問一次「沿用還是改」，這次改不扣卡。 ── */
   const cards = () => (NW.items.renameCard || 0);
   /* 名字規則：去空白、最多 10 字（跟登入一樣），不能全是數字、不能只有符號 */
@@ -1774,63 +1744,54 @@ export function initNewWorld(C) {
     NW.name0 = n; ME.name = n; ME.typed = n; nameBase = n;
     if (C.onRename) C.onRename(n);
   }
-  function openRename(after, first) {
+  function openRename(after) {
     return new Promise(res => {
-      if (!first) {
-        if (nameLock) { toast('名字跟登入時不一樣，先鎖起來了；請找老師', 3800); res(); return; }
-        if (cards() < 1) { toast('要有改名卡才能改名字（老師會寄給你）', 3600); res(); return; }
-      }
+      if (cards() < 1) { toast('名字已經設定好了，要有「改名卡」才能換（商店有賣）', 3600); res(); return; }
       const ed = document.createElement('div');
       ed.id = 'nw-rename'; ed.className = 'nw-sheet fixed inset-0 grid place-items-center p-4'; ed.style.zIndex = 93; ed.style.background = 'rgba(9,8,18,.9)';
-      if (first) ed.dataset.first = '1';
-      const inputHtml = `<input class="w-full p-3 text-center font-bold text-xl" data-rn maxlength="10" placeholder="新的名字" value="" style="background:#0e0b16;border:3px solid #6a5ab0;color:#fff">
-        <p class="text-xs mt-1" style="min-height:1.2em;color:#ff9a8a" data-rn-err></p>`;
-      const cur = escHtml(ME.name);
-      ed.innerHTML = first
-        ? `<div class="px-panel" style="max-width:460px;width:100%;padding:16px">
-            <div class="px-title" style="font-size:1.4em">你的名字</div>
-            <p class="text-sm mb-3" style="color:#aab0d8">你現在的名字是「<b>${cur}</b>」。進新世界要用這個名字嗎？選好之後就固定了，之後想改要用「改名卡」。名字會出現在抓蟲榜和活動榜。</p>
-            <div data-rn-box style="display:none">${inputHtml}</div>
-            <div class="flex gap-2 justify-end mt-3 flex-wrap"><button class="px-btn gold" data-keep>沿用「${cur}」</button><button class="px-btn" data-change>改新名字</button><button class="px-btn gold" data-ok style="display:none">確定</button></div></div>`
-        : `<div class="px-panel" style="max-width:460px;width:100%;padding:16px">
+      ed.innerHTML = `<div class="px-panel" style="max-width:460px;width:100%;padding:16px">
             <div class="px-title" style="font-size:1.4em">✏ 改名字</div>
-            <p class="text-xs mb-2" style="color:#aab0d8">請填你想讓大家看到的名字，會出現在抓蟲榜和活動榜。<b>會用掉 1 張改名卡</b>，想好再按「確定」。</p>
-            <div data-rn-box>${inputHtml}</div>
+            <p class="text-xs mb-2" style="color:#aab0d8">請填你想讓大家看到的名字，會出現在抓蟲榜和活動榜。<b>會用掉 1 張改名卡</b>，按「確定」名字馬上換好，想好再按。</p>
+            <input class="w-full p-3 text-center font-bold text-xl" data-rn maxlength="10" placeholder="新的名字" value="" style="background:#0e0b16;border:3px solid #6a5ab0;color:#fff">
+            <p class="text-xs mt-1" style="min-height:1.2em;color:#ff9a8a" data-rn-err></p>
             <div class="flex gap-2 justify-end mt-3"><button class="px-btn" data-cancel>取消</button><button class="px-btn gold" data-ok>確定</button></div></div>`;
       const inp = () => ed.querySelector('[data-rn]'), err = () => ed.querySelector('[data-rn-err]');
       const done = () => { ed.remove(); if (after) after(); res(); };
       const commit = () => {
         const n = inp().value.trim(), pb = nameProblem(n);
         if (pb) { err().textContent = pb; return; }
-        if (first) {
-          if (normName(n) === normName(ME.name)) { NW.nameSet = 1; saveNwNow(); done(); return; }
-          applyName(n, false); NW.nameSet = 1; saveNwNow(); toast(`你的名字是「${n}」，之後就固定了`, 3000); done(); return;
-        }
         if (normName(n) === normName(ME.name)) { err().textContent = '跟現在的名字一樣喔'; return; }
         /* 開著視窗時卡可能已經在別的分頁用掉了 */
         if (cards() < 1) { ed.remove(); toast('改名卡不夠了', 2600); res(); return; }
-        applyName(n, true); saveNwNow(); toast(`你的名字改成「${n}」`, 2600); done();
+        applyName(n, true); saveNwNow(); toast(`名字換好了！現在是「${n}」`, 2600); done();
       };
       ed.addEventListener('click', e => {
-        if (!first && (e.target === ed || e.target.closest('[data-cancel]'))) { ed.remove(); res(); return; }
-        if (e.target.closest('[data-keep]')) { NW.nameSet = 1; saveNwNow(); toast(`你的名字是「${ME.name}」，之後就固定了`, 3000); done(); return; }
-        if (e.target.closest('[data-change]')) {
-          ed.querySelector('[data-rn-box]').style.display = ''; ed.querySelector('[data-ok]').style.display = '';
-          ed.querySelector('[data-keep]').style.display = 'none'; e.target.closest('[data-change]').style.display = 'none'; inp().focus(); return;
-        }
+        if (e.target === ed || e.target.closest('[data-cancel]')) { ed.remove(); res(); return; }
         if (e.target.closest('[data-ok]')) commit();
       });
       /* 注音輸入選字時的 Enter 不算送出 */
       ed.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && e.target.matches && e.target.matches('[data-rn]')) commit(); });
       document.body.appendChild(ed);
-      const i0 = inp(); if (i0 && !first) i0.focus();
+      const i0 = inp(); if (i0) i0.focus();
     });
   }
-  /* 第一次進新世界問一次（NW.nameSet 舊存檔沒有，所以已經在玩的人也會問一次）。
-     被冒名鎖時不問（名字有疑問先不固定）。測試機用 __NW_NOINTRO__ 關掉，要測這個再開 __NW_NICKPROMPT__。 */
-  async function nameFirst() {
-    if (NW.nameSet || nameLock || (window.__NW_NOINTRO__ && !window.__NW_NICKPROMPT__)) return;
-    await openRename(null, true);
+  /* 第一次進新世界（含已經在玩的老玩家，所以用新旗標 nameNote，不用舊的 nameSet）跳一次說明。
+     旗標是 0／1，跟著 saveNwNow 合併寫入。測試機用 __NW_NOINTRO__ 關掉，要測這個再開 __NW_NICKPROMPT__。 */
+  function nameFirst() {
+    if (NW.nameNote || (window.__NW_NOINTRO__ && !window.__NW_NICKPROMPT__)) return Promise.resolve();
+    return new Promise(res => {
+      const ed = document.createElement('div');
+      ed.id = 'nw-namenote'; ed.className = 'nw-sheet fixed inset-0 grid place-items-center p-4'; ed.style.zIndex = 93; ed.style.background = 'rgba(9,8,18,.9)';
+      ed.innerHTML = `<div class="px-panel" style="max-width:460px;width:100%;padding:16px">
+          <div class="px-title" style="font-size:1.4em">你的名字</div>
+          <p class="text-sm mb-3" style="color:#aab0d8">你的名字已經設定好了：<b>${escHtml(ME.name)}</b>。以後不能隨便改。<br>想換名字，要用「<b>改名卡</b>」。</p>
+          <div class="flex justify-end mt-3"><button class="px-btn gold" data-ok>知道了</button></div></div>`;
+      ed.addEventListener('click', e => {
+        if (!e.target.closest('[data-ok]')) return;
+        NW.nameNote = 1; saveNwNow(); ed.remove(); res();
+      });
+      document.body.appendChild(ed);
+    });
   }
 
   function openBackpack(tab) {
@@ -1855,9 +1816,8 @@ export function initNewWorld(C) {
     const renderCard = () => {
       const c = sheet.querySelector('[data-card]');
       c.innerHTML = `<div class="text-center px-text" style="font-size:1.25em;font-weight:900">${escHtml(ME.name)}</div>
-        ${nameLock ? '<p class="text-xs mt-1" style="color:#8a86b0">名字跟登入時不一樣，先不能改名字；請找老師</p>'
-          : `<button class="px-btn mt-1" data-name-edit style="display:block;width:100%;${cards() < 1 ? 'opacity:.5' : ''}" title="名字會顯示在抓蟲榜上">${cards() > 0 ? `✏ 改名字　用 1 張改名卡（有 ${cards()} 張）` : '✏ 改名字'}</button>
-        ${cards() < 1 ? '<p class="text-xs mt-1" style="color:#8a86b0">要有改名卡才能改名字（老師會寄給你）</p>' : ''}`}
+        ${cards() > 0 ? `<button class="px-btn mt-1" data-name-edit style="display:block;width:100%" title="名字會顯示在抓蟲榜上">✏ 改名字　用 1 張改名卡（有 ${cards()} 張）</button>`
+          : '<p class="text-xs mt-1" style="color:#8a86b0">名字已經設定好了。想換名字，要用「改名卡」（商店有賣）。</p>'}
         <button class="bp-title mt-1" data-title-edit title="點一下編輯稱號">${titleLine()}</button>
         ${flowText(NW) ? `<div class="px-text text-sm mt-1" data-bag-flow style="color:#8ec96b">裝備打法：${flowText(NW)}</div>` : ''}
         <div class="flex items-center justify-between gap-1 mt-3" style="padding-bottom:20px">
@@ -1885,7 +1845,7 @@ export function initNewWorld(C) {
       if (qt) { questTab = qt.dataset.qtab; render('quest'); return; }
       const dx = e.target.closest('[data-dex]');
       if (dx && dx.dataset.dex) { bagDex = dx.dataset.dex; render('dex'); sideEv('dex', { mk: bagDex }); return; }
-      if (e.target.closest('[data-name-edit]')) { openRename(renderCard, false); return; }
+      if (e.target.closest('[data-name-edit]')) { openRename(renderCard); return; }
       if (e.target.closest('[data-title-edit]')) { openTitleEditor(renderCard); return; }
       const so = e.target.closest('[data-sort]');
       if (so) { bagSort = so.dataset.sort; render('equip'); return; }
@@ -2365,5 +2325,5 @@ export function initNewWorld(C) {
   });
 
   const giftPending = () => { if (!gate().early) return false; try { const l = JSON.parse(localStorage.getItem(lkey()) || 'null'); return !(l && (l.giftedEarly || (l.gw || []).includes('testblade'))); } catch (e) { return true; } };
-  return { enter, gate, leave, now, events: EV, notice: NT, noticeFlags: () => nflags, noticeRefresh, eventsCheck, finishHunt, afterHunt, checkQuests, sideEv, nameLocked: () => nameLock, nameBase: () => nameBase, ticket: showTicket, giftPending, refresh: refreshAccess, openCode: openCodeSheet, get nw() { return NW; }, isOpen: () => !root.classList.contains('hidden') };
+  return { enter, gate, leave, now, events: EV, notice: NT, noticeFlags: () => nflags, noticeRefresh, eventsCheck, finishHunt, afterHunt, checkQuests, sideEv, nameBase: () => nameBase, ticket: showTicket, giftPending, refresh: refreshAccess, openCode: openCodeSheet, get nw() { return NW; }, isOpen: () => !root.classList.contains('hidden') };
 }

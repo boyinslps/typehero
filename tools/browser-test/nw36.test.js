@@ -24,7 +24,7 @@ const RICH = () => ({
   zone: { grass: 5, forest: 2 }, dex: { coo: 3, frog: 2, shroom: 1, wolf: 1 }, fastest: { 'grass:3': 120 }, fastMk: { 'coo:3': 118 },
   quest: { done: ['1-0', '1-0a', '1-1', '1-2', '1-3', '1-4', '1-5', '1-6'] }, questV: 1, words: ['novice'],
   tut: { dodge: 1, defend: 1, attack: 1 }, tm: { m_dodge: 1, m_defend: 1, m_attack: 1, m_school: 1 }, intro: { hub: 1, notice: 1, forge: 1, storage: 1, shop: 1 },
-  seenNotice: NOTICE_ID, nameSet: 1, fb: { coo: 1, frog: 1, shroom: 1 },
+  seenNotice: NOTICE_ID, nameSet: 1, nameNote: 1, fb: { coo: 1, frog: 1, shroom: 1 },
   gearV: 1, gear: [{ id: 'g1', k: 'w_dagger', c: 'gray', p: 0, s: 1, t: 1 }, { id: 'g2', k: 'cloth_hat', c: 'green', p: 2, t: 2 }], eq: { weapon: 'g1', helm: 'g2', armor: null, gloves: null, boots: null },
   forge: { made: 1, ups: 2, top: 2, gift: 0 }, shop: { day: TODAY, buy: { coo_feather: 2 }, spent: 80, n: 2 },
   side: { done: { sc1: 1 }, p: { sc2: 3 }, wk: 0, wq: '', wp: {}, wd: 0, wb: 0 }, elite: { d: 0, on: 0, b: '', hm: 1, am: 1, s: 2, sm: 1, n: 0, wk: 0, wn: 0, won: 0, ent: 0 },

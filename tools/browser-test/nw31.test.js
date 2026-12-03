@@ -10,7 +10,7 @@ const SHOT = n => path.join(OUT, `nw12-${n}.png`);
 const BASE_NW = () => ({ v: 1, savedAt: 5, look: { style: 1, hair: 2, skin: 1 }, starter: 'dagger', hunts: 5, coins: 200,
   mats: { coo_feather: 6, shroom_cap: 3, frog_slime: 2, coo_down: 4, frog_skin: 3, wolf_fang: 3, wolf_fur: 4 },
   bp: ['bp_coo_hat', 'bp_flame_dagger', 'bp_dagger'], zone: { grass: 3 }, dex: { coo: 1, frog: 1, shroom: 1 },
-  tm: { m_dodge: 1, m_defend: 1, m_attack: 1 }, quest: { done: ['1-0', '1-0a', '1-1', '1-2', '1-3', '1-4'] }, intro: { hub: 1, notice: 1 }, seenNotice: NOTICE_ID, nameSet: 1 });
+  tm: { m_dodge: 1, m_defend: 1, m_attack: 1 }, quest: { done: ['1-0', '1-0a', '1-1', '1-2', '1-3', '1-4'] }, intro: { hub: 1, notice: 1 }, seenNotice: NOTICE_ID, nameSet: 1, nameNote: 1 });
 
 async function open(browser, o = {}) {
   const p = await browser.newPage({ viewport: { width: o.vw || 1200, height: o.vh || 900 } });

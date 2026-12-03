@@ -1,9 +1,9 @@
 /* 👥 學生（SPEC §2.3）：整份 mg_scores 的表格（可篩選、排序、勾選）＋學生卡。
-   這一頁不直接改存檔：給東西一律寄信。唯一的寫入是 mg_bugboard（隱藏暱稱、名字沒問題的雜湊）
-   與 mg_bugboard_private（老師核可的真名，學生讀不到）。 */
+   這一頁不直接改存檔：給東西一律寄信。寫入只有兩種：mg_bugboard（隱藏暱稱），
+   與「改名字」（mg_scores 的 name／nwNick／nw.name0）。學生自己改名不用等老師，老師這裡隨時能看、能改。 */
 import { db, doc, setDoc, writeBatch } from './fb.js';
-import { loadScores, loadBoard, loadFlags, loadMails, loadClassSizes, invalidate, nameChanged, markNameWarn, nameBase, byClsSeat } from './data.js';
-import { clsShort, MONSTERS, REGIONS, MAIN_QUESTS, currentQuest, qText, unlockedNames, wordById, twDay, MAT_INFO, normName, sha256Hex, gearPower } from './nw.js';
+import { loadScores, loadBoard, loadFlags, loadMails, loadClassSizes, invalidate, byClsSeat } from './data.js';
+import { clsShort, MONSTERS, REGIONS, MAIN_QUESTS, currentQuest, qText, unlockedNames, wordById, twDay, MAT_INFO, normName, gearPower } from './nw.js';
 import { ownedSummary } from './gifts.js';
 import { awardTitle } from './title-ui.js';
 import { openPersonCard } from './pc.js';
@@ -25,8 +25,7 @@ const label = s => `${clsShort(s.className)}・${s.seat}號${s.name ? ' ' + s.na
 export default async function mount(el, ctx, params) {
   let scores = await loadScores(true), board = await loadBoard(true), sizes = {};
   try { sizes = await loadClassSizes(); } catch (e) { console.warn('讀班級人數失敗', e); }
-  markNameWarn(scores, await loadFlags(true).catch(() => []));
-  const sel = new Set(), f = { grade: '', cls: '', played: !!params.played, kw: '', warn: !!params.warn, quick: params.today ? 'today' : '' };
+  const sel = new Set(), f = { grade: '', cls: '', played: !!params.played, kw: '', quick: params.today ? 'today' : '' };
   let sort = { key: 'cls', dir: 1 };
 
   const bd = s => board[s.id] || {};
@@ -46,7 +45,7 @@ export default async function mount(el, ctx, params) {
   const shown = () => {
     const now = Date.now();
     const list = scores.filter(s => (!f.grade || gradeOf(s.className) === f.grade) && (!f.cls || s.className === f.cls) && (!f.played || s.played)
-      && (!f.warn || nameChanged(s, bd(s))) && quickPass(s, f.quick, now) && matchStudent(s, f.kw));
+      && quickPass(s, f.quick, now) && matchStudent(s, f.kw));
     const g = sortVal[sort.key];
     return list.sort((a, b) => { const x = g(a), y = g(b); return (x < y ? -1 : x > y ? 1 : 0) * sort.dir || byClsSeat(a, b); });
   };
@@ -74,7 +73,6 @@ export default async function mount(el, ctx, params) {
         <input class="inp" data-f="kw" placeholder="姓名／暱稱／503 5" value="${esc(f.kw)}" style="width:170px">
         <select class="inp" data-f="quick" aria-label="快速篩選">${QUICK.map(([v, t]) => `<option value="${v}" ${f.quick === v ? 'selected' : ''}>${t}</option>`).join('')}</select>
         <label class="chk"><input type="checkbox" data-f="played" ${f.played ? 'checked' : ''}> 玩過新世界</label>
-        <label class="chk"><input type="checkbox" data-f="warn" ${f.warn ? 'checked' : ''}> ⚠ 換過名字</label>
         <span class="dim" data-count>${countText(list)}</span>
         <button class="px-btn gold sm" data-mailsel ${sel.size ? '' : 'disabled'} style="margin-left:auto">✉ 寄信給勾選的 ${sel.size} 人</button>
       </div>
@@ -96,10 +94,10 @@ export default async function mount(el, ctx, params) {
     const all = $('[data-all]', el); if (all) all.checked = list.length > 0 && list.every(s => sel.has(s.id));
   }
   function row(s) {
-    const b = bd(s), warn = nameChanged(s, b);
+    const b = bd(s);
     return `<tr class="clk" data-id="${esc(s.id)}"><td><input type="checkbox" data-sel="${esc(s.id)}" ${sel.has(s.id) ? 'checked' : ''}></td>
       <td>${esc(clsShort(s.className))}</td><td>${s.seat}</td>
-      <td><span class="pc-open" data-pc="${esc(s.id)}" title="看人物卡">${esc(s.name || '（沒有姓名）')}</span>${warn ? ' <span class="chip warn" title="名字跟上次不一樣">⚠ 換過名字</span>' : ''}</td>
+      <td><span class="pc-open" data-pc="${esc(s.id)}" title="看人物卡">${esc(s.name || '（沒有姓名）')}</span></td>
       <td>${s.played ? esc(s.nick || '（沒有名字）') : '<span class="dim">—</span>'}${b.hideNick ? ' <span class="chip warn">已隱藏</span>' : ''}</td>
       <td>${s.played ? s.hr : '—'}</td><td>${s.played ? s.coins : '—'}</td><td>${esc(s.weapon || '—')}</td><td data-power>${s.played ? s.power : '—'}</td><td class="wrap" style="min-width:130px">${esc(questText(s))}</td><td>${s.played ? s.hunts : '—'}</td>
       <td>${s.played ? `${s.wins}／${s.fails}` : '—'}${lowWin(s) ? ' <span class="chip warn" title="打 5 場以上、勝率低於 4 成">卡關？</span>' : ''}</td><td title="${esc(fmtT(s.last))}">${esc(relT(s.last))}</td>
@@ -139,7 +137,7 @@ export default async function mount(el, ctx, params) {
       if (a === 'title') { await awardTitle(s); return; }
       if (a === 'detail') { setTimeout(() => openCard(s.id), 0); return 'close'; }
       if (a === 'hide') await toggleHide(s);
-      if (a === 'nameok') await nameOk(s, await loadFlags(true).catch(() => []));
+      if (a === 'rename') { if (!await renameStudent(s)) return; }
       paint();
     } catch (er) { toast('失敗：' + errText(er), true); }
   } });
@@ -149,7 +147,7 @@ export default async function mount(el, ctx, params) {
     const s = scores.find(x => x.id === id); if (!s) return;
     const [flags, mails] = await Promise.all([loadFlags(true).catch(() => []), loadMails().catch(() => [])]);
     const draw = box => {
-      const b = bd(s), nw = s.nw, warn = nameChanged(s, b);
+      const b = bd(s), nw = s.nw;
       const mine = flags.filter(x => x.docId === id && x.type === 'namechg').sort((p, q) => (q.t || 0) - (p.t || 0));
       const titleOf = mid => { const m = mails.find(x => x.id === mid); return m ? m.title : mid; };
       let nwHtml = '<p class="dim">還沒進過新世界。</p>';
@@ -174,21 +172,19 @@ export default async function mount(el, ctx, params) {
           <b>已領的信</b><span>${Object.keys(nw.mail || {}).length ? Object.keys(nw.mail).map(k => `<span class="chip" style="margin:1px">${esc(titleOf(k))}</span>`).join(' ') : '—'}</span></div>`;
       }
       box.innerHTML = `<div class="kv"><b>班級座號</b><span>${esc(s.className)}　${s.seat} 號</span>
-          <b>姓名</b><span>${esc(s.name)}${warn ? ' <span class="chip warn">⚠ 換過名字</span>' : ''}</span>
+          <b>姓名</b><span>${esc(s.name)}</span>
           <b>榜上名字</b><span>${esc(s.nick || '（沒有名字）')}${b.hideNick ? ' <span class="chip warn">已隱藏（榜上顯示「神秘獵人」）</span>' : ''}</span>
           <b>最後上線</b><span>${esc(relT(s.last))}　<span class="dim">${esc(fmtT(s.last))}</span></span>
           <b>抓蟲</b><span>${b.score || 0} 分・確認 ${b.n || 0} 個・送出 ${s.sent} 個${b.bonus ? `・手動加分 ${b.bonus}` : ''}</span></div>
-        ${warn || mine.length ? `<div class="note bad" data-namechg><b>名字跟登入時不一樣</b>　基準：「${esc(nameBase(s, b) || s.name)}」→ 學生打的：「${esc(s.chg ? s.chg.name : s.name)}」
-            ${warn ? '<br>信箱和改名字先鎖著。確定是本人要改名、或老師改了名單，就按「名字沒問題」：學生打的名字會變成新名字。' : '<br>目前已解鎖。'}
-            ${mine.length ? `<br><span class="dim">紀錄：${mine.map(x => `${esc(fmtT(x.t))} ${esc(x.oldName || '')}→${esc(x.name || '')}（${x.status === 'ok' ? '已確認沒問題' : '還沒處理'}）`).join('；')}</span>` : ''}</div>` : ''}
-        ${nw && (nw.nameLog || []).length ? `<div class="note" data-namelog><b>改過名字</b>　<span class="dim">${nw.nameLog.map(x => `${esc(fmtT(x.t))} ${esc(x.from || '')}→${esc(x.to)}${x.card ? '（用改名卡）' : '（第一次進新世界）'}`).join('；')}</span></div>` : ''}
+        ${mine.length ? `<div class="note" data-namechg><b>舊的換名紀錄</b>　<span class="dim">以前要老師確認的版本留下的，現在改名不用確認，名字都已經生效。${mine.map(x => `${esc(fmtT(x.t))} ${esc(x.oldName || '')}→${esc(x.name || '')}`).join('；')}</span></div>` : ''}
+        ${nw && (nw.nameLog || []).length ? `<div class="note" data-namelog><b>改過名字</b>　<span class="dim">${nw.nameLog.map(x => `${esc(fmtT(x.t))} ${esc(x.from || '')}→${esc(x.to)}${x.via === 'teacher' ? '（老師改的）' : x.card ? '（用改名卡）' : '（第一次進新世界）'}`).join('；')}</span></div>` : ''}
         <h3 style="margin-top:12px">新世界</h3>${nwHtml}
         <div class="row" style="margin-top:12px">
           <button class="px-btn gold" data-act="mail">✉ 寄信給他</button>
           <button class="px-btn gold" data-act="gift">🎁 給東西</button>
           <button class="px-btn" data-act="title">🏷 頒稱號</button>
           <button class="px-btn" data-act="hide">${b.hideNick ? '恢復暱稱' : '隱藏暱稱'}</button>
-          ${warn ? '<button class="px-btn" data-act="nameok">名字沒問題（解鎖）</button>' : ''}</div>`;
+          <button class="px-btn" data-act="rename">✏ 改名字</button></div>`;
     };
     let box;
     const p = modal({ title: `學生卡：${label(s)}`, html: '', wide: true, buttons: [{ id: 'close', label: '關閉' }], onOpen: bx => {
@@ -201,7 +197,7 @@ export default async function mount(el, ctx, params) {
           if (a.dataset.act === 'gift') { $('[data-modal]').remove(); ctx.go('mail', { aud: ['id:' + id], gift: true }); return; }
           if (a.dataset.act === 'title') { await awardTitle(s); draw(box); a.disabled = false; return; }
           if (a.dataset.act === 'hide' && !(await toggleHide(s))) { a.disabled = false; return; }
-          if (a.dataset.act === 'nameok') await nameOk(s, flags);
+          if (a.dataset.act === 'rename' && !(await renameStudent(s))) { a.disabled = false; return; }
           draw(box); paint();
         } catch (er) { toast('失敗：' + errText(er), true); a.disabled = false; }
       });
@@ -218,20 +214,41 @@ export default async function mount(el, ctx, params) {
     toast(to ? '已隱藏暱稱' : '已恢復暱稱');
     return true;
   }
-  /* 名字沒問題：把現在的名字當成新基準；同時把這個人還沒處理的換名紀錄標成「已確認」。
-     真名只放老師專用的 mg_bugboard_private.nameOk；學生讀得到的 mg_bugboard 只放名字的雜湊 nameOkH，
-     學生端拿自己登入的名字算雜湊比對，下次進新世界就不再鎖。 */
-  async function nameOk(s, flags) {
-    /* 學生打的新名字只在換名紀錄裡（雲端 name 是固定的基準），所以以紀錄為準 */
-    const nn = s.chg && s.chg.name ? s.chg.name : s.name;
-    const b = writeBatch(db), h = await sha256Hex(normName(nn));
-    b.set(doc(db, 'mg_bugboard', s.id), { className: s.className, seat: s.seat, nameOkH: h }, { merge: true });
-    b.set(doc(db, 'mg_bugboard_private', s.id), { nameOk: nn }, { merge: true });
-    flags.filter(x => x.docId === s.id && x.type === 'namechg' && (x.status || 'pending') === 'pending').forEach(x => { b.set(doc(db, 'mg_nw_flags', x.id), { status: 'ok' }, { merge: true }); x.status = 'ok'; });
-    await log('名字沒問題', s.id, `${label(s)}：基準改成「${nn}」`, b);
+  /* 老師改名字：學生卡、人物卡共用，直接生效。學生端名字以雲端 name 為準（登入時亂打不會改它），
+     所以老師改的不會被蓋回去。nw 內的 name0／nameLog 一起改，學生進新世界時對得上。
+     nwNick 只在玩過新世界的人才寫，免得替沒玩過的人憑空多一個欄位。 */
+  async function renameStudent(s) {
+    const r = await modal({ title: `改名字：${label(s)}`, html: `<p>名字改了馬上生效，會出現在榜單上。學生自己要換名字得用「改名卡」。</p>
+        <input class="inp" data-rn maxlength="10" style="width:100%" value="${esc(s.name || '')}" placeholder="新的名字（最多 10 個字）"><div class="warn" data-rnerr style="min-height:1.3em"></div>`,
+      buttons: [{ id: 'no', label: '取消' }, { id: 'ok', label: '改名字', cls: 'gold' }],
+      onOpen: (box, wrap, done) => {
+        const inp = $('[data-rn]', box), go = () => {
+          const n = inp.value.trim();
+          const bad = !n ? '請輸入名字' : [...n].length > 10 ? '名字太長了（最多 10 個字）' : /^[0-9０-９]+$/.test(n) ? '名字不能全是數字' : !/[\p{L}\p{N}]/u.test(n) ? '名字不能只有符號' : normName(n) === normName(s.name || '') ? '跟現在的名字一樣' : '';
+          if (bad) { $('[data-rnerr]', box).textContent = bad; return; }
+          done('ok:' + n);
+        };
+        inp.focus(); inp.select();
+        inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) go(); });
+        $('[data-btn="ok"]', wrap).addEventListener('click', e => { e.stopImmediatePropagation(); go(); }, true);
+      } });
+    if (typeof r !== 'string' || !r.startsWith('ok:')) return false;
+    const n = r.slice(3), from = s.name || '';
+    const data = { className: s.className, seat: s.seat, name: n };
+    if (s.played && s.nw) {
+      data.nwNick = n;
+      data.nw = { name0: n, nameLog: (s.nw.nameLog || []).concat([{ t: Date.now(), from, to: n, card: 0, via: 'teacher' }]).slice(-5) };
+    }
+    const b = writeBatch(db);
+    b.set(doc(db, 'mg_scores', s.id), data, { merge: true });
+    await log('改名字', s.id, `${label(s)}：「${from}」→「${n}」`, b);
     await b.commit();
-    invalidate('board', 'flags'); board = await loadBoard(true); markNameWarn(scores, await loadFlags(true).catch(() => []));
-    toast('已解鎖，學生下次進新世界就能用信箱');
+    /* 開著的卡片還拿著舊的列物件，直接補上新名字它才會重畫成新的 */
+    s.name = n; s.nick = s.played ? n : '';
+    if (s.nw) { s.nw.name0 = n; s.nw.nameLog = data.nw ? data.nw.nameLog : s.nw.nameLog; }
+    invalidate('scores'); scores = await loadScores(true);
+    toast('名字改好了，馬上生效');
+    return true;
   }
 
   paint();

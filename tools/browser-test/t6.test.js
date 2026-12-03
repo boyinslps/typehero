@@ -52,7 +52,7 @@ const NAMES = [];
 const stu = (cls, seat, name, raw = {}, nw) => {
   NAMES.push(name);
   return [`mg_scores/${cls}_${seat}號`, Object.assign({ className: cls, seat, name, nwNick: '勇敢的' + name + '蛙', lastPlayedAt: { __ts: NOW } }, raw,
-    nw ? { nw: Object.assign({ v: 1, savedAt: NOW, starter: 'dagger', name0: name, nick: ['a_x', 'b_y'], nameSet: 1 }, nw) } : {})];
+    nw ? { nw: Object.assign({ v: 1, savedAt: NOW, starter: 'dagger', name0: name, nick: ['a_x', 'b_y'], nameSet: 1, nameNote: 1 }, nw) } : {})];
 };
 const C53 = '五年級3班', C54 = '五年級4班', C42 = '四年級2班', C61 = '六年級1班', CX = '特教班';
 /* 五年級 10 人：bestWpm 10,12,…,28（甲～癸），其中「己」沒有 bestAcc；acc 80+序號 */

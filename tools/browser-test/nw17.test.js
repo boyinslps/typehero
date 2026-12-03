@@ -157,7 +157,7 @@ async function browserPart() {
     p.on('pageerror', e => errs.push('pageerror: ' + e.message));
     p.on('console', m => { cons.push(m.type() + ': ' + m.text()); if (m.type() === 'error' && !/Failed to load resource|Missing or insufficient|permission|denied/.test(m.text())) errs.push('console: ' + m.text()); });
     const seed = { ['mg_scores/' + id]: { className, seat, name: ME_NAME, bestLevel: 10, bestScore: 20, scoreVer: 2, plays: 9, tutorialDone: true, talentIntroDone: true, tier: 'B', balanceVer: 3, punctDone: true,
-        nw: { v: 1, savedAt: 5, look: { style: 1, hair: 2, skin: 1 }, starter: 'dagger', quest: { done: ['1-0', '1-0a'] }, items: { potion: 3 }, intro: { hub: 1, notice: 1 }, seenNotice: NOTICE_ID, nameSet: 1, fastMk: o.fastMk || {} } },
+        nw: { v: 1, savedAt: 5, look: { style: 1, hair: 2, skin: 1 }, starter: 'dagger', quest: { done: ['1-0', '1-0a'] }, items: { potion: 3 }, intro: { hub: 1, notice: 1 }, seenNotice: NOTICE_ID, nameSet: 1, nameNote: 1, fastMk: o.fastMk || {} } },
       ['mg_scores/五年級4班_1號']: { className: '五年級4班', seat: 1, name: '真名甲', nw: { hr: 9, hrExp: 1, hunts: 3, fastest: { 'grass:1': 12 } } },
       ['mg_scores/五年級4班_2號']: { className: '五年級4班', seat: 2, name: '真名乙', nw: { hr: 3, hrExp: 1, hunts: 3 } },
       ['mg_nw_board_private/5']: { v: 1, secret: '老師才看得到', students: { 五年級4班_1號: { n: '真名甲' } } },

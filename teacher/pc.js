@@ -4,7 +4,6 @@
    這裡不直接碰資料庫。 */
 import { flowText, gearPower, clsShort, curWeapon, weaponInfo, PX, heroLook, EQUIP_LEFT, EQUIP_RIGHT, heroOf, ownedWeapons, hrProgress, titleBadgeHtml, equipSlotHtml, mountSprites, CARD_CSS } from './nw.js';
 import { $, esc, relT, modal } from './util.js';
-import { nameChanged } from './data.js';
 import { ownedSummary } from './gifts.js';
 
 /* 倍率一律整數（UI-ART-SPEC §1）：角色桌機 8、手機 5；手機窄到放不下兩排裝備格＋角色時才會用到 5 */
@@ -62,7 +61,7 @@ function ownHtml(nw) {
 
 /* 單張卡的 HTML 與要掛上去的圖。s 是 loadScores 整理過的學生列，b 是他在 mg_bugboard 的資料 */
 function cardHtml(s, b, pos, total) {
-  const nw = s.nw, hasLook = !!(nw && nw.look && typeof nw.look === 'object'), warn = nameChanged(s, b);
+  const nw = s.nw, hasLook = !!(nw && nw.look && typeof nw.look === 'object');
   const w = nw && curWeapon(nw), wi = w ? weaponInfo(w) : null;
   const nick = s.name || '';
   const hp = nw ? hrProgress(nw) : null;
@@ -81,7 +80,7 @@ function cardHtml(s, b, pos, total) {
       <button class="px-btn" data-pc-nav="1" aria-label="下一位" ${pos >= total - 1 ? 'disabled' : ''}>▶</button>
       <button class="px-btn" data-pc-close style="margin-left:auto">✕ 關閉</button></div>
     <div class="pc-nick px-title ${nick ? '' : 'none'}" data-pc-nick>${nick ? esc(nick) : '（沒有名字）'}${b.hideNick ? ' ' + chip('已隱藏', '#e5705f') : ''}</div>
-    <div class="pc-real" data-pc-real>${esc(clsShort(s.className))}・${s.seat}號${warn ? ' ' + chip('⚠ 換過名字', '#e5705f') : ''}</div>
+    <div class="pc-real" data-pc-real>${esc(clsShort(s.className))}・${s.seat}號</div>
     ${nw && nw.title ? `<div class="pc-titleline" data-pc-title>${titleBadgeHtml(PX, nw, esc, 2)}</div>` : `<div class="pc-titleline none" data-pc-title>${PX.badge(1, 2)} ${nw ? '還沒有稱號' : '—'}</div>`}
     ${nw ? `<div class="pc-hr" data-pc-hr><b class="px-text" style="color:#ffd98a;white-space:nowrap">獵人 HR ${nw.hr}</b><div class="px-bar xp"><i style="width:${hp.pct}%"></i></div><span class="mono" style="font-size:.85em;white-space:nowrap">${hp.text}</span></div>` : ''}
     <div class="px-panel in pc-stage" data-pc-stage>
@@ -97,7 +96,7 @@ function cardHtml(s, b, pos, total) {
       <button class="px-btn gold" data-pc-act="gift">🎁 給東西</button>
       <button class="px-btn" data-pc-act="title">🏷 頒稱號</button>
       <button class="px-btn" data-pc-act="hide">${b.hideNick ? '恢復暱稱' : '隱藏暱稱'}</button>
-      ${warn ? '<button class="px-btn" data-pc-act="nameok">名字沒問題（解鎖）</button>' : ''}
+      <button class="px-btn" data-pc-act="rename">✏ 改名字</button>
       <button class="px-btn" data-pc-act="detail">看詳細資料</button></div>
   </div>`;
 }

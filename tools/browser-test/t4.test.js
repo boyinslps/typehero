@@ -144,15 +144,18 @@ const seed = () => Object.fromEntries([
     ok(await modalOpen(p) === 0 && (await p.evaluate(() => location.hash)) === '#/mail' && await p.$('[data-chosen] .chip') !== null, '「寄信給他」：關卡片、帶到信箱、收件人 1 人');
     noErr(p); await p.close();
   }
-  /* 換過名字：名字沒問題 */
+  /* 老師在人物卡改名字：直接生效，沒有「名字沒問題」 */
   {
     const sd = seed(); sd[`mg_scores/${ID6}`].name = '小華改';
     sd[`mg_scores/${ID6}`].nw.name0 = '小華';
     const p = await teacher(browser, sd); await tab(p, 'students');
     await openPc(p, ID6);
-    ok((await T(p, '[data-pc-real]')).includes('換過名字') && await p.$('[data-pc-act="nameok"]') !== null, '換過名字：卡片有 ⚠ 與「名字沒問題」');
-    await p.click('[data-pc-act="nameok"]'); await p.waitForTimeout(500);
-    ok(await p.$('[data-pc-act="nameok"]') === null && !!(await p.evaluate(id => window.__FS['mg_bugboard/' + id], ID6)).nameOkH, '按了之後解鎖，卡片的按鈕消失');
+    ok(!(await T(p, '[data-pc-real]')).includes('換過名字') && await p.$('[data-pc-act="nameok"]') === null && await p.$('[data-pc-act="rename"]') !== null, '人物卡：沒有 ⚠ 與「名字沒問題」，有「✏ 改名字」');
+    await p.click('[data-pc-act="rename"]'); await p.waitForSelector('[data-rn]');
+    await p.fill('[data-rn]', '小華華'); await p.click('[data-modal] [data-btn="ok"]'); await p.waitForTimeout(600);
+    const d6 = await p.evaluate(id => window.__FS['mg_scores/' + id], ID6);
+    ok(d6.name === '小華華' && d6.nw.name0 === '小華華' && d6.nwNick === '小華華', '改名字：mg_scores name、nwNick、nw.name0 馬上換成新名字');
+    ok((await T(p, '[data-pc-card]')).includes('小華華'), '人物卡跟著顯示新名字');
     noErr(p); await p.close();
   }
   /* 第 2 段 2b：五格裝備、戰力欄、總覽的各班平均 */

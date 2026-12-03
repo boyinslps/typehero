@@ -1,5 +1,5 @@
 /* 📊 總覽（SPEC §2.2）：數字卡、「今天要做的事」、三個捷徑。卡片點下去到對應的分頁（帶篩選）。 */
-import { loadScores, loadBoard, loadFlags, loadEvents, loadRankBoards, nameChanged, markNameWarn, pendingAwards } from './data.js';
+import { loadScores, loadBoard, loadFlags, loadEvents, loadRankBoards, pendingAwards } from './data.js';
 import { twDay, normalizeEvent, phaseOf, clsShort, stageOpen } from './nw.js';
 import { lastUpdate, staleDays } from './rank-io.js';
 import { esc, fmtT, helpBox } from './util.js';
@@ -24,8 +24,6 @@ export default async function mount(el, ctx) {
   let rankT = 0, rankErr = false;
   if (rankOpen) { try { rankT = lastUpdate(await loadRankBoards(true)); } catch (e) { rankErr = true; console.warn('讀榮譽碑榜單失敗', e); } }
   const rankDays = staleDays(), rankStale = stageOpen('2a') && !rankErr && (!rankT || now - rankT > rankDays * 86400000);
-  markNameWarn(scores, flags);
-  const warn = scores.filter(s => s.played && nameChanged(s, board[s.id])).length;
 
   /* 各班平均持有字元與戰力：字元越來越多、戰力卻沒長，就是字元花不掉（通脹的早期訊號，SPEC-STAGE2 §3.8） */
   const byCls = {};
@@ -38,7 +36,6 @@ export default async function mount(el, ctx) {
   const todo = [];
   if (pend.length) pend.forEach(ev => todo.push({ k: 'award', go: 'events', params: { open: ev.id }, text: `排行榜「${esc(ev.title)}」結束了，還沒發獎`, cls: 'warn' }));
   if (pending) todo.push({ k: 'bugs', go: 'bugs', text: `有 ${pending} 則回報等你審核`, cls: 'warn' });
-  if (warn) todo.push({ k: 'warn', go: 'students', params: { warn: true }, text: `有 ${warn} 位同學換過名字，信箱先鎖著，要你確認`, cls: 'warn' });
   ending.forEach(ev => todo.push({ k: 'ending', go: 'events', params: { open: ev.id }, text: `活動「${esc(ev.title)}」快結束了（${esc(fmtT(ev.endAt))}）`, cls: '' }));
   if (runPend) todo.push({ k: 'rank', go: 'rank', text: `有 ${runPend} 場狩獵紀錄等你審核（榮譽碑）`, cls: 'warn' });
   if (rankStale) todo.push({ k: 'rankstale', go: 'rank', text: rankT ? `榜單 ${Math.floor((now - rankT) / 86400000)} 天沒更新了` : '榮譽碑的榜單還沒更新過', cls: '' });
@@ -57,7 +54,6 @@ export default async function mount(el, ctx) {
       ${card('unread', '未讀回饋', unread, 'feedback')}
       ${card('rank', '🏆 榮譽碑', rankOpen ? `${runPend}<span class="dim" style="font-size:.5em"> 場待審</span>` : '<span style="font-size:.6em">還沒開放</span>', 'rank', runPend ? 'alert' : '',
         !rankOpen ? '鐵匠鋪（2b）開放後才有紀錄' : rankErr ? '榜單讀不到（規則還沒貼？）' : `${rankT ? `上次更新：${esc(fmtT(rankT))}` : '榜單還沒更新過'}${stageOpen('2a') ? '' : '（還沒開放給學生）'}`)}
-      ${card('warn', '⚠ 換過名字', warn, 'students', warn ? 'alert' : '', '信箱先鎖著，等你按「名字沒問題」')}
     </div>
     ${econ ? `<p class="dim" data-econ style="margin-top:8px">各班平均持有字元與戰力（通膨的早期訊號）　${econ}</p>` : ''}
     <h3>快速開始</h3>
@@ -72,7 +68,7 @@ export default async function mount(el, ctx) {
     if (t) { const x = todo[+t.dataset.todo]; ctx.go(x.go, x.params); return; }
     const b = e.target.closest('[data-go]'); if (!b) return;
     const c = b.dataset.card;
-    ctx.go(b.dataset.go, c === 'warn' ? { warn: true } : c === 'players' ? { played: true } : c === 'online' ? { today: true } : c === 'unread' ? { unread: true }
+    ctx.go(b.dataset.go, c === 'players' ? { played: true } : c === 'online' ? { today: true } : c === 'unread' ? { unread: true }
       : c === 'award' && pend.length === 1 ? { open: pend[0].id } : undefined);
   });
 }

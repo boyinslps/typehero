@@ -179,7 +179,7 @@ const dismissGifts = async p => { for (let i = 0; i < 14; i++) { if (!(await p.$
     ok((await num('events')).startsWith('1') && (await T.textContent('[data-card="events"]')).includes('排程中 1'), '總覽：進行中 1、排程中 1（結束的不算）');
     ok(await num('pending') === '2', '總覽：待審回報 2（已確認的不算）');
     ok(await num('unread') === '1', '總覽：未讀回饋 1（有 read 的不算）');
-    ok(await num('warn') === '1', '總覽：⚠ 換過名字 1 人（阿強：現名 ≠ name0）');
+    ok(!(await T.$('[data-card="warn"]')), '總覽：沒有「換過名字」待處理的卡（改名不用老師審了）');
     ok(await T.$('[data-go="mail"].px-btn') && await T.$('[data-go="events"].px-btn') && await T.$('[data-go="bugs"].px-btn'), '3 個捷徑：寄信、開活動、審回報');
     await T.click('button.px-btn[data-go="events"]'); await ready(T);
     ok(await T.$('[data-placeholder]') === null && (await T.textContent('#nav [aria-current="page"]')).includes('活動') && await T.$('[data-form]') === null && (await T.$$('[data-newtpl]')).length === 6 && await T.$('[data-new]') !== null, '「開活動」捷徑連到活動分頁：最上面直接列出 6 個範本按鈕＋自訂（不預先開表單）');
@@ -207,7 +207,7 @@ const dismissGifts = async p => { for (let i = 0; i < 14; i++) { if (!(await p.$
     await T.selectOption('[data-f="cls"]', ''); await T.fill('[data-f="kw"]', '華'); ok((await rows()).join() === ID6, '篩選：關鍵字（姓名）');
     await T.fill('[data-f="kw"]', '阿強'); ok((await rows()).length === 1, '篩選：關鍵字（榜上名字）');
     await T.fill('[data-f="kw"]', '');
-    await T.check('[data-f="warn"]'); ok((await rows()).join() === ID7, '篩選：⚠ 換過名字 → 阿強'); await T.uncheck('[data-f="warn"]');
+    ok(!(await T.$('[data-f="warn"]')), '篩選：沒有「換過名字」這一項了');
     await T.click('th[data-sort="hr"]'); const asc = await rows(); await T.click('th[data-sort="hr"]'); const desc = await rows();
     ok(asc[0] === ID41 && desc[0] === ID5, '排序：HR 小→大、再按大→小：' + asc[0] + ' / ' + desc[0]);
     await T.click('th[data-sort="cls"]'); await T.click('th[data-sort="cls"]');
@@ -216,7 +216,7 @@ const dismissGifts = async p => { for (let i = 0; i < 14; i++) { if (!(await p.$
     await T.click(`tr[data-id="${ID5}"] td:nth-child(2)`); await T.waitForSelector('[data-modal]'); await T.waitForTimeout(300);
     let mt = await modalText(T);
     ok(mt.includes('HR 7') && mt.includes('字元 120') && mt.includes('已領的信') && mt.includes('舊信') && mt.includes('教學') && mt.includes('區域進度') && mt.includes('圖鑑') && mt.includes('材料') && mt.includes('任務') && mt.includes('稱號'), '學生卡：稱號、區域進度、圖鑑、道具、材料、教學、任務、已領的信（信用標題顯示）');
-    ok(!mt.includes('名字沒問題') && !mt.includes('換過名字'), '沒換名字的人沒有「名字沒問題」按鈕');
+    ok(!mt.includes('名字沒問題') && !mt.includes('換過名字') && mt.includes('改名字'), '學生卡沒有「名字沒問題」，有「✏ 改名字」');
     await T.click('[data-modal] [data-act="hide"]'); await T.waitForTimeout(150);
     ok((await modalText(T)).includes('榜單都會顯示「神秘獵人」'), '隱藏暱稱：先問一次');
     await clickModal(T, 'ok'); await T.waitForTimeout(400);
@@ -229,17 +229,20 @@ const dismissGifts = async p => { for (let i = 0; i < 14; i++) { if (!(await p.$
     await clickModal(T, 'close'); await T.waitForTimeout(100);
     ok((await T.textContent(`tr[data-id="${ID5}"]`)).includes('已隱藏'), '表格那列標「已隱藏」');
 
-    /* 阿強：⚠ 與名字沒問題 */
+    /* 阿強：舊的待審換名紀錄只當歷史看；老師可以直接改名字 */
     await T.click(`tr[data-id="${ID7}"] td:nth-child(2)`); await T.waitForSelector('[data-modal]'); await T.waitForTimeout(300);
     mt = await modalText(T);
-    ok(mt.includes('名字跟登入時不一樣') && mt.includes('阿志') && mt.includes('阿強') && mt.includes('還沒處理'), '學生卡：⚠ 名字跟登入時不一樣，列出基準、現在的名字與換名紀錄');
-    await T.click('[data-modal] [data-act="nameok"]'); await T.waitForTimeout(500);
-    const bb7 = await FS(T, 'mg_bugboard/' + ID7), fl = await FS(T, `mg_nw_flags/namechg_${ID7}_ab12cd34`);
-    const { sha256Hex: sh } = await import('../../nw-access.js'), pv7 = await FS(T, 'mg_bugboard_private/' + ID7);
-    ok(bb7 && bb7.nameOkH === await sh('阿強') && !('nameOk' in bb7) && !JSON.stringify(bb7).includes('阿強') && pv7 && pv7.nameOk === '阿強' && fl.status === 'ok', '名字沒問題：學生讀得到的 mg_bugboard 只有名字的雜湊（沒有真名）、真名在老師專用的 mg_bugboard_private，換名紀錄標「已確認」');
-    ok(!(await modalText(T)).includes('名字沒問題（解鎖）') && (await modalText(T)).includes('目前已解鎖'), '按完之後卡片顯示已解鎖');
+    ok(mt.includes('舊的換名紀錄') && mt.includes('阿志') && mt.includes('阿強') && !mt.includes('名字沒問題') && !mt.includes('先鎖著'), '學生卡：舊的換名紀錄只當歷史，沒有解鎖按鈕');
+    await T.click('[data-modal] [data-act="rename"]'); await T.waitForSelector('[data-rn]');
+    await T.fill('[data-rn]', '123'); await T.click('[data-modal] [data-btn="ok"]'); await T.waitForTimeout(200);
+    ok((await T.textContent('[data-rnerr]')).includes('全是數字') && (await FS(T, 'mg_scores/' + ID7)).name === '阿強', '改名字：全是數字不收，雲端不動');
+    await T.fill('[data-rn]', '  阿強強 '); await T.click('[data-modal] [data-btn="ok"]'); await T.waitForTimeout(600);
+    const sc7 = await FS(T, 'mg_scores/' + ID7);
+    ok(sc7.name === '阿強強' && sc7.nwNick === '阿強強' && sc7.nw.name0 === '阿強強', '老師改名字：mg_scores 的 name、nwNick、nw.name0 都換成「阿強強」（去掉空白），馬上生效');
+    ok(sc7.nw.nameLog.length >= 1 && sc7.nw.nameLog.slice(-1)[0].via === 'teacher' && sc7.nw.nameLog.slice(-1)[0].to === '阿強強' && sc7.nw.nameLog.every(x => Object.values(x).every(v => v !== undefined)), 'nameLog 記一筆「老師改的」，沒有 undefined');
+    ok((await modalText(T)).includes('阿強強'), '學生卡立刻顯示新名字');
     await clickModal(T, 'close'); await T.waitForTimeout(100);
-    ok(!(await T.textContent(`tr[data-id="${ID7}"]`)).includes('換過名字'), '表格的 ⚠ 消失');
+    ok((await T.textContent(`tr[data-id="${ID7}"]`)).includes('阿強強'), '表格也換成新名字');
 
     /* 勾選多人 → 寄信 */
     await T.check(`[data-sel="${ID5}"]`); await T.check(`[data-sel="${ID6}"]`);
@@ -438,47 +441,28 @@ const dismissGifts = async p => { for (let i = 0; i < 14; i++) { if (!(await p.$
     ok(rows2.find(r => r.id === ID6).t.includes('神秘獵人'), '老師隱藏（hideNick）後：學生榜顯示神秘獵人');
   }
 
-  /* ── 名字沒問題 → 學生信箱解鎖 ── */
+  /* ── 名字固定、不鎖（不用老師審）；老師改名字學生端跟著 ── */
   {
     const seedL = base();
-    seedL['mg_scores/' + ID7].nw.name0 = '阿強';
-    seedL['mg_scores/' + ID5].nw.name0 = '小華華';          // 基準跟現在的名字（小明）不一樣
-    seedL['mg_mail/lk'] = { aud: ['id:' + ID5], title: '要鎖著的信', body: '', items: [{ type: 'coins', n: 5 }], from: '老師', sendAt: NOW - 1000, expireAt: 0, t: NOW - 1000, src: 'manual' };
-    seedL[`mg_nw_flags/namechg_${ID5}_aaaa1111`] = { type: 'namechg', status: 'pending', docId: ID5, cls: C3, seat: 5, name: '小明', oldName: '小華華', t: NOW };
-    const S0 = await student(browser, JSON.parse(JSON.stringify(seedL)));
+    seedL['mg_scores/' + ID5].nw.name0 = '小華華';          // 存檔的 name0 跟現在的名字（小明）不一樣：不鎖，name0 自己對齊
+    seedL['mg_mail/lk'] = { aud: ['id:' + ID5], title: '要領的信', body: '', items: [{ type: 'coins', n: 5 }], from: '老師', sendAt: NOW - 1000, expireAt: 0, t: NOW - 1000, src: 'manual' };
+    const S0 = await student(browser, JSON.parse(JSON.stringify(seedL)), { name: '小明大' });
+    ok((await FS(S0, 'mg_scores/' + ID5)).name === '小明', '學生打「小明大」登入：名字還是「小明」');
+    ok(!Object.keys(await allFS(S0)).some(k => k.startsWith('mg_nw_flags/namechg_' + ID5)), '不寫待審的換名紀錄');
     await S0.click('.vb[data-bld="mail"]'); await S0.waitForSelector('#nw-mail'); await S0.waitForTimeout(500);
-    ok((await S0.textContent('#nw-mail')).includes('名字跟上次不一樣'), '改名之前：學生信箱鎖著');
-    await S0.close();
-    const TL = await teacher(browser, seedL);
-    await tab(TL, 'students'); await TL.check('[data-f="warn"]');
-    ok((await TL.$$('#main tr[data-id]')).length === 1, '教師頁看得到 ⚠（小明）');
-    await TL.click(`tr[data-id="${ID5}"] td:nth-child(2)`); await TL.waitForSelector('[data-modal]'); await TL.waitForTimeout(300);
-    await TL.click('[data-modal] [data-act="nameok"]'); await TL.waitForTimeout(500);
-    ok((await FS(TL, 'mg_bugboard/' + ID5)).nameOkH === await (await import('../../nw-access.js')).sha256Hex('小明') && (await FS(TL, 'mg_bugboard_private/' + ID5)).nameOk === '小明' && !('nameOk' in (await FS(TL, 'mg_bugboard/' + ID5))), '老師按「名字沒問題」：雜湊在 mg_bugboard、真名在 mg_bugboard_private');
-    const S1 = await student(browser, await allFS(TL));
-    await S1.click('.vb[data-bld="mail"]'); await S1.waitForSelector('#nw-mail'); await S1.waitForTimeout(600);
-    ok(!(await S1.textContent('#nw-mail')).includes('名字跟上次不一樣') && (await mailIds(S1)).includes('lk'), '按了之後：學生信箱解鎖，看得到信');
-    noErr(TL); await TL.close(); await S1.close();
-  }
-
-  /* ── v3.14.1：學生打別的名字登入（雲端 name 不變）→ 老師看得到 ⚠，按「名字沒問題」＝打的名字變新名字 ── */
-  {
-    const seedN = base();
-    seedN['mg_mail/lk'] = { aud: ['id:' + ID5], title: '要鎖著的信', body: '', items: [{ type: 'coins', n: 5 }], from: '老師', sendAt: NOW - 1000, expireAt: 0, t: NOW - 1000, src: 'manual' };
-    const S0 = await student(browser, JSON.parse(JSON.stringify(seedN)), { name: '小明大' });
-    ok((await FS(S0, 'mg_scores/' + ID5)).name === '小明' && await S0.evaluate(() => window.__NWG.nameLocked()), '學生打「小明大」登入：雲端 name 仍是「小明」、新世界鎖信箱');
+    ok(!(await S0.textContent('#nw-mail')).includes('名字跟上次不一樣') && (await mailIds(S0)).includes('lk'), '信箱沒有被鎖，看得到信');
     const fl = await allFS(S0);
-    ok(Object.entries(fl).some(([k, v]) => k.startsWith('mg_nw_flags/namechg_' + ID5) && v.name === '小明大' && v.oldName === '小明'), '寫了 namechg（name＝打的字、oldName＝基準）');
     await S0.close();
     const TN = await teacher(browser, fl);
-    await tab(TN, 'students'); await TN.check('[data-f="warn"]');
-    ok((await TN.$$eval('#main tr[data-id]', r => r.map(x => x.dataset.id))).includes(ID5), '教師頁：雲端 name 沒變也看得到 ⚠（看 pending 的換名紀錄）');
+    await tab(TN, 'students');
     await TN.click(`tr[data-id="${ID5}"] td:nth-child(2)`); await TN.waitForSelector('[data-modal]'); await TN.waitForTimeout(300);
-    ok((await modalText(TN)).includes('小明大') && (await modalText(TN)).includes('小明'), '卡片列出基準「小明」與學生打的「小明大」');
-    await TN.click('[data-modal] [data-act="nameok"]'); await TN.waitForTimeout(500);
-    ok((await FS(TN, 'mg_bugboard_private/' + ID5)).nameOk === '小明大' && (await FS(TN, 'mg_bugboard/' + ID5)).nameOkH === await (await import('../../nw-access.js')).sha256Hex('小明大'), '名字沒問題：新基準是學生打的「小明大」');
-    const S1 = await student(browser, await allFS(TN), { name: '小明大' });
-    ok(!(await S1.evaluate(() => window.__NWG.nameLocked())) && (await FS(S1, 'mg_scores/' + ID5)).name === '小明大', '學生再用「小明大」登入：不鎖，雲端 name 與 name0 換成「小明大」');
+    ok(!(await TN.$('[data-act="nameok"]')) && !!(await TN.$('[data-act="rename"]')), '老師看得到名字、有「改名字」，沒有「名字沒問題」');
+    await TN.click('[data-modal] [data-act="rename"]'); await TN.waitForSelector('[data-rn]');
+    await TN.fill('[data-rn]', '小明大'); await TN.click('[data-modal] [data-btn="ok"]'); await TN.waitForTimeout(600);
+    const sc5 = await FS(TN, 'mg_scores/' + ID5);
+    ok(sc5.name === '小明大' && sc5.nwNick === '小明大' && sc5.nw.name0 === '小明大', '老師改成「小明大」：直接生效');
+    const S1 = await student(browser, await allFS(TN), { name: '小明' });
+    ok((await FS(S1, 'mg_scores/' + ID5)).name === '小明大' && await S1.evaluate(() => document.getElementById('lobby-who').textContent.includes('小明大')), '學生下次登入：用老師改的「小明大」，打舊名字也蓋不回去');
     await S1.close(); await TN.close();
   }
 
@@ -557,7 +541,7 @@ const dismissGifts = async p => { for (let i = 0; i < 14; i++) { if (!(await p.$
   /* ── 操作紀錄、寫入身分 ── */
   {
     const logs = await logsOf(T), acts = logs.map(l => l.act);
-    ok(['寄信', '收回信件', '隱藏暱稱', '恢復暱稱', '名字沒問題', '新增公告', '置頂公告', '取消置頂公告', '修改公告', '刪除公告'].every(a => acts.includes(a)), '操作紀錄：每個寫入動作都有一筆：' + [...new Set(acts)].join('、'));
+    ok(['寄信', '收回信件', '隱藏暱稱', '恢復暱稱', '改名字', '新增公告', '置頂公告', '取消置頂公告', '修改公告', '刪除公告'].every(a => acts.includes(a)), '操作紀錄：每個寫入動作都有一筆：' + [...new Set(acts)].join('、'));
     ok(logs.every(l => typeof l.act === 'string' && typeof l.target === 'string' && l.summary !== undefined && l.t > 0), '紀錄格式 { act, target, summary, t }');
     const mailLog = logs.find(l => l.act === '寄信' && l.summary.includes('全班禮物') || l.summary.includes('503 全班'));
     ok(mailLog && mailLog.summary.includes('寄給'), '寄信紀錄的內容是摘要：' + (mailLog && mailLog.summary));

@@ -491,7 +491,7 @@ export const defaultNw = () => ({
   stat: { dodgeOk: 0, dodgeAll: 0, defOk: 0, defAll: 0, accN: 0, accSum: 0, wins: 0, fails: 0, flowWin: 0 },
   flags: 0, fb: {}, gw: [], equip: '', gifts: [], giftedEarly: false, tm: {}, bugLog: {}, bugs: 0, bugsSent: 0, tut: {}, intro: {}, awards: {}, seenNotice: '', seenNews: 0, seenEv: {}, seenBug: 0,
   name0: '', bugScore: 0, evDone: [], nameFlagged: {},
-  mail: {}, nameLog: [], nameSet: 0, ev: {}, fastMk: {}, cpmHist: {}, runQ: [],
+  mail: {}, nameLog: [], nameSet: 0, nameNote: 0, ev: {}, fastMk: {}, cpmHist: {}, runQ: [],
   gearV: 0, gear: [], eq: { weapon: null, helm: null, armor: null, gloves: null, boots: null }, bpDry: {}, forge: { made: 0, ups: 0, top: 0, gift: 0 },
   board: null,   // 委託板（BOARD_ROT 開著才用，格式見 normalizeBoard）
   shop: { day: 0, buy: {}, spent: 0, n: 0 },   // 商店（格式見 normalizeShop）
@@ -543,7 +543,7 @@ export function normalizeNw(d) {
   o.side = normalizeSide(d.side); o.elite = normalizeElite(d.elite); o.questV = d.questV ? 1 : 0;
   o.flow = FLOWS[d.flow] ? d.flow : '';
   o.esc = (d.esc && typeof d.esc === 'object' && !Array.isArray(d.esc)) ? d.esc : {};
-  o.nameSet = d.nameSet ? 1 : 0;
+  o.nameSet = d.nameSet ? 1 : 0; o.nameNote = d.nameNote ? 1 : 0;
   o.nameLog = Array.isArray(d.nameLog) ? d.nameLog.filter(x => x && typeof x.to === 'string').slice(-5) : [];
   /* ev＝每個活動的個人進度（SPEC §4.3）；fastMk＝每隻魔物（含星級）自己最快的秒數，給「進步獎」當活動前的紀錄。
      NW.fastest 的鍵是「區域:星級」，沒有魔物，進步獎用不了 */
@@ -589,6 +589,12 @@ export const ITEM_DEFS = {
   potion: { name: '回復藥', desc: '要等商店開張才能在戰鬥中使用，先幫你存著。', icon: '🧪' },
   renameCard: { name: '改名卡', desc: '可以改一次名字。', pixel: 'renameCard' }
 };
+/* 給改名卡（新手禮包、發獎共用）：改名卡存在 nw.items.renameCard（整數張數）。
+   回傳新的 items 物件，呼叫端自己放回 nw.items 再存檔（不刪鍵、不會有 undefined，merge 寫入安全） */
+export function giveRenameCard(nw, n = 1) {
+  const k = Math.max(0, Math.min(99, Math.floor(+n) || 0));
+  return Object.assign({}, nw && nw.items, { renameCard: Math.min(99, ((nw && nw.items && nw.items.renameCard) | 0) + k) });
+}
 /* 商店（docs/SPEC-SHOP-BOARD2.md A1）：價格與上限是模擬定的，要調先重跑 bal2b-term.mjs --exchange。
    day＝每天（twDay）最多買幾個（灰、綠是「同顏色合計」）；blue: false＝不賣（藍是最緊的資源）。階段 '3s' 沒開放前商店關著 */
 export const SHOP = { gray: { price: 40, day: 3 }, green: { price: 200, day: 1 }, blue: false, renameCard: { price: 300, day: 1 } };

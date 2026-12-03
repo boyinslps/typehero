@@ -107,13 +107,9 @@ export function markNameWarn(scores, flags) {
     .sort((a, b) => (a.t || 0) - (b.t || 0)).forEach(f => { m[f.docId] = f; });
   scores.forEach(s => { s.chg = m[s.id] || null; });
 }
-export function nameChanged(s, board) {
-  if (s.chg) return true;
-  const n = normName(s.name || '');
-  if (!n) return false;
-  const oks = [board && board.nameOk, s.nw && s.nw.name0].filter(Boolean).map(normName);
-  return oks.length > 0 && !oks.includes(n);
-}
+/* v3.18 起改名不用等老師，沒有「待處理的換名」了，一律回 false（舊的呼叫端不用改）。
+   舊存檔裡還沒處理的 namechg 當成已生效，只在學生卡的「紀錄」裡當歷史看。 */
+export function nameChanged() { return false; }
 
 /* 收件人：aud 陣列 → 學生列。'all' 是全部；'cls:' 是整班；'id:' 是個人（不在 mg_scores 的 id 回報在 unknown） */
 export function audRecipients(aud, scores) {

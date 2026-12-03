@@ -239,7 +239,7 @@ async function winHunt(p, rk, mk, star) {
   }
 
   {
-    const p = await open(b, { intro: true, lobby: true, nw: { nick: ['a_brave', 'b_slime'], nameSet: 1, quest: { done: ['1-0'] }, hunts: 0 } });
+    const p = await open(b, { intro: true, lobby: true, nw: { nick: ['a_brave', 'b_slime'], nameSet: 1, nameNote: 1, quest: { done: ['1-0'] }, hunts: 0 } });
     await p.click('#nw-door'); await p.waitForSelector('#nw-intro', { timeout: 6000 });
     ok((await p.textContent('#nw-intro')).includes('歡迎來到獵人村') && (await p.textContent('#nw-intro')).includes('1 / 3'), '第一次進村：先跳出介紹（第 1 頁：怎麼走路、怎麼進房子）');
     await p.click('#nw-intro [data-next]');
@@ -265,7 +265,7 @@ async function winHunt(p, rk, mk, star) {
 
   {
     /* 任務改版前就上完三堂課的存檔：進村要自動補算，不能卡在「到教學大樓」 */
-    const p = await open(b, { lobby: true, nw: { nameSet: 1, quest: { done: ['1-0'] }, tut: { dodge: 1, defend: 1, attack: 1 }, coins: 0, intro: { hub: 1 } } });
+    const p = await open(b, { lobby: true, nw: { nameSet: 1, nameNote: 1, quest: { done: ['1-0'] }, tut: { dodge: 1, defend: 1, attack: 1 }, coins: 0, intro: { hub: 1 } } });
     await p.click('#nw-door'); await p.waitForTimeout(1500);
     const chip = await p.textContent('[data-act="bagq"]');
     ok(!chip.includes('教學大樓') && chip.includes('泡泡蛙'), '三堂課早就做完的存檔：進村就跳到下一個任務（泡泡蛙），不卡在教學大樓 → ' + chip.trim());
@@ -277,7 +277,7 @@ async function winHunt(p, rk, mk, star) {
   }
 
   {
-    const p = await open(b, { intro: true, lobby: true, nw: { nick: ['a_brave', 'b_slime'], nameSet: 1, quest: { done: ['1-0'] }, hunts: 3, intro: { hub: 1 } } });
+    const p = await open(b, { intro: true, lobby: true, nw: { nick: ['a_brave', 'b_slime'], nameSet: 1, nameNote: 1, quest: { done: ['1-0'] }, hunts: 3, intro: { hub: 1 } } });
     await p.click('#nw-door'); await p.waitForSelector('#nw-notice', { timeout: 6000 });
     ok((await p.textContent('#nw-notice')).includes(NOTICE_TITLE) && (await p.textContent('#nw-notice')).includes('只會跳一次') && (await p.textContent('#nw-notice')).includes('佈告欄'), '老玩家進新世界：跳出改版公告，說明只跳一次、想再看去佈告欄');
     await p.screenshot({ path: OUT + '/nw4-notice.png' });

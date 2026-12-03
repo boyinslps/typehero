@@ -194,7 +194,7 @@
 ### 暱稱與改名卡
 - 詞庫 `nw-data.js` 的 `NICK_A`／`NICK_B`（存詞 ID `NW.nick=[a,b]`）、`nickText()`；`NW.nickAt`。取了就固定，換要消耗道具 `renameCard`（`ITEM_DEFS`）。商店開張後在 `SHOP_ITEMS` 賣 300 字元，**目前商店沒開，改名卡只能靠老師寄信**。
 - 存檔最外層 `nwNick`（組好的字串）給榜單用。老師可在抓蟲榜隱藏某人暱稱（`mg_bugboard.hideNick`），隱藏由顯示端負責。
-- 冒名鎖：`NW.name0`／`mg_bugboard.nameOkH`（老師核可名字的雜湊；真名放老師專用的 `mg_bugboard_private.nameOk`）當基準；不同就寫 `mg_nw_flags/namechg_{ID}_{雜湊8碼}` 並鎖信箱。
+- （2026-12-03 已廢止：改名不用老師審，名字預設綁定、只能用改名卡換、老師可改，見 SPEC-TEACHER-ADMIN §13）舊：冒名鎖：`NW.name0`／`mg_bugboard.nameOkH`（老師核可名字的雜湊；真名放老師專用的 `mg_bugboard_private.nameOk`）當基準；不同就寫 `mg_nw_flags/namechg_{ID}_{雜湊8碼}` 並鎖信箱。
 
 ### 活動 `nw-events.js`（`mg_events`）
 - 欄位寫在檔頭註解。學生進度 `NW.ev[ID]`；每場結算在 `finishHunt()` → `EV.onRun(res, prevBest, t0, now)`。**進步獎要在更新 `NW.fastMk` 之前算**（拿活動前的紀錄當 base）。

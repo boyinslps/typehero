@@ -16,7 +16,7 @@ async function open(browser, o = {}) {
   const hash = await sha256Hex('Test-Pass_9!x');
   const seed = Object.assign({
     ['mg_scores/' + ID]: { className: '五年級3班', seat: 5, name: '小明', bestLevel: 10, bestScore: 20, scoreVer: 2, plays: 9, tutorialDone: true, talentIntroDone: true, tier: 'B', balanceVer: 3,
-      nw: Object.assign({ v: 1, savedAt: 5, look: { style: 1, hair: 2, skin: 1 }, starter: 'dagger', quest: { done: ['1-0', '1-0a'] }, items: { potion: 3 }, intro: { hub: 1 }, seenNotice: NOTICE_ID, name0: '小明', nameSet: 1 }, o.nw || {}) }
+      nw: Object.assign({ v: 1, savedAt: 5, look: { style: 1, hair: 2, skin: 1 }, starter: 'dagger', quest: { done: ['1-0', '1-0a'] }, items: { potion: 3 }, intro: { hub: 1 }, seenNotice: NOTICE_ID, name0: '小明', nameSet: 1, nameNote: 1 }, o.nw || {}) }
   }, o.seed || {});
   await p.addInitScript(a => {
     window.__FS = a.s; window.__RULES = true; window.__NW_LVGATE__ = false; localStorage.clear(); localStorage.setItem('mg_nw_fast', '1');
@@ -62,7 +62,12 @@ const mail = (aud, o = {}) => Object.assign({ aud, title: '信 ' + aud.join(',')
   ok(displayName('小明') === '小明' && displayName(' 小明 ') === '小明' && displayName('') === '神秘獵人' && displayName(undefined) === '神秘獵人' && displayName('   ') === '神秘獵人', 'displayName：登入名字去空白；沒名字回「神秘獵人」');
   ok(D.NICK_A === undefined && D.NICK_B === undefined && D.nickText === undefined, '詞庫與 nickText 已拿掉');
   const norm = D.normalizeNw({ mail: ['x'], nick: ['a_flash'], nickAt: 'abc' });
-  ok(!Array.isArray(norm.mail) && Object.keys(norm.mail).length === 0 && norm.nick === undefined && norm.nickAt === undefined && norm.nameSet === 0 && Array.isArray(norm.nameLog), 'normalizeNw：mail 一定是物件、舊的 nick／nickAt 丟掉、nameSet 預設 0');
+  ok(!Array.isArray(norm.mail) && Object.keys(norm.mail).length === 0 && norm.nick === undefined && norm.nickAt === undefined && norm.nameSet === 0 && norm.nameNote === 0 && Array.isArray(norm.nameLog), 'normalizeNw：mail 一定是物件、舊的 nick／nickAt 丟掉、nameSet 預設 0');
+
+  {
+    const g = D.giveRenameCard({ items: { potion: 2 } }), g2 = D.giveRenameCard({ items: { renameCard: 1 } }, 2), g3 = D.giveRenameCard({});
+    ok(g.renameCard === 1 && g.potion === 2 && g2.renameCard === 3 && g3.renameCard === 1 && Object.values(g).every(v => Number.isInteger(v)), 'giveRenameCard：給 1 張（預設）、累加、沒有 items 也行、全是整數');
+  }
 
   const b = await chromium.launch();
 
@@ -192,15 +197,12 @@ const mail = (aud, o = {}) => Object.assign({ aud, title: '信 ' + aud.join(',')
     await p.close();
   }
 
-  /* ── 名字被鎖：信箱打不開 ── */
+  /* ── 登入時打了別的名字：信箱照樣能開（不再鎖、不用等老師）── */
   {
     const p = await open(b, { name: '小華', seed: { 'mg_mail/a': mail(['all'], { title: 'A' }) } });
-    ok(await p.evaluate(() => window.__NWG.nameLocked()), '（前置）換了名字：已被鎖');
-    ok(!(await p.$eval('.vb[data-bld="mail"] span:last-child', e => getComputedStyle(e).display !== 'none')), '被鎖：郵筒不冒數字、登入時也沒另外提示');
+    ok(!(await p.evaluate(() => typeof window.__NWG.nameLocked === 'function')), '沒有名字鎖');
     await p.click('.vb[data-bld="mail"]'); await p.waitForSelector('#nw-mail', { timeout: 3000 }); await p.waitForTimeout(300);
-    const t = await p.textContent('#nw-mail');
-    ok(t.includes('名字跟上次不一樣，信箱先鎖起來了；請找老師') && (await p.$$('#nw-mail [data-claim]')).length === 0, '被鎖：信箱打不開，寫「名字跟上次不一樣，信箱先鎖起來了；請找老師」');
-    ok(!(await p.evaluate(() => window.__READS.some(r => r.path.startsWith('mg_mail')))), '被鎖的人連信都沒去讀');
+    ok((await p.$$('#nw-mail [data-claim]')).length === 1 && !(await p.textContent('#nw-mail')).includes('請找老師'), '打了別的名字登入：信箱打得開、領得到');
     await p.close();
   }
 
@@ -210,9 +212,7 @@ const mail = (aud, o = {}) => Object.assign({ aud, title: '信 ' + aud.join(',')
     await p.keyboard.press('b'); await p.waitForSelector('#nw-bag');
     const card = await p.textContent('#nw-bag [data-card]');
     ok(card.includes('小明') && !card.includes('勇敢的史萊姆') && !card.includes('換暱稱') && !card.includes('取暱稱'), '舊存檔有 nw.nick：人物卡顯示登入名字「小明」，不顯示舊暱稱、沒有「換暱稱」');
-    ok((await p.textContent('#nw-bag [data-name-edit]')).includes('改名字') && card.includes('要有改名卡才能改名字（老師會寄給你）') && await p.$eval('#nw-bag [data-name-edit]', e => e.style.opacity === '0.5'), '人物卡有「✏ 改名字」；沒卡：灰色並寫「要有改名卡才能改名字（老師會寄給你）」');
-    await p.click('#nw-bag [data-name-edit]'); await p.waitForTimeout(300);
-    ok(!(await p.$('#nw-rename')) && (await p.textContent('#toast-body')).includes('要有改名卡'), '沒卡：按下去不會開視窗，提示要有改名卡');
+    ok(!(await p.$('#nw-bag [data-name-edit]')) && card.includes('名字已經設定好了') && card.includes('改名卡'), '沒有改名卡：人物卡沒有改名字按鈕，寫「名字已經設定好了，要用改名卡」');
     ok(!(await p.$('#nw-nick')) && (await FS(p, 'mg_scores/' + ID)).name === '小明', '沒有詞庫取名視窗（進村、人物卡都沒有）；雲端 name 是登入名字「小明」');
     noErr(p); await p.close();
   }
@@ -234,22 +234,21 @@ const mail = (aud, o = {}) => Object.assign({ aud, title: '信 ' + aud.join(',')
     ok(n2.items.renameCard === 1 && n2.name0 === '閃電貓' && doc.name === '閃電貓' && doc.nwNick === '閃電貓' && doc.nw.name0 === '閃電貓', '改名成功：扣 1 張（2→1），雲端 name、nwNick、nw.name0 都是「閃電貓」（去掉空白）');
     ok(n2.nameLog.length === 1 && n2.nameLog[0].from === '小明' && n2.nameLog[0].to === '閃電貓' && n2.nameLog[0].card === 1, 'nw.nameLog 記一筆（給老師看）');
     ok(!Object.keys(await p.evaluate(() => window.__FS)).some(k => k.startsWith('mg_nw_flags/')), '改名不寫 mg_nw_flags（不會觸發教師頁 ⚠）');
-    ok((await p.textContent('#nw-bag [data-card]')).includes('閃電貓') && !(await p.evaluate(() => window.__NWG.nameLocked())), '人物卡顯示新名字、沒有被鎖');
+    ok((await p.textContent('#nw-bag [data-card]')).includes('閃電貓'), '人物卡顯示新名字');
     ok(JSON.parse(await p.evaluate(() => localStorage.getItem('mg_me'))).name === '閃電貓', '登入畫面下次帶出新名字（mg_me）');
     await p.click('#nw-bag [data-bag-tab="items"]'); await p.waitForTimeout(200);
     ok((await p.textContent('#nw-bag [data-body]')).includes('改名卡') && (await p.$('#nw-bag [data-body] canvas')) !== null, '道具分頁看得到「改名卡」與像素圖示');
     noErr(p); await p.close();
   }
-  /* 改完用新名字登入：不鎖、不寫 namechg；用舊名字登入：鎖 */
+  /* 改完以後：用新名字或舊名字登入都不鎖、不寫 namechg，名字仍是新的 */
   {
     const seed = { ['mg_scores/' + ID]: { className: '五年級3班', seat: 5, name: '閃電貓', bestLevel: 10, bestScore: 20, scoreVer: 2, plays: 9, tutorialDone: true, talentIntroDone: true, tier: 'B', balanceVer: 3,
-      nw: { v: 1, savedAt: 5, look: { style: 1, hair: 2, skin: 1 }, starter: 'dagger', quest: { done: ['1-0', '1-0a'] }, items: {}, intro: { hub: 1 }, seenNotice: NOTICE_ID, name0: '閃電貓', nameSet: 1, nameLog: [{ t: 1, from: '小明', to: '閃電貓', card: 1 }] } } };
+      nw: { v: 1, savedAt: 5, look: { style: 1, hair: 2, skin: 1 }, starter: 'dagger', quest: { done: ['1-0', '1-0a'] }, items: {}, intro: { hub: 1 }, seenNotice: NOTICE_ID, name0: '閃電貓', nameSet: 1, nameNote: 1, nameLog: [{ t: 1, from: '小明', to: '閃電貓', card: 1 }] } } };
     const p = await open(b, { seed, name: '閃電貓' });
-    ok(!(await p.evaluate(() => window.__NWG.nameLocked())) && !Object.keys(await p.evaluate(() => window.__FS)).some(k => k.startsWith('mg_nw_flags/')), '改過名的人用新名字登入：不鎖、不寫 namechg');
+    ok(!Object.keys(await p.evaluate(() => window.__FS)).some(k => k.startsWith('mg_nw_flags/')), '改過名的人用新名字登入：不寫 namechg');
     await p.close();
     const p2 = await open(b, { seed, name: '小明' });
-    ok(await p2.evaluate(() => window.__NWG.nameLocked()), '改過名的人打舊名字：照冒名鎖處理（鎖信箱）');
-    ok((await FS(p2, 'mg_scores/' + ID)).name === '閃電貓', '打舊名字登入：雲端 name 不被覆蓋');
+    ok((await FS(p2, 'mg_scores/' + ID)).name === '閃電貓' && !Object.keys(await p2.evaluate(() => window.__FS)).some(k => k.startsWith('mg_nw_flags/')), '改過名的人打舊名字：不鎖、不寫紀錄，雲端 name 不被覆蓋');
     await p2.close();
   }
   /* 登入：第一次寫入名字；之後別的名字登入不覆蓋雲端 name，畫面用基準名字 */
@@ -265,51 +264,38 @@ const mail = (aud, o = {}) => Object.assign({ aud, title: '信 ' + aud.join(',')
     ok(/名字第一次登入後就固定了，之後會加密碼/.test(await p2.evaluate(() => document.getElementById('login-name-note').textContent)) && (await p2.getAttribute('#in-name', 'placeholder')) === '請填你想讓大家看到的名字', '登入畫面有備註與「請填你想讓大家看到的名字」');
     await p2.close();
   }
-  /* 第一次進村問一次：沿用或改名（不扣卡） */
+  /* 第一次進村：跳一次說明（名字已設定好、要用改名卡才能換），按「知道了」記旗標 */
   {
-    const p = await open(b, { nickprompt: true, nw: { nameSet: 0, items: { renameCard: 1 } } });
-    const t = await p.textContent('#nw-rename');
-    ok(!!(await p.$('#nw-rename')) && t.includes('你的名字') && t.includes('小明') && t.includes('選好之後就固定了') && t.includes('改名卡'), '第一次進村（nameSet 沒設）：問「你的名字」，說明選好就固定、之後用改名卡');
-    ok(!!(await p.$('#nw-rename [data-keep]')) && !!(await p.$('#nw-rename [data-change]')) && !(await p.$('#nw-rename [data-cancel]')), '有「沿用」「改新名字」兩個按鈕，沒有取消');
+    const p = await open(b, { nickprompt: true, nw: { nameNote: 0, items: { renameCard: 1 } } });
+    const t = await p.textContent('#nw-namenote');
+    ok(!!(await p.$('#nw-namenote .px-panel')) && t.includes('你的名字已經設定好了') && t.includes('小明') && t.includes('不能隨便改') && t.includes('改名卡'), '第一次進村（nameNote 沒設）：跳 px-panel 說明名字已設定好、要用改名卡才能換');
+    ok(!(await p.$('#nw-namenote [data-cancel]')) && !(await p.$('#nw-rename')) && !(await p.$('#nw-namenote [data-change]')), '只有「知道了」，沒有改名入口');
     await p.keyboard.press('Escape'); await p.waitForTimeout(200);
-    ok(!!(await p.$('#nw-rename')), 'Esc 關不掉（要選一個）');
-    await p.click('#nw-rename [data-keep]'); await p.waitForTimeout(1000);
-    const n = await nwLocal(p);
-    ok(!(await p.$('#nw-rename')) && n.nameSet === 1 && n.name0 === '小明' && n.items.renameCard === 1 && (await FS(p, 'mg_scores/' + ID)).name === '小明', '選沿用：名字不變、nameSet=1、不扣卡');
-    await p.close();
-  }
-  {
-    const p = await open(b, { nickprompt: true, nw: { nameSet: 0, items: { renameCard: 1 } } });
-    await p.click('#nw-rename [data-change]');
-    for (const [v, re] of [['', /請輸入/], ['007', /全是數字/], ['…', /只有符號/]]) {
-      await p.fill('#nw-rename [data-rn]', v); await p.click('#nw-rename [data-ok]');
-      ok(re.test(await p.textContent('#nw-rename [data-rn-err]')) && !!(await p.$('#nw-rename')) && (await nwLocal(p)).nameSet === 0, `第一次改名輸入「${v}」：提示不合法、視窗還在、還沒固定`);
-    }
-    await p.fill('#nw-rename [data-rn]', '小星'); await p.click('#nw-rename [data-ok]'); await p.waitForTimeout(1200);
+    ok(!!(await p.$('#nw-namenote')), 'Esc 關不掉（要按「知道了」）');
+    await p.click('#nw-namenote [data-ok]'); await p.waitForTimeout(1000);
     const n = await nwLocal(p), doc = await FS(p, 'mg_scores/' + ID);
-    ok(n.nameSet === 1 && n.name0 === '小星' && n.items.renameCard === 1 && doc.name === '小星' && doc.nwNick === '小星' && doc.nw.name0 === '小星', '選改新名字：name、nwNick、name0 都換成「小星」，不扣卡');
-    ok(n.nameLog.length === 1 && n.nameLog[0].card === 0, 'nameLog 記一筆（沒用卡）');
-    ok(!(await p.evaluate(() => window.__NWG.nameLocked())), '改完沒有被鎖');
+    ok(!(await p.$('#nw-namenote')) && n.nameNote === 1 && n.name0 === '小明' && n.items.renameCard === 1 && doc.name === '小明' && doc.nw.nameNote === 1, '按知道了：旗標 nameNote=1 存進雲端（0／1 整數）、名字不變、不扣卡');
     await p.close();
   }
   {
-    const p = await open(b, { nickprompt: true, nw: { nameSet: 1 } });
-    ok(!(await p.$('#nw-rename')), '已經選過（nameSet=1）：進村不再問');
+    /* 老玩家（舊存檔 nameSet=1、沒有 nameNote）也會看到一次 */
+    const p = await open(b, { nickprompt: true, nw: { nameSet: 1, nameNote: 0 } });
+    ok(!!(await p.$('#nw-namenote')), '舊存檔（nameSet=1 但沒有 nameNote）：也跳一次');
     await p.close();
   }
   {
-    const p = await open(b, { nickprompt: true, name: '小華', nw: { nameSet: 0 } });
-    ok(!(await p.$('#nw-rename')) && (await nwLocal(p)).nameSet === 0, '名字被冒名鎖鎖住：不問、也沒固定');
+    const p = await open(b, { nickprompt: true, nw: { nameNote: 1 } });
+    ok(!(await p.$('#nw-namenote')), '看過了（nameNote=1）：進村不再跳');
     await p.close();
   }
   {
-    const p = await open(b, { nw: { nameSet: 0 } });
-    ok(!(await p.$('#nw-rename')), '沒開 __NW_NICKPROMPT__（__NW_NOINTRO__）：測試機不跳');
+    const p = await open(b, { nw: { nameNote: 0 } });
+    ok(!(await p.$('#nw-namenote')), '沒開 __NW_NICKPROMPT__（__NW_NOINTRO__）：測試機不跳');
     await p.close();
   }
   {
-    const p = await open(b, { intro: true, nickprompt: true, nw: { intro: {}, seenNotice: '', nameSet: 0 } });
-    ok(!(await p.$('#nw-rename')) && !!(await p.$('#nw-intro, .nw-sheet')), '有第一次介紹時：先看介紹，問名字排在介紹之後');
+    const p = await open(b, { intro: true, nickprompt: true, nw: { intro: {}, seenNotice: '', nameNote: 0 } });
+    ok(!(await p.$('#nw-namenote')) && !!(await p.$('#nw-intro, .nw-sheet')), '有第一次介紹時：先看介紹，名字說明排在介紹之後');
     await p.close();
   }
   /* 信箱寄改名卡 */
@@ -328,8 +314,8 @@ const mail = (aud, o = {}) => Object.assign({ aud, title: '信 ' + aud.join(',')
   {
     const p = await open(b, { name: '小華' });
     await p.keyboard.press('b'); await p.waitForSelector('#nw-bag');
-    ok(!(await p.$('#nw-bag [data-name-edit]')) && (await p.textContent('#nw-bag [data-card]')).includes('請找老師'), '名字被鎖：人物卡沒有改名字按鈕，寫「請找老師」');
-    ok((await FS(p, 'mg_scores/' + ID)).name === '小明', '被鎖（打別的名字登入）：雲端 name 不被覆蓋，仍是「小明」');
+    ok(!(await p.$('#nw-bag [data-name-edit]')) && !(await p.textContent('#nw-bag [data-card]')).includes('請找老師'), '登入打別的名字：人物卡沒有改名字按鈕（沒卡），也沒有「請找老師」');
+    ok((await FS(p, 'mg_scores/' + ID)).name === '小明', '打別的名字登入：雲端 name 不被覆蓋，仍是「小明」');
     ok((await p.textContent('#nw-bag [data-card]')).includes('小明') && !(await p.textContent('#nw-bag [data-card]')).includes('小華'), '畫面用基準名字「小明」，不是這次打的「小華」');
     await p.close();
   }
