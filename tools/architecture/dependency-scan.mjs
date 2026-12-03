@@ -91,6 +91,7 @@ function exportedNames(braces) {
 
 function resolve(from, spec) {
   if (!spec.startsWith('.')) return null;          // CDN 與外部網址不是專案模組
+  spec = spec.replace(/[?#].*$/, '');               // 發版版本戳 ?v= 只是快取用，指的還是同一個檔
   return path.posix.normalize(path.posix.join(path.posix.dirname(from), spec));
 }
 
