@@ -129,7 +129,7 @@ export const BUG_COINS = 15;
 export const bugCoins = sev => BUG_COINS * Math.min(3, Math.max(1, Math.floor(+sev) || 1));
 export const LESSON_COINS = 200;
 /* 第 4 堂（流派）只給 30：字元已經有堆積的問題，這堂不是必修（老師 2026-11-24 決定） */
-export const LESSON_COINS_FLOW = 30;
+export const LESSON_COINS_FLOW = 30;   // 第 4 堂 2026-12-03 拿掉；舊存檔 tut.flow 與這個匯出都留著，不刪
 export const lessonCoins = id => (id === 'flow' ? LESSON_COINS_FLOW : LESSON_COINS);
 export const BUG_REWARD_MAX = 5;
 export const TESTER_MISSIONS = [
@@ -249,8 +249,17 @@ export const FLOW_INFO = {
   guard: { icon: '🛡', name: '守護流', line: '擋下重壓、舉盾擋下攻擊，就會自動反擊！', who: '適合想練防禦的人' },
   vine: { icon: '🌿', name: '藤蔓流', line: '每題全部打對就種一根藤蔓，藤蔓會自己一直打魔物。', who: '適合不想被打斷的人' }
 };
-/* 這個存檔現在用哪個流派：V2 沒開、或沒選＝空字串（一般打法） */
-export const flowOf = (nw, on = v2On()) => (on && nw && FLOWS[nw.flow] ? nw.flow : '');
+/* 這個存檔現在用哪個流派：由「目前穿著」的裝備決定（老師 2026-12-03：打法不是選的，要穿對應的裝備才有效果）。
+   依欄位順序（武器、頭盔、盔甲…）取第一個帶 flow 的裝備；V2 沒開、或沒穿到＝空字串（一般打法）。
+   存檔裡舊的 nw.flow 還留著但不再讀（不能刪鍵：merge 存檔刪了雲端也不會消），所以這裡完全不看它 */
+export const flowOf = (nw, on = v2On()) => {
+  if (!on || !nw) return '';
+  for (const [slot] of GEAR_SLOTS) {
+    const it = equippedItem(nw, slot), d = it && gearDef(it.k);
+    if (d && FLOWS[d.flow]) return d.flow;
+  }
+  return '';
+};
 /* 魔物招式倍率另乘多少（乘在 atk.mul 上，在 monDmg 的最低 4 點「之前」：SPEC-BALANCE-V2 §1.3。
    v2.2 的 ×0.5：森林狼 Lv10～22 每下 7～14 點，一樣碰不到下限，先乘後乘結果只差四捨五入；放在 monDmg 之前，被打到至少 4 點的保證才不會被打折） */
 export const ATTACK_DMG = { wolf: 0.5 };
@@ -386,7 +395,7 @@ export const MAIN_QUESTS = [
   { id: '2-2', ch: 2, target: { rk: 'forest', mk: 'wolf', star: 2 }, t: '打倒炎牙狼（森林 ★2）', hint: '炎牙狼住在迷霧森林，生氣以後會變得很快。選有 📌 的那張', rewardText: '炎狼皮甲圖紙', reward: { bp: ['bp_wolf_mail'], dupCoins: true }, test: nw => [2, 3, 4, 5].some(k => (nw.fastMk || {})['wolf:' + k] > 0) },
   unlockQuest('2-1u', 'rooms', 8, '3a', 2),
   { id: '2-3', ch: 2, soft: true, building: 'forge', hold: nw => !buildingOpen(nw, bldOf('forge')), t: '做出一件藍色裝備', hint: '藍色裝備要用炎牙和狼毛，到鐵匠鋪看看哪張圖紙做得出來。跟著黃色箭頭走', rewardText: '炎牙 ×2', reward: { mats: { wolf_fang: 2 } }, test: nw => (nw.gear || []).some(g => g.c === 'blue' && !g.s) },
-  { id: '2-4', ch: 2, soft: true, t: '換個打法打贏一場', hint: '出發前選「🛡 守護流」或「🌿 藤蔓流」，打贏一場 ★3 以上的委託', rewardText: '獵人經驗 +30', reward: { hrExp: 30 }, test: nw => (nw.stat.flowWin || 0) >= 1 },
+  { id: '2-4', ch: 2, soft: true, t: '換個打法打贏一場', hint: '穿上有打法效果的裝備（還在準備中），打贏一場 ★3 以上的委託', rewardText: '獵人經驗 +30', reward: { hrExp: 30 }, test: nw => (nw.stat.flowWin || 0) >= 1 },
   { id: '2-5', ch: 2, soft: true, building: 'shop', hold: nw => !buildingOpen(nw, bldOf('shop')), t: '到商店買一次材料', hint: '市集的商店，用字元買材料。跟著黃色箭頭走', rewardText: '獵人經驗 +20', reward: { hrExp: 20 }, test: nw => ((nw.shop && nw.shop.n) || 0) >= 1 },
   { id: '2-6', ch: 2, soft: true, building: 'board', hold: () => !eliteOn(), t: '打倒一隻 👑 菁英魔物', hint: '菁英魔物有時候會出現在委託板上。今天沒看到的話，先打一場看看！', rewardText: '稱號詞條「菁英獵人」', reward: { word: 'elite1' }, test: nw => ((nw.elite && nw.elite.won) || 0) >= 1 },
   unlockQuest('2-3u', 'armor', 10, '3b', 2),
@@ -428,7 +437,7 @@ export const SIDE_QUESTS = [
   { id: 'sx1', kind: 'challenge', stage: '2b', t: '一下都沒被打到，打贏 ★3 以上', hint: '看準紅線，閃開或擋住每一下', need: 1, on: { run: e => winRun(e) && attacksFor(e.mk, e.star).length > 0 && e.hits === 0 }, rewardText: '稱號詞條「無傷」', reward: { word: 'ghost' } },
   { id: 'sx2', kind: 'challenge', stage: '2b', t: '打贏時比自己的最快紀錄還快', hint: '打過的魔物，這次要比以前更快打倒牠', need: 1, on: { run: e => !!e.win && e.prevBest > 0 && e.secs < e.prevBest }, rewardText: '獵人經驗 +40', reward: { hrExp: 40 } },
   { id: 'sx3', kind: 'challenge', stage: '2b', t: '一個字都沒打錯，打贏 ★3 以上', hint: '慢一點沒關係，每個字都要打對', need: 1, on: { run: e => winRun(e) && e.accuracy >= 1 }, rewardText: '字元 ×60', reward: { coins: 60 } },
-  { id: 'sx4', kind: 'challenge', stage: '2b', t: '用 🛡 守護流、🌿 藤蔓流各打贏一場 ★3 以上', hint: '出發前可以選打法。兩種都要試試', need: 2, bits: true, on: { run: e => winRun(e) && (e.flow === 'guard' ? { bit: 0 } : e.flow === 'vine' ? { bit: 1 } : false) }, rewardText: '獵人經驗 +40', reward: { hrExp: 40 } },
+  { id: 'sx4', kind: 'challenge', stage: '2b', t: '用 🛡 守護流、🌿 藤蔓流各打贏一場 ★3 以上', hint: '穿上有打法效果的裝備（還在準備中）。兩種都要試試', need: 2, bits: true, on: { run: e => winRun(e) && (e.flow === 'guard' ? { bit: 0 } : e.flow === 'vine' ? { bit: 1 } : false) }, rewardText: '獵人經驗 +40', reward: { hrExp: 40 } },
   { id: 'se1', kind: 'econ', stage: '3s', t: '在商店買 3 次灰色材料', hint: '商店在市集。灰色材料比較便宜', need: 3, on: { buy: e => e.c === 'gray' }, rewardText: '獵人經驗 +30', reward: { hrExp: 30 } },
   { id: 'se2', kind: 'econ', stage: '3s', t: '在商店買 1 個綠色材料', hint: '綠色材料比較貴，一天只能買 1 個', need: 1, on: { buy: e => e.c === 'green' }, rewardText: '稱號詞條「精打細算」', reward: { word: 'thrift' } },
   { id: 'se3', kind: 'econ', stage: '2b', t: '做出 3 個不同部位的裝備', hint: '頭盔、盔甲、護手、護腳、武器，是不同的部位', need: 3, test: nw => new Set((nw.gear || []).filter(g => !g.s).map(g => (gearDef(g.k) || {}).slot).filter(Boolean)).size >= 3, prog: nw => Math.min(3, new Set((nw.gear || []).filter(g => !g.s).map(g => (gearDef(g.k) || {}).slot).filter(Boolean)).size), rewardText: '字元 ×50', reward: { coins: 50 } },
@@ -477,7 +486,7 @@ export const defaultNw = () => ({
   side: { done: {}, p: {}, wk: 0, wq: '', wp: {}, wd: 0, wb: 0 },   // 支線與每週任務（normalizeSide；換週把 wp 每個鍵歸 0，不刪鍵）
   elite: { d: 0, on: 0, b: '', hm: 1, am: 1, s: 0, sm: 1, n: 0, wk: 0, wn: 0, won: 0, ent: 0 },   // 菁英魔物（normalizeElite）
   questV: 0,   // 1＝第 2、3 章新任務的舊存檔補發視窗已經處理過
-  flow: '', esc: {}   // 上次選的流派（''＝一般打法）；esc＝「怪物:星級」逃走了幾次（打贏就清掉），結算提示藤蔓流用
+  flow: '', esc: {}   // 舊的「上次選的流派」，2026-12-03 起不再使用（流派由裝備決定）但欄位保留；esc＝「怪物:星級」逃走了幾次（打贏就清掉），結算提示藤蔓流用
 });
 
 const numObj = x => { const r = {}; if (x && typeof x === 'object' && !Array.isArray(x)) for (const k in x) { const v = Math.floor(+x[k]); if (Number.isFinite(v) && v >= 0) r[k] = v; } return r; };

@@ -73,7 +73,7 @@ function cardHtml(s, b, pos, total) {
   }
   chips.push(chip(`最後上線 ${s.last ? relT(s.last) : '—'}`, '#aab0d8'), chip(`🐛 抓蟲 ${b.score || 0} 分`, '#6aa84f'));
   if (nw) chips.push(chip(`⚔ 武器 ${ownedWeapons(nw).length} 把`, '#3f9be0'));
-  if (nw && flowText(nw)) chips.push(chip(`打法 ${flowText(nw)}`, '#8ec96b'));
+  if (nw && flowText(nw)) chips.push(chip(`裝備打法 ${flowText(nw)}`, '#8ec96b'));
   if (nw) chips.push(chip(`⚒ 戰力 ${gearPower(nw)}｜做過 ${(nw.forge || {}).made || 0} 件｜最高 +${Math.max(0, ...(nw.gear || []).map(g => g.p || 0))}`, '#e8b64c').replace('<span ', '<span data-pc-power '));
   return `<div class="pc" data-pc-card data-id="${esc(s.id)}">
     <div class="pc-nav"><button class="px-btn" data-pc-nav="-1" aria-label="上一位" ${pos <= 0 ? 'disabled' : ''}>◀</button>

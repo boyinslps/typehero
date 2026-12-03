@@ -67,7 +67,7 @@ export function startBattle(env, cfg, done) {
   /* 會用哪些攻擊：V2 照 ATTACKS_V2＋ATTACK_FROM（跳跳菇 ★1 不攻擊、狼全開、蛙多一個單線），沒開照舊的 ATTACKS_OPEN。測試在 localhost 可以用 window.__NW_ATTACKS__ 直接指定 */
   const enabled = (location.hostname === 'localhost' && window.__NW_ATTACKS__) || attacksFor(cfg.mk, cfg.star, V2);
   const CAP = V2 ? NW_V2.cap : BAL.timeLimit, STD = V2 ? stdSecs(cfg.rk, cfg.mk, cfg.star) : 0;
-  /* 流派（SPEC-BALANCE-V2 §3）：只有 V2 開著、而且出發前選了才生效，其他一律是一般打法 */
+  /* 流派（SPEC-BALANCE-V2 §3）：只有 V2 開著、而且穿著帶 flow 的裝備才生效（cfg.flow 由 flowOf 給），其他一律是一般打法 */
   const flow = V2 && FLOWS[cfg.flow] ? cfg.flow : 'normal', FD = FLOWS[flow] || null;
   const wkey = curWeapon(NW) || 'staff', weapon = weaponBase(wkey), wmod = GIFT_WEAPONS[wkey] || null, CE = (wmod && wmod.chantEvery) || BAL.chantEvery;
   /* 裝備（2b）：攻擊力、屬性、生命、減傷、舉盾秒數、紅線預警。測試在 localhost 可以用 window.__NW_GEAR__ 直接指定（gearStats 的格式） */

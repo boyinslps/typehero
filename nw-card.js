@@ -20,7 +20,7 @@ export function heroOf(nw, weapon, gear) {
 export const chibiOf = nw => heroLook(nw.look, curWeapon(nw) || 'staff', gearLook(nw));
 export const ownedWeapons = nw => (nw.starter ? [nw.starter] : []).concat(nw.gw || []);
 
-/* 目前用的打法（沒選、或 V2 還沒開＝空字串，卡片不顯示）。純文字，由呼叫端決定放在哪 */
+/* 目前穿著的裝備給的打法（沒有帶 flow 的裝備、或 V2 還沒開＝空字串，卡片不顯示）。純文字，由呼叫端決定放在哪 */
 export const flowText = nw => { const k = flowOf(nw); return k ? `${FLOW_INFO[k].icon} ${FLOW_INFO[k].name}` : ''; };
 
 /* 經驗條百分比與文字；滿級時條是滿的、文字寫「滿級」 */

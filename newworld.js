@@ -6,7 +6,7 @@ import {
 } from './nw-data.js';
 import { buildingLocked, syncUnlocks, grantUnlock, nextLock, lvBuildings, qText, expTotal, lvGateOn } from './nw-data.js';
 import { injectUi } from './nw-ui.js';
-import { setStarter, gearDef, gearItem, doEquip, equippedItem, rollBlueprints, giveGear, giftGearOk, itemName, itemText, forgeHint, stageOpen, GEAR_MAX, wordOpen, newGearId, syncLegacy, giveClothBps, craftList, BP_DUP_COINS, susCheck, SUS, NW_V2, v2On, rewardRatio, dayStep, stdSecs, twDay, newStarLocked, FLOWS, FLOW_INFO, flowOf, BAL, boardRotOn } from './nw-data.js';
+import { setStarter, gearDef, gearItem, doEquip, equippedItem, rollBlueprints, giveGear, giftGearOk, itemName, itemText, forgeHint, stageOpen, GEAR_MAX, wordOpen, newGearId, syncLegacy, giveClothBps, craftList, BP_DUP_COINS, susCheck, SUS, NW_V2, v2On, rewardRatio, dayStep, stdSecs, twDay, newStarLocked, flowOf, BAL, boardRotOn } from './nw-data.js';
 import { ensureBoard, afterRun, refillAll, swapState, boardView, band, frontier, parseId, hash32 } from './nw-board-rot.js';
 import { CHAPTERS, SIDE_KINDS, SIDE_QUESTS, sideOn, eliteOn, GEAR_MAX_P, ELITE, eliteName } from './nw-data.js';
 import { eliteRoll, eliteCard, eliteAfter, eliteWinReward, eliteBase } from './nw-elite.js';
@@ -1857,7 +1857,7 @@ export function initNewWorld(C) {
           : `<button class="px-btn mt-1" data-name-edit style="display:block;width:100%;${cards() < 1 ? 'opacity:.5' : ''}" title="名字會顯示在抓蟲榜上">${cards() > 0 ? `✏ 改名字　用 1 張改名卡（有 ${cards()} 張）` : '✏ 改名字'}</button>
         ${cards() < 1 ? '<p class="text-xs mt-1" style="color:#8a86b0">要有改名卡才能改名字（老師會寄給你）</p>' : ''}`}
         <button class="bp-title mt-1" data-title-edit title="點一下編輯稱號">${titleLine()}</button>
-        ${flowText(NW) ? `<div class="px-text text-sm mt-1" data-bag-flow style="color:#8ec96b">打法：${flowText(NW)}</div>` : ''}
+        ${flowText(NW) ? `<div class="px-text text-sm mt-1" data-bag-flow style="color:#8ec96b">裝備打法：${flowText(NW)}</div>` : ''}
         <div class="flex items-center justify-between gap-1 mt-3" style="padding-bottom:20px">
           <div class="flex flex-col gap-6">${EQUIP_LEFT.map(([k, n]) => slot(k, n)).join('')}</div>
           <div class="px-img" data-hero style="background:#0e0b16;padding:6px;border:3px solid #0a0714"></div>
@@ -2034,7 +2034,6 @@ export function initNewWorld(C) {
               <div class="px-panel in text-center"><div class="px-img" data-me style="display:inline-block"></div><div class="font-bold">${escHtml(ME.name)}</div><div class="px-chip" style="color:#ffd98a">房主</div></div>
               ${[2, 3, 4].map(() => '<div class="px-panel in text-center" style="opacity:.5;display:grid;place-items:center;min-height:110px"><div>等待隊友</div></div>').join('')}
             </div>
-            ${v2On() ? flowPickHtml() : ''}
             ${q.elite ? `<p class="px-panel in px-text mt-3" data-elite-note style="color:#ffd98a">打贏有很多獎勵；打輸沒關係，今天還能再試 ${Math.max(0, ELITE.tries - NW.elite.n)} 次。</p>` : ''}
             <p class="text-sm mt-3 px-text">你的房間已經貼在公會的「房間」分頁，同學看得到。<span style="color:#ffd98a">組隊一起打還在施工中，現在先單人出發！</span></p>
             <div class="mt-4 flex gap-3 flex-wrap"><button class="px-btn gold" style="padding:12px 28px;font-size:1.15em" data-act="startroom">⚔ 出發</button>
@@ -2044,32 +2043,8 @@ export function initNewWorld(C) {
       </div>`, el => {
       el.querySelector('[data-ink]').replaceChildren(q.elite ? PX.elite(q.mk, 4, 0, true) : PX.ink('monster', q.mk, 4));
       el.querySelector('[data-me]').replaceChildren(PX.chibi(myChibi(), 'down', 0, 5));
-      const box = el.querySelector('[data-flows]');
-      if (box) {
-        box.addEventListener('click', e => {
-          const b = e.target.closest('[data-flow]'); if (!b) return;
-          NW.flow = b.dataset.flow; saveNw();
-          box.querySelectorAll('[data-flow]').forEach(x => x.classList.toggle('gold', x === b));
-        });
-        /* 第一次看到：用導覽框住這一排（不選也沒關係；測試用的 __NW_NOINTRO__ 會跳過） */
-        if (!NW.intro.flowPick && !window.__NW_NOINTRO__) {
-          NW.intro.flowPick = 1; saveNw();
-          tour([{ text: '想換個打法嗎？點一下就能選，不選也沒關係，用一般打法照樣能打！', target: () => document.querySelector('[data-flows]'), done: () => !document.querySelector('[data-flows]') || NW.flow !== '' }], { title: '新打法' });
-        }
-      }
     });
   }
-  /* 出發前選打法（SPEC-BALANCE-V2 §3.7）：免費、隨時換、沒選＝一般打法。說明寫「適合誰」，不寫「適合打字慢的人」 */
-  function flowPickHtml() {
-    const cur = flowOf(NW), one = (k, ic, name, line, who) => `<button class="px-btn ${cur === k ? 'gold' : ''}" data-flow="${k}" style="text-align:left;padding:8px 10px;min-width:0"><b>${ic} ${name}</b><br><span style="font-size:.85em;font-weight:400;line-height:1.4;display:block;overflow-wrap:anywhere">${line}${who ? `<br><span style="color:#ffd98a">${who}</span>` : ''}</span></button>`;
-    return `<div class="label mt-4 mb-1">打法（出發前選，隨時可以換）</div>
-      <div class="grid gap-2" data-flows style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
-        ${one('', '⚔', '一般打法', '用打字打倒魔物，什麼都不用改。', '')}
-        ${Object.keys(FLOWS).map(k => one(k, FLOW_INFO[k].icon, FLOW_INFO[k].name, FLOW_INFO[k].line, FLOW_INFO[k].who)).join('')}
-      </div>
-      <p class="text-xs mt-1" style="color:#aab0d8">兩種新打法都要<b>一直打字</b>才有用：停下來不打字，不會反擊、藤蔓也會枯掉。打字的力氣會少一點點。教學大樓第 4 堂有教。</p>`;
-  }
-
   /* 這節課還剩幾秒（下課時間 − 現在）。資料來源：學生資料 hist.classEnd（毫秒）；目前還沒有任何地方會寫它（老師頁的下課時間設定還沒做），
      所以預設不顯示；測試在 localhost 用 window.__NW_CLASS_END__ 指定 */
   function classLeft() {
@@ -2185,14 +2160,11 @@ export function initNewWorld(C) {
         if (!EL && res.star > (NW.zone[res.rk] || 0)) NW.zone[res.rk] = res.star;
         if (!EL && (!NW.fastest[key] || res.secs < NW.fastest[key])) NW.fastest[key] = res.secs;
       } else if (!(V2 && res.result === 'escape')) s.fails++;   // 逃走不記輸（§1.2）
-      /* 同一星逃走 2 次，結算提示「試試藤蔓流」（§3.7）；打贏就清掉重算 */
+      /* 逃走次數照舊記（存檔欄位保留）；「試試藤蔓流」提示 2026-12-03 拿掉，打法改由裝備決定，不能叫學生去選 */
       if (V2 && !EL) {
         const ek = res.mk + ':' + res.star;
         if (sum.win) delete NW.esc[ek];
-        else if (res.result === 'escape') {
-          NW.esc[ek] = (NW.esc[ek] || 0) + 1;
-          if (NW.esc[ek] >= 2 && (!res.flow || res.flow === 'normal')) sum.flowHint = 'vine';
-        }
+        else if (res.result === 'escape') NW.esc[ek] = (NW.esc[ek] || 0) + 1;
       }
       if (res.lvAcc && lv >= 20) { s.accN++; s.accSum += res.accuracy; }
       /* V2 的一天帳：前 4 場材料全額，第 5 場起 ×0.5（經驗、字元不減）；⚡ 快手、🔨 勤勞是「額外」的綠材料，不影響基本材料（SPEC-BALANCE-V2 §2.2～§2.4）。
@@ -2348,7 +2320,6 @@ export function initNewWorld(C) {
         ${res.valid ? '' : `<p class="mt-3 px-panel in" style="color:#e5705f">${escHtml(res.invalidWhy || '這場不算數')}</p>`}
         ${res.valid && sum.v2 && !win ? `<p class="mt-3 px-panel in px-text" data-ratio>${res.result === 'escape' ? '魔物累得逃走了，' : ''}你打掉了牠 <b>${Math.round((res.frac || 0) * 100)}%</b> 的血，所以拿到 <b>${Math.round(sum.ratio * 100)}%</b> 的獎勵。</p>` : ''}
         ${sum.elite === 'win' ? '<p class="mt-3 px-panel in px-text" data-elite-res style="color:#ffd98a">👑 打倒菁英了！下一次牠會再強一點。</p>' : sum.elite === 'lose' ? '<p class="mt-3 px-panel in px-text" data-elite-res style="color:#ffd98a">差一點點！下一次牠會弱一點。</p>' : ''}
-        ${res.valid && sum.flowHint ? `<p class="mt-3 px-panel in px-text" data-flowhint style="color:#ffd98a;line-height:1.6">💡 這隻魔物有點難對不對？出發前試試看「${FLOW_INFO[sum.flowHint].icon} ${FLOW_INFO[sum.flowHint].name}」：${FLOW_INFO[sum.flowHint].line}${NW.tut && NW.tut.flow ? '' : '教學大樓第 4 堂可以先練習。'}不想試也可以，照你喜歡的方式打就好！</p>` : ''}
         ${res.valid && sum.boost && sum.boost.text ? `<div class="px-title mt-3 px-cursor" style="font-size:1.1em">${escHtml(sum.boost.text)}</div>` : ''}
         ${res.valid ? `<div class="label mt-4 mb-2">獲得</div>
           <div class="flex gap-2 flex-wrap">${drops}${rare}</div>

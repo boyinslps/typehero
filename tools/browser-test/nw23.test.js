@@ -1,5 +1,5 @@
 /* 平衡 V2 第 9 步：流派（SPEC-BALANCE-V2 §3、§7 第 9 步；編號 nw23）。守護流（擋下重壓／舉盾擋下單線 → 反擊魔物最大血量 5%；真閃避不反擊）、藤蔓流（全對種藤蔓、每根每 10 秒 0.5%）、
-   §3.4 防掛機（最近 40 秒內逐字打對才有效、流派傷害 ≤ 打字傷害、逃走時流派只算一半）、出發前選打法、教學大樓第 4 堂、結算提示、人物卡。旗標關（__NW_V2__=false）一律不生效。
+   §3.4 防掛機（最近 40 秒內逐字打對才有效、流派傷害 ≤ 打字傷害、逃走時流派只算一半）、流派改由「穿的裝備」決定（2026-12-03）：沒有選單、flow 預設空、測試專用裝備穿上才生效、舊存檔的 NW.flow 不生效、人物卡。旗標關（__NW_V2__=false）一律不生效。
    假時鐘：把 performance.now 加上 window.__tOff（毫秒）。戰鬥狀態用 localhost 專用的 window.__NWB。 */
 const { chromium } = require('playwright'); const fs = require('fs');
 const path = require('path'); const M = path.join(__dirname, 'mock') + '/'; const OUT = process.argv[2] || require('os').tmpdir();
@@ -7,6 +7,13 @@ const css = require('./tw.js')(OUT);
 const NOTICE_ID = /export const NOTICES = \[\s*\{ id: '([^']+)'/.exec(fs.readFileSync(path.join(__dirname, '../../nw-data.js'), 'utf8'))[1];
 let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
 const ID = '五年級3班_5號', CLS = '五年級3班';
+
+/* 測試專用裝備：正式資料沒有任何裝備帶 flow（老師之後設計），所以測試時在送出 nw-data.js 的當下把兩件加進 GEAR_DEFS，不碰正式檔 */
+const TEST_DEFS = `
+GEAR_DEFS.t_guard_hat = { name: '測試守護帽', slot: 'helm', flow: 'guard', ver: { gray: ANY('gray', 3, 30) }, look: { helm: 'cloth', color: '#a08a6a' } };
+GEAR_DEFS.t_vine_vest = { name: '測試藤蔓衣', slot: 'armor', flow: 'vine', ver: { gray: ANY('gray', 3, 30) }, look: { color: '#6aa84f' } };`;
+const gearNw = (...ks) => ({ gearV: 1, gear: [{ id: 'g0', k: 'w_dagger', c: 'gray', p: 0, t: 0, s: 1 }].concat(ks.map((k, i) => ({ id: 'x' + i, k, c: 'gray', p: 0, t: i + 1 }))), eq: Object.assign({ weapon: 'g0', helm: null, armor: null, gloves: null, boots: null }, ...ks.map((k, i) => ({ [k === 't_guard_hat' ? 'helm' : 'armor']: 'x' + i }))) });
+const G_GUARD = gearNw('t_guard_hat'), G_VINE = gearNw('t_vine_vest');
 
 async function open(browser, o = {}) {
   const p = await browser.newPage({ viewport: { width: 1200, height: 900 } });
@@ -33,6 +40,7 @@ async function open(browser, o = {}) {
     if (m) return r.fulfill({ contentType: 'application/javascript', body: fs.readFileSync(M + m, 'utf8') });
     return r.abort();
   });
+  await p.route(/\/nw-data\.js(\?.*)?$/, async r => { r.fulfill({ contentType: 'application/javascript', body: fs.readFileSync(path.join(__dirname, '../../nw-data.js'), 'utf8') + TEST_DEFS }); });
   await p.goto('http://localhost:8765/index.html'); await p.waitForFunction(() => window.__NWG, null, { timeout: 15000 }); await p.waitForTimeout(500);
   await p.selectOption('#in-grade', '五年級'); await p.selectOption('#in-class', '3班'); await p.fill('#in-seat', '5'); await p.waitForTimeout(900);
   await p.click('#btn-enter'); await p.waitForTimeout(1000);
@@ -91,60 +99,71 @@ const snap = p => S(p, 'S => ({ g: S.guards, f: S.dmgFlow, t: S.dmgType, v: S.vi
   ok(D.FLOWS.guard.rho === 0.05 && D.FLOWS.guard.typeMul === 0.85 && D.FLOWS.guard.shield === 0.5 && D.FLOWS.vine.rho === 0.005 && D.FLOWS.vine.n === 4 && D.FLOWS.vine.every === 10 && D.FLOWS.vine.typeMul === 0.85, 'FLOWS 與規格同名同值（守護 5%／×0.85／盾 +0.5；藤蔓 0.5%／4 根／10 秒／×0.85）');
   const sim = await import('../nw-sim/rules-v2.mjs');
   ok(JSON.stringify(sim.FLOWS) === JSON.stringify(D.FLOWS), '模擬器 rules-v2.mjs 讀到的 FLOWS 就是遊戲端這一份');
-  ok(D.flowOf({ flow: 'vine' }, true) === 'vine' && D.flowOf({ flow: 'vine' }, false) === '' && D.flowOf({ flow: 'x' }, true) === '' && D.flowOf({}, true) === '', 'flowOf：V2 沒開／沒選／亂寫都是空字串（一般打法）');
+  const nwG = (...ks) => ({ gearV: 1, gear: ks.map((k, n) => ({ id: 'u' + n, k, c: 'gray', p: 0, t: n })), eq: Object.fromEntries(ks.map((k, n) => [D.GEAR_DEFS[k].slot, 'u' + n])) });
+  ok(Object.values(D.GEAR_DEFS).every(d => d.flow === undefined || !!D.FLOWS[d.flow]), 'GEAR_DEFS 的 flow 欄位（選用）只能寫 guard／vine');
+  ok(D.flowOf(D.normalizeNw({ starter: 'dagger' }), true) === '' && D.flowOf({ flow: 'vine' }, true) === '' && D.flowOf({ flow: 'guard' }, true) === '' && D.flowOf({}, true) === '' && D.flowOf(null, true) === '', 'flowOf：沒穿帶 flow 的裝備＝空字串（一般打法）；舊存檔的 NW.flow 完全不看');
+  Object.assign(D.GEAR_DEFS, { t_guard_hat: { name: '測試守護帽', slot: 'helm', flow: 'guard', ver: { gray: {} } }, t_vine_vest: { name: '測試藤蔓衣', slot: 'armor', flow: 'vine', ver: { gray: {} } }, t_plain: { name: '測試布鞋', slot: 'boots', ver: { gray: {} } } });
+  ok(D.flowOf(nwG('t_guard_hat'), true) === 'guard' && D.flowOf(nwG('t_vine_vest'), true) === 'vine' && D.flowOf(nwG('t_plain'), true) === '' && D.flowOf(nwG('t_guard_hat'), false) === '', 'flowOf：穿上帶 flow 的裝備才生效；沒帶的不算；V2 沒開不生效');
+  ok(D.flowOf(nwG('t_vine_vest', 't_guard_hat'), true) === 'guard', 'flowOf：同時穿兩件時，取欄位順序前面的（頭盔先於盔甲）');
+  ok(D.flowOf({ ...nwG('t_guard_hat'), flow: 'vine' }, true) === 'guard' && D.flowOf({ ...nwG('t_plain'), flow: 'vine' }, true) === '', 'flowOf：存檔裡的舊 flow 不能蓋過、也不能補上裝備的結果');
+  for (const k of ['t_guard_hat', 't_vine_vest', 't_plain']) Reflect.deleteProperty(D.GEAR_DEFS, k);
   ok(D.normalizeNw({ flow: 'bad', esc: [] }).flow === '' && D.normalizeNw({ flow: 'guard' }).flow === 'guard' && Object.keys(D.normalizeNw({ esc: [] }).esc).length === 0, 'normalizeNw：flow 只收 guard／vine，esc 一定是物件');
 
-  /* ── 出發前選打法：入口 ── */
+  /* ── 沒有選打法的選單；預設一般打法 ── */
   {
     const p = await open(b, { v2: true });
     await room(p, 'grass', 'frog', 1);
-    const btns = await p.$$eval('[data-flows] [data-flow]', els => els.map(e => e.dataset.flow));
-    ok(JSON.stringify(btns) === JSON.stringify(['', 'guard', 'vine']), '出發前畫面有三個選項：一般打法、守護流、藤蔓流');
-    const txt = await p.textContent('[data-flows]');
-    ok(txt.includes('一般打法') && txt.includes('適合想練防禦的人') && txt.includes('適合不想被打斷的人') && !txt.includes('打字慢') && !txt.includes('弱'), '說明寫「適合想練防禦／不想被打斷」，不寫「打字慢」');
-    ok(await p.$eval('[data-flow=""]', e => e.classList.contains('gold')), '沒選＝一般打法亮著');
-    await p.click('[data-flow="guard"]');
-    ok(await p.evaluate(() => window.__NWG.nw.flow) === 'guard' && await p.$eval('[data-flow="guard"]', e => e.classList.contains('gold')) && !(await p.$eval('[data-flow=""]', e => e.classList.contains('gold'))), '點守護流：記起來（NW.flow）、守護流亮起來');
-    await p.click('[data-flow=""]');
-    ok(await p.evaluate(() => window.__NWG.nw.flow) === '', '可以換回一般打法（隨時換）');
-    await p.click('[data-flow="vine"]');
+    ok(!(await p.$('[data-flows]')) && !(await p.$('[data-flow]')) && !(await p.textContent('[data-view="room"]')).includes('打法'), '出發前畫面：沒有「打法」選單，也沒有任何打法的字');
+    await p.screenshot({ path: path.join(OUT, 'nw23-room-noflow.png') });
     await start(p, []);
+    ok(!(await p.$eval('#nwb-root', e => e.dataset.flow)) && (await p.$eval('#nwb-flow', e => e.style.display)) === 'none', '沒穿帶打法的裝備：戰鬥畫面沒有流派那一行（flow 預設空）');
+    await answer(p, 3);
+    await p.evaluate(() => { window.__tOff = 700000; }); await p.waitForSelector('#nw-result', { timeout: 8000 }); await p.waitForTimeout(800);
+    const r = (await runsOf(p))[0];
+    ok(r && r.flow === 'normal' && r.guards === 0 && r.vines === 0, 'mg_nw_runs 的 flow＝normal（一般打法）');
+    ok(!(await p.$('[data-flowhint]')), '結算畫面沒有「試試看某某流」的提示');
+    ok(p.errs.length === 0, '沒有 JS 錯誤 ' + p.errs.join('|'));
+    await p.close();
+  }
+  /* 穿上帶 flow 的測試裝備：戰鬥才有流派，mg_nw_runs 的 flow 也跟著 */
+  {
+    const p = await open(b, { v2: true, nw: G_VINE });
+    ok(await p.evaluate(async () => { const m = await import('/nw-data.js'); return m.flowOf(window.__NWG.nw); }) === 'vine', '穿上測試藤蔓衣：flowOf＝vine');
+    await room(p, 'grass', 'coo', 1); await start(p, []);
     await p.waitForTimeout(200);
-    ok(await p.$eval('#nwb-root', e => e.dataset.flow) === 'vine' && (await p.textContent('#nwb-flow')).includes('藤蔓'), '出發後戰鬥畫面寫著「藤蔓流」');
-    ok(await S(p, 'S => S.vineN') === 0, '一開始 0 根');
+    ok(await p.$eval('#nwb-root', e => e.dataset.flow) === 'vine' && (await p.textContent('#nwb-flow')).includes('藤蔓'), '穿著帶藤蔓的裝備出發：戰鬥畫面寫著「藤蔓流」');
     await answer(p, 3);
     await p.evaluate(() => { window.__tOff = 700000; }); await p.waitForSelector('#nw-result', { timeout: 8000 }); await p.waitForTimeout(800);
     const r = (await runsOf(p))[0];
     ok(r && r.flow === 'vine' && r.vines === 3, `mg_nw_runs 的 flow＝vine、vines＝3（${r && r.flow}／${r && r.vines}）`);
-    ok(p.errs.length === 0, '沒有 JS 錯誤 ' + p.errs.join('|'));
     await p.close();
   }
-  /* 不選：flow＝normal；旗標關：整個入口不見、戰鬥不受影響 */
-  {
-    const p = await open(b, { v2: true });
-    await room(p, 'grass', 'coo', 1); await start(p, []);
-    ok(!(await p.$eval('#nwb-root', e => e.dataset.flow)) && (await p.$eval('#nwb-flow', e => e.style.display)) === 'none', '沒選：戰鬥畫面沒有流派那一行');
-    await answer(p, 3);
-    await p.evaluate(() => { window.__tOff = 700000; }); await p.waitForSelector('#nw-result', { timeout: 8000 }); await p.waitForTimeout(800);
-    const r = (await runsOf(p))[0];
-    ok(r && r.flow === 'normal' && r.guards === 0 && r.vines === 0, 'mg_nw_runs 的 flow＝normal（沒選）');
-    await p.close();
-  }
-  {
-    const p = await open(b, { v2: false, nw: { flow: 'guard' } });
-    ok(await p.evaluate(() => window.__NWG.nw.flow) === 'guard', '（旗標關）存檔裡有舊的 flow');
+  /* 舊存檔：還留著 NW.flow／NW.tut.flow，不報錯、不生效、也不被刪掉 */
+  for (const v2 of [true, false]) {
+    const p = await open(b, { v2, nw: { flow: 'guard', tut: { dodge: 1, defend: 1, attack: 1, flow: 1 }, tm: { m_dodge: 1, m_defend: 1, m_attack: 1, m_school: 1 } } });
+    ok(await p.evaluate(() => window.__NWG.nw.flow) === 'guard' && await p.evaluate(() => window.__NWG.nw.tut.flow) === 1, `舊存檔（V2 ${v2 ? '開' : '關'}）：NW.flow、NW.tut.flow 都還在，沒被刪也沒被改`);
     await room(p, 'grass', 'coo', 1);
-    ok(!(await p.$('[data-flows]')), '旗標關：出發前畫面沒有選打法');
+    ok(!(await p.$('[data-flows]')), '舊存檔：出發前畫面沒有選單');
     await start(p, []);
-    ok(!(await p.$eval('#nwb-root', e => e.dataset.flow)) && (await p.$eval('#nwb-flow', e => e.style.display)) === 'none', '旗標關：存檔有 flow 也不生效，戰鬥照舊');
+    ok(!(await p.$eval('#nwb-root', e => e.dataset.flow)) && (await p.$eval('#nwb-flow', e => e.style.display)) === 'none', '舊存檔帶 NW.flow：戰鬥不生效，照一般打法');
     await answer(p, 2);
-    ok(await S(p, 'S => S.vineN + S.guards') === 0, '旗標關：沒有藤蔓也沒有反擊');
+    ok(await S(p, 'S => S.vineN + S.guards') === 0, '舊存檔：沒有藤蔓也沒有反擊');
+    await p.evaluate(() => { window.__tOff = 700000; }); await p.waitForSelector('#nw-result', { timeout: 8000 }); await p.waitForTimeout(800);
+    ok(await p.evaluate(() => window.__NWG.nw.flow) === 'guard', '打完一場存檔後，舊的 NW.flow 還在（不刪鍵）');
+    ok(p.errs.length === 0, '舊存檔：沒有 JS 錯誤 ' + p.errs.join('|'));
+    await p.close();
+  }
+  {
+    const p = await open(b, { v2: false, nw: G_GUARD });
+    await room(p, 'grass', 'coo', 1); await start(p, []);
+    ok(!(await p.$eval('#nwb-root', e => e.dataset.flow)) && (await p.$eval('#nwb-flow', e => e.style.display)) === 'none', '旗標關：穿了帶 flow 的裝備也不生效');
     await p.close();
   }
 
+
   /* ── 守護流 ── */
   {
-    const p = await open(b, { v2: true, nw: { flow: 'guard' } });
+    const p = await open(b, { v2: true, nw: G_GUARD });
     await room(p, 'grass', 'frog', 1); await start(p, ['slam', 'single']);
     ok(await p.$eval('#nwb-root', e => e.dataset.flow) === 'guard', '守護流：戰鬥開始');
     /* 站著不動、剛好沒被打到：不算 */
@@ -154,7 +173,7 @@ const snap = p => S(p, 'S => ({ g: S.guards, f: S.dmgFlow, t: S.dmgType, v: S.vi
     const s1 = await snap(p);
     ok(s1.g === 0 && s1.f === 0 && s1.hp === s0.hp, `站著不動、沒被打到：沒反擊（guards ${s1.g}、流派傷害 ${s1.f}）`);
     /* 按住 Alt 不打字：反擊 0（另開一場，完全沒打過字） */
-    const p2 = await open(b, { v2: true, nw: { flow: 'guard' } });
+    const p2 = await open(b, { v2: true, nw: G_GUARD });
     await room(p2, 'grass', 'frog', 1); await start(p2, ['slam', 'single']);
     for (let i = 0; i < 3; i++) { await cast(p2, 'slam'); await block(p2, 'alt'); }
     const q1 = await snap(p2), noHurt = await S(p2, 'S => S.me.hp === S.me.max');
@@ -216,7 +235,7 @@ const snap = p => S(p, 'S => ({ g: S.guards, f: S.dmgFlow, t: S.dmgType, v: S.vi
 
   /* ── 守護流：舉盾時間 +0.5 秒、打字 ×0.85 ── */
   {
-    const p = await open(b, { v2: true, nw: { flow: 'guard' } });
+    const p = await open(b, { v2: true, nw: G_GUARD });
     await room(p, 'grass', 'coo', 1); await start(p, []);
     await p.keyboard.down('Alt'); await p.keyboard.up('Alt');
     const gl = await S(p, 'S => S.shieldUntil - performance.now() / 1000');
@@ -231,7 +250,7 @@ const snap = p => S(p, 'S => ({ g: S.guards, f: S.dmgFlow, t: S.dmgType, v: S.vi
   }
   {
     const dmgOf = async flow => {
-      const p = await open(b, { v2: true, nw: { flow } });
+      const p = await open(b, { v2: true, nw: flow === 'guard' ? G_GUARD : {} });
       await room(p, 'grass', 'coo', 1); await start(p, []);
       await p.evaluate(() => { window.__NWB.S.q.t = '天'; });
       const out = [];
@@ -251,7 +270,7 @@ const snap = p => S(p, 'S => ({ g: S.guards, f: S.dmgFlow, t: S.dmgType, v: S.vi
 
   /* ── 藤蔓流 ── */
   {
-    const p = await open(b, { v2: true, nw: { flow: 'vine' } });
+    const p = await open(b, { v2: true, nw: G_VINE });
     await room(p, 'grass', 'shroom', 1); await start(p, []);
     await ans(p, 1);
     ok(await S(p, 'S => S.vineN') === 1, '全對 1 題：種 1 根藤蔓');
@@ -294,7 +313,7 @@ const snap = p => S(p, 'S => ({ g: S.guards, f: S.dmgFlow, t: S.dmgType, v: S.vi
   }
   /* 每 40 秒打 1 個字、從不送出：120 秒後藤蔓也停 */
   {
-    const p = await open(b, { v2: true, nw: { flow: 'vine' } });
+    const p = await open(b, { v2: true, nw: G_VINE });
     await room(p, 'grass', 'shroom', 1); await start(p, []);
     await ans(p, 2);
     for (let i = 0; i < 4; i++) {   // 每 30 秒打 1 個對的字、不按 Enter
@@ -309,70 +328,35 @@ const snap = p => S(p, 'S => ({ g: S.guards, f: S.dmgFlow, t: S.dmgType, v: S.vi
     await p.close();
   }
 
-  /* ── 教學大樓第 4 堂 ── */
-  {
-    const p = await open(b, { v2: false, nw: { hunts: 1 } });
+  /* ── 教學大樓：「找到你的打法」那堂拿掉了 ── */
+  for (const v2 of [false, true]) {
+    const p = await open(b, { v2, nw: { hunts: 1, tut: { dodge: 1, defend: 1, attack: 1, flow: 1 }, tm: { m_dodge: 1, m_defend: 1, m_attack: 1, m_school: 1 } } });
     await p.click('.vb[data-bld="academy"]'); await p.waitForSelector('#nw-acad');
-    ok((await p.$$('#nw-acad [data-l]')).length === 4 && !(await p.$('#nw-acad [data-l="flow"]')), '旗標關：教學大樓還是 4 堂，沒有「找到你的打法」');
-    await p.close();
-  }
-  {
-    const p = await open(b, { v2: true, nw: { hunts: 1 } });
-    await p.click('.vb[data-bld="academy"]'); await p.waitForSelector('#nw-acad');
-    ok((await p.$$('#nw-acad [data-l]')).length === 5 && (await p.textContent('#nw-acad [data-l="flow"]')).includes('找到你的打法'), '旗標開：多一堂「找到你的打法」');
-    const grad = await p.evaluate(() => window.__NWG.nw.tut);
-    const c0 = await coins(p);
-    await p.click('#nw-acad [data-l="flow"]'); await p.waitForSelector('#nw-acad [data-go]', { timeout: 15000 });
-    ok((await p.textContent('#nw-acad [data-say]')).includes('守護流') && (await p.textContent('#nw-acad [data-stat]')).includes('反擊 ×'), '先示範守護：畫面上寫「反擊 ×N」');
-    await p.waitForFunction(() => document.querySelector('#nw-acad [data-stat]').textContent.includes('反擊 ×1'), null, { timeout: 12000 });
-    await p.click('#nw-acad [data-go]');
-    /* 守護挑戰：故意不舉盾，30 秒內擋不到 3 次就會重來；這裡直接做對 */
-    const press = async () => { await p.evaluate(() => { const d = window.__acScene.danger; if (d.length && d[0].left < 1.3) window.__acScene.press('Alt'); }); };
-    const t0 = Date.now();
-    while (Date.now() - t0 < 40000 && !(await p.textContent('#nw-acad [data-say]')).includes('藤蔓流：看示範')) { await press(); await p.waitForTimeout(80); }
-    ok((await p.textContent('#nw-acad [data-say]')).includes('藤蔓流：看示範'), '守護挑戰做對 3 次，進到藤蔓示範');
-    ok((await p.textContent('#nw-acad [data-stat]')).includes('藤蔓'), '藤蔓示範：畫面寫「藤蔓 N 根」');
-    await p.waitForFunction(() => document.querySelector('#nw-acad [data-go]'), null, { timeout: 25000 });
-    ok((await p.textContent('#nw-acad [data-stat]')).includes('藤蔓 3 根'), '示範種了 3 根藤蔓');
-    await p.click('#nw-acad [data-go]');
-    await p.waitForFunction(() => document.querySelector('#nw-acad [data-say]').textContent.includes('枯掉'), null, { timeout: 5000 });
-    await p.waitForFunction(() => document.querySelector('#nw-acad [data-stat]').textContent.includes('枯了'), null, { timeout: 12000 });
-    ok(true, '示範「停下來不打字，藤蔓會枯掉」：畫面寫「藤蔓枯了」');
-    await p.waitForFunction(() => document.querySelector('#nw-acad [data-go]'), null, { timeout: 15000 });
-    await p.click('#nw-acad [data-go]');
-    await p.waitForSelector('#nw-acad [data-in]', { timeout: 10000 });
-    ok((await p.textContent('#nw-acad [data-stat]')).includes('藤蔓 0 根'), '換學生做：從 0 根開始');
-    await p.fill('#nw-acad [data-in]', 'x'); await p.press('#nw-acad [data-in]', 'Enter'); await p.waitForTimeout(1600);
-    ok((await p.textContent('#nw-acad [data-stat]')).includes('藤蔓 0 根') && (await p.textContent('#nw-acad [data-stat]')).includes('沒種到'), '打錯：沒種到藤蔓，要再打一個');
-    for (let k = 0; k < 3; k++) {
-      await p.waitForSelector('#nw-acad [data-in]', { timeout: 10000 });
-      const w = await p.textContent('#nw-acad .ac-word');
-      await p.fill('#nw-acad [data-in]', w); await p.press('#nw-acad [data-in]', 'Enter'); await p.waitForTimeout(300);
-    }
-    await p.waitForFunction(() => document.querySelector('#nw-acad [data-say]') && document.querySelector('#nw-acad [data-say]').textContent.includes('學會了'), null, { timeout: 10000 }).catch(() => {});
-    await p.waitForTimeout(1500);
-    const tut = await p.evaluate(() => window.__NWG.nw.tut), c1 = await coins(p);
-    ok(tut.flow === 1 && !grad.flow, '做完第 4 堂：記成學會了（NW.tut.flow）');
-    ok(c1 - c0 === D.LESSON_COINS_FLOW && D.LESSON_COINS_FLOW === 30 && D.lessonCoins('dodge') === D.LESSON_COINS, `第 4 堂給 30 字元，其他三堂照舊 ${D.LESSON_COINS}（實得 +${c1 - c0}）`);
-    ok(!tut.dodge && !tut.attack, '第 4 堂不影響「教學大樓畢業」的三堂');
+    ok((await p.$$('#nw-acad [data-l]')).length === 4 && !(await p.$('#nw-acad [data-l="flow"]')) && !(await p.textContent('#nw-acad')).includes('打法'), `教學大樓（V2 ${v2 ? '開' : '關'}）：只有 4 堂（含換裝備），沒有「找到你的打法」`);
+    if (v2) await p.screenshot({ path: path.join(OUT, 'nw23-academy.png') });
+    ok(await p.evaluate(() => window.__NWG.nw.tut.flow) === 1, '舊存檔的 NW.tut.flow 還留著');
     await p.close();
   }
 
-  /* ── 人物卡 ── */
+
+  /* ── 人物卡：流派由裝備而來，沒有就不顯示 ── */
   {
-    const p = await open(b, { v2: true, nw: { flow: 'guard' } });
+    const p = await open(b, { v2: true, nw: G_GUARD });
     await p.keyboard.press('b'); await p.waitForSelector('#nw-bag');
-    ok((await p.textContent('[data-bag-flow]')).includes('守護流'), '人物卡顯示「打法：🛡 守護流」');
+    ok((await p.textContent('[data-bag-flow]')).includes('守護流'), '穿著帶守護的裝備：人物卡顯示「裝備打法：🛡 守護流」');
+    await p.screenshot({ path: path.join(OUT, 'nw23-bag-gear-flow.png') });
     await p.close();
-    const q = await open(b, { v2: true });
+    const q = await open(b, { v2: true, nw: { flow: 'vine' } });
     await q.keyboard.press('b'); await q.waitForSelector('#nw-bag');
-    ok(!(await q.$('[data-bag-flow]')), '沒選打法：人物卡不顯示');
+    ok(!(await q.$('[data-bag-flow]')), '沒有帶打法的裝備（舊存檔有 NW.flow 也一樣）：人物卡不顯示');
+    ok(!(await q.$('[data-flows]')) && !(await q.$('[data-flow]')), '背包／人物卡：沒有選打法的選單');
+    await q.screenshot({ path: path.join(OUT, 'nw23-bag-noflow.png') });
     await q.close();
-    const r = await open(b, { v2: false, nw: { flow: 'vine' } });
+    const r = await open(b, { v2: false, nw: G_VINE });
     await r.keyboard.press('b'); await r.waitForSelector('#nw-bag');
     ok(!(await r.$('[data-bag-flow]')), '旗標關：人物卡不顯示');
-    const ft = await r.evaluate(async () => { const m = await import('/nw-card.js'); window.__NW_V2__ = true; const a = m.flowText({ flow: 'vine' }), c = m.flowText({}); window.__NW_V2__ = false; return [a, c, m.flowText({ flow: 'vine' })]; });
-    ok(ft[0] === '🌿 藤蔓流' && ft[1] === '' && ft[2] === '', 'flowText（教師頁人物卡也用）：開＝🌿 藤蔓流、沒選／旗標關＝空');
+    const ft = await r.evaluate(async () => { const m = await import('/nw-card.js'); const w = window.__NWG.nw; window.__NW_V2__ = true; const a = m.flowText(w), c = m.flowText({ flow: 'vine' }); window.__NW_V2__ = false; return [a, c, m.flowText(w)]; });
+    ok(ft[0] === '🌿 藤蔓流' && ft[1] === '' && ft[2] === '', 'flowText（教師頁人物卡也用）：穿著帶藤蔓的裝備＝🌿 藤蔓流、只有舊的 NW.flow／旗標關＝空');
     await r.close();
     const tp = await open(b, { v2: true });
     const ok2 = await tp.evaluate(async () => { try { const m = await import('/teacher/pc.js'); return typeof m === 'object'; } catch (e) { return String(e); } });
@@ -380,56 +364,38 @@ const snap = p => S(p, 'S => ({ g: S.guards, f: S.dmgFlow, t: S.dmgType, v: S.vi
     await tp.close();
   }
 
-  /* ── 出口提示：同一星逃走 2 次，結算建議藤蔓流 ── */
+  /* ── 逃走：照舊記次數，但不再提示「試試藤蔓流」 ── */
   {
     const p = await open(b, { v2: true });
     const fake = o => Object.assign({ rk: 'grass', mk: 'coo', star: 3, lv: 6, qb: '6:0', result: 'escape', secs: 600, accuracy: 0.9, answered: 6, ans: 6, cor: 12, typ: 14, keys: 40, nokey: 0, act: 100, cpm: 7,
       dodgeOk: 0, dodgeAll: 0, defOk: 0, defAll: 0, maxCombo: 1, flags: { fast: 0, paste: 0, wrong: 0 }, tier: 'B', weapon: 'dagger', wk: 'dagger', atk: 105, pw: 40, valid: true, lvAcc: true,
       live: 300, idle: 300, frac: 0.4, fEff: 0.4, flow: 'normal', guards: 0, vines: 0, dodgeReal: 0, react: [], t0: Date.now() }, o || {});
     const sum = r => p.evaluate(x => JSON.parse(JSON.stringify(window.__NWG.finishHunt(x))), r);
-    const s1 = await sum(fake());
-    ok(!s1.flowHint, '第 1 次逃走：還不提示');
-    const s2 = await sum(fake());
-    ok(s2.flowHint === 'vine' && (await p.evaluate(() => window.__NWG.nw.esc['coo:3'])) === 2, '同一星第 2 次逃走：建議藤蔓流');
-    const s3 = await sum(fake({ flow: 'vine' }));
-    ok(!s3.flowHint, '已經在用藤蔓流：不再提示');
-    const s4 = await sum(fake({ star: 4 }));
-    ok(!s4.flowHint, '換一星重算：不提示');
+    await sum(fake()); const s2 = await sum(fake());
+    ok(!s2.flowHint && (await p.evaluate(() => window.__NWG.nw.esc['coo:3'])) === 2, '同一星逃走 2 次：還是記次數，但沒有流派提示');
     await sum(fake({ result: 'win', secs: 100, frac: 1, fEff: 1, live: 90, idle: 10 }));
     ok(await p.evaluate(() => window.__NWG.nw.esc['coo:3']) === undefined, '打贏就清掉逃走次數');
-    await sum(fake()); const s5 = await sum(fake());
+    await sum(fake()); await sum(fake());
     await p.evaluate(x => window.__NWG.afterHunt(x), fake());
     await p.waitForSelector('#nw-result');
-    const hint = await p.textContent('[data-flowhint]').catch(() => '');
-    ok(hint.includes('藤蔓流') && hint.includes('不想試也可以') && !hint.includes('打字慢') && !hint.includes('失敗'), '結算畫面的提示：白話、不責備、可以不理 → ' + hint.slice(0, 60));
+    ok(!(await p.$('[data-flowhint]')) && !(await p.textContent('#nw-result')).includes('藤蔓流'), '結算畫面沒有「試試看某某流」');
     await p.close();
-    const q = await open(b, { v2: false });
-    const fk = o => ({ rk: 'grass', mk: 'coo', star: 3, lv: 6, qb: '6:0', result: 'escape', secs: 300, accuracy: 0.9, answered: 6, valid: true, lvAcc: true, live: 100, idle: 100, frac: 0.4, fEff: 0.4, flags: {}, dodgeOk: 0, dodgeAll: 0, defOk: 0, defAll: 0 });
-    const t1 = await q.evaluate(x => { window.__NWG.finishHunt(x); return JSON.parse(JSON.stringify(window.__NWG.finishHunt(x))); }, fk());
-    ok(!t1.flowHint && !Object.keys(await q.evaluate(() => window.__NWG.nw.esc)).length, '旗標關：沒有提示，也不記逃走次數');
-    await q.close();
   }
 
   /* ── 手機寬度 390：不橫向捲動 ── */
   {
-    const p = await open(b, { v2: true });
+    const p = await open(b, { v2: true, nw: G_VINE });
     await p.setViewportSize({ width: 390, height: 800 });
     await room(p, 'grass', 'frog', 1);
-    const ov = async () => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1 && [...document.querySelectorAll('#nw-root, #nw-root *')].every(e => { const r = e.getBoundingClientRect(); return !r.width || r.right <= innerWidth + 1 || getComputedStyle(e).position === 'fixed' || e.closest('canvas'); }));
-    ok(await ov(), '手機 390 寬：出發前選打法的畫面不橫向捲動');
-    ok((await p.evaluate(() => document.querySelector('[data-flows]').getBoundingClientRect().right)) <= 390, '三個選項都在畫面內');
-    await p.click('[data-flow="vine"]'); await start(p, []);
+    const ov = async () => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
+    ok(await ov(), '手機 390 寬：出發前的畫面不橫向捲動');
+    await start(p, []);
     await p.waitForTimeout(300);
-    ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), '手機 390 寬：戰鬥畫面（多一行流派）不橫向捲動');
+    ok(await ov(), '手機 390 寬：戰鬥畫面（有裝備給的流派那一行）不橫向捲動');
     await p.evaluate(() => { window.__tOff = 700000; }); await p.waitForTimeout(2500);
     await p.close();
-    const q = await open(b, { v2: true, nw: { hunts: 1 } });
-    await q.setViewportSize({ width: 390, height: 800 });
-    await q.click('.vb[data-bld="academy"]'); await q.waitForSelector('#nw-acad');
-    await q.click('#nw-acad [data-l="flow"]'); await q.waitForSelector('#nw-acad [data-go]', { timeout: 15000 });
-    ok(await q.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1 && document.getElementById('nw-acad').scrollWidth <= innerWidth + 1), '手機 390 寬：第 4 堂教學畫面不橫向捲動');
-    await q.close();
   }
+
 
   await b.close();
   console.log(fails ? `\n${fails} 個失敗` : '\n全部通過'); process.exit(fails ? 1 : 0);

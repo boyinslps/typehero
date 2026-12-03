@@ -8,6 +8,13 @@ const NOTICE_ID = /export const NOTICES = \[\s*\{ id: '([^']+)'/.exec(fs.readFil
 let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
 const ID = '五年級3班_5號', CLS = '五年級3班';
 
+/* 測試專用裝備：正式資料沒有任何裝備帶 flow（老師之後設計），所以測試時在送出 nw-data.js 的當下把兩件加進 GEAR_DEFS，不碰正式檔 */
+const TEST_DEFS = `
+GEAR_DEFS.t_guard_hat = { name: '測試守護帽', slot: 'helm', flow: 'guard', ver: { gray: ANY('gray', 3, 30) }, look: { helm: 'cloth', color: '#a08a6a' } };
+GEAR_DEFS.t_vine_vest = { name: '測試藤蔓衣', slot: 'armor', flow: 'vine', ver: { gray: ANY('gray', 3, 30) }, look: { color: '#6aa84f' } };`;
+const gearNw = (...ks) => ({ gearV: 1, gear: [{ id: 'g0', k: 'w_dagger', c: 'gray', p: 0, t: 0, s: 1 }].concat(ks.map((k, i) => ({ id: 'x' + i, k, c: 'gray', p: 0, t: i + 1 }))), eq: Object.assign({ weapon: 'g0', helm: null, armor: null, gloves: null, boots: null }, ...ks.map((k, i) => ({ [k === 't_guard_hat' ? 'helm' : 'armor']: 'x' + i }))) });
+const G_GUARD = gearNw('t_guard_hat'), G_VINE = gearNw('t_vine_vest');
+
 async function open(browser, o = {}) {
   const p = await browser.newPage({ viewport: { width: 1200, height: 900 } });
   const errs = []; p.on('dialog', d => d.accept());
@@ -33,6 +40,7 @@ async function open(browser, o = {}) {
     if (m) return r.fulfill({ contentType: 'application/javascript', body: fs.readFileSync(M + m, 'utf8') });
     return r.abort();
   });
+  await p.route(/\/nw-data\.js(\?.*)?$/, async r => { r.fulfill({ contentType: 'application/javascript', body: fs.readFileSync(path.join(__dirname, '../../nw-data.js'), 'utf8') + TEST_DEFS }); });
   await p.goto('http://localhost:8765/index.html'); await p.waitForFunction(() => window.__NWG, null, { timeout: 15000 }); await p.waitForTimeout(500);
   await p.selectOption('#in-grade', '五年級'); await p.selectOption('#in-class', '3班'); await p.fill('#in-seat', '5'); await p.waitForTimeout(900);
   await p.click('#btn-enter'); await p.waitForTimeout(1000);
@@ -86,7 +94,7 @@ const snap = p => S(p, 'S => ({ g: S.guards, f: S.dmgFlow, t: S.dmgType, v: S.vi
 (async () => {
   const b = await chromium.launch();
   for (const rm of [false, true]) {
-    const p = await open(b, { v2: true, nw: { flow: 'guard' } });
+    const p = await open(b, { v2: true, nw: G_GUARD });
     await p.emulateMedia({ reducedMotion: rm ? 'reduce' : 'no-preference' });
     await room(p, 'grass', 'frog', 1); await start(p, ['slam', 'single']);
     await ans(p, 1);
