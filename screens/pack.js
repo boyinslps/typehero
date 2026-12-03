@@ -26,7 +26,7 @@ export function installPack(X) {
     packBusy = true;
     try {
       let cloud = null;
-      try { const s = await C.withTimeout(C.getDoc(X.docRef()), 5000, 'nw-pack-read'); cloud = s.exists() && s.data().nw; }
+      try { cloud = await X.save.readCloud(5000, 'nw-pack-read'); }
       catch (er) { return; }   // 連不上網路就下次進來再發，不能發了又存不進雲端
       if (cloud && cloud.starterPack) { X.nw.starterPack = 1; X.saveNw(); return; }
       const items = packItems();
@@ -83,8 +83,8 @@ export function installPack(X) {
         if (X.nw.gear.length >= GEAR_MAX) { toast(`裝備滿了（最多 ${GEAR_MAX} 件），先整理再來兌換`, 3600); okb.disabled = false; return; }
         /* 別的分頁可能已經用掉這張券：以雲端的張數為準，沒有就不給 */
         try {
-          const s = await C.withTimeout(C.getDoc(X.docRef()), 5000, 'nw-voucher-read');
-          const cn = s.exists() && s.data().nw && s.data().nw.items && s.data().nw.items.weaponVoucher;
+          const cw = await X.save.readCloud(5000, 'nw-voucher-read');
+          const cn = cw && cw.items && cw.items.weaponVoucher;
           if (typeof cn === 'number' && cn < (X.nw.items.weaponVoucher || 0)) { X.nw.items.weaponVoucher = cn; X.saveNw(); }
         } catch (er) { toast('現在連不上網路，等一下再來兌換', 3000); okb.disabled = false; return; }
         if ((X.nw.items.weaponVoucher || 0) < 1) { toast('這張券已經用掉了', 3000); ed.remove(); return; }

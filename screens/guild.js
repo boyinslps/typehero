@@ -14,6 +14,7 @@ import { ELITE } from '../data/side.js';
 import { newStarLocked } from '../core/progress/zones.js';
 import { startBattle } from './battle.js';
 import { flowOf } from '../core/combat/monsters.js';
+import * as P from '../svc/paths.js';
 
 /** @param {import('../app/ctx.js').NwContext} X */
 export function installGuild(X) {
@@ -22,12 +23,12 @@ export function installGuild(X) {
   let boardTok = 0;
   /* 房間搬出 mg_config：正式規則 mg_config 只有老師能寫，學生開不了房 */
   const roomId = () => ME.docId;
-  const roomRef = () => C.doc(C.db, 'mg_rooms', roomId());
+  const roomPath = () => P.roomDoc(roomId());
 
   async function loadRooms() {
     if (!C.online()) return [];
     /* 只讀 20 分鐘內的：當機沒關的舊房間不用每次都載進來 */
-    const snap = await C.withTimeout(C.getDocs(C.query(C.collection(C.db, 'mg_rooms'), C.where('t', '>', Date.now() - 20 * 60 * 1000))), 5000, 'nw-rooms');
+    const snap = await C.withTimeout(C.fb.list(C.db, P.roomsCol(), C.fb.where('t', '>', Date.now() - 20 * 60 * 1000)), 5000, 'nw-rooms');
     const now = Date.now(), out = [];
     snap.forEach(d => {
       const r = d.data();
@@ -37,8 +38,8 @@ export function installGuild(X) {
     return out.sort((a, b) => (b.me ? 1 : 0) - (a.me ? 1 : 0) || b.t - a.t);
   }
   const writeRoom = (data, merge) => C.online()
-    ? C.withTimeout(C.setDoc(roomRef(), data, merge ? { merge: true } : undefined), 4000, 'nw-room').catch(e => console.warn('房間寫入失敗', e)) : Promise.resolve();
-  const closeRoom = () => (C.online() && C.deleteDoc ? C.withTimeout(C.deleteDoc(roomRef()), 4000, 'nw-room-del').catch(() => {}) : Promise.resolve());
+    ? C.withTimeout(C.fb.set(C.db, roomPath(), data, merge ? { merge: true } : undefined), 4000, 'nw-room').catch(e => console.warn('房間寫入失敗', e)) : Promise.resolve();
+  const closeRoom = () => (C.online() ? C.withTimeout(C.fb.del(C.db, roomPath()), 4000, 'nw-room-del').catch(() => {}) : Promise.resolve());
 
   /* ── 委託板一次 4 張（BOARD_ROT，docs/SPEC-BOARD-ROTATION.md）──
      旗標關著：viewBoard 跟以前一樣全部列出，完全不讀寫 NW.board。 */

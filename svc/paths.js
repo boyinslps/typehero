@@ -64,5 +64,7 @@ export const LS = Object.freeze({
   loadout: 'mg_loadout',               // 舊世界出戰配置
   hist: id => 'mg_hist_' + id,         // 舊世界本機成績備份
   punctLearned: id => 'mg_pl_' + id,   // 標點挑戰學過的字
-  nwSave: id => 'mg_nw_' + id          // 新世界本機存檔（與雲端 mg_scores.nw 擇新）
+  nwSave: id => 'mg_nw_' + id,         // 新世界本機存檔（與雲端 mg_scores.nw 擇新）
+  nwFast: 'mg_nw_fast',                // 開發用：localhost 設 '1' 跳過動畫與等待
+  nwNoticeTab: 'mg_nw_ntab'            // 佈告欄上次停在哪一頁
 });

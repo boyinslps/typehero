@@ -1,6 +1,6 @@
 /* 天賦面板與天賦介紹：花成長點數點亮節點，重置免費。 */
 import { TALENTS, TALENT_TREES } from './combat.js';
-import { db, serverTimestamp, deleteField } from './fb.js';
+import { db } from './fb.js';
 import { fb } from '../svc/fb.js';
 import * as P from '../svc/paths.js';
 import { writeLocalHist } from './hist.js';
@@ -101,7 +101,7 @@ async function buyTalent(id) {
     await withTimeout(fb.set(db, P.scoreDoc(ME.docId), {
       className: ME.className, seat: ME.seat, name: ME.name,
       talents, talentCount: S.MY_HIST.talentCount, growthPts: S.MY_HIST.growthPts,
-      lastPlayedAt: serverTimestamp()
+      lastPlayedAt: fb.serverTs()
     }, { merge: true }), 6000, '上傳逾時');
   } catch (e) {
     console.error('天賦上傳失敗', e);
@@ -136,12 +136,12 @@ export async function resetTalents() {
   toast(`已經重置，還你 ${refund} 點`);
   try {
     /* 不能送 talents: {}：merge 會把 map 往下合併，空 map 等於什麼都沒做，舊天賦鍵留在雲端，
-       換電腦（或雲端較新）載入時天賦連同已退還的點數一起復活。deleteField() 直接刪掉整個欄位
+       換電腦（或雲端較新）載入時天賦連同已退還的點數一起復活。fb.deleteField() 直接刪掉整個欄位
        （連別台電腦剛點亮、這裡沒看過的鍵也一起清掉）；讀取端本來就把缺欄位當 {}（hist.js histFromDoc）。 */
     await withTimeout(fb.set(db, P.scoreDoc(ME.docId), {
       className: ME.className, seat: ME.seat, name: ME.name,
-      talents: deleteField(), talentCount: 0, growthPts: S.MY_HIST.growthPts,
-      lastPlayedAt: serverTimestamp()
+      talents: fb.deleteField(), talentCount: 0, growthPts: S.MY_HIST.growthPts,
+      lastPlayedAt: fb.serverTs()
     }, { merge: true }), 6000, '上傳逾時');
   } catch (e) { console.error('天賦重置上傳失敗', e); }
 }

@@ -139,7 +139,7 @@ export function initNewWorld(C) {
     }
   });
 
-  const giftPending = () => { if (!X.gate().early) return false; try { const l = JSON.parse(localStorage.getItem(X.lkey()) || 'null'); return !(l && (l.giftedEarly || (l.gw || []).includes('testblade'))); } catch (e) { return true; } };
+  const giftPending = () => { if (!X.gate().early) return false; try { const l = X.save.readLocal(); return !(l && (l.giftedEarly || (l.gw || []).includes('testblade'))); } catch (e) { return true; } };
 
   Object.assign(X, { myHero, setView, topbar, mountSprites, leave, openRank, env });
   return { enter, gate: X.gate, leave, now: X.now, events: X.EV, notice: X.NT, noticeFlags: () => X.nflags, noticeRefresh: X.noticeRefresh, eventsCheck: X.eventsCheck, finishHunt: X.finishHunt, afterHunt: X.afterHunt, checkQuests: X.checkQuests, sideEv: X.sideEv, nameBase: () => X.nameBase, ticket: X.showTicket, giftPending, refresh: X.refreshAccess, openCode: X.openCodeSheet, get nw() { return X.nw; }, isOpen: () => !X.root.classList.contains('hidden') };

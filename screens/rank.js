@@ -19,6 +19,7 @@ import { weaponInfo } from '../core/gear/weapons.js';
 import { stageOpen } from '../core/util/flags.js';
 import { rankBoardHtml, mountRankBoard } from '../art/rankboard.js';
 import { PX } from '../art/px.js';
+import * as P from '../svc/paths.js';
 
 export const RANK_CACHE_MS = 10 * 60 * 1000;
 const NAME_MAX = 20;
@@ -88,7 +89,7 @@ export async function loadBoard(C, grade, force) {
   const hit = cache[grade];
   if (!force && hit && Date.now() - hit.at < RANK_CACHE_MS) return hit.v;
   if (!C.online()) throw new Error('offline');
-  const snap = await C.withTimeout(C.getDoc(C.doc(C.db, 'mg_nw_board', grade)), 6000, 'nw-rank-board');
+  const snap = await C.withTimeout(C.fb.get(C.db, P.nwBoard(grade)), 6000, 'nw-rank-board');
   const v = cleanBoard(snap.exists() ? snap.data() : null);
   v.at = Date.now();
   cache[grade] = { at: v.at, v };

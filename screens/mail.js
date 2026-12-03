@@ -1,6 +1,7 @@
 /* 信箱：讀 mg_mail、領取（含多分頁防重領）、信箱視窗、背包與村莊的小紅點。 */
 import { GEAR_MAX } from '../data/gear.js';
 import { checkWords } from '../core/progress/words.js';
+import * as P from '../svc/paths.js';
 
 /** @param {import('../app/ctx.js').NwContext} X */
 export function installMail(X) {
@@ -26,7 +27,7 @@ export function installMail(X) {
     if (!force && X.mailAt && Date.now() - X.mailAt < 60000) return '';
     let snap;
     try {
-      snap = await C.withTimeout(C.getDocs(C.query(C.collection(C.db, 'mg_mail'), C.where('aud', 'array-contains-any', ['all', 'cls:' + ME.className, 'id:' + ME.docId]))), 6000, 'nw-mail');
+      snap = await C.withTimeout(C.fb.list(C.db, P.mailCol(), C.fb.where('aud', 'array-contains-any', ['all', 'cls:' + ME.className, 'id:' + ME.docId])), 6000, 'nw-mail');
     } catch (e) { console.warn('讀信箱失敗', e); return 'fail'; }
     const t = X.now(), list = [];
     snap.forEach(d => {
@@ -47,8 +48,8 @@ export function installMail(X) {
     try {
       /* 另一個分頁可能已經領過：先讀雲端存檔，把它的已領紀錄併進來 */
       try {
-        const s = await C.withTimeout(C.getDoc(X.docRef()), 5000, 'nw-mail-read');
-        const cm = s.exists() && s.data().nw && s.data().nw.mail;
+        const cn = await X.save.readCloud(5000, 'nw-mail-read');
+        const cm = cn && cn.mail;
         if (cm && typeof cm === 'object' && !Array.isArray(cm)) for (const k in cm) if (!X.nw.mail[k]) X.nw.mail[k] = cm[k];
       } catch (e) { toast('現在連不上網路，等一下再來領', 3000); return; }
       const gifts = []; let did = 0, unknown = 0, full = 0;

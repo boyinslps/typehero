@@ -1,6 +1,6 @@
 /* 標點符號挑戰：三關教學、練習、打怪、通關。 */
 import { PX } from '../pixel.js';
-import { db, serverTimestamp } from './fb.js';
+import { db } from './fb.js';
 import { fb as store } from '../svc/fb.js';
 import * as P from '../svc/paths.js';
 import { writeLocalHist } from './hist.js';
@@ -407,7 +407,7 @@ async function finishPunctDrill() {
     await withTimeout(store.set(db, P.scoreDoc(ME.docId), {
       className: ME.className, seat: ME.seat, name: ME.name,
       growthPts: S.MY_HIST.growthPts, growthTotal: S.MY_HIST.growthTotal,
-      punctDone: true, punctStage: PUNCT_TOTAL, lastPlayedAt: serverTimestamp()
+      punctDone: true, punctStage: PUNCT_TOTAL, lastPlayedAt: store.serverTs()
     }, { merge: true }), 6000, '上傳逾時');
   } catch (e) {
     console.error('標點練習上傳失敗', e);

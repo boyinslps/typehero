@@ -1,33 +1,26 @@
 /* 存檔與雲端同步：讀寫 nw 存檔（本機 localStorage＋mg_scores 雲端文件，兩邊擇新）、伺服器時間差、抓蟲榜同步、名字對齊。
    原本是 newworld.js 閉包最前面那段；X.nw 載入時整個換掉，所以任何畫面都要經 X.nw 取，不能留區域參照。
-   Firestore／localStorage 的呼叫點照搬（工作包 F 才會改走 svc/fb.js）。 */
+   存檔讀寫（本機／雲端擇新、刪鍵 diff）在 svc/save.js；這裡只負責載入後的善後與時鐘、抓蟲榜。 */
 import { normalizeNw } from '../core/save/normalize.js';
+import { saveDelKeysOn } from '../core/util/flags.js';
+import { createSave } from '../svc/save.js';
+import * as P from '../svc/paths.js';
 import { checkWords } from '../core/progress/words.js';
 import { createEvents } from '../svc/events-io.js';
 
 /** @param {import('./ctx.js').NwContext} X */
 export function installStore(X) {
   const { C, toast, ME } = X;
-  let saveTimer = 0;
   let clockSkew = 0;
   let evChecking = false;
   let boardAt = 0;
 
-  const lkey = () => 'mg_nw_' + ME.docId;
-  const docRef = () => C.doc(C.REF.scores, ME.docId);
+  /* 刪鍵 diff 的旗標每次存檔才讀（測試會在頁面載入後才改 window.__NW_DELKEYS__） */
+  const save = createSave({ fb: C.fb, db: C.db, me: () => ME, online: C.online, withTimeout: C.withTimeout,
+    storage: localStorage, normalize: normalizeNw, delKeys: saveDelKeysOn });
 
   async function loadNw() {
-    let local = null;
-    try { local = JSON.parse(localStorage.getItem(lkey()) || 'null'); } catch (e) { local = null; }
-    let cloud = null;
-    if (C.online()) {
-      try {
-        const s = await C.withTimeout(C.getDoc(docRef()), 5000, 'nw-load');
-        cloud = s.exists() ? (s.data().nw || null) : null;
-      } catch (e) { console.warn('新世界讀取失敗', e); }
-    }
-    const pick = (cloud && (!local || (cloud.savedAt || 0) >= (local.savedAt || 0))) ? cloud : local;
-    X.nw = normalizeNw(pick);
+    X.nw = await save.load();
     X.mailList = []; X.mailAt = 0; X.mailCount = 0;
     /* 時差、抓蟲榜、換名判斷各讀一份文件，一起等；網路慢時最多等 5 秒，不卡進村 */
     await Promise.all([syncClock(), syncBoard(true)]);
@@ -61,11 +54,11 @@ export function installStore(X) {
   }
   async function syncClock() {
     if (!C.online()) return;
-    const ref = C.doc(C.db, 'mg_clock', ME.docId);
+    const path = P.clockDoc(ME.docId);
     try {
       const t0 = Date.now();
-      await C.withTimeout(C.setDoc(ref, { t: C.serverTimestamp() }), 5000, 'nw-clock-w');
-      const s = await C.withTimeout(C.getDoc(ref), 5000, 'nw-clock-r');
+      await C.withTimeout(C.fb.set(C.db, path, { t: C.fb.serverTs() }), 5000, 'nw-clock-w');
+      const s = await C.withTimeout(C.fb.get(C.db, path), 5000, 'nw-clock-r');
       const t1 = Date.now(), ts = s.exists() ? s.data().t : null;
       clockSkew = (ts && ts.toMillis) ? ts.toMillis() - Math.round((t0 + t1) / 2) : 0;
     } catch (e) { clockSkew = 0; console.warn('讀伺服器時間失敗，改用本機時間', e); }
@@ -78,7 +71,7 @@ export function installStore(X) {
   async function syncBoard(force) {
     if (!C.online() || (!force && Date.now() - boardAt < 20000)) return false;
     try {
-      const s = await C.withTimeout(C.getDoc(C.doc(C.db, 'mg_bugboard', ME.docId)), 5000, 'nw-board');
+      const s = await C.withTimeout(C.fb.get(C.db, P.bugboard(ME.docId)), 5000, 'nw-board');
       X.board = s.exists() ? s.data() : {}; boardAt = Date.now();
     } catch (e) { console.warn('讀抓蟲榜失敗', e); return false; }
     return applyBoard();
@@ -105,25 +98,9 @@ export function installStore(X) {
     if (cur && X.nw.name0 !== cur) { X.nw.name0 = cur; saveNw(); }
     X.nameBase = X.nw.name0 || cur;
   }
-  function saveNw() {
-    X.nw.savedAt = Date.now();
-    try { localStorage.setItem(lkey(), JSON.stringify(X.nw)); } catch (e) { /* 空間滿了就只存雲端 */ }
-    clearTimeout(saveTimer);
-    saveTimer = setTimeout(pushCloud, 800);
-  }
-  /* nwNick＝登入名字，給榜單用（榜單查詢不讀整份 nw）；被老師隱藏的人照樣存，隱藏由顯示端負責 */
-  function pushCloud() {
-    if (!C.online() || !X.nw) return Promise.resolve();
-    return C.withTimeout(C.setDoc(docRef(), { className: ME.className, seat: ME.seat, name: ME.name, nwTitle: X.nw.title || '', nwTitleN: (X.nw.titleParts || []).length, nwCls: ME.className, nwEvDone: X.nw.evDone || [], nwNick: ME.name || '', nw: X.nw }, { merge: true }), 6000, 'nw-save')
-      .catch(e => console.warn('新世界存檔失敗', e));
-  }
-  /* 領信、領獎這種「領了就不能反悔」的事不等 800ms 的延遲：關掉分頁前先寫進雲端，另一個分頁才領不到第二次 */
-  function saveNwNow() {
-    X.nw.savedAt = Date.now();
-    try { localStorage.setItem(lkey(), JSON.stringify(X.nw)); } catch (e) { /* 空間滿了就只存雲端 */ }
-    clearTimeout(saveTimer);
-    return pushCloud();
-  }
+  /* 領信、領獎這種「領了就不能反悔」的事用 saveNwNow：不等 800ms 的延遲，關掉分頁前先寫進雲端，另一個分頁才領不到第二次 */
+  const saveNw = () => save.save();
+  const saveNwNow = () => save.saveNow();
 
-  Object.assign(X, { lkey, docRef, loadNw, now, EV, eventsCheck, wordNotes, syncBoard, saveNw, saveNwNow });
+  Object.assign(X, { save, loadNw, now, EV, eventsCheck, wordNotes, syncBoard, saveNw, saveNwNow });
 }

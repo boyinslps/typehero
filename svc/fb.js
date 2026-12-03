@@ -11,8 +11,8 @@
      onSnap(db, 路徑或查詢, next, err) → 取消監聽    now() 本機毫秒    serverTs() 伺服器時間    deleteField()
    寫入語意（merge、deleteField、increment、serverTimestamp）完全是 SDK 原樣，這層不改資料。
 
-   還沒搬完的舊檔（newworld.js 與 nw-*.js 畫面，由 G 包拆）仍拿到 SDK 同名函式（doc、getDoc、setDoc…），
-   由 app/nw-bridge.js 放進合約物件 C；等 G 合併後改用上面的介面，就能把下面「SDK 同名」那一段整批刪掉。 */
+   所有呼叫端（學生端、教師頁）都走上面的介面；SDK 的 doc／getDoc／setDoc… 不再對外匯出。
+   where、orderBy、limit、documentId 是查詢條件，也掛在 fb 上（teacher 檔案還有單獨 import）。 */
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
 import { getAuth, signInAnonymously, onAuthStateChanged, signInWithEmailAndPassword, signOut, setPersistence,
          browserLocalPersistence, browserSessionPersistence } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
@@ -70,15 +70,12 @@ export async function commitAll(db, ops) {
 export const onSnap = (db, target, next, err) => onSnapshot(typeof target === 'string' ? doc(db, target) : target, next, err);
 export const now = () => Date.now();
 export const serverTs = () => serverTimestamp();
-export { deleteField };
+export { deleteField, where, orderBy, limit, documentId };
 
 /** 存檔層（svc/save.js）與測試共用的介面型別；假的 fb 只要實作這幾個就能代替。
  * @typedef {{ get: Function, set: Function, deleteField: () => any, serverTs: () => any, now: () => number }} FbPort */
 /** @type {FbPort & Record<string, any>} */
-export const fb = { get, set, update, del, query, list, count, batch, onSnap, now, serverTs, deleteField, ref, col, commitAll, where, orderBy, limit, documentId };
+export const fb = { get, set, update, del, query, list, count, batch, onSnap, now, serverTs, deleteField, ref, col, commitAll, where, orderBy, limit, documentId, increment, arrayUnion, arrayRemove };
 
-/* ── SDK 同名（過渡用）：還沒搬完的檔案、以及需要「查詢條件」的呼叫端用 ── */
-export { doc, collection, getDoc, getDocs, setDoc, updateDoc, deleteDoc, onSnapshot, orderBy, where, limit, documentId,
-         increment, arrayUnion, arrayRemove, serverTimestamp, getCountFromServer, writeBatch };
+/* 登入相關 SDK 函式：auth 不屬於「讀寫介面」，登入畫面與教師頁照原樣用 */
 export { signInAnonymously, onAuthStateChanged, signInWithEmailAndPassword, signOut, setPersistence, browserLocalPersistence, browserSessionPersistence };
-export { sdkQuery };

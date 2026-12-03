@@ -1,6 +1,7 @@
 /* 佈告欄視窗（公告｜活動｜抓蟲榜三分頁）與進村時自動跳出的公告、各分頁的紅點旗標。 */
 import { createNotice, newsLatest } from './notice.js';
 import { NOTICES } from '../data/notices.js';
+import { LS } from '../svc/paths.js';
 
 /** @param {import('../app/ctx.js').NwContext} X */
 export function installNoticeUi(X) {
@@ -12,7 +13,7 @@ export function installNoticeUi(X) {
      「看過了」分頁各自記：公告 NW.seenNews／seenNotice、活動 NW.seenEv、抓蟲榜 NW.seenBug。
      沒看過的東西讓木板上方彈跳「！」、上方按鈕與分頁加小紅點。 */
   const NT = createNotice(C, { me: () => ME, nw: () => X.nw, ownBoard: () => X.board, myName: () => ME.name });
-  const NOTICE_TAB_KEY = 'mg_nw_ntab';
+  const NOTICE_TAB_KEY = LS.nwNoticeTab;
   const NTABS = [['news', '📢', '公告'], ['ev', '🎪', '活動'], ['bug', '🐛', '抓蟲榜']];
   const readTab = () => { try { const t = localStorage.getItem(NOTICE_TAB_KEY); return NTABS.some(x => x[0] === t) ? t : 'news'; } catch (e) { return 'news'; } };
   const saveTab = t => { try { localStorage.setItem(NOTICE_TAB_KEY, t); } catch (e) { /* 私密視窗等寫不進去就算了，只是下次不記得 */ } };

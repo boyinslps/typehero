@@ -15,22 +15,8 @@
  * @property {(s: any) => string} escHtml
  * @property {{ docId: string, name: string, typed?: string, className: string, seat: number|string }} ME  登入的學生（onRename 時會被改名）
  * @property {any} db  Firestore 實例
- * @property {(...a: any[]) => any} doc  以下 Firestore 函式都是 SDK 同名函式原樣傳進來
- * @property {(...a: any[]) => Promise<any>} getDoc
- * @property {(...a: any[]) => Promise<any>} setDoc
- * @property {(...a: any[]) => Promise<any>} deleteDoc
- * @property {(...a: any[]) => any} collection
- * @property {(...a: any[]) => Promise<any>} getDocs
- * @property {(...a: any[]) => any} query
- * @property {(...a: any[]) => any} where
- * @property {(...a: any[]) => any} documentId
- * @property {(...a: any[]) => any} increment
- * @property {(...a: any[]) => any} orderBy
- * @property {(...a: any[]) => any} limit
- * @property {(...a: any[]) => Promise<any>} getCountFromServer
- * @property {() => any} serverTimestamp
+ * @property {import('../svc/fb.js').FbPort & Record<string, any>} fb  svc/fb.js 的讀寫介面（get/set/list/count/del/onSnap…）；路徑一律用 svc/paths.js
  * @property {() => Promise<any>} adminDb  教師頁用的管理 db（學生端不呼叫）
- * @property {{ scores: any }} REF  集合參照（目前新世界只用 scores）
  * @property {<T>(p: Promise<T>, ms: number, label?: string) => Promise<T>} withTimeout
  * @property {() => void} gotoLobby  離開新世界回舊世界大廳
  * @property {() => boolean} online
@@ -81,8 +67,7 @@
  *
  * 跨檔呼叫的函式與常數：由定義它的檔安裝時掛上來（括號內是定義的檔）
  * app/store.js
- * @property {() => string} lkey  本機存檔的 localStorage 鍵
- * @property {() => any} docRef  雲端存檔文件參照
+ * @property {ReturnType<typeof import("../svc/save.js").createSave>} save  存檔層（svc/save.js）：load、save、adopt、readCloud、readLocal
  * @property {() => Promise<void>} loadNw
  * @property {() => number} now  伺服器校正後的時間
  * @property {any} EV  活動（svc/events-io.js 的 createEvents 回傳）

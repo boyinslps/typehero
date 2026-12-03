@@ -3,6 +3,7 @@ import { BUG_REWARD_MAX, FB_MINLEN, FB_COINS } from '../data/rewards.js';
 import { bugCoins } from '../core/economy/rewards.js';
 import { TESTER_MISSIONS } from '../core/progress/quests.js';
 import { MONSTERS } from '../data/monsters.js';
+import * as P from '../svc/paths.js';
 
 /** @param {import('../app/ctx.js').NwContext} X */
 export function installFeedback(X) {
@@ -39,7 +40,7 @@ export function installFeedback(X) {
       if (Date.now() - (openBugReport.last || 0) < 20000) { err.textContent = '剛剛才送過，等一下再送下一個'; return; }
       const fid = `bug_${ME.docId}_${Date.now()}`;
       try {
-        await C.withTimeout(C.setDoc(C.doc(C.db, 'mg_nw_flags', fid), { type: 'bug', status: 'pending', docId: ME.docId, cat, text, did, what, view: X.view, cls: ME.className, seat: ME.seat, name: ME.name, t: Date.now() }), 6000, 'nw-bug');
+        await C.withTimeout(C.fb.set(C.db, P.nwFlag(fid), { type: 'bug', status: 'pending', docId: ME.docId, cat, text, did, what, view: X.view, cls: ME.className, seat: ME.seat, name: ME.name, t: Date.now() }), 6000, 'nw-bug');
       } catch (er) { err.textContent = '送出失敗，再試一次'; return; }
       openBugReport.last = Date.now();
       /* 老師頁的回報代號就是這個 ID。mg_bugboard 大家都讀得到，不能放內文，所以「我的回報」要看得到自己寫了什麼，只能留在自己的存檔 */
@@ -128,7 +129,7 @@ export function installFeedback(X) {
         const body = JSON.parse(JSON.stringify({ type: 'feedback', mk: res.mk, mon: m.name, star: res.star, rate, text, cls: ME.className, seat: ME.seat, name: ME.name, t: Date.now() }));
         let sentOk = false, lastErr = null;
         for (let k = 0; k < 2 && !sentOk; k++) {
-          try { await C.withTimeout(C.setDoc(C.doc(C.db, 'mg_nw_flags', id), body), 12000, 'nw-fb'); sentOk = true; } catch (err) { lastErr = err; console.warn('回饋送出失敗', err); }
+          try { await C.withTimeout(C.fb.set(C.db, P.nwFlag(id), body), 12000, 'nw-fb'); sentOk = true; } catch (err) { lastErr = err; console.warn('回饋送出失敗', err); }
         }
         sending = false; sendBtn.disabled = false; sendBtn.textContent = '送出';
         if (!sentOk) { toast(`送出失敗（${(lastErr && (lastErr.code || lastErr.message)) || '不明原因'}），再試一次，或按「先不要」`, 4500); return; }
