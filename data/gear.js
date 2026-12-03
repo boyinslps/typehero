@@ -39,6 +39,9 @@ export const GEAR_DEFS = {
   wolf_mail: { name: '炎狼皮甲', slot: 'armor', bp: 'bp_wolf_mail', ver: { blue: MATS([['wolf_fang', 3], ['wolf_fur', 4]], 250) }, look: { color: '#b8502a' } }
 };
 
+/* 這件能做成哪幾種顏色。算法放在 data/ 而不在 core/gear：data/mats.js 蓋材料表要用它，而 data/ 不能 import core/ */
+export const defColors = d => (d && d.fixed) ? [d.fixed.c] : GEAR_COLORS.filter(c => d && d.ver && d.ver[c]);
+
 /* 屬性只有 ×1.05／×0.95：×1.1 的話藍 +0（120）就頂到舊上限 1.32，+1～+5 打怕火的魔物完全沒效果（SPEC-BALANCE-V2 §9.1 第 2 項）。
    GEAR_CAP 只是保險：現在最高 130 × 1.05＝1.365，碰不到；以後新武器加屬性不會不小心超過 */
 export const ELEM_UP = 1.05;

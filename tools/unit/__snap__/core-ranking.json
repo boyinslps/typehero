@@ -1,0 +1,1536 @@
+{
+ "qBand": [
+  "4:0",
+  "4:0",
+  "4:1",
+  "4:1",
+  "4:2",
+  "4:2",
+  "4:0",
+  "4:0",
+  "4:1",
+  "4:1",
+  "4:2",
+  "4:2",
+  "6:0",
+  "6:0",
+  "6:1",
+  "6:1",
+  "6:2",
+  "6:2",
+  "6:0",
+  "6:0",
+  "6:1",
+  "6:1",
+  "6:2",
+  "6:2",
+  "8:0",
+  "8:0",
+  "8:1",
+  "8:1",
+  "8:2",
+  "8:2"
+ ],
+ "susCheck": [
+  [],
+  [
+   "keys"
+  ],
+  [
+   "fast"
+  ],
+  [
+   "sum"
+  ],
+  [
+   "jump"
+  ],
+  [
+   "sum"
+  ],
+  []
+ ],
+ "normalizeEvent": [
+  {
+   "id": "ev0",
+   "type": "boost",
+   "title": "加倍",
+   "desc": "",
+   "startAt": 1000,
+   "endAt": 5000,
+   "cls": [],
+   "items": [],
+   "mk": "",
+   "minStar": 1,
+   "result": null,
+   "awarded": false,
+   "mul": 5,
+   "what": "coins"
+  },
+  {
+   "id": "ev1",
+   "type": "hunt",
+   "title": "活動",
+   "desc": "",
+   "startAt": 0,
+   "endAt": 5000,
+   "cls": [],
+   "items": [
+    {
+     "type": "coins",
+     "n": 5
+    }
+   ],
+   "mk": "coo",
+   "minStar": 2,
+   "result": null,
+   "awarded": false,
+   "goal": 3
+  },
+  {
+   "id": "ev2",
+   "type": "classwar",
+   "title": "活動",
+   "desc": "",
+   "startAt": 0,
+   "endAt": 5000,
+   "cls": [
+    "五年級4班"
+   ],
+   "items": [],
+   "mk": "",
+   "minStar": 1,
+   "result": null,
+   "awarded": false,
+   "per": 2,
+   "goalPct": 100,
+   "clsSize": {
+    "五年級4班": 28
+   }
+  },
+  {
+   "id": "ev3",
+   "type": "ranking",
+   "title": "活動",
+   "desc": "",
+   "startAt": 0,
+   "endAt": 5000,
+   "cls": [],
+   "items": [],
+   "mk": "frog",
+   "minStar": 1,
+   "result": null,
+   "awarded": false,
+   "metric": "improve",
+   "minRuns": 4
+  },
+  {
+   "id": "ev4",
+   "type": "ranking",
+   "title": "活動",
+   "desc": "",
+   "startAt": 0,
+   "endAt": 9000,
+   "cls": [],
+   "items": [],
+   "mk": "",
+   "minStar": 1,
+   "result": {
+    "rows": []
+   },
+   "awarded": true,
+   "metric": "acc",
+   "minRuns": 3
+  }
+ ],
+ "timeText": [
+  "7 天後開始",
+  "明天開始",
+  "還有 5 天",
+  "還有 1 天",
+  "今天結束",
+  "已結束"
+ ],
+ "boostFor": [
+  {
+   "exp": 3,
+   "coins": 2,
+   "text": "🎪 活動加倍 ×3（獵人經驗）、×2（字元）"
+  },
+  {
+   "exp": 3,
+   "coins": 1,
+   "text": "🎪 活動加倍 ×3（獵人經驗）"
+  },
+  {
+   "exp": 1,
+   "coins": 1,
+   "text": ""
+  },
+  {
+   "exp": 1,
+   "coins": 1,
+   "text": ""
+  }
+ ],
+ "applyRun": [
+  {
+   "n": 3,
+   "e": 1795838400000,
+   "t": "活動",
+   "runs": 3,
+   "s": 3
+  },
+  {
+   "n": 3,
+   "e": 1795838400000,
+   "t": "活動",
+   "runs": 3,
+   "best": 30.1,
+   "s": 30.1
+  },
+  {
+   "n": 3,
+   "e": 1795838400000,
+   "t": "活動",
+   "runs": 3,
+   "accSum": 285,
+   "s": 95
+  },
+  {
+   "n": 3,
+   "e": 1795838400000,
+   "t": "活動",
+   "runs": 3,
+   "base": 50,
+   "best": 30.1,
+   "s": 40
+  }
+ ],
+ "scoreText": [
+  "進步 12%",
+  "3 隻",
+  "31.2 秒",
+  "95%",
+  "",
+  ""
+ ],
+ "gapText": [
+  [
+   "打倒一隻就有分數",
+   "打倒一隻就有分數",
+   "再打 6 隻就上榜",
+   "再打 9 隻就上榜",
+   "打倒一隻就有分數"
+  ],
+  "",
+  [
+   "再打 3 場就有分數",
+   "再打 3 場就有分數",
+   "再準 6% 就上榜",
+   "再準 9% 就上榜",
+   "再打 2 場就有分數"
+  ],
+  "",
+  [
+   "打倒一隻就有分數",
+   "打倒一隻就有分數",
+   "再快 1 秒就上榜",
+   "再快 1 秒就上榜",
+   "打倒一隻就有分數"
+  ],
+  "",
+  [
+   "再打 2 場就有分數",
+   "再打 2 場就有分數",
+   "再快 3 秒就上榜",
+   "再快 4 秒就上榜",
+   "再打 1 場就有分數"
+  ],
+  ""
+ ],
+ "saneScore": [
+  true,
+  true,
+  false,
+  false,
+  true,
+  true
+ ],
+ "composeBoard": [
+  {
+   "rows": [
+    {
+     "id": "me",
+     "s": 25,
+     "mine": true,
+     "_me": true
+    },
+    {
+     "id": "c0",
+     "cls": "504",
+     "seat": 1,
+     "nick": "n0",
+     "s": 20,
+     "mine": false
+    },
+    {
+     "id": "c1",
+     "cls": "504",
+     "seat": 2,
+     "nick": "n1",
+     "s": 19,
+     "mine": false
+    },
+    {
+     "id": "c2",
+     "cls": "504",
+     "seat": 3,
+     "nick": "n2",
+     "s": 18,
+     "mine": false
+    },
+    {
+     "id": "c3",
+     "cls": "504",
+     "seat": 4,
+     "nick": "n3",
+     "s": 17,
+     "mine": false
+    },
+    {
+     "id": "c4",
+     "cls": "504",
+     "seat": 5,
+     "nick": "n4",
+     "s": 16,
+     "mine": false
+    },
+    {
+     "id": "c5",
+     "cls": "504",
+     "seat": 6,
+     "nick": "n5",
+     "s": 15,
+     "mine": false
+    },
+    {
+     "id": "c6",
+     "cls": "504",
+     "seat": 7,
+     "nick": "n6",
+     "s": 14,
+     "mine": false
+    },
+    {
+     "id": "c7",
+     "cls": "504",
+     "seat": 8,
+     "nick": "n7",
+     "s": 13,
+     "mine": false
+    },
+    {
+     "id": "c8",
+     "cls": "504",
+     "seat": 9,
+     "nick": "n8",
+     "s": 12,
+     "mine": false
+    }
+   ],
+   "inTop": true,
+   "last": 12,
+   "outOfRange": false,
+   "text": ""
+  },
+  {
+   "rows": [
+    {
+     "id": "c0",
+     "cls": "504",
+     "seat": 1,
+     "nick": "n0",
+     "s": 20,
+     "mine": false
+    },
+    {
+     "id": "c1",
+     "cls": "504",
+     "seat": 2,
+     "nick": "n1",
+     "s": 19,
+     "mine": false
+    },
+    {
+     "id": "c2",
+     "cls": "504",
+     "seat": 3,
+     "nick": "n2",
+     "s": 18,
+     "mine": false
+    },
+    {
+     "id": "c3",
+     "cls": "504",
+     "seat": 4,
+     "nick": "n3",
+     "s": 17,
+     "mine": false
+    },
+    {
+     "id": "c4",
+     "cls": "504",
+     "seat": 5,
+     "nick": "n4",
+     "s": 16,
+     "mine": false
+    },
+    {
+     "id": "c5",
+     "cls": "504",
+     "seat": 6,
+     "nick": "n5",
+     "s": 15,
+     "mine": false
+    },
+    {
+     "id": "c6",
+     "cls": "504",
+     "seat": 7,
+     "nick": "n6",
+     "s": 14,
+     "mine": false
+    },
+    {
+     "id": "c7",
+     "cls": "504",
+     "seat": 8,
+     "nick": "n7",
+     "s": 13,
+     "mine": false
+    },
+    {
+     "id": "c8",
+     "cls": "504",
+     "seat": 9,
+     "nick": "n8",
+     "s": 12,
+     "mine": false
+    },
+    {
+     "id": "c9",
+     "cls": "504",
+     "seat": 10,
+     "nick": "n9",
+     "s": 11,
+     "mine": false
+    }
+   ],
+   "inTop": false,
+   "last": 11,
+   "outOfRange": false,
+   "text": "再打 7 隻就上榜"
+  },
+  {
+   "rows": [
+    {
+     "id": "c0",
+     "cls": "504",
+     "seat": 1,
+     "nick": "n0",
+     "s": 20,
+     "mine": false
+    },
+    {
+     "id": "c1",
+     "cls": "504",
+     "seat": 2,
+     "nick": "n1",
+     "s": 19,
+     "mine": false
+    },
+    {
+     "id": "c2",
+     "cls": "504",
+     "seat": 3,
+     "nick": "n2",
+     "s": 18,
+     "mine": false
+    },
+    {
+     "id": "me",
+     "s": 1,
+     "mine": true,
+     "_me": true
+    }
+   ],
+   "inTop": true,
+   "last": null,
+   "outOfRange": false,
+   "text": ""
+  },
+  {
+   "rows": [
+    {
+     "id": "me",
+     "s": 30,
+     "mine": true
+    },
+    {
+     "id": "c0",
+     "cls": "504",
+     "seat": 1,
+     "nick": "n0",
+     "s": 20,
+     "mine": false
+    },
+    {
+     "id": "c1",
+     "cls": "504",
+     "seat": 2,
+     "nick": "n1",
+     "s": 19,
+     "mine": false
+    },
+    {
+     "id": "c2",
+     "cls": "504",
+     "seat": 3,
+     "nick": "n2",
+     "s": 18,
+     "mine": false
+    },
+    {
+     "id": "c3",
+     "cls": "504",
+     "seat": 4,
+     "nick": "n3",
+     "s": 17,
+     "mine": false
+    },
+    {
+     "id": "c4",
+     "cls": "504",
+     "seat": 5,
+     "nick": "n4",
+     "s": 16,
+     "mine": false
+    },
+    {
+     "id": "c5",
+     "cls": "504",
+     "seat": 6,
+     "nick": "n5",
+     "s": 15,
+     "mine": false
+    },
+    {
+     "id": "c6",
+     "cls": "504",
+     "seat": 7,
+     "nick": "n6",
+     "s": 14,
+     "mine": false
+    },
+    {
+     "id": "c7",
+     "cls": "504",
+     "seat": 8,
+     "nick": "n7",
+     "s": 13,
+     "mine": false
+    },
+    {
+     "id": "c8",
+     "cls": "504",
+     "seat": 9,
+     "nick": "n8",
+     "s": 12,
+     "mine": false
+    }
+   ],
+   "inTop": true,
+   "last": 12,
+   "outOfRange": false,
+   "text": ""
+  },
+  {
+   "rows": [
+    {
+     "id": "c0",
+     "cls": "504",
+     "seat": 1,
+     "nick": "n0",
+     "s": 20,
+     "mine": false
+    },
+    {
+     "id": "c1",
+     "cls": "504",
+     "seat": 2,
+     "nick": "n1",
+     "s": 19,
+     "mine": false
+    },
+    {
+     "id": "c2",
+     "cls": "504",
+     "seat": 3,
+     "nick": "n2",
+     "s": 18,
+     "mine": false
+    },
+    {
+     "id": "c3",
+     "cls": "504",
+     "seat": 4,
+     "nick": "n3",
+     "s": 17,
+     "mine": false
+    },
+    {
+     "id": "c4",
+     "cls": "504",
+     "seat": 5,
+     "nick": "n4",
+     "s": 16,
+     "mine": false
+    },
+    {
+     "id": "c5",
+     "cls": "504",
+     "seat": 6,
+     "nick": "n5",
+     "s": 15,
+     "mine": false
+    },
+    {
+     "id": "c6",
+     "cls": "504",
+     "seat": 7,
+     "nick": "n6",
+     "s": 14,
+     "mine": false
+    },
+    {
+     "id": "c7",
+     "cls": "504",
+     "seat": 8,
+     "nick": "n7",
+     "s": 13,
+     "mine": false
+    },
+    {
+     "id": "c8",
+     "cls": "504",
+     "seat": 9,
+     "nick": "n8",
+     "s": 12,
+     "mine": false
+    },
+    {
+     "id": "c9",
+     "cls": "504",
+     "seat": 10,
+     "nick": "n9",
+     "s": 11,
+     "mine": false
+    }
+   ],
+   "inTop": false,
+   "last": 11,
+   "outOfRange": true,
+   "text": ""
+  },
+  {
+   "rows": [
+    {
+     "id": "me",
+     "s": 29,
+     "mine": true,
+     "_me": true
+    },
+    {
+     "id": "a",
+     "s": 30,
+     "mine": false
+    },
+    {
+     "id": "b",
+     "s": 31,
+     "mine": false
+    }
+   ],
+   "inTop": true,
+   "last": null,
+   "outOfRange": false,
+   "text": ""
+  },
+  {
+   "rows": [],
+   "inTop": false,
+   "last": null,
+   "outOfRange": false,
+   "text": "打倒一隻就有分數"
+  }
+ ],
+ "gradeTop": [
+  [
+   {
+    "cls": "502",
+    "pct": 90,
+    "mine": false
+   },
+   {
+    "cls": "503",
+    "pct": 70,
+    "mine": true
+   },
+   {
+    "cls": "501",
+    "pct": 50,
+    "mine": false
+   }
+  ],
+  []
+ ],
+ "ruleLines": [
+  [
+   "活動期間打贏魔物，字元會變成 2 倍。",
+   "不用報名，打贏就自動加倍。",
+   "只有打贏的場次有加倍。"
+  ],
+  [
+   "打倒 咕咕鳥 3 隻就達標。",
+   "只算打贏的場次。",
+   "達標的時候，獎勵會自動送到你手上。一個人領一次。"
+  ],
+  [
+   "每個人打倒 炎牙狼（★3 以上） 2 隻，就算「達標」。",
+   "全班有 60% 的人達標，全班一起拿獎勵。",
+   "你自己至少要打倒 1 隻，才領得到喔。",
+   "同年級只列出前 3 名的班級，不會列出最後一名。"
+  ],
+  [
+   "打 咕咕鳥，比你自己以前的最快紀錄快越多越好。",
+   "分數是「進步了幾 %」。以前最快 10 秒、現在 8 秒，就是進步 20%。",
+   "以前沒打過也沒關係，從活動中的第一場開始算。",
+   "至少要打 2 場才有分數。",
+   "只算打贏的場次。",
+   "榜上只列前 10 名。你不在榜上的時候，只會告訴你還差多少。",
+   "活動結束後，老師可能會寄獎品到信箱。"
+  ],
+  [
+   "打倒 任何魔物，每打倒 1 隻就加 1 隻。",
+   "打倒越多隻，排得越前面。",
+   "只算打贏的場次。",
+   "榜上只列前 10 名。你不在榜上的時候，只會告訴你還差多少。",
+   "活動結束後，老師可能會寄獎品到信箱。"
+  ],
+  [
+   "打倒 任何魔物 用的時間越短越好。",
+   "只看你最快的那一場，單位是秒。",
+   "只算打贏的場次。",
+   "榜上只列前 10 名。你不在榜上的時候，只會告訴你還差多少。",
+   "活動結束後，老師可能會寄獎品到信箱。"
+  ],
+  [
+   "看打字的平均正確率，越準越好。",
+   "至少要打 5 場才有分數。",
+   "只算打贏的場次。",
+   "榜上只列前 10 名。你不在榜上的時候，只會告訴你還差多少。",
+   "活動結束後，老師可能會寄獎品到信箱。"
+  ]
+ ],
+ "finalRows": [
+  [
+   {
+    "rank": 1,
+    "label": "504・5號",
+    "nick": "甲",
+    "score": "9 隻",
+    "mine": true,
+    "id": "五年級4班_5號"
+   },
+   {
+    "rank": 2,
+    "label": "504・6號",
+    "nick": "神秘獵人",
+    "score": "7 隻",
+    "mine": false,
+    "id": "五年級4班_6號"
+   }
+  ],
+  null,
+  null
+ ],
+ "awardList": [
+  {
+   "winners": [
+    {
+     "rank": 1,
+     "label": "504・5號",
+     "nick": "甲",
+     "score": "9 隻",
+     "items": [
+      {
+       "type": "coins",
+       "n": 100
+      }
+     ],
+     "mine": true,
+     "id": "五年級4班_5號"
+    }
+   ],
+   "part": [
+    {
+     "type": "coins",
+     "n": 1
+    }
+   ],
+   "partCount": 2,
+   "myPart": true
+  },
+  null,
+  null,
+  {
+   "winners": [
+    {
+     "rank": 1,
+     "label": "504・5號",
+     "nick": "甲",
+     "score": "9 隻",
+     "items": [
+      {
+       "type": "coins",
+       "n": 100
+      }
+     ],
+     "mine": false,
+     "id": "五年級4班_5號"
+    }
+   ],
+   "part": [
+    {
+     "type": "coins",
+     "n": 1
+    }
+   ],
+   "partCount": 2,
+   "myPart": true
+  }
+ ],
+ "normalizeRun-ok": {
+  "id": "五年級4班_5號",
+  "rid": "五年級4班_5號_1700000000001",
+  "cls": "五年級4班",
+  "seat": 5,
+  "grade": "5",
+  "c": "504",
+  "t": 1700000000001,
+  "ts": 1795406400000,
+  "mk": "coo",
+  "star": 3,
+  "lv": 6,
+  "qb": "6:0",
+  "win": true,
+  "secs": 34,
+  "acc": 1,
+  "cpm": 60,
+  "qs": [
+   [
+    2,
+    5,
+    2000,
+    2
+   ],
+   [
+    2,
+    5,
+    2000,
+    2
+   ],
+   [
+    2,
+    5,
+    2000,
+    2
+   ],
+   [
+    2,
+    5,
+    2000,
+    2
+   ],
+   [
+    2,
+    5,
+    2000,
+    2
+   ],
+   [
+    2,
+    5,
+    2000,
+    2
+   ],
+   [
+    2,
+    5,
+    2000,
+    2
+   ],
+   [
+    2,
+    5,
+    2000,
+    2
+   ],
+   [
+    2,
+    5,
+    2000,
+    2
+   ],
+   [
+    2,
+    5,
+    2000,
+    2
+   ],
+   [
+    2,
+    5,
+    2000,
+    2
+   ],
+   [
+    2,
+    5,
+    2000,
+    2
+   ]
+  ],
+  "ans": 12,
+  "cor": 24,
+  "keys": 60,
+  "sus": [],
+  "ok1": 0,
+  "w": "dagger",
+  "pw": 45
+ },
+ "normalizeRun-bad": [
+  "shape",
+  "ts",
+  "grade",
+  "seat",
+  "id",
+  "t",
+  "mk",
+  "star",
+  "lv",
+  "secs",
+  "acc",
+  "num",
+  "q",
+  "invalid",
+  "rid"
+ ],
+ "updateBoards": {
+  "boards": {
+   "4": {
+    "v": 1,
+    "g": "4",
+    "t": 1795579200000,
+    "week": 2969,
+    "improve": [],
+    "fast": {},
+    "acc": {
+     "list": [],
+     "more": 0
+    },
+    "cut": {}
+   },
+   "5": {
+    "v": 1,
+    "g": "5",
+    "t": 1795579200000,
+    "week": 2969,
+    "improve": [
+     {
+      "c": "504",
+      "s": 5,
+      "n": "神秘獵人",
+      "v": 20,
+      "qb": "6:0",
+      "r": 1,
+      "up": 0
+     },
+     {
+      "c": "504",
+      "s": 6,
+      "n": "神秘獵人",
+      "v": 10,
+      "qb": "6:0",
+      "r": 2,
+      "up": 0
+     }
+    ],
+    "fast": {
+     "coo:3": [
+      {
+       "c": "504",
+       "s": 6,
+       "n": "神秘獵人",
+       "v": 31.8,
+       "w": "dagger",
+       "pw": 45,
+       "r": 1,
+       "up": 0
+      },
+      {
+       "c": "504",
+       "s": 5,
+       "n": "神秘獵人",
+       "v": 34,
+       "w": "dagger",
+       "pw": 45,
+       "r": 2,
+       "up": 0
+      }
+     ]
+    },
+    "acc": {
+     "list": [],
+     "more": 0
+    },
+    "cut": {}
+   },
+   "6": {
+    "v": 1,
+    "g": "6",
+    "t": 1795579200000,
+    "week": 2969,
+    "improve": [
+     {
+      "c": "602",
+      "s": 9,
+      "n": "神秘獵人",
+      "v": 20,
+      "qb": "6:0",
+      "r": 1,
+      "up": 0
+     }
+    ],
+    "fast": {
+     "frog:3": [
+      {
+       "c": "602",
+       "s": 9,
+       "n": "神秘獵人",
+       "v": 40,
+       "w": "dagger",
+       "pw": 45,
+       "r": 1,
+       "up": 0
+      }
+     ]
+    },
+    "acc": {
+     "list": [],
+     "more": 0
+    },
+    "cut": {}
+   }
+  },
+  "stats": {
+   "read": 20,
+   "used": 20,
+   "skipped": [],
+   "held": 1,
+   "dropped": 0,
+   "released": 0,
+   "cursor": 1795665595000,
+   "bytes": "__undefined__",
+   "warn": []
+  },
+  "review": {
+   "4": {
+    "students": 0,
+    "runs": 0,
+    "held": [],
+    "improveWarn": [],
+    "improveHold": [],
+    "fastWarn": [],
+    "blocked": []
+   },
+   "5": {
+    "students": 4,
+    "runs": 14,
+    "held": [
+     {
+      "id": "五年級4班_8號",
+      "c": "504",
+      "s": 8,
+      "rid": "五年級4班_8號_1700000000035",
+      "ts": 1795492800000,
+      "mk": "coo",
+      "star": 3,
+      "why": [
+       "fast"
+      ]
+     }
+    ],
+    "improveWarn": [],
+    "improveHold": [],
+    "fastWarn": [],
+    "blocked": []
+   },
+   "6": {
+    "students": 1,
+    "runs": 6,
+    "held": [],
+    "improveWarn": [],
+    "improveHold": [],
+    "fastWarn": [],
+    "blocked": []
+   }
+  },
+  "viewKeys": [
+   "improve",
+   "fast",
+   "acc"
+  ]
+ },
+ "setBlocked": {
+  "五年級4班_5號": {
+   "until": 5,
+   "why": "理由"
+  }
+ },
+ "verdicts": [
+  {
+   "read": 0,
+   "used": 0,
+   "skipped": [],
+   "held": 0,
+   "dropped": 0,
+   "released": 1,
+   "cursor": 1795492795000,
+   "bytes": {
+    "4": 134,
+    "5": 325,
+    "6": 134
+   },
+   "warn": []
+  },
+  {
+   "read": 0,
+   "used": 0,
+   "skipped": [],
+   "held": 0,
+   "dropped": 1,
+   "released": 0,
+   "cursor": 1795492795000,
+   "bytes": {
+    "4": 134,
+    "5": 188,
+    "6": 134
+   },
+   "warn": []
+  }
+ ],
+ "checkDoc": [
+  [
+   "$.a：undefined"
+  ],
+  [
+   "$.a[0]：陣列裡的陣列"
+  ],
+  [
+   "$.a：NaN"
+  ],
+  [
+   "$.a：不是純資料（object）"
+  ],
+  [
+   "$.：不能用的欄位名"
+  ],
+  [
+   "$.__x__：不能用的欄位名"
+  ],
+  [
+   "$.f：不是純資料（function）"
+  ]
+ ],
+ "publicBoard": [
+  {
+   "className": "五年級4班",
+   "seat": 5,
+   "score": 3,
+   "reports": [
+    {
+     "id": "a",
+     "st": "approved",
+     "sev": 2,
+     "t": 1,
+     "reply": "好"
+    }
+   ]
+  },
+  {},
+  {}
+ ],
+ "planBulk": {
+  "items": [
+   {
+    "flagId": "f1",
+    "verdict": "approve",
+    "sev": 2,
+    "coins": false
+   },
+   {
+    "flagId": "f2",
+    "verdict": "dup",
+    "dupOf": "f1"
+   },
+   {
+    "flagId": "f3",
+    "verdict": "reject",
+    "reply": "謝謝"
+   }
+  ],
+  "skips": [
+   {
+    "flagId": "f4",
+    "reason": "沒有學生代號，不能處理"
+   },
+   {
+    "flagId": "f5",
+    "reason": "已經審核過了"
+   },
+   {
+    "flagId": "nope",
+    "reason": "找不到這則回報"
+   },
+   {
+    "flagId": "f3",
+    "reason": "「跟哪一則一樣」的那則是不採用或重複，請個別處理"
+   }
+  ],
+  "students": [
+   {
+    "docId": "五年級4班_5號",
+    "from": 1,
+    "to": 3
+   },
+   {
+    "docId": "五年級4班_6號",
+    "from": 0,
+    "to": 0
+   }
+  ],
+  "delta": 2,
+  "counts": {
+   "approve": 1,
+   "dup": 1,
+   "reject": 1
+  },
+  "coinMails": 0,
+  "coinTotal": 0,
+  "thanksMails": 2,
+  "replyMails": 1
+ },
+ "rankingRows": [
+  {
+   "id": "a5",
+   "className": "五年級4班",
+   "seat": 5,
+   "nick": "na5",
+   "s": 99999,
+   "n": 3,
+   "warn": false
+  },
+  {
+   "id": "a2",
+   "className": "五年級4班",
+   "seat": 2,
+   "nick": "na2",
+   "s": 9,
+   "n": 9,
+   "warn": false
+  },
+  {
+   "id": "a3",
+   "className": "五年級4班",
+   "seat": 3,
+   "nick": "na3",
+   "s": 9,
+   "n": 7,
+   "warn": false
+  },
+  {
+   "id": "a1",
+   "className": "五年級4班",
+   "seat": 1,
+   "nick": "na1",
+   "s": 5,
+   "n": 5,
+   "warn": false
+  },
+  {
+   "id": "a4",
+   "className": "五年級4班",
+   "seat": 4,
+   "nick": "na4",
+   "s": null,
+   "n": 2,
+   "warn": false
+  }
+ ],
+ "buildSnapshot": {
+  "at": 12345,
+  "metric": "kills",
+  "rows": [
+   {
+    "id": "a5",
+    "nick": "na5",
+    "s": 99999,
+    "n": 3,
+    "warn": false,
+    "pick": true,
+    "rank": 1,
+    "pos": 1
+   },
+   {
+    "id": "a2",
+    "nick": "na2",
+    "s": 9,
+    "n": 9,
+    "warn": false,
+    "pick": true,
+    "rank": 2,
+    "pos": 2
+   },
+   {
+    "id": "a3",
+    "nick": "na3",
+    "s": 9,
+    "n": 7,
+    "warn": false,
+    "pick": true,
+    "rank": 2,
+    "pos": 3
+   },
+   {
+    "id": "a1",
+    "nick": "na1",
+    "s": 5,
+    "n": 5,
+    "warn": false,
+    "pick": true,
+    "rank": 4,
+    "pos": 4
+   }
+  ],
+  "parts": [
+   "a5",
+   "a2",
+   "a3",
+   "a1",
+   "a4"
+  ],
+  "prizes": {
+   "t1": [
+    {
+     "type": "coins",
+     "n": 100
+    }
+   ],
+   "t23": [
+    {
+     "type": "coins",
+     "n": 50
+    }
+   ],
+   "t410": []
+  },
+  "part": [
+   {
+    "type": "coins",
+    "n": 5
+   }
+  ]
+ },
+ "snapshotMails": [
+  {
+   "id": "ev_e1_1",
+   "data": {
+    "aud": [
+     "id:a5"
+    ],
+    "title": "第 1 名：討伐大賽",
+    "body": "「討伐大賽」你拿到第 1 名（99999 隻）！你好棒，謝謝你這麼用心！",
+    "items": [
+     {
+      "type": "coins",
+      "n": 100
+     }
+    ],
+    "from": "老師",
+    "sendAt": 12345,
+    "expireAt": 0,
+    "t": 12345,
+    "src": "event:e1"
+   }
+  },
+  {
+   "id": "ev_e1_2",
+   "data": {
+    "aud": [
+     "id:a2"
+    ],
+    "title": "第 2 名：討伐大賽",
+    "body": "「討伐大賽」你拿到第 2 名（9 隻）！你好棒，謝謝你這麼用心！",
+    "items": [
+     {
+      "type": "coins",
+      "n": 50
+     }
+    ],
+    "from": "老師",
+    "sendAt": 12345,
+    "expireAt": 0,
+    "t": 12345,
+    "src": "event:e1"
+   }
+  },
+  {
+   "id": "ev_e1_3",
+   "data": {
+    "aud": [
+     "id:a3"
+    ],
+    "title": "第 2 名：討伐大賽",
+    "body": "「討伐大賽」你拿到第 2 名（9 隻）！你好棒，謝謝你這麼用心！",
+    "items": [
+     {
+      "type": "coins",
+      "n": 50
+     }
+    ],
+    "from": "老師",
+    "sendAt": 12345,
+    "expireAt": 0,
+    "t": 12345,
+    "src": "event:e1"
+   }
+  },
+  {
+   "id": "ev_e1_p_a5",
+   "data": {
+    "aud": [
+     "id:a5"
+    ],
+    "title": "參加獎：討伐大賽",
+    "body": "謝謝你參加「討伐大賽」！送你一點小禮物。",
+    "items": [
+     {
+      "type": "coins",
+      "n": 5
+     }
+    ],
+    "from": "老師",
+    "sendAt": 12345,
+    "expireAt": 0,
+    "t": 12345,
+    "src": "event:e1"
+   }
+  },
+  {
+   "id": "ev_e1_p_a2",
+   "data": {
+    "aud": [
+     "id:a2"
+    ],
+    "title": "參加獎：討伐大賽",
+    "body": "謝謝你參加「討伐大賽」！送你一點小禮物。",
+    "items": [
+     {
+      "type": "coins",
+      "n": 5
+     }
+    ],
+    "from": "老師",
+    "sendAt": 12345,
+    "expireAt": 0,
+    "t": 12345,
+    "src": "event:e1"
+   }
+  },
+  {
+   "id": "ev_e1_p_a3",
+   "data": {
+    "aud": [
+     "id:a3"
+    ],
+    "title": "參加獎：討伐大賽",
+    "body": "謝謝你參加「討伐大賽」！送你一點小禮物。",
+    "items": [
+     {
+      "type": "coins",
+      "n": 5
+     }
+    ],
+    "from": "老師",
+    "sendAt": 12345,
+    "expireAt": 0,
+    "t": 12345,
+    "src": "event:e1"
+   }
+  },
+  {
+   "id": "ev_e1_p_a1",
+   "data": {
+    "aud": [
+     "id:a1"
+    ],
+    "title": "參加獎：討伐大賽",
+    "body": "謝謝你參加「討伐大賽」！送你一點小禮物。",
+    "items": [
+     {
+      "type": "coins",
+      "n": 5
+     }
+    ],
+    "from": "老師",
+    "sendAt": 12345,
+    "expireAt": 0,
+    "t": 12345,
+    "src": "event:e1"
+   }
+  },
+  {
+   "id": "ev_e1_p_a4",
+   "data": {
+    "aud": [
+     "id:a4"
+    ],
+    "title": "參加獎：討伐大賽",
+    "body": "謝謝你參加「討伐大賽」！送你一點小禮物。",
+    "items": [
+     {
+      "type": "coins",
+      "n": 5
+     }
+    ],
+    "from": "老師",
+    "sendAt": 12345,
+    "expireAt": 0,
+    "t": 12345,
+    "src": "event:e1"
+   }
+  }
+ ]
+}

@@ -1,0 +1,1392 @@
+{
+ "addHrExp": [
+  7,
+  8,
+  48,
+  7
+ ],
+ "expTotal": [
+  0,
+  170,
+  727,
+  18620
+ ],
+ "newStarLocked": [
+  true,
+  false,
+  false,
+  false
+ ],
+ "lvBuildings": [
+  [
+   "rooms",
+   8
+  ],
+  [
+   "star",
+   12
+  ],
+  [
+   "rank",
+   7
+  ],
+  [
+   "shop",
+   4
+  ],
+  [
+   "armor",
+   10
+  ],
+  [
+   "forge",
+   3
+  ],
+  [
+   "storage",
+   2
+  ]
+ ],
+ "buildingOpen/Locked": [
+  [
+   "rooms",
+   false,
+   false
+  ],
+  [
+   "star",
+   false,
+   false
+  ],
+  [
+   "rank",
+   false,
+   false
+  ],
+  [
+   "academy",
+   true,
+   false
+  ],
+  [
+   "board",
+   true,
+   false
+  ],
+  [
+   "notice",
+   true,
+   false
+  ],
+  [
+   "shop",
+   false,
+   true
+  ],
+  [
+   "armor",
+   false,
+   false
+  ],
+  [
+   "forge",
+   false,
+   true
+  ],
+  [
+   "storage",
+   false,
+   true
+  ]
+ ],
+ "syncUnlocks": [
+  "shop",
+  "forge",
+  "storage"
+ ],
+ "grantUnlock": [
+  "shop",
+  "forge",
+  "storage"
+ ],
+ "nextLock": {
+  "id": "storage",
+  "need": 0
+ },
+ "unlockedNames": [
+  [],
+  [
+   "商店",
+   "鐵匠鋪",
+   "倉庫"
+  ]
+ ],
+ "TESTER_MISSIONS": [
+  [
+   "m_dodge",
+   20,
+   "function"
+  ],
+  [
+   "m_defend",
+   20,
+   "function"
+  ],
+  [
+   "m_attack",
+   20,
+   "function"
+  ],
+  [
+   "m_school",
+   30,
+   "function"
+  ],
+  [
+   "m_fb",
+   40,
+   "function"
+  ],
+  [
+   "m_bug1",
+   20,
+   "function"
+  ],
+  [
+   "m_bug5",
+   60,
+   "function"
+  ]
+ ],
+ "checkMissions": [
+  "m_dodge",
+  "m_defend",
+  "m_attack",
+  "m_school",
+  "m_bug1",
+  "m_bug5"
+ ],
+ "MAIN_QUESTS": [
+  [
+   "1-0",
+   1,
+   "選擇你的初心武器",
+   "",
+   false,
+   true,
+   false
+  ],
+  [
+   "1-0a",
+   1,
+   "到教學大樓學會三堂課",
+   "",
+   false,
+   true,
+   false
+  ],
+  [
+   "1-1",
+   1,
+   "討伐泡泡蛙（草原 ★1）",
+   "",
+   false,
+   true,
+   true
+  ],
+  [
+   "1-1u",
+   1,
+   "讓鐵匠鋪開張",
+   "forge",
+   true,
+   true,
+   true
+  ],
+  [
+   "1-5",
+   1,
+   "打造任何一件裝備",
+   "",
+   true,
+   true,
+   false
+  ],
+  [
+   "1-2",
+   1,
+   "討伐咕咕鳥（草原 ★1）",
+   "",
+   false,
+   true,
+   true
+  ],
+  [
+   "1-2u",
+   1,
+   "讓商店開張",
+   "shop",
+   true,
+   true,
+   true
+  ],
+  [
+   "1-3",
+   1,
+   "閃避成功 5 次、防禦成功 5 次",
+   "",
+   true,
+   true,
+   false
+  ],
+  [
+   "1-4",
+   1,
+   "討伐草原任何 ★3 的魔物",
+   "",
+   false,
+   true,
+   true
+  ],
+  [
+   "1-6",
+   1,
+   "把一件裝備強化到 +1",
+   "",
+   true,
+   true,
+   false
+  ],
+  [
+   "1-7",
+   1,
+   "討伐草原任何 ★5 的魔物",
+   "",
+   false,
+   true,
+   true
+  ],
+  [
+   "2-0u",
+   2,
+   "讓榮譽碑開張",
+   "rank",
+   true,
+   true,
+   true
+  ],
+  [
+   "2-1",
+   2,
+   "走進迷霧森林",
+   "",
+   false,
+   true,
+   true
+  ],
+  [
+   "2-2",
+   2,
+   "打倒炎牙狼（森林 ★2）",
+   "",
+   false,
+   true,
+   true
+  ],
+  [
+   "2-1u",
+   2,
+   "讓組隊酒館開張",
+   "rooms",
+   true,
+   true,
+   true
+  ],
+  [
+   "2-3",
+   2,
+   "做出一件藍色裝備",
+   "",
+   true,
+   true,
+   false
+  ],
+  [
+   "2-4",
+   2,
+   "換個打法打贏一場",
+   "",
+   false,
+   true,
+   false
+  ],
+  [
+   "2-5",
+   2,
+   "到商店買一次材料",
+   "",
+   true,
+   true,
+   false
+  ],
+  [
+   "2-6",
+   2,
+   "打倒一隻 👑 菁英魔物",
+   "",
+   true,
+   true,
+   false
+  ],
+  [
+   "2-3u",
+   2,
+   "讓防具店開張",
+   "armor",
+   true,
+   true,
+   true
+  ],
+  [
+   "2-8",
+   2,
+   "打倒森林任何 ★5 的魔物",
+   "",
+   false,
+   true,
+   true
+  ],
+  [
+   "3-1",
+   3,
+   "把一件裝備強化到 +5",
+   "",
+   true,
+   true,
+   false
+  ],
+  [
+   "3-2",
+   3,
+   "打倒最強的炎牙狼（森林 ★5）",
+   "",
+   false,
+   true,
+   true
+  ],
+  [
+   "3-3",
+   3,
+   "三格穿上綠色以上的裝備",
+   "",
+   false,
+   true,
+   false
+  ],
+  [
+   "3-5",
+   3,
+   "4 種初心武器各打贏一場",
+   "",
+   false,
+   true,
+   false
+  ],
+  [
+   "3-4",
+   3,
+   "打倒 3 隻 👑 菁英魔物",
+   "",
+   true,
+   true,
+   false
+  ],
+  [
+   "3-0u",
+   4,
+   "讓星圖台開張",
+   "star",
+   true,
+   true,
+   true
+  ]
+ ],
+ "unlockTarget": [
+  {
+   "rk": "grass",
+   "mk": "__undefined__",
+   "star": 1,
+   "path": true,
+   "n": 3,
+   "X": "新芽草原 ★1 的魔物"
+  },
+  {
+   "rk": "grass",
+   "mk": "__undefined__",
+   "star": 1,
+   "path": true,
+   "n": 3,
+   "X": "新芽草原 ★1 的魔物"
+  },
+  {
+   "rk": "grass",
+   "mk": "__undefined__",
+   "star": 3,
+   "path": false,
+   "n": 1,
+   "X": "新芽草原 ★3 的魔物"
+  }
+ ],
+ "uq-getters": [
+  "讓鐵匠鋪開張",
+  "鐵匠鋪要獵人等級 3。到委託板找有 📌 的單子；打更高星的經驗更多，打幾隻就會少幾隻。",
+  "鐵匠鋪開張",
+  "再打倒 3 隻新芽草原 ★1 的魔物，鐵匠鋪就開張！",
+  "經驗 0／35",
+  true
+ ],
+ "currentQuest": [
+  "1-1u",
+  null
+ ],
+ "goalOf": {
+  "text": "再打倒 3 隻新芽草原 ★1 的魔物，鐵匠鋪就開張！",
+  "building": "board",
+  "match": [
+   true,
+   false
+  ]
+ },
+ "WORDS": [
+  [
+   "novice",
+   "新手",
+   "等級",
+   false,
+   "function"
+  ],
+  [
+   "rookie",
+   "見習",
+   "等級",
+   false,
+   "function"
+  ],
+  [
+   "skilled",
+   "熟練",
+   "等級",
+   false,
+   "function"
+  ],
+  [
+   "senior",
+   "資深",
+   "等級",
+   false,
+   "function"
+  ],
+  [
+   "ace",
+   "王牌",
+   "等級",
+   false,
+   "function"
+  ],
+  [
+   "legend",
+   "傳說",
+   "等級",
+   false,
+   "function"
+  ],
+  [
+   "staff0",
+   "法師",
+   "武器",
+   false,
+   "function"
+  ],
+  [
+   "staff1",
+   "奧術",
+   "武器",
+   false,
+   "function"
+  ],
+  [
+   "staff2",
+   "賢者",
+   "武器",
+   false,
+   "function"
+  ],
+  [
+   "bow0",
+   "弓手",
+   "武器",
+   false,
+   "function"
+  ],
+  [
+   "bow1",
+   "疾風",
+   "武器",
+   false,
+   "function"
+  ],
+  [
+   "bow2",
+   "神射手",
+   "武器",
+   false,
+   "function"
+  ],
+  [
+   "dag0",
+   "刀客",
+   "武器",
+   false,
+   "function"
+  ],
+  [
+   "dag1",
+   "疾影",
+   "武器",
+   false,
+   "function"
+  ],
+  [
+   "dag2",
+   "暗影",
+   "武器",
+   false,
+   "function"
+  ],
+  [
+   "xbw0",
+   "弩手",
+   "武器",
+   false,
+   "function"
+  ],
+  [
+   "xbw1",
+   "連珠",
+   "武器",
+   false,
+   "function"
+  ],
+  [
+   "xbw2",
+   "機關",
+   "武器",
+   false,
+   "function"
+  ],
+  [
+   "brave",
+   "勇者",
+   "成就",
+   false,
+   "function"
+  ],
+  [
+   "hundred",
+   "百戰",
+   "成就",
+   false,
+   "function"
+  ],
+  [
+   "grass",
+   "草原王",
+   "成就",
+   false,
+   "function"
+  ],
+  [
+   "wise",
+   "博學",
+   "成就",
+   false,
+   "function"
+  ],
+  [
+   "afterimage",
+   "殘影",
+   "成就",
+   false,
+   "function"
+  ],
+  [
+   "mountain",
+   "不動如山",
+   "成就",
+   false,
+   "function"
+  ],
+  [
+   "tester",
+   "測試員",
+   "成就",
+   false,
+   "function"
+  ],
+  [
+   "critic",
+   "評論家",
+   "成就",
+   false,
+   "function"
+  ],
+  [
+   "bughunter",
+   "除蟲員",
+   "成就",
+   false,
+   "function"
+  ],
+  [
+   "bugmaster",
+   "蟲蟲剋星",
+   "成就",
+   false,
+   "function"
+  ],
+  [
+   "bug1",
+   "抓蟲新手",
+   "成就",
+   false,
+   "function"
+  ],
+  [
+   "bug3",
+   "抓蟲隊長",
+   "成就",
+   false,
+   "function"
+  ],
+  [
+   "bug5",
+   "抓蟲達人",
+   "成就",
+   false,
+   "function"
+  ],
+  [
+   "bug10",
+   "抓蟲大師",
+   "成就",
+   false,
+   "function"
+  ],
+  [
+   "bugking",
+   "職業除錯師",
+   "成就",
+   false,
+   "function"
+  ],
+  [
+   "hunter",
+   "新世界獵人",
+   "成就",
+   false,
+   "function"
+  ],
+  [
+   "grad",
+   "畢業生",
+   "成就",
+   false,
+   "function"
+  ],
+  [
+   "exact",
+   "一字不差",
+   "成就",
+   false,
+   "function"
+  ],
+  [
+   "smith1",
+   "見習鐵匠",
+   "成就",
+   true,
+   "function"
+  ],
+  [
+   "smith5",
+   "鐵匠",
+   "成就",
+   true,
+   "function"
+  ],
+  [
+   "shiny",
+   "閃亮亮",
+   "成就",
+   true,
+   "function"
+  ],
+  [
+   "mist",
+   "迷霧行者",
+   "成就",
+   false,
+   "function"
+  ],
+  [
+   "elite1",
+   "菁英獵人",
+   "成就",
+   true,
+   "function"
+  ],
+  [
+   "elite3",
+   "菁英剋星",
+   "成就",
+   true,
+   "function"
+  ],
+  [
+   "collector",
+   "收藏家",
+   "成就",
+   true,
+   "function"
+  ],
+  [
+   "dex4",
+   "小小圖鑑家",
+   "成就",
+   true,
+   "function"
+  ],
+  [
+   "ghost",
+   "無傷",
+   "成就",
+   true,
+   "function"
+  ],
+  [
+   "thrift",
+   "精打細算",
+   "成就",
+   true,
+   "function"
+  ],
+  [
+   "fullset",
+   "全副武裝",
+   "成就",
+   true,
+   "function"
+  ]
+ ],
+ "checkWords": [
+  [
+   "新手",
+   "見習",
+   "熟練",
+   "刀客",
+   "勇者",
+   "草原王",
+   "博學",
+   "測試員",
+   "畢業生",
+   "見習鐵匠",
+   "閃亮亮"
+  ],
+  [
+   "novice",
+   "rookie",
+   "skilled",
+   "dag0",
+   "brave",
+   "grass",
+   "wise",
+   "tester",
+   "grad",
+   "smith1",
+   "shiny"
+  ]
+ ],
+ "setTitleParts": [
+  [
+   "novice",
+   "rookie",
+   "skilled"
+  ],
+  "新手見習熟練"
+ ],
+ "SIDE_QUESTS": [
+  [
+   "sc1",
+   "2b",
+   6,
+   false,
+   true,
+   true
+  ],
+  [
+   "sc2",
+   "2b",
+   4,
+   false,
+   true,
+   true
+  ],
+  [
+   "sc3",
+   "2b",
+   3,
+   false,
+   true,
+   true
+  ],
+  [
+   "sh1",
+   "2b",
+   4,
+   false,
+   true,
+   true
+  ],
+  [
+   "sh2",
+   "2b",
+   10,
+   false,
+   true,
+   true
+  ],
+  [
+   "sh3",
+   "2b",
+   3,
+   true,
+   false,
+   false
+  ],
+  [
+   "sx1",
+   "2b",
+   1,
+   true,
+   false,
+   false
+  ],
+  [
+   "sx2",
+   "2b",
+   1,
+   true,
+   false,
+   false
+  ],
+  [
+   "sx3",
+   "2b",
+   1,
+   true,
+   false,
+   false
+  ],
+  [
+   "sx4",
+   "2b",
+   2,
+   true,
+   false,
+   false
+  ],
+  [
+   "se1",
+   "3s",
+   3,
+   true,
+   false,
+   false
+  ],
+  [
+   "se2",
+   "3s",
+   1,
+   true,
+   false,
+   false
+  ],
+  [
+   "se3",
+   "2b",
+   3,
+   false,
+   true,
+   true
+  ],
+  [
+   "se4",
+   "2b",
+   3,
+   false,
+   true,
+   true
+  ],
+  [
+   "sv1",
+   "2b",
+   1,
+   false,
+   true,
+   false
+  ],
+  [
+   "sv2",
+   "2b",
+   1,
+   true,
+   false,
+   false
+  ],
+  [
+   "sv3",
+   "2b",
+   1,
+   true,
+   false,
+   false
+  ]
+ ],
+ "SIDE_WEEKLY": [
+  [
+   "w1",
+   "",
+   false,
+   true,
+   "function",
+   "function"
+  ],
+  [
+   "w2",
+   "",
+   false,
+   true,
+   "function",
+   "number"
+  ],
+  [
+   "w3",
+   "",
+   false,
+   true,
+   "function",
+   "number"
+  ],
+  [
+   "w4",
+   "",
+   false,
+   true,
+   "function",
+   "number"
+  ],
+  [
+   "w5",
+   "3s",
+   false,
+   true,
+   "function",
+   "number"
+  ],
+  [
+   "w6",
+   "2b",
+   false,
+   true,
+   "function",
+   "number"
+  ],
+  [
+   "w7",
+   "",
+   false,
+   true,
+   "function",
+   "number"
+  ],
+  [
+   "w8",
+   "",
+   true,
+   true,
+   "function",
+   "number"
+  ]
+ ],
+ "applyQuestReward": {
+  "r": {
+   "green": [
+    "coo_down"
+   ]
+  },
+  "coins": 50,
+  "mats": {
+   "coo_feather": 3,
+   "coo_down": 1
+  },
+  "items": {
+   "potion": 2
+  },
+  "bp": [
+   "bp_coo_hat"
+  ],
+  "words": [
+   "novice"
+  ],
+  "hrExp": 35
+ },
+ "leastGreen": [
+  "frog_skin",
+  null
+ ],
+ "greenChoices": [
+  {
+   "id": "coo_down",
+   "mk": "coo"
+  },
+  {
+   "id": "frog_skin",
+   "mk": "frog"
+  }
+ ],
+ "weekIds": [
+  [
+   "w8",
+   "w1",
+   "w3"
+  ],
+  [
+   "w7",
+   "w4",
+   "w5"
+  ],
+  [
+   "w8",
+   "w6",
+   "w7"
+  ]
+ ],
+ "sideRoll": [
+  {
+   "done": {},
+   "p": {},
+   "wk": 2918,
+   "wq": "w8,w1,w3",
+   "wp": {
+    "m": 0
+   },
+   "wd": 0,
+   "wb": 0
+  },
+  {
+   "done": {},
+   "p": {},
+   "wk": 2919,
+   "wq": "w7,w4,w5",
+   "wp": {
+    "m": 3
+   },
+   "wd": 0,
+   "wb": 0
+  }
+ ],
+ "weeklyList": [
+  [
+   "w8",
+   0,
+   1,
+   0,
+   "打倒 1 隻 👑 菁英魔物"
+  ],
+  [
+   "w1",
+   1,
+   3,
+   0,
+   "打贏 3 場"
+  ],
+  [
+   "w3",
+   2,
+   2,
+   0,
+   "用 2 種不同的武器各打贏 1 場"
+  ]
+ ],
+ "side-visible/zone/prog": [
+  [
+   "sc1",
+   true,
+   false,
+   4
+  ],
+  [
+   "sc2",
+   true,
+   false,
+   4
+  ],
+  [
+   "sc3",
+   true,
+   false,
+   2
+  ],
+  [
+   "sh1",
+   true,
+   false,
+   4
+  ],
+  [
+   "sh2",
+   true,
+   false,
+   1
+  ],
+  [
+   "sh3",
+   true,
+   false,
+   0
+  ],
+  [
+   "sx1",
+   true,
+   false,
+   0
+  ],
+  [
+   "sx2",
+   true,
+   false,
+   0
+  ],
+  [
+   "sx3",
+   true,
+   false,
+   0
+  ],
+  [
+   "sx4",
+   true,
+   false,
+   0
+  ],
+  [
+   "se1",
+   true,
+   false,
+   0
+  ],
+  [
+   "se2",
+   true,
+   false,
+   0
+  ],
+  [
+   "se3",
+   true,
+   false,
+   1
+  ],
+  [
+   "se4",
+   true,
+   false,
+   3
+  ],
+  [
+   "sv1",
+   true,
+   false,
+   0
+  ],
+  [
+   "sv2",
+   true,
+   false,
+   0
+  ],
+  [
+   "sv3",
+   true,
+   false,
+   0
+  ]
+ ],
+ "sideEvent-run": {
+  "first": [
+   {
+    "id": "sx1",
+    "t": "一下都沒被打到，打贏 ★3 以上",
+    "rewardText": "稱號詞條「無傷」",
+    "green": []
+   },
+   {
+    "id": "sx2",
+    "t": "打贏時比自己的最快紀錄還快",
+    "rewardText": "獵人經驗 +40",
+    "green": []
+   },
+   {
+    "id": "sx3",
+    "t": "一個字都沒打錯，打贏 ★3 以上",
+    "rewardText": "字元 ×60",
+    "green": []
+   },
+   {
+    "id": "sc2",
+    "t": "倉庫裡湊滿 4 個「炎牙」",
+    "rewardText": "獵人經驗 +50",
+    "green": []
+   },
+   {
+    "id": "sh1",
+    "t": "4 種魔物都打倒過",
+    "rewardText": "稱號詞條「小小圖鑑家」",
+    "green": []
+   },
+   {
+    "id": "se4",
+    "t": "把一件裝備強化到 +3",
+    "rewardText": "字元 ×50",
+    "green": []
+   }
+  ],
+  "side": {
+   "done": {
+    "sx1": 1,
+    "sx2": 1,
+    "sx3": 1,
+    "sc2": 1,
+    "sh1": 1,
+    "se4": 1
+   },
+   "p": {
+    "sh3": 4,
+    "sx1": 1,
+    "sx2": 1,
+    "sx3": 1,
+    "sx4": 1
+   },
+   "wk": 2918,
+   "wq": "w8,w1,w3",
+   "wp": {
+    "m": 0,
+    "w1": 1,
+    "w3": 4
+   },
+   "wd": 0,
+   "wb": 0
+  },
+  "coins": 610,
+  "mats": {
+   "coo_feather": 6,
+   "shroom_cap": 3,
+   "frog_slime": 2,
+   "coo_down": 4,
+   "wolf_fang": 5
+  }
+ },
+ "sideEvent-run2": {
+  "again": [],
+  "side": {
+   "done": {
+    "sx1": 1,
+    "sx2": 1,
+    "sx3": 1,
+    "sc2": 1,
+    "sh1": 1,
+    "se4": 1
+   },
+   "p": {
+    "sh3": 4,
+    "sx1": 1,
+    "sx2": 1,
+    "sx3": 1,
+    "sx4": 1
+   },
+   "wk": 2918,
+   "wq": "w8,w1,w3",
+   "wp": {
+    "m": 0,
+    "w1": 2,
+    "w3": 4
+   },
+   "wd": 0,
+   "wb": 0
+  }
+ },
+ "sideEvent-buy-up": [
+  [],
+  [],
+  [
+   {
+    "id": "sv2",
+    "t": "用小地圖傳送一次",
+    "rewardText": "獵人經驗 +20",
+    "green": []
+   }
+  ],
+  [
+   {
+    "id": "sv3",
+    "t": "打開圖鑑，看看哪隻魔物怕什麼",
+    "rewardText": "獵人經驗 +20",
+    "green": []
+   }
+  ],
+  [
+   {
+    "id": null,
+    "t": "本週任務：打倒 1 隻 👑 菁英魔物",
+    "rewardText": "灰色材料 ×2、獵人經驗 +20",
+    "green": []
+   }
+  ]
+ ],
+ "checkSide": [
+  {
+   "id": "sc1",
+   "t": "倉庫裡湊滿 6 個「柔軟絨毛」",
+   "rewardText": "字元 ×40",
+   "green": []
+  },
+  {
+   "id": "sc2",
+   "t": "倉庫裡湊滿 4 個「炎牙」",
+   "rewardText": "獵人經驗 +50",
+   "green": []
+  },
+  {
+   "id": "sh1",
+   "t": "4 種魔物都打倒過",
+   "rewardText": "稱號詞條「小小圖鑑家」",
+   "green": []
+  },
+  {
+   "id": "se4",
+   "t": "把一件裝備強化到 +3",
+   "rewardText": "字元 ×50",
+   "green": []
+  }
+ ]
+}

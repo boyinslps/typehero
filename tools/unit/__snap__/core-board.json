@@ -1,0 +1,1044 @@
+{
+ "boardQuests-mid": [
+  {
+   "id": "grass:shroom:1",
+   "rk": "grass",
+   "mk": "shroom",
+   "star": 1,
+   "lv": 1,
+   "done": true,
+   "wait": false
+  },
+  {
+   "id": "grass:frog:1",
+   "rk": "grass",
+   "mk": "frog",
+   "star": 1,
+   "lv": 1,
+   "done": true,
+   "wait": false
+  },
+  {
+   "id": "grass:coo:1",
+   "rk": "grass",
+   "mk": "coo",
+   "star": 1,
+   "lv": 1,
+   "done": true,
+   "wait": false
+  },
+  {
+   "id": "grass:shroom:2",
+   "rk": "grass",
+   "mk": "shroom",
+   "star": 2,
+   "lv": 4,
+   "done": true,
+   "wait": false
+  },
+  {
+   "id": "grass:frog:2",
+   "rk": "grass",
+   "mk": "frog",
+   "star": 2,
+   "lv": 4,
+   "done": true,
+   "wait": false
+  },
+  {
+   "id": "grass:coo:2",
+   "rk": "grass",
+   "mk": "coo",
+   "star": 2,
+   "lv": 4,
+   "done": true,
+   "wait": false
+  },
+  {
+   "id": "grass:shroom:3",
+   "rk": "grass",
+   "mk": "shroom",
+   "star": 3,
+   "lv": 7,
+   "done": true,
+   "wait": false
+  },
+  {
+   "id": "grass:frog:3",
+   "rk": "grass",
+   "mk": "frog",
+   "star": 3,
+   "lv": 7,
+   "done": true,
+   "wait": false
+  },
+  {
+   "id": "grass:coo:3",
+   "rk": "grass",
+   "mk": "coo",
+   "star": 3,
+   "lv": 7,
+   "done": true,
+   "wait": false
+  },
+  {
+   "id": "grass:shroom:4",
+   "rk": "grass",
+   "mk": "shroom",
+   "star": 4,
+   "lv": 9,
+   "done": false,
+   "wait": false
+  },
+  {
+   "id": "grass:frog:4",
+   "rk": "grass",
+   "mk": "frog",
+   "star": 4,
+   "lv": 9,
+   "done": false,
+   "wait": false
+  },
+  {
+   "id": "grass:coo:4",
+   "rk": "grass",
+   "mk": "coo",
+   "star": 4,
+   "lv": 9,
+   "done": false,
+   "wait": false
+  },
+  {
+   "id": "lock:forest",
+   "locked": true,
+   "rk": "forest"
+  }
+ ],
+ "boardQuests-late": [
+  {
+   "id": "forest:wolf:1",
+   "rk": "forest",
+   "mk": "wolf",
+   "star": 1,
+   "lv": 10,
+   "done": true,
+   "wait": false
+  },
+  {
+   "id": "forest:coo:1",
+   "rk": "forest",
+   "mk": "coo",
+   "star": 1,
+   "lv": 10,
+   "done": true,
+   "wait": false
+  },
+  {
+   "id": "forest:shroom:1",
+   "rk": "forest",
+   "mk": "shroom",
+   "star": 1,
+   "lv": 10,
+   "done": true,
+   "wait": false
+  },
+  {
+   "id": "grass:shroom:1",
+   "rk": "grass",
+   "mk": "shroom",
+   "star": 1,
+   "lv": 1,
+   "done": true,
+   "wait": false
+  },
+  {
+   "id": "grass:frog:1",
+   "rk": "grass",
+   "mk": "frog",
+   "star": 1,
+   "lv": 1,
+   "done": true,
+   "wait": false
+  },
+  {
+   "id": "grass:coo:1",
+   "rk": "grass",
+   "mk": "coo",
+   "star": 1,
+   "lv": 1,
+   "done": true,
+   "wait": false
+  },
+  {
+   "id": "forest:wolf:2",
+   "rk": "forest",
+   "mk": "wolf",
+   "star": 2,
+   "lv": 13,
+   "done": true,
+   "wait": false
+  },
+  {
+   "id": "forest:coo:2",
+   "rk": "forest",
+   "mk": "coo",
+   "star": 2,
+   "lv": 13,
+   "done": true,
+   "wait": false
+  },
+  {
+   "id": "forest:shroom:2",
+   "rk": "forest",
+   "mk": "shroom",
+   "star": 2,
+   "lv": 13,
+   "done": true,
+   "wait": false
+  },
+  {
+   "id": "grass:shroom:2",
+   "rk": "grass",
+   "mk": "shroom",
+   "star": 2,
+   "lv": 4,
+   "done": true,
+   "wait": false
+  },
+  {
+   "id": "grass:frog:2",
+   "rk": "grass",
+   "mk": "frog",
+   "star": 2,
+   "lv": 4,
+   "done": true,
+   "wait": false
+  },
+  {
+   "id": "grass:coo:2",
+   "rk": "grass",
+   "mk": "coo",
+   "star": 2,
+   "lv": 4,
+   "done": true,
+   "wait": false
+  },
+  {
+   "id": "forest:wolf:3",
+   "rk": "forest",
+   "mk": "wolf",
+   "star": 3,
+   "lv": 16,
+   "done": true,
+   "wait": false
+  },
+  {
+   "id": "forest:coo:3",
+   "rk": "forest",
+   "mk": "coo",
+   "star": 3,
+   "lv": 16,
+   "done": true,
+   "wait": false
+  },
+  {
+   "id": "forest:shroom:3",
+   "rk": "forest",
+   "mk": "shroom",
+   "star": 3,
+   "lv": 16,
+   "done": true,
+   "wait": false
+  },
+  {
+   "id": "grass:shroom:3",
+   "rk": "grass",
+   "mk": "shroom",
+   "star": 3,
+   "lv": 7,
+   "done": true,
+   "wait": false
+  },
+  {
+   "id": "grass:frog:3",
+   "rk": "grass",
+   "mk": "frog",
+   "star": 3,
+   "lv": 7,
+   "done": true,
+   "wait": false
+  },
+  {
+   "id": "grass:coo:3",
+   "rk": "grass",
+   "mk": "coo",
+   "star": 3,
+   "lv": 7,
+   "done": true,
+   "wait": false
+  },
+  {
+   "id": "forest:wolf:4",
+   "rk": "forest",
+   "mk": "wolf",
+   "star": 4,
+   "lv": 19,
+   "done": true,
+   "wait": false
+  },
+  {
+   "id": "forest:coo:4",
+   "rk": "forest",
+   "mk": "coo",
+   "star": 4,
+   "lv": 19,
+   "done": true,
+   "wait": false
+  },
+  {
+   "id": "forest:shroom:4",
+   "rk": "forest",
+   "mk": "shroom",
+   "star": 4,
+   "lv": 19,
+   "done": true,
+   "wait": false
+  },
+  {
+   "id": "grass:shroom:4",
+   "rk": "grass",
+   "mk": "shroom",
+   "star": 4,
+   "lv": 9,
+   "done": true,
+   "wait": false
+  },
+  {
+   "id": "grass:frog:4",
+   "rk": "grass",
+   "mk": "frog",
+   "star": 4,
+   "lv": 9,
+   "done": true,
+   "wait": false
+  },
+  {
+   "id": "grass:coo:4",
+   "rk": "grass",
+   "mk": "coo",
+   "star": 4,
+   "lv": 9,
+   "done": true,
+   "wait": false
+  },
+  {
+   "id": "forest:wolf:5",
+   "rk": "forest",
+   "mk": "wolf",
+   "star": 5,
+   "lv": 22,
+   "done": true,
+   "wait": false
+  },
+  {
+   "id": "forest:coo:5",
+   "rk": "forest",
+   "mk": "coo",
+   "star": 5,
+   "lv": 22,
+   "done": true,
+   "wait": false
+  },
+  {
+   "id": "forest:shroom:5",
+   "rk": "forest",
+   "mk": "shroom",
+   "star": 5,
+   "lv": 22,
+   "done": true,
+   "wait": false
+  },
+  {
+   "id": "grass:shroom:5",
+   "rk": "grass",
+   "mk": "shroom",
+   "star": 5,
+   "lv": 12,
+   "done": true,
+   "wait": false
+  },
+  {
+   "id": "grass:frog:5",
+   "rk": "grass",
+   "mk": "frog",
+   "star": 5,
+   "lv": 12,
+   "done": true,
+   "wait": false
+  },
+  {
+   "id": "grass:coo:5",
+   "rk": "grass",
+   "mk": "coo",
+   "star": 5,
+   "lv": 12,
+   "done": true,
+   "wait": false
+  }
+ ],
+ "mulberry": [
+  0.7872516233474016,
+  0.1785435655619949,
+  0.49531551403924823
+ ],
+ "frontier-mid": {
+  "Ef": 3,
+  "En": 4,
+  "cleared": false,
+  "front": "grass",
+  "hardId": ""
+ },
+ "frontier-late": {
+  "Ef": 10,
+  "En": null,
+  "cleared": true,
+  "front": "forest",
+  "hardId": "forest:shroom:5"
+ },
+ "frontier-late-tlim": {
+  "Ef": 10,
+  "En": null,
+  "cleared": true,
+  "front": "forest",
+  "hardId": "forest:shroom:5"
+ },
+ "phiHat": [
+  0.6081871345029239,
+  0.24195906432748537,
+  6
+ ],
+ "pHat": [
+  0.9999831654198252,
+  0.915381337549718,
+  1.929934400424817e-12
+ ],
+ "band": [
+  [
+   "grass:shroom:1",
+   "easy"
+  ],
+  [
+   "grass:frog:1",
+   "easy"
+  ],
+  [
+   "grass:coo:1",
+   "easy"
+  ],
+  [
+   "grass:shroom:2",
+   "mid"
+  ],
+  [
+   "grass:frog:2",
+   "mid"
+  ],
+  [
+   "grass:coo:2",
+   "mid"
+  ],
+  [
+   "grass:shroom:3",
+   "mid"
+  ],
+  [
+   "grass:frog:3",
+   "mid"
+  ],
+  [
+   "grass:coo:3",
+   "mid"
+  ],
+  [
+   "grass:shroom:4",
+   "hard"
+  ],
+  [
+   "grass:frog:4",
+   "hard"
+  ],
+  [
+   "grass:coo:4",
+   "hard"
+  ]
+ ],
+ "goalCards": [
+  {
+   "id": "grass:shroom:4",
+   "kind": "quest",
+   "why": "path",
+   "q": "1-7"
+  }
+ ],
+ "goalCards-events": [
+  {
+   "id": "grass:shroom:4",
+   "kind": "quest",
+   "ev": "__undefined__"
+  },
+  {
+   "id": "grass:frog:3",
+   "kind": "event",
+   "ev": "e1"
+  }
+ ],
+ "roleList": [
+  [
+   "mid",
+   "hard",
+   "mid",
+   "easy"
+  ],
+  [
+   "goal0",
+   "mid",
+   "mid",
+   "easy"
+  ],
+  [
+   "goal0",
+   "goal1",
+   "mid",
+   "mid",
+   "easy"
+  ]
+ ],
+ "fillOne": [
+  "grass:shroom:4",
+  "grass:frog:3",
+  "grass:shroom:3",
+  "grass:coo:1"
+ ],
+ "pickBoard": {
+  "v": 1,
+  "seed": 7,
+  "day": 20425,
+  "n": 1,
+  "done": 0,
+  "swap": 0,
+  "swapN": 0,
+  "swapCoin": 0,
+  "lose": 0,
+  "last": "",
+  "recent": [],
+  "out": [],
+  "slots": {
+   "a": {
+    "id": "grass:shroom:4",
+    "k": "goal0",
+    "at": 20425,
+    "m": 0
+   },
+   "b": {
+    "id": "grass:frog:2",
+    "k": "mid",
+    "at": 20425,
+    "m": 0
+   },
+   "c": {
+    "id": "grass:shroom:2",
+    "k": "mid",
+    "at": 20425,
+    "m": 0
+   },
+   "d": {
+    "id": "grass:coo:1",
+    "k": "easy",
+    "at": 20425,
+    "m": 0
+   },
+   "e": {
+    "id": "",
+    "k": "",
+    "at": 0,
+    "m": 0
+   }
+  }
+ },
+ "repair-noop": {
+  "board": {
+   "v": 1,
+   "seed": 7,
+   "day": 20425,
+   "n": 2,
+   "done": 0,
+   "swap": 0,
+   "swapN": 0,
+   "swapCoin": 0,
+   "lose": 0,
+   "last": "",
+   "recent": [],
+   "out": [],
+   "slots": {
+    "a": {
+     "id": "grass:shroom:4",
+     "k": "goal0",
+     "at": 20425,
+     "m": 0
+    },
+    "b": {
+     "id": "grass:frog:2",
+     "k": "mid",
+     "at": 20425,
+     "m": 0
+    },
+    "c": {
+     "id": "grass:shroom:2",
+     "k": "mid",
+     "at": 20425,
+     "m": 0
+    },
+    "d": {
+     "id": "grass:coo:1",
+     "k": "easy",
+     "at": 20425,
+     "m": 0
+    },
+    "e": {
+     "id": "",
+     "k": "",
+     "at": 0,
+     "m": 0
+    }
+   }
+  },
+  "changed": []
+ },
+ "repair-force": {
+  "board": {
+   "a": {
+    "id": "grass:shroom:4",
+    "k": "goal0",
+    "at": 20425,
+    "m": 0
+   },
+   "b": {
+    "id": "grass:frog:2",
+    "k": "mid",
+    "at": 20425,
+    "m": 0
+   },
+   "c": {
+    "id": "grass:shroom:2",
+    "k": "mid",
+    "at": 20425,
+    "m": 0
+   },
+   "d": {
+    "id": "grass:coo:1",
+    "k": "easy",
+    "at": 20425,
+    "m": 0
+   },
+   "e": {
+    "id": "",
+    "k": "",
+    "at": 0,
+    "m": 0
+   }
+  },
+  "changed": [
+   "a"
+  ]
+ },
+ "ensureBoard": [
+  "new",
+  "day",
+  []
+ ],
+ "ensureBoard-fix": {
+  "why": "fix",
+  "changed": [
+   "a"
+  ]
+ },
+ "afterRun-lose": {
+  "board": {
+   "v": 1,
+   "seed": 7,
+   "day": 20425,
+   "n": 1,
+   "done": 0,
+   "swap": 0,
+   "swapN": 0,
+   "swapCoin": 0,
+   "lose": 0,
+   "last": "",
+   "recent": [],
+   "out": [],
+   "slots": {
+    "a": {
+     "id": "forest:wolf:5",
+     "k": "goal0",
+     "at": 20425,
+     "m": 1
+    },
+    "b": {
+     "id": "grass:frog:2",
+     "k": "mid",
+     "at": 20425,
+     "m": 0
+    },
+    "c": {
+     "id": "grass:shroom:2",
+     "k": "mid",
+     "at": 20425,
+     "m": 0
+    },
+    "d": {
+     "id": "grass:coo:1",
+     "k": "easy",
+     "at": 20425,
+     "m": 0
+    },
+    "e": {
+     "id": "",
+     "k": "",
+     "at": 0,
+     "m": 0
+    }
+   }
+  },
+  "changed": []
+ },
+ "afterRun-win": {
+  "board": {
+   "v": 1,
+   "seed": 7,
+   "day": 20425,
+   "n": 1,
+   "done": 1,
+   "swap": 0,
+   "swapN": 0,
+   "swapCoin": 0,
+   "lose": 0,
+   "last": "forest:wolf:5",
+   "recent": [
+    "forest:wolf:5"
+   ],
+   "out": [],
+   "slots": {
+    "a": {
+     "id": "grass:shroom:4",
+     "k": "goal0",
+     "at": 20425,
+     "m": 0
+    },
+    "b": {
+     "id": "grass:frog:2",
+     "k": "mid",
+     "at": 20425,
+     "m": 0
+    },
+    "c": {
+     "id": "grass:shroom:2",
+     "k": "mid",
+     "at": 20425,
+     "m": 0
+    },
+    "d": {
+     "id": "grass:coo:1",
+     "k": "easy",
+     "at": 20425,
+     "m": 0
+    },
+    "e": {
+     "id": "",
+     "k": "",
+     "at": 0,
+     "m": 0
+    }
+   }
+  },
+  "changed": [
+   "a"
+  ]
+ },
+ "leftCards": 4,
+ "postGoal": {
+  "board": {
+   "v": 1,
+   "seed": 7,
+   "day": 20425,
+   "n": 1,
+   "done": 0,
+   "swap": 0,
+   "swapN": 0,
+   "swapCoin": 0,
+   "lose": 0,
+   "last": "",
+   "recent": [],
+   "out": [],
+   "slots": {
+    "a": {
+     "id": "grass:shroom:4",
+     "k": "goal0",
+     "at": 20425,
+     "m": 0
+    },
+    "b": {
+     "id": "",
+     "k": "",
+     "at": 0,
+     "m": 0
+    },
+    "c": {
+     "id": "",
+     "k": "",
+     "at": 0,
+     "m": 0
+    },
+    "d": {
+     "id": "",
+     "k": "",
+     "at": 0,
+     "m": 0
+    },
+    "e": {
+     "id": "",
+     "k": "",
+     "at": 0,
+     "m": 0
+    }
+   }
+  },
+  "changed": [
+   "a"
+  ]
+ },
+ "refillAll-all": {
+  "board": {
+   "a": {
+    "id": "grass:shroom:4",
+    "k": "goal0",
+    "at": 20425,
+    "m": 0
+   },
+   "b": {
+    "id": "grass:frog:2",
+    "k": "mid",
+    "at": 20425,
+    "m": 0
+   },
+   "c": {
+    "id": "grass:coo:3",
+    "k": "mid",
+    "at": 20425,
+    "m": 0
+   },
+   "d": {
+    "id": "grass:coo:1",
+    "k": "easy",
+    "at": 20425,
+    "m": 0
+   },
+   "e": {
+    "id": "",
+    "k": "",
+    "at": 0,
+    "m": 0
+   }
+  },
+  "changed": [
+   "a",
+   "b",
+   "c",
+   "d"
+  ],
+  "cost": 0
+ },
+ "refillAll-swap": {
+  "board": {
+   "v": 1,
+   "seed": 7,
+   "day": 20425,
+   "n": 2,
+   "done": 0,
+   "swap": 20425,
+   "swapN": 1,
+   "swapCoin": 0,
+   "lose": 0,
+   "last": "",
+   "recent": [],
+   "out": [
+    "forest:wolf:5",
+    "grass:frog:2",
+    "grass:shroom:2",
+    "grass:coo:1"
+   ],
+   "slots": {
+    "a": {
+     "id": "grass:shroom:4",
+     "k": "goal0",
+     "at": 20425,
+     "m": 0
+    },
+    "b": {
+     "id": "grass:coo:2",
+     "k": "mid",
+     "at": 20425,
+     "m": 0
+    },
+    "c": {
+     "id": "grass:coo:3",
+     "k": "mid",
+     "at": 20425,
+     "m": 0
+    },
+    "d": {
+     "id": "grass:frog:1",
+     "k": "easy",
+     "at": 20425,
+     "m": 0
+    },
+    "e": {
+     "id": "",
+     "k": "",
+     "at": 0,
+     "m": 0
+    }
+   }
+  },
+  "changed": [
+   "a",
+   "b",
+   "c",
+   "d"
+  ],
+  "cost": 0
+ },
+ "swapState-after": [
+  {
+   "ok": false,
+   "cost": 0,
+   "left": 0,
+   "why": "used"
+  },
+  {
+   "ok": true,
+   "cost": 0,
+   "left": 3,
+   "why": ""
+  }
+ ],
+ "boardView": {
+  "cards": [
+   [
+    "a",
+    "grass:shroom:4",
+    "hard",
+    "path",
+    false
+   ],
+   [
+    "b",
+    "grass:frog:2",
+    "mid",
+    "",
+    false
+   ],
+   [
+    "c",
+    "grass:shroom:2",
+    "mid",
+    "",
+    false
+   ],
+   [
+    "d",
+    "grass:coo:1",
+    "easy",
+    "",
+    false
+   ]
+  ],
+  "locks": [
+   {
+    "rk": "forest",
+    "needs": "grass"
+   }
+  ],
+  "notes": [],
+  "cleared": false,
+  "left": 3,
+  "goals": [
+   "grass:shroom:4"
+  ]
+ },
+ "boardView-events": [
+  "🎪 活動「狼之日」要打炎牙狼，先打倒新芽草原 ★5 喔",
+  "🎪 活動「蛙之日」要打 ★5 的泡泡蛙，先把新芽草原打到 ★4 喔"
+ ],
+ "fits": [
+  [
+   "grass:shroom:1",
+   true,
+   false
+  ],
+  [
+   "grass:frog:1",
+   true,
+   false
+  ],
+  [
+   "grass:coo:1",
+   true,
+   false
+  ],
+  [
+   "grass:shroom:2",
+   false,
+   false
+  ],
+  [
+   "grass:frog:2",
+   false,
+   false
+  ],
+  [
+   "grass:coo:2",
+   false,
+   false
+  ],
+  [
+   "grass:shroom:3",
+   false,
+   false
+  ],
+  [
+   "grass:frog:3",
+   false,
+   false
+  ],
+  [
+   "grass:coo:3",
+   false,
+   false
+  ],
+  [
+   "grass:shroom:4",
+   false,
+   true
+  ],
+  [
+   "grass:frog:4",
+   false,
+   true
+  ],
+  [
+   "grass:coo:4",
+   false,
+   true
+  ]
+ ]
+}
