@@ -159,9 +159,15 @@ function weight(nw, q, ctx, taken) {
 }
 function pick(list, ws, r) { const tot = ws.reduce((a, b) => a + b, 0); let x = r() * tot; for (let i = 0; i < list.length; i++) { x -= ws[i]; if (x < 0) return list[i]; } return list[list.length - 1]; }
 
-/* 一格要放的單子。taken＝其他格已經有的 id（不重複）；回 id 或 '' */
-export function fillOne(nw, kind, ctx, taken, r) {
-  const F = ctx.F, cs = cands(nw).filter(q => !taken.includes(q.id) && !(ctx.board.out || []).includes(q.id));
+/* 同名魔物可以一起出現，只要星級不同；同名又同星才算同一張（跨區域的同名魔物也一樣） */
+const sameCard = (a, b) => a.id === b.id || (a.mk === b.mk && a.star === b.star);
+
+/* 一格要放的單子。taken＝其他格已經有的 id（不重複）；回 id 或 ''。
+   先避開「剛被刷掉」的單子（out）；候選用光了才放寬：早期只開草原時魔物只有幾隻，不放寬的話刷新兩三次就沒東西可換 */
+export function fillOne(nw, kind, ctx, taken, r) { return fillPick(nw, kind, ctx, taken, r, false) || fillPick(nw, kind, ctx, taken, r, true); }
+function fillPick(nw, kind, ctx, taken, r, relax) {
+  const fillOne = (nw, kind, ctx, taken, r) => fillPick(nw, kind, ctx, taken, r, relax);
+  const F = ctx.F, tk = taken.map(parseId), cs = cands(nw).filter(q => !tk.some(t => sameCard(t, q)) && (relax || !(ctx.board.out || []).includes(q.id)));
   if (kind === 'goal0' || kind === 'goal1') {
     const g = ctx.goals[kind === 'goal0' ? 0 : 1];
     return g && !taken.includes(g.id) ? g.id : fillOne(nw, 'mid', ctx, taken, r);
@@ -193,7 +199,7 @@ export function fillOne(nw, kind, ctx, taken, r) {
 /* 這張單子適合當這個角色嗎（適合的留著：孩子上次想打的那張，下次還在） */
 function fits(nw, id, role, ctx, others) {
   const q = parseId(id), F = ctx.F, cs = cands(nw);
-  if (!cs.some(c => c.id === id) || others.includes(id)) return false;
+  if (!cs.some(c => c.id === id) || others.some(o => sameCard(parseId(o), q))) return false;
   const b = band(nw, q, F);
   if (role === 'goal0' || role === 'goal1') { const g = ctx.goals[role === 'goal0' ? 0 : 1]; return !!g && g.match(q); }
   if (role === 'hard') return b === 'hard';
@@ -355,6 +361,8 @@ export function swapState(nw, board, now, events = [], tlim = 480) {
   if (!left) return { ok: false, cost: 0, left: 0, why: 'used' };
   const ctx = ctxOf(nw, board, now, events, tlim);
   if (!swappable(nw, board, ctx).length) return { ok: false, cost: BOARD.swapCost[n], left, why: 'none' };
+  /* 真的試換一次：有格子但換不出別張，按下去只會被拒絕，那就先把按鈕灰掉 */
+  if (refillAll(nw, board, now, events, tlim, 'swap').refused) return { ok: false, cost: BOARD.swapCost[n], left, why: 'none' };
   return { ok: true, cost: BOARD.swapCost[n], left, why: '' };
 }
 
