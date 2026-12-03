@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { MIGRATIONS, schemaLevel, pendingMigrations, runMigrations } from '../../core/save/migrations.js';
-import { defaultNw, normalizeNw } from '../../core/save/normalize.js';
+import { defaultNw, normalizeNw, fixPos, legacyUnlock } from '../../core/save/normalize.js';
 
 console.warn = () => {};
 
@@ -67,4 +67,22 @@ test('runMigrations：整理過的存檔再跑一次，什麼都不改（idempot
 
 test('normalizeNw 本身沒變：兩次整理結果相同（快照另在 save-snapshots）', () => {
   for (const raw of LEGACY) assert.deepEqual(normalizeNw(normalizeNw(raw)), normalizeNw(raw));
+});
+
+test('fixPos：posV 不是 2 或座標不是兩個整數就丟掉 pos／posV；有效的留著', () => {
+  const a = { pos: [3, 4], posV: 1 }; fixPos(a, a); assert.deepEqual(a, {});
+  const b = { pos: [3, 4], posV: 2 }; fixPos(b, b); assert.deepEqual(b, { pos: [3, 4], posV: 2 });
+  const c = { pos: [3.5, 4], posV: 2 }; fixPos(c, c); assert.deepEqual(c, {});
+  /* 判斷看原始存檔 d，丟的是整理後的 o */
+  const o = { pos: [1, 2], posV: 2 }; fixPos(o, { posV: 1 }); assert.deepEqual(o, {});
+});
+
+test('legacyUnlock：用過或等級夠的建築直接解開（2＝不慶祝）；初心武器不算用過鐵匠鋪', () => {
+  const o = Object.assign(defaultNw(), { hr: 1, intro: {}, unl: {}, gear: [{ id: 'g0', k: 'w_dagger', c: 'gray', p: 0, t: 0, s: 1 }] });
+  legacyUnlock(o);
+  assert.equal(o.unl.forge, undefined);
+  const p = Object.assign(defaultNw(), { hr: 1, intro: { forge: 1 }, unl: {}, gear: [] });
+  legacyUnlock(p);
+  assert.equal(p.unl.forge, 2);
+  assert.equal(p.unl.storage, 2, '用過鐵匠鋪連帶用過倉庫');
 });
