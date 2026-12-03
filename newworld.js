@@ -580,8 +580,9 @@ export function initNewWorld(C) {
   }
 
   function viewStarter() {
-    const canSwap = !NW.starter || NW.hunts < 3;
-    const pick = Object.assign({}, { w: NW.starter || '' });
+    // 第一把武器選了就定案，從任何入口（含舊畫面殘留的按鈕）進來都直接回主畫面
+    if (NW.starter) { viewHub(); return; }
+    const pick = { w: '' };
     const cards = Object.entries(STARTERS).map(([k, s]) => `
       <div class="px-panel in p-3" data-card="${k}" style="cursor:pointer;border:2px solid ${pick.w === k ? 'var(--gold)' : 'var(--line)'}">
         <div class="flex items-center justify-between mb-2"><b class="text-lg">${s.name}</b>
@@ -590,30 +591,26 @@ export function initNewWorld(C) {
         <div class="text-sm mt-2" style="color:var(--dim)">${s.kind}：${s.desc}</div>
       </div>`).join('');
     setView('starter', `
-      ${NW.starter ? topbar('換一把武器', 'bag', '← 回背包') : ''}
       <div class="px-panel p-5">
         <div class="text-2xl font-black">選擇你的第一把武器</div>
-        <p class="mt-1 mb-4" style="color:var(--dim)">${NW.starter ? `前 3 場狩獵可以免費換，你已經打了 ${NW.hunts} 場。` : '前 3 場狩獵都可以免費換，不用擔心選錯！'}</p>
+        <p class="mt-1 mb-4" style="color:var(--dim)">選好就不能再換，想清楚再按「選好了」。</p>
         <div class="grid gap-3" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">${cards}</div>
         <div class="mt-5 text-right"><button class="px-btn gold px-8 py-3 text-lg" data-ok disabled style="opacity:.5">選好了</button></div>
       </div>`, el => {
       const ok = el.querySelector('[data-ok]');
       const refresh = () => {
         el.querySelectorAll('[data-card]').forEach(c => c.style.borderColor = c.dataset.card === pick.w ? 'var(--gold)' : 'var(--line)');
-        ok.disabled = !pick.w || (!canSwap && pick.w !== NW.starter); ok.style.opacity = ok.disabled ? .5 : 1;
+        ok.disabled = !pick.w; ok.style.opacity = ok.disabled ? .5 : 1;
       };
       el.querySelectorAll('[data-card]').forEach(c => c.addEventListener('click', () => {
-        if (!canSwap) { toast('前 3 場以後就不能免費換了，要打造新武器才能換（鐵匠鋪施工中）', 3200); return; }
         pick.w = c.dataset.card; refresh();
       }));
       el.querySelectorAll('[data-anim]').forEach(cvs => animStops.push(runStarterAnim(cvs, cvs.dataset.anim)));
       refresh();
       ok.addEventListener('click', () => {
-        const first = !NW.starter;
-        if (!first && pick.w !== NW.starter) NW.swaps++;
         setStarter(NW, pick.w); saveNw();
         const got = checkQuests();
-        toast(first ? `拿到「${STARTERS[pick.w].name}」！去委託板看看吧` : '換好了！', 2600);
+        toast(`拿到「${STARTERS[pick.w].name}」！去委託板看看吧`, 2600);
         if (got.length) setTimeout(() => toast(`任務完成：${got[0].t}　獎勵：${got[0].rewardText}`, 3600), 1500);
         viewHub();
       });
@@ -757,14 +754,13 @@ export function initNewWorld(C) {
   let bagSort = 'color', bagSel = null, bagMat = null, bagDex = '';
   function bagBody(tab) {
     if (tab === 'equip') {
-      const cur = curWeapon(NW), w = weaponInfo(cur), swapLeft = Math.max(0, 3 - NW.hunts);
+      const cur = curWeapon(NW), w = weaponInfo(cur);
       const gt = gearTab(forgeCtx(), bagSort, bagSel); bagSel = gt.current;
       return `${gt.html}
         <div class="mt-3"><div class="label">現在的武器</div>
           <div class="text-xl px-title">${w ? w.name : '還沒選'} <span class="text-sm" style="color:#aab0d8">${w ? w.kind : ''}</span></div>
           <p class="text-sm mt-1 px-text">${w ? w.desc : ''}</p>
-          <button class="px-btn gold mt-2" data-bag-act="starter">${swapLeft > 0 ? '換武器' : '武器（不能再免費換）'}</button>
-          <p class="text-xs mt-2" style="color:#aab0d8">${swapLeft > 0 ? `前 3 場狩獵可以免費換，還剩 ${swapLeft} 場。` : (stageOpen('2b') ? '前 3 場已經過了，之後到鐵匠鋪打造新武器就能換。' : '前 3 場已經過了，之後要打造新武器才能換。')}格子裡的裝備，點一下就能穿上。打造出來的裝備會放在這個背包裡。</p></div>`;
+          <p class="text-xs mt-2" style="color:#aab0d8">第一把武器選了就不能再換。${stageOpen('2b') ? '想用別的武器，到鐵匠鋪打造。' : '之後要打造新武器才能換。'}格子裡的裝備，點一下就能穿上。打造出來的裝備會放在這個背包裡。</p></div>`;
     }
     if (tab === 'items') {
       const rows = Object.entries(NW.items).filter(([, n]) => n > 0).map(([id, n]) => { const d = ITEM_DEFS[id] || { name: id, icon: '📦' }; return `<div class="px-panel in flex justify-between items-center"><span class="flex items-center gap-2">${d.pixel ? `<span data-sprite="item:${d.pixel}:2"></span>` : d.icon} ${escHtml(d.name)}${d.desc && d.pixel ? `<small style="color:#aab0d8">　${escHtml(d.desc)}</small>` : ''}</span><b>×${n}</b></div>`; });
@@ -1854,7 +1850,7 @@ export function initNewWorld(C) {
       const eq = e.target.closest('[data-equip]');
       if (eq) { doEquip(NW, eq.dataset.equip); bagSel = eq.dataset.equip; saveNw(); const fx = afterGear(); renderCard(); render('equip'); if (e.detail === 0) { const nb = sheet.querySelector(`[data-equip="${bagSel}"]`); if (nb) nb.focus(); } if (fx.note) toast(fx.note, 3600); return; }   // 鍵盤操作（Enter／空白鍵）重畫後把焦點放回同一格，不然要從頭 Tab
       const a = e.target.closest('[data-bag-act]');
-      if (a) { closeBag(); if (a.dataset.bagAct === 'starter') viewStarter(); else viewCreator(false); }
+      if (a) { closeBag(); viewCreator(false); }
     });
     document.body.appendChild(sheet);
     renderCard();
