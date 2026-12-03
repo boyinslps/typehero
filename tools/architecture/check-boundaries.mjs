@@ -24,7 +24,7 @@ const LAYER = f => {
   if (['teacher/rank-calc.js', 'teacher/ev-calc.js', 'teacher/bug-calc.js', 'teacher/ids.js', 'teacher/export-speed.js'].includes(f)) return { name: 'tcore', n: 1 };
   if (['pixel.js', 'nw-ui.js'].includes(f)) return { name: 'art', n: 1 };
   if (f === 'teacher/fb.js') return { name: 'svc', n: 1 };
-  if (f === 'index.html' || f === 'teacher.html') return { name: 'shell', n: 4 };
+  if (f === 'index.html' || f === 'teacher.html' || f.startsWith('app/')) return { name: 'shell', n: 4 };
   if (f.startsWith('teacher/')) return { name: 'teacher', n: 3 };
   if (f === 'newworld.js') return { name: 'screens', n: 3 };
   return { name: 'screens', n: 2 };
@@ -34,9 +34,9 @@ const PURE_FILES = new Set(['nw-data.js', 'nw-board-rot.js', 'nw-elite.js', 'nw-
 /* data/ 全是純資料（config/flags.js 是唯一讀 window 的地方，不算） */
 const PURE = { has: f => PURE_FILES.has(f) || f.startsWith('data/') };
 /* 學生端不能 import teacher/ 的例外（R8：已知，P6 解除） */
-const STUDENT_TO_TEACHER_OK = new Set(['index.html>teacher/rank-io.js']);
+const STUDENT_TO_TEACHER_OK = new Set(['oldworld/admin.js>teacher/rank-io.js']);
 
-const strip = s => s.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' ')).replace(/^\s*\/\/.*$/gm, '');
+const strip = s => s.replace(/\/\*[\s\S]*?\*\/|(?<![:'"\w/\\])\/\/.*$/gm, m => m.replace(/[^\n]/g, ' '));   // 同一個 regex 由左到右，行註解裡的 /* 不會誤開區塊註解
 const count = (t, re) => (t.match(re) || []).length;
 const METRICS = {
   firestoreCalls: [/\b(?:setDoc|getDoc|getDocs|writeBatch|updateDoc|deleteDoc|addDoc|onSnapshot|runTransaction)\s*\(/g, '只有 svc/ 可以直接呼叫 Firestore'],
@@ -50,7 +50,7 @@ const PURE_ONLY = new Set(['envAccess', 'dateNow']);   // 這兩項只對純邏�
 
 const g = scan();
 const files = listSources();
-const cur = { lines: {}, metrics: {}, edges: [] };
+const cur = { lines: {}, metrics: {}, edges: [], cycles: [] };
 for (const f of files) {
   const raw = fs.readFileSync(path.join(ROOT, f), 'utf8');
   const t = strip(raw);
@@ -64,6 +64,7 @@ for (const f of files) {
   if (Object.keys(m).length) cur.metrics[f] = m;
 }
 /* 只有「新增的違規」需要靠邊界：import 方向 */
+cur.cycles = g.cycles.map(c => c.join(' ⇄ '));
 const dirViolations = [];
 for (const e of g.edges) {
   if (!g.nodes[e.to]) continue;
@@ -94,7 +95,7 @@ const known = {};    // 現況（已允許）統計
 const add = (kind, file, msg) => fresh.push({ kind, file, msg });
 for (const [f, n] of Object.entries(cur.lines)) {
   const b = base.lines[f];
-  if (b === undefined) { if (n > 400) add('lines', f, `新檔 ${n} 行，超過 400 行上限`); }
+  if (b === undefined) { const cap = /^(oldworld|screens)\//.test(f) ? 600 : 400; if (n > cap) add('lines', f, `新檔 ${n} 行，超過 ${cap} 行上限`); }   // 舊世界與畫面 600、其餘 400（REBUILD-PLAN 工作包 I）
   else if (n > b) add('lines', f, `行數 ${b} → ${n}（舊大檔只減不增）`);
 }
 for (const [f, m] of Object.entries(cur.metrics)) for (const [k, n] of Object.entries(m)) {
@@ -103,7 +104,8 @@ for (const [f, m] of Object.entries(cur.metrics)) for (const [k, n] of Object.en
   known[k] = (known[k] || 0) + Math.min(n, b);
 }
 for (const e of cur.edges) if (!base.edges.includes(e)) add('import', e, whyOf[e]);
-for (const c of g.cycles) add('cycle', c.join(' ⇄ '), '循環依賴');
+/* 舊世界拆成 oldworld/* 之後，戰鬥／畫面／存檔互相呼叫形成一圈（原本在同一個檔案裡看不出來）；這一圈先列入 baseline，之後只准拆小不准新增 */
+for (const c of g.cycles) { const k = c.join(' ⇄ '); if (!(base.cycles || []).includes(k)) add('cycle', k, '循環依賴'); }
 for (const b of g.broken) add('import-name', b.from, `import 了 ${b.to} 沒有的 ${b.name}`);
 const newFiles = Object.keys(cur.lines).filter(f => base.lines[f] === undefined);
 

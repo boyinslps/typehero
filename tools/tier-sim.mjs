@@ -2,7 +2,7 @@
 /* ══════════════════════════════════════════════════════════════
    打字勇者・難度層級驗算器（v3，取消動態難度之後）
 
-   讀 ../index.html 裡的 `const BALANCE = {...}`（傷害、經驗、區域那些照舊），
+   讀 ../oldworld/tuning.js 裡的 `const BALANCE = {...}`（傷害、經驗、區域那些照舊），
    只把血量曲線換成 docs/BALANCE.md §7 的三層級線性版：
 
        CTK(LV) = tier.ctk0 + tier.slope × (LV - 1)
@@ -24,17 +24,17 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const src = fs.readFileSync(path.join(here, '..', 'index.html'), 'utf8');
+const src = fs.readFileSync(path.join(here, '..', 'oldworld', 'tuning.js'), 'utf8');
 const m = src.match(/const BALANCE = (\{[\s\S]*?\n\};)/);
 if (!m) {
-  console.error('找不到 index.html 裡的 `const BALANCE = {...};`');
+  console.error('找不到 oldworld/tuning.js 裡的 `const BALANCE = {...};`');
   process.exit(1);
 }
 // eslint-disable-next-line no-new-func
 const B = new Function('return ' + m[1].slice(0, -1))();
 
 const TIERS = B.tier;
-if (!TIERS) { console.error('index.html 的 BALANCE 裡沒有 tier'); process.exit(1); }
+if (!TIERS) { console.error('oldworld/tuning.js 的 BALANCE 裡沒有 tier'); process.exit(1); }
 const TK = Object.keys(TIERS);
 
 const Q = {
@@ -91,7 +91,7 @@ function avg(n, o) {
   for (let i = 0; i < n; i++) { const r = one(o); k += r.kills; l += r.lv; z += r.zone; }
   return { kills: k / n, lv: l / n, zone: z / n };
 }
-/* 跟 index.html 的 growthPointsOf() 同一條公式（docs/META-GROWTH.md §3.1） */
+/* 跟 oldworld/rank.js 的 growthPointsOf() 同一條公式（docs/META-GROWTH.md §3.1） */
 const growthPts = (r, wpm, tier, seconds, quality = 'normal') => {
   const g = B.growth;
   const raw = g.base + (r.kills * g.killW + r.lv * g.lvW) * tier.ptK * (g.qMult[quality] || 1)

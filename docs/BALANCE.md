@@ -1,7 +1,7 @@
 # 數值平衡總表（BALANCE）
 
 > **這份文件是血量、傷害、經驗、等級、難度層級的唯一規格書。**
-> 程式裡只有一個 `BALANCE` 物件（在 `index.html`，搜 `const BALANCE`），
+> 程式裡只有一個 `BALANCE` 物件（在 `oldworld/tuning.js`，搜 `const BALANCE`），
 > 數字只能從這裡改；改完請回來更新這份文件與 `CHANGELOG.md`。
 >
 > 版本：`BALANCE.ver = 3`（v3 取消動態難度，改為**四層級**固定曲線）

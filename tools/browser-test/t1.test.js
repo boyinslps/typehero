@@ -95,9 +95,9 @@ const dismissGifts = async p => { for (let i = 0; i < 14; i++) { if (!(await p.$
 (async () => {
   /* ── 靜態：設定與分頁檔 ── */
   {
-    const idx = fs.readFileSync(path.join(__dirname, '../../index.html'), 'utf8'), tf = fs.readFileSync(path.join(__dirname, '../../teacher/fb.js'), 'utf8');
+    const idx = fs.readFileSync(path.join(__dirname, '../../oldworld/fb.js'), 'utf8'), tf = fs.readFileSync(path.join(__dirname, '../../teacher/fb.js'), 'utf8');
     const cfg = t => { const m = /const firebaseConfig = (\{[\s\S]*?\});/.exec(t) || /export const firebaseConfig = (\{[\s\S]*?\});/.exec(t); return m ? m[1].replace(/\s+/g, '') : ''; };
-    ok(cfg(idx) && cfg(idx) === cfg(tf), 'teacher/fb.js 的 Firebase 設定跟 index.html 一樣（抄的，要一起改）');
+    ok(cfg(idx) && cfg(idx) === cfg(tf), 'teacher/fb.js 的 Firebase 設定跟 oldworld/fb.js 一樣（抄的，要一起改）');
     ok(/initializeApp\(firebaseConfig, 'admin'\)/.test(tf) && /firebasejs\/11\.0\.1\//.test(tf), '具名 app admin、Firebase 11.0.1');
     const T = fs.readFileSync(path.join(__dirname, '../../teacher/tabs.js'), 'utf8');
     const ids = [...T.matchAll(/id: '(\w+)'.*import\('\.\/(tab-[\w-]+\.js)'\)/g)];

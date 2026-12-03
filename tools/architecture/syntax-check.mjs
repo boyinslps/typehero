@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* 語法檢查：所有 .js／.mjs／.cjs，加上 html 內嵌的 <script type="module">（index.html 的舊世界有 6,800 多行）。
+/* 語法檢查：所有 .js／.mjs／.cjs，加上 html 內嵌的 <script type="module">（舊世界已拆到 oldworld/，index.html 只剩一行 src；其他 html 若還有 inline module 仍會檢查）。
    為什麼要自己寫：`node --check` 只看檔案，抓不到 html 裡面的 script；而舊世界整包在 index.html 裡，打錯一個括號整個遊戲就白屏。
    根目錄的 js 是 ES module 但 package.json 沒有 "type"（瀏覽器測試是 CJS 的 .test.js，不能改成 module），
    所以每個檔都先當 module 檢查，不過再當 CommonJS 檢查，兩種都不過才算錯。 */
