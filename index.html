@@ -26,6 +26,7 @@
     "./art/grid.js": "./art/grid.js?v=3.18.0",
     "./art/hero.js": "./art/hero.js?v=3.18.0",
     "./art/icons.js": "./art/icons.js?v=3.18.0",
+    "./art/login-scene.js": "./art/login-scene.js?v=3.18.0",
     "./art/monsters.js": "./art/monsters.js?v=3.18.0",
     "./art/px.js": "./art/px.js?v=3.18.0",
     "./art/rankboard.js": "./art/rankboard.js?v=3.18.0",
@@ -98,6 +99,7 @@
     "./oldworld/adminscores.js": "./oldworld/adminscores.js?v=3.18.0",
     "./oldworld/adminviz.js": "./oldworld/adminviz.js?v=3.18.0",
     "./oldworld/assets.js": "./oldworld/assets.js?v=3.18.0",
+    "./oldworld/auth-history.js": "./oldworld/auth-history.js?v=3.18.0",
     "./oldworld/auth.js": "./oldworld/auth.js?v=3.18.0",
     "./oldworld/banks.js": "./oldworld/banks.js?v=3.18.0",
     "./oldworld/battle.js": "./oldworld/battle.js?v=3.18.0",
@@ -143,6 +145,8 @@
     "./screens/hub.js": "./screens/hub.js?v=3.18.0",
     "./screens/hunt.js": "./screens/hunt.js?v=3.18.0",
     "./screens/intro.js": "./screens/intro.js?v=3.18.0",
+    "./screens/login-css.js": "./screens/login-css.js?v=3.18.0",
+    "./screens/login.js": "./screens/login.js?v=3.18.0",
     "./screens/mail.js": "./screens/mail.js?v=3.18.0",
     "./screens/missions.js": "./screens/missions.js?v=3.18.0",
     "./screens/name.js": "./screens/name.js?v=3.18.0",
@@ -202,77 +206,13 @@
                background:var(--panel2);border:1px solid var(--line2);color:var(--dim)">
   <span class="ico-slot" data-ico="flag" data-ico-size="14"></span> 結算</button>
 
-<!-- ══════════ 1. 登入 ══════════ -->
-<section id="screen-login" class="fade-in">
- <div id="login-form" class="panel p-7 text-center">
-  <div id="login-icon" class="mx-auto mb-4 grid place-items-center rounded-xl"
-       style="width:64px;height:64px;background:var(--panel2);border:2px solid var(--line2);color:var(--gold)">
-    <span class="ico-slot" data-ico="user" data-ico-size="34"></span>
-  </div>
-  <h2 class="text-2xl font-black mb-1">勇者，報上名來</h2>
-  <p class="text-base mb-5" style="color:var(--dim)">全班一起討伐怪獸</p>
-
-  <label class="label block text-left mb-2">班級</label>
-  <div class="flex gap-2 mb-3">
-    <select id="in-grade" class="w-32 p-3 rounded-lg panel-flat text-center font-bold text-lg"></select>
-    <select id="in-class" class="flex-1 p-3 rounded-lg panel-flat text-center font-bold text-lg"></select>
-  </div>
-
-  <div class="flex gap-2 mb-2">
-    <div class="w-32">
-      <label class="label block text-left mb-2">座號</label>
-      <input id="in-seat" type="number" min="1" max="60" placeholder="必填"
-             class="w-full p-3 rounded-lg panel-flat text-center font-bold text-lg">
-    </div>
-    <div class="flex-1">
-      <label class="label block text-left mb-2">姓名</label>
-      <input id="in-name" type="text" maxlength="10" placeholder="請填你想讓大家看到的名字"
-             class="w-full p-3 rounded-lg panel-flat text-center font-bold text-xl">
-    </div>
-  </div>
-  <p id="login-name-note" class="text-xs text-left mb-2" style="color:var(--dim2)">
-    名字第一次登入後就固定了，之後會加密碼。</p>
-  <p id="login-hint" class="text-sm text-left mb-5" style="color:var(--dim2)">
-    第一次來把座號和姓名都填上；之後只要填座號，就會自動帶出你的紀錄。</p>
-
-  <button id="btn-enter" class="btn btn-gold w-full py-4 text-xl">
-    <span class="ico-slot" data-ico="door" data-ico-size="22"></span>進入戰場</button>
-  <button id="btn-nw-enter" class="btn btn-ghost w-full py-3 text-lg mt-3" style="color:var(--gold);border-color:var(--gold)">
-    🌋 登入後直接進新世界</button>
-  <button id="btn-nw" class="btn btn-ghost w-full py-3 text-lg mt-3" style="color:var(--gold)">
-    🌋 新世界預告・提名投票</button>
-  <p id="login-err" class="text-base mt-3 hidden" style="color:#e5705f"></p>
- </div>
-
- <!-- 歷史成績：填好座號、撈得到紀錄才會出現在表單旁邊 -->
- <div id="login-history" class="hidden panel p-6 text-left">
-   <div class="label mb-3">你的紀錄</div>
-   <div class="flex items-center gap-3 mb-4">
-     <div id="lh-badge" class="flex-none" style="width:76px;height:72px"></div>
-     <div class="min-w-0 flex-1">
-       <div class="label">目前階級</div>
-       <div id="lh-title" class="font-black text-2xl leading-tight">見習生</div>
-       <div id="lh-next" class="text-sm mt-1" style="color:var(--dim)"></div>
-     </div>
-   </div>
-   <div class="p-3 rounded-xl text-center mb-3"
-        style="background:var(--panel2);border:2px solid var(--gold)">
-     <div class="label">歷史最高傷害</div>
-     <div id="lh-best" class="mono text-4xl font-black leading-none"
-          style="color:var(--gold)">0</div>
-   </div>
-   <div class="grid grid-cols-3 gap-2">
-     <div class="panel-flat p-2 text-center"><div class="label" style="font-size:12px">每分鐘字</div>
-       <div class="mono text-xl font-black" style="color:var(--mp)" id="lh-wpm">0</div></div>
-     <div class="panel-flat p-2 text-center"><div class="label" style="font-size:12px">最高等級</div>
-       <div class="mono text-xl font-black" style="color:var(--gr)" id="lh-kills">0</div></div>
-     <div class="panel-flat p-2 text-center"><div class="label" style="font-size:12px">挑戰次數</div>
-       <div class="mono text-xl font-black" id="lh-plays">0</div></div>
-   </div>
-   <p id="lh-bestgame" class="text-sm mt-3" style="color:var(--dim)"></p>
-   <p id="lh-unlock" class="text-sm mt-1" style="color:var(--gold)"></p>
-   <p id="lh-last" class="text-sm mt-1" style="color:var(--dim2)"></p>
- </div>
+<!-- ══════════ 1. 登入 ══════════
+     畫面（像素場景＋登入卡）由 screens/login.js 在啟動時畫進來，標記不放這裡；
+     班級／座號／姓名、#btn-nw-enter、#btn-enter 等 id 都在那邊，測試與 oldworld/auth.js 照舊用 id 找。
+     裡面的字只是程式還沒載入（或網路斷了、模組載不到）時的保底：整塊空白會讓人以為壞掉。 -->
+<section id="screen-login">
+  <p style="padding:96px 16px;text-align:center;font-weight:800;color:var(--dim)">打字勇者準備中…<br>
+    <span style="font-size:14px;font-weight:400">如果一直沒有畫面，請檢查網路後按 F5 重新整理</span></p>
 </section>
 
 <!-- ══════════ 2. 營地：三欄橫排、不捲動 ══════════ -->
