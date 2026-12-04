@@ -69,9 +69,13 @@ export const LOGIN_CSS = `
 .lg-old p{margin:3px 0 0;font-size:12px;color:#b9b0e8}
 body.on-login #app-header{position:relative;z-index:5}
 body.on-login #app-header h1,body.on-login #app-header .ico-slot{display:none}
-body.on-login #hdr-sub{color:#cfc8ff;text-shadow:1px 1px 0 #000}
+/* hdr-sub 是舊世界的「每場幾秒、難度」，登入頁不顯示；但離線警告也寫在這裡，所以不用 display:none，
+   改成字級 0（文字還在 DOM，測試讀得到），只有警告的 <span> 恢復字級 */
+body.on-login #hdr-sub{font-size:0}
+body.on-login #hdr-sub span{font-size:14px;text-shadow:1px 1px 0 #000}
 body.on-login #btn-teacher{background:rgba(10,7,20,.7);border:2px solid #3a3070;border-radius:0;color:#cfc8ff}
 @media (max-width:819px){
+  body.on-login #btn-verlog{top:14px !important;left:12px !important;right:auto !important;bottom:auto !important}   /* 按鈕本身有 inline style，要 !important 才蓋得過 */   /* 手機右下角會壓到登入卡，搬到左上（那裡的 hdr-sub 已隱藏） */
   #screen-login:not(.hidden){justify-content:center;align-items:flex-start;padding:var(--ct,330px) 12px 24px}
   .lg-logo h2{font-size:40px}.lg-logo canvas{transform:scale(.7)}
   .lg-sub{margin-top:6px;font-size:14px}
