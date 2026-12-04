@@ -86,7 +86,9 @@ L('直接 import 它的模組：', res.directImporters);
 L('間接受影響（含上面）：', res.allImporters);
 console.log('必跑的測試（直接涵蓋）：' + (res.testsMustRun.join(' ') || '（無）'));
 console.log('也建議跑（涵蓋到受影響的模組）：' + (res.testsAlsoAffected.join(' ') || '（無）'));
-console.log('跑法：tools/run-tests.sh ' + [...res.testsMustRun, ...res.testsAlsoAffected].join(' '));
+/* 老師 2026-12-04：平常只測改過的區塊與直接連動的測試；間接那一串只在改了對外介面（export 名稱或簽名、存檔欄位）時才跑 */
+console.log('跑法（平常）：bash tools/run-tests.sh ' + (res.testsMustRun.length ? res.testsMustRun.join(' ') : '（map.json 沒對應到，挑涵蓋這個畫面的測試）'));
+if (res.testsAlsoAffected.length) console.log('改了對外介面才加跑：' + res.testsAlsoAffected.join(' '));
 L('相關文件（map.json）：', res.docs);
 L('文件裡提到它：', res.docsMentioning);
 L('碰到的旗標：', res.flags);

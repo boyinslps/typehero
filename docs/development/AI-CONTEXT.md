@@ -16,6 +16,9 @@
 - **數值**：不憑感覺調，用 `tools/nw-sim/` 模擬、`tools/golden/check.sh` 比對。
 - **註解**寫「為什麼」；新增 export 先上線一版，下一版才讓別的檔 import（Pages 快取 R6），不刪舊 export。
 
+
+> **測試範圍**（老師 2026-12-04）：只測改過的區塊與直接連動的項目，不跑全套。用 `node tools/architecture/impact.mjs <改的檔…>`（或 `--git`）印出的「跑法（平常）」那行，加上 `npm run check`。只有改到共用核心（存檔 `svc/save.js`、`core/save/`、Firebase 轉接 `svc/fb.js`、假 Firebase `tools/browser-test/mock/`、對外 export 名稱或簽名）才加跑 impact 列的「改了對外介面才加跑」；全套只在老師要求時跑。
+
 ## 3. 目錄分層
 | 目錄 | 放什麼 |
 |---|---|

@@ -15,7 +15,9 @@
    - **只寫已經上線、同學現在就玩得到的功能**。預告、施工中、只有搶先體驗的人才有的，不能寫成「開放了」。
    - 例：新武器、新技能、新魔物、鐵匠鋪開放、排行榜改版、重要修正。
    - 推送到 pcclass 的 `main` 後頁面才會更新；改完用瀏覽器看一眼右上角有沒有在循環。
-4. 跑 `tools/browser-test/` 的測試（見該資料夾的 README），全部通過才發。
+4. 跑這次改動相關的測試，全部通過才發（範圍見下面「測試範圍」）。
+
+**測試範圍**（老師 2026-12-04）：只測改過的區塊與直接連動的項目，不跑全套。用 `node tools/architecture/impact.mjs <改的檔…>`（或 `--git`）印出的「跑法（平常）」那行，加上 `npm run check`。只有改到共用核心（存檔 `svc/save.js`、`core/save/`、Firebase 轉接 `svc/fb.js`、假 Firebase `tools/browser-test/mock/`、對外 export 名稱或簽名）才加跑 impact 列的「改了對外介面才加跑」；全套只在老師要求時跑。
 5. 有改企畫書規格的，同步 `docs/GDD-NEWWORLD.md`；進度更新 `docs/HANDOFF.md`。
 
 ## 對外開放與推送

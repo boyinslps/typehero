@@ -11,6 +11,7 @@ description: 打字勇者（TypeHero）倉庫導覽。任何程式碼修改、�
 - **不要整個讀大檔**。先查 `docs/architecture/MODULE-INDEX.md`（自動產生，每個檔一列：說明、export、import、被誰用、測試），只開列出的檔，再用 `grep -n` 找函式。
 - 根目錄 `nw-data.js newworld.js pixel.js nw-*.js` 是舊檔名**轉接檔**，只 re-export，不要改、不要刪、新程式不要 import。
 - 改完用 `node tools/architecture/impact.mjs <改的檔…>`（或 `--git`）查牽動誰、該跑哪些測試。
+- **測試範圍**（老師 2026-12-04）：只測改過的區塊與直接連動的項目，不跑全套。用 `node tools/architecture/impact.mjs <改的檔…>`（或 `--git`）印出的「跑法（平常）」那行，加上 `npm run check`。只有改到共用核心（存檔 `svc/save.js`、`core/save/`、Firebase 轉接 `svc/fb.js`、假 Firebase `tools/browser-test/mock/`、對外 export 名稱或簽名）才加跑 impact 列的「改了對外介面才加跑」；全套只在老師要求時跑。
 
 ## 分層（依賴方向 `screens → svc → core → data → config`；`art → data`）
 | 目錄 | 放什麼 |
