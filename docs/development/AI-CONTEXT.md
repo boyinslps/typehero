@@ -19,15 +19,15 @@
 ## 3. 目錄分層
 | 目錄 | 放什麼 |
 |---|---|
-| `config/` | 旗標與測試覆寫（`flags.js`）、段號格式、Firebase 設定、版本號、時間常數；不 import 別層 |
+| `config/` | 旗標與測試覆寫（`config/flags.js`）、段號格式、Firebase 設定、版本號、時間常數；不 import 別層 |
 | `data/` | 純資料表＋`schema/`（validate-data 用）；只能 import `config/` 與 `data/` |
 | `core/` | 純邏輯，分 `gear combat progress economy ranking board save util`；不碰 `window／document／localStorage／fetch／'mg_'／Date.now()` |
-| `svc/` | 外部世界的唯一出入口：`fb.js`（唯一 import Firebase SDK）、`paths.js`（集合與文件路徑）、`save.js`（存檔）、`lazy.js`、`events-io.js` |
+| `svc/` | 外部世界的唯一出入口：`svc/fb.js`（唯一 import Firebase SDK）、`svc/paths.js`（集合與文件路徑）、`svc/save.js`（存檔）、`svc/lazy.js`、`svc/events-io.js` |
 | `art/` | 像素美術 `PX` 與 `px-*` UI 元件 |
 | `oldworld/` | 舊世界（登入、出題戰鬥結算、排行、天賦、舊控制台），每檔 ≤600 行 |
-| `app/` | 啟動與新世界控制器（`main.js`、`nw.js`、`ctx.js`、`store.js`、`reward.js`） |
+| `app/` | 啟動與新世界控制器（`app/main.js`、`app/nw.js`、`app/ctx.js`、`app/store.js`、`app/reward.js`） |
 | `screens/` | 新世界各畫面，每檔 ≤400 行（`battle／village／preview` 例外） |
-| `teacher/` | 教師頁（`main.js`、`tab-*.js`；取學生端程式的入口 `nw.js`） |
+| `teacher/` | 教師頁（`teacher/main.js`、`teacher/tab-*.js`；取學生端程式的入口 `teacher/nw.js`） |
 | 根目錄 `*.js` | 舊檔名**轉接檔**（`nw-data.js newworld.js pixel.js nw-*.js`），只 re-export，新程式不要 import |
 | `tools/` | 測試與守門：`architecture browser-test unit golden nw-sim rules-test release css` |
 
