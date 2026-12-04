@@ -1,7 +1,7 @@
 # 架構重建路線圖（怎麼讀、下一步、風險）
 
 > 清單本體：[`ROADMAP.json`](ROADMAP.json)（44 項）。檢查：`node tools/architecture/roadmap-check.mjs`。選測試：[`TEST-STRATEGY.md`](TEST-STRATEGY.md)。
-> 依據：[`MIGRATION-PLAN.md`](MIGRATION-PLAN.md)、[`TARGET-ARCHITECTURE.md`](TARGET-ARCHITECTURE.md)、[`ADR/`](ADR/)、[`../HANDOFF.md`](../HANDOFF.md)。更新 2026-12-03。
+> 依據：[`MIGRATION-PLAN.md`](MIGRATION-PLAN.md)、[`TARGET-ARCHITECTURE.md`](TARGET-ARCHITECTURE.md)、[`ADR/`](ADR/)、[`../HANDOFF.md`](../HANDOFF.md)。更新 2026-12-04（架構重建 v2 完成，見下方「2026-12-04 狀態」）。
 
 ## 1. 怎麼讀 ROADMAP.json
 
@@ -13,18 +13,18 @@
   - `test_full`：要不要跑全套（約 42 分鐘）、什麼時候、為什麼。多半是「發版前一次」或「動到共用核心時一次」。
   - `manual`：只能人做的（老師同意、真 Firebase 走一遍、看截圖）。
 - **done 的規則**：做完而且 `test_fast`（需要時加 `test_full`）都跑過才改 `true`，同時填 `verified_by`、`verified_at`。沒做完不能先填；`roadmap-check.mjs` 會擋。
-- **現在全部是 `false`**，包含已 commit 的 P0（`5a80bc2`）與 P1（`235b2b4`）：它們要照新規則重驗，不憑印象算完成。
+- **2026-12-04：20 項已驗收為 `done`**（`verified_by: "opus-review"`）。v2 重建（[`REBUILD-PLAN.md`](REBUILD-PLAN.md)）取代了原本的依賴順序，所以做完的項目已把「已被取代的前置」（`G-adr-decide`、`X-*`、`H-mats-delkey`、`P4-ctx-contract` 等）從 `depends_on` 拿掉；那些項目本身仍開著，各自照原狀態處理。
 
-## 2. 下一步：`P0-docs`（一次只派一個）
+## 2. 2026-12-04 狀態與下一步
 
-**為什麼是它**：它是相依圖的根（沒有前置），驗收只有讀檔、`grep`、`git diff`，約 2 分鐘，不需要 8765 埠，也不碰另一個代理正在改的遊戲程式。
+**已完成（done）**：P0 文件、P1 測試與守門工具、P2 資料與旗標單一來源（`config/`、`data/`、`data/schema/`、物品索引、守門會擋）、P3 純邏輯 `core/`（gear／board／progress／combat／ranking／economy）、P4 畫面與美術拆檔（`screens/`、`app/`、`art/`；舊世界拆成 `oldworld/`）、P5 存檔整理 `core/save/normalize.js`、P6 Firebase 轉接 `svc/fb.js`／`svc/paths.js`。
 
-之後的順序（每做完一項，把 `next` 改成下一項再跑 `roadmap-check`）：
+**下一項（`next`）**：`P5-svc-save`。`svc/save.js` 已有單元測試，F2 正在把 `app/store.js` 與畫面剩下的直接 Firestore／localStorage 呼叫接到 `svc/`。F2 合併並通過 `tools/browser-test/writes-baseline.mjs --check`、`nw36`、`nw7`、`nw13` 後，才能標 done；接著是 `P5-delkeys-flag`（`SAVE_DELKEYS` 現在預設開，只差接線與老師在真 Firebase 走一遍）與 `P6-callsites`。
 
-1. `P1-golden`、`P1-arch-tools`（純 node，各 1 分鐘）→ `P1-nw36`（1 分鐘）
-2. `P1-run-tests`：要全套一次（驗 run-tests.sh 本身），**先跟另一個代理協調好 8765 埠**，在乾淨 worktree 跑。
-3. 等 `G-wip-landed`（另一個代理的變更 commit）→ `G-ratchet-policy`、`P1x-*` 補缺口、`T-impact-fast`
-4. `H-mats-delkey`（老師同意就插隊）→ P2 → P3 → P4 → P5 → P6
+**沒做、也不在這一輪範圍**：
+- `P1x-*`（旗標預設值守門 `flags-check`、`docs-sync`）：工具沒另做；旗標改由 `check-boundaries.mjs` 擋「只准 `config/flags.js` 讀 `window.__*__`」。`P1x-save-snapshots` 的快照改放 `tools/unit/save-snapshots.test.mjs`。
+- `P2-sim-import`（模擬器完全不手抄）、`P4-ctx-contract`（`C-CONTRACT.md`）：部分完成，沒收尾。
+- `G-adr-decide`（老師決定 ADR）、`D-*`（等老師）、`S-*`（暫停）、`X-*`（別的代理）、`H-mats-delkey`、`T-impact-fast`、`O-test-hygiene`。
 
 ## 3. 別人正在做的（勿重複）
 
@@ -40,7 +40,7 @@
 |---|---|
 | 兩個代理改同一個檔（`nw-data.js`、`newworld.js`） | `next` 一次一個；會改這些檔的項目都依賴 `G-wip-landed` 或對應的 `X-*` |
 | 測試測到別人的工作樹 | 在 `git worktree` 跑、8765 埠獨佔（run-tests.sh 會沿用現成伺服器） |
-| 棘輪已經紅：`nw-data.js` 1373→1382 | 另一個代理的功能變更造成；`G-ratchet-policy` 定規則後更新 baseline |
+| 棘輪已經紅：`nw-data.js` 1373→1382（舊況；`nw-data.js` 現在已是轉接檔） | 另一個代理的功能變更造成；`G-ratchet-policy` 定規則後更新 baseline |
 | 全套太慢（42 分鐘）被跳過 | 每項有 `test_fast`；全套只在發版前或動到共用核心時（見 TEST-STRATEGY §3） |
 | 主線 2-4 卡關 | `D-flow-quests-stopgap` 等老師決定 |
 | P5、P6 存檔與 Firebase 轉接（高風險） | 放最後；先錄 `P1x-writes-baseline` 與 `P1x-save-snapshots` 當前後比對；老師在真 Firebase 走一遍 |

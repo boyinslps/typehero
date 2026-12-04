@@ -1,5 +1,27 @@
 # 目標架構
 
+## 達成狀況（2026-12-04，架構重建完成）
+
+> 本文是**設計時**的目標，保留原文作為決策紀錄；實際結果看 [`MODULE-INDEX.md`](MODULE-INDEX.md)（自動產生）與 [`REBUILD-PLAN.md`](REBUILD-PLAN.md)。以下是跟原目標不同或尚未完成的地方。
+
+| 項目 | 結果 |
+|---|---|
+| 分層 `config → data → core → svc → screens`、`art → data` | **達成**，`check-boundaries.mjs` 與 `dependency-scan.mjs` 擋；循環 0 |
+| 單一資料來源、`data/schema/`、物品索引 `data/items.js` | **達成**；模擬器改 import `data/` |
+| 旗標集中 `config/flags.js` | **達成**（`SAVE_DELKEYS` 預設開） |
+| `core/` 六個領域＋`save`、`util` | **達成**，硬規則（不碰全域、不寫 `mg_`、不呼叫 `Date.now()`）要 0 |
+| `svc/fb.js`、`svc/paths.js`、`svc/save.js` | **達成**：Firebase SDK 與集合名只在 `svc/`；存檔層接線由 F2 完成（見 HANDOFF 後續） |
+| **偏離：多了 `oldworld/` 與 `app/`** | 原案「舊世界不拆大」改成拆（`index.html` 7,852→約 1,100 行，`oldworld/` 約 36 檔、每檔 ≤600 行）；`app/` 放啟動與新世界控制器（`main nw ctx store reward`）。理由：REBUILD-PLAN §0（沒有學生在線，先補特徵測試 `ow1 ow2` 再拆） |
+| **偏離：`svc/` 比原案少** | 目前只有 `fb paths save lazy events-io`；`clock.js mail.js runs.js ranking-io.js` 沒另立（用例短，併在 `app/store.js`、各畫面） |
+| **偏離：`art/` 檔名** | 依種類拆成 `core hero grid bg weapons monsters regions village icons ui card rankboard world px`，`art/px.js` 組裝 `PX`；沒有叫 `pixel.js` 的檔 |
+| 畫面檔 ≤400 行 | **達成，三個例外**：`screens/battle.js`（約 790）、`screens/village.js`（約 420）、`screens/preview.js`（約 420），列在 `baseline.json` 的行數棘輪，只准減不准增 |
+| 根目錄舊檔名轉接 | 保留（R6 快取）：`nw-data.js newworld.js pixel.js nw-*.js` 只 re-export；import map 戳記（ADR-004）後可在之後的版本再評估移除 |
+| 型別檢查 | `npm run typecheck` 目前只涵蓋 `core/ data/ config/ svc/`；`screens/`、`oldworld/` 還沒納入 |
+| Tailwind | 改為預編 `assets/app.css`（`node tools/css/build.mjs`），不再連 CDN |
+
+下面各節維持原文，其中舊路徑（`nw-data.js`、`pixel.js`、`docs/ai/…`、`API_CONTRACTS`）是設計當時的名稱，現行位置以 `AI-CONTEXT.md` 與 `MODULE-INDEX.md` 為準。
+
+
 > 原則：**照這個專案的大小設計**（約 2.2 萬行、一位老師＋AI 維護、零建置、學生正在玩）。不引入框架、不做全域管理器、不改 Firestore 欄位語意、不改遊戲數值與開放階段。
 
 ## 1. 分層取捨（老師提的六層 → 本專案採用）

@@ -2,6 +2,31 @@
 
 > **在別的雲端（只讀得到 GitHub）接手的 Claude，先讀 [HANDOFF-CLOUD.md](HANDOFF-CLOUD.md)，提示詞在 [PROMPT-CLOUD.md](PROMPT-CLOUD.md)。**
 
+## 2026-12-04 架構重建完成
+
+> 老師 2026-12-03 指示做商用等級架構（沒有學生在線、先處理架構）。計畫見 [`architecture/REBUILD-PLAN.md`](architecture/REBUILD-PLAN.md)；**開發分支 `ccr-cc2cff7f-80cbtu`，沒有推 main，等老師看過再說**。遊戲數值、`OPEN_STAGES`、Firestore 欄位語意與規則、學生看得到的文字與 UI 都沒變。
+
+**什麼搬去哪**
+| 以前 | 現在 |
+|---|---|
+| `nw-data.js`（資料表、旗標、函式、公告） | 資料 `data/*.js`＋`data/schema/`、旗標 `config/flags.js`、函式 `core/*`、公告 `data/notices.js`；`nw-data.js` 只剩轉接 |
+| `newworld.js`（2,450 行閉包） | `app/`（`nw ctx store reward main`）＋`screens/`（各畫面）；`newworld.js` 只剩一行轉接 |
+| `pixel.js`、`nw-ui.js`、`nw-card.js` | `art/`（`px.js` 組裝 `PX`） |
+| `index.html` 內 7,800 行 inline module | `oldworld/`（約 36 檔）＋`app/main.js`；`index.html` 約 1,100 行 |
+| 各處 `setDoc`／`'mg_…'`／SDK import | `svc/fb.js`（唯一碰 SDK）、`svc/paths.js`、`svc/save.js`（存檔層，刪鍵 diff `SAVE_DELKEYS` 預設開） |
+| Tailwind CDN | 預編 `assets/app.css`（`node tools/css/build.mjs`） |
+| 快取靠舊檔名 | importmap 版本戳（`npm run release:stamp`，ADR-004）；根目錄舊檔名轉接檔保留一版 |
+
+**新工具**：`npm run check`（守門＋單元測試）、`npm run unit`、`npm run typecheck`、`npm run docs:index`（自動產生 [`architecture/MODULE-INDEX.md`](architecture/MODULE-INDEX.md)）、`npm run release:stamp`／`release:check`、`tools/browser-test/writes-baseline.mjs`、`ow1`／`ow2` 舊世界特徵測試、`TH_PORT`。AI 入口改寫在 [`development/AI-CONTEXT.md`](development/AI-CONTEXT.md)，另有專案技能 `.claude/skills/typehero-map/`。
+
+**後續（還沒做）**
+1. **F2 存檔層接線**：`app/store.js` 與各畫面剩下的 Firestore／localStorage 直接呼叫改接 `svc/`，完成後 `ROADMAP` 的 `P5-svc-save`、`P5-delkeys-flag`、`P6-callsites` 才能標 done；老師要在真 Firebase 走一遍（存檔、換電腦、打造用光材料後重新載入）。
+2. **老師決定**：是否把 `ccr-cc2cff7f-80cbtu` 合進 main（推送要老師明說）；ADR-001～004 的採用；`D-flow-quests-stopgap`（主線 2-4、支線 sx4、每週 w7 在沒有 flow 裝備前會卡關）。
+3. **發版**：重建本身不改版本號；真要發版照 `CLAUDE.md` 清單（含 pcclass `TYPEHERO_UPDATES`）。
+4. 收尾小事：`typecheck` 還沒涵蓋 `screens/`、`oldworld/`；`screens/battle.js`（約 790 行）、`village.js`、`preview.js` 超過 400 行（棘輪只准減）；`teacher/` 與 `tools/nw-sim/` 仍有少數手抄資料（`P2-sim-import`）；`MODULE-INDEX` 有 8 個檔沒寫檔頭說明（`npm run docs:index -- --check` 後用 `node tools/architecture/module-index.mjs --missing` 列出）。
+5. 舊文件（`docs/SPEC-*.md`、`CHANGELOG.md`、本檔下面的歷史紀錄）仍用舊檔名（`nw-data.js`、`newworld.js`…），那是當時的紀錄，不改；對應新位置看上表。
+
+
 > 更新：2026-11-23（見「學生 bug 回報處理」「第 2 段 2b」兩節）；原 2026-11-20　開發分支：`claude/gracious-pasteur-773n2t`（v3.14.2：活動詳情頁、常駐抓蟲大作戰、排行榜模板、老師頁頒稱號與匯出，見 CHANGELOG；v3.14.0、v3.14.1 已上線）
 > **分段開放表在 [`RELEASE-STAGES.md`](RELEASE-STAGES.md)**：現在只開討伐看板、武器背包、稱號（榮譽碑等到防作弊做完才開）。
 > `main` 在 `9df6109`（委託板、房間、國字判定、姿態條都已合併）；之後的「稱號＋榮譽碑排行」在分支上，**還沒合併到 main，要老師點頭**。

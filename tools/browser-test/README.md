@@ -1,6 +1,6 @@
 # 瀏覽器實測（假 Firebase）
 
-共 **47 支**瀏覽器測試（`seg0`、`nw`、`nw1`～`nw37`、`nw3b`、`t1`～`t7`；純 node 不開瀏覽器的有 `nw13`、`nw18`、`nw24`，前半純 node 的有 `nw8`、`nw9`、`nw11`、`nw16`、`nw17`、`nw26`、`nw27`），另有 `tools/rules-test` 145 條規則測試。
+共 **53 支**瀏覽器測試（`seg0`、`nw`、`nw1`～`nw41`、`nw3b`、`t1`～`t7`、舊世界特徵測試 `ow1`／`ow2`；純 node 不開瀏覽器的有 `nw13`、`nw18`、`nw24`，前半純 node 的有 `nw8`、`nw9`、`nw11`、`nw16`、`nw17`、`nw26`、`nw27`），另有 `tools/rules-test` 145 條規則測試。
 **一個指令全跑**（自動起 8765 伺服器、判斷通過與否、輸出表格；可只跑指定的）：
 ```bash
 bash tools/run-tests.sh                 # 全部＋規則測試
@@ -8,6 +8,7 @@ bash tools/run-tests.sh nw12 t1 seg0    # 只跑這幾支
 bash tools/run-tests.sh --list
 ```
 **換埠（多個工作區同時跑時）**：`TH_PORT=8801 bash tools/run-tests.sh nw12`；單支手動跑改用 `TH_BASE=http://localhost:8801`（所有測試都讀 `TH_BASE`，預設 `http://localhost:8765`）。
+**npm 指令**：`npm run check`（守門＋單元測試，平常先跑）、`npm run unit`、`npm run typecheck`、`npm run docs:index`、`npm run release:check`。
 **單元測試與寫入基準**：`npm run unit`（`tools/unit/`，含存檔快照，`UPDATE_SNAP=1` 更新）；`node tools/browser-test/writes-baseline.mjs [--check]` 錄製／比對 Firestore 寫入（`__writes__/*.json`，假 Firebase 的 `window.__WRITES` 現在也記 `keys`）。
 判斷方式、哪些測試對應哪些模組、`FAIL 0` 結尾行的說明在 [`docs/development/TESTING-GUIDE.md`](../../docs/development/TESTING-GUIDE.md)。下面是單支手動跑的方法。
 
@@ -15,12 +16,12 @@ bash tools/run-tests.sh --list
 Firebase 的三個模組，換成 `mock/` 裡的記憶體版資料庫（`window.__FS`）。
 彩帶特效（confetti）與截圖（html2canvas）也換成空函式。
 
-**Tailwind 要編成靜態 CSS**：`cdn.tailwindcss.com` 同樣連不到，測試改注入 `tw.js` 編好的 CSS（第一次跑會用 `npx tailwindcss@3.4.17` 編到 `OUT/tw.css`，之後重用；`tw.config.js` 掃 `index.html` 與根目錄的 js）。
-沒有這份 CSS 時 `fixed inset-0` 這類 class 全部失效，蓋在村莊上的視窗被地圖擋住、按鈕點不到（nw1／nw4 曾經因此失敗，是測試環境的問題，不是程式）。
-版面有改 class 時，刪掉 `OUT/tw.css` 重編。
+**Tailwind 已預編成 `assets/app.css`**：`index.html` 直接 `<link>` 這份（`node tools/css/build.mjs` 產生；改了 class 要重編並一起提交），不再連 `cdn.tailwindcss.com`，測試用的 `tw.js` 也直接回傳它。
+只有 `assets/app.css` 不存在（拿舊版程式比對）時，`tw.js` 才退回舊做法，用 `tw.config.js` 現場編到 `OUT/tw.css`。
+沒有 CSS 時 `fixed inset-0` 這類 class 全部失效，蓋在村莊上的視窗被地圖擋住、按鈕點不到。
 
 ```bash
-cd typehero && python3 -m http.server 8765
+cd typehero && python3 -m http.server 8765      # 換埠就改埠號，並設 TH_BASE=http://localhost:8801
 ```
 
 ```bash
@@ -88,7 +89,7 @@ NODE_PATH=$(npm root -g) node tools/browser-test/seg0.test.js /tmp
 
 `nw.test.js` 測新世界預告＋提名投票（v3.6.0）：
 - 11 個關鍵字、16 頁，桌面與手機每一頁都不捲動、各頁內容（故事、獵人村、委託板、背包、稱號、戰鬥、魔物…）、點魔物換生氣、投票頁的怎麼選說明、沒填身分時輸入框停用、四個分類提名／投票／重複提名、翻頁、老師隱藏與恢復、排序、無 JS 錯誤
-- 要看版面需要 `OUT/tw.css`（本機生成的 Tailwind），沒有也能跑，只是沒樣式
+- 版面用預編的 `assets/app.css`
 
 ```bash
 NODE_PATH=$(npm root -g) node tools/browser-test/nw.test.js /tmp
@@ -137,6 +138,6 @@ node tools/nw-sim/run.mjs data-private/profiles.json     # 年級不明的人可
 - `nw29.test.js` 開頭的註解是從 `nw23` 複製來的，沒改；實際測的是反擊特效與停格。
 - `nw36.test.js` 是**特徵測試**：刪鍵陷阱（材料、`NW.esc`、`NW.ev`、`NW.bugLog`）目前會復活，測試斷言「目前的行為」，名稱帶 `KNOWN-ISSUE`；修好之後那幾項會變 FAIL，要把斷言改成「不復活」。
 
-`ow1.test.js`／`ow2.test.js` 是舊世界（`index.html` 的老玩法）的特徵測試，拆檔工作包 E 之前先寫、拆完必須照樣全過：
+`ow1.test.js`／`ow2.test.js` 是舊世界（現在在 `oldworld/`、`app/main.js`；`index.html` 只剩殼）的特徵測試，拆檔前先寫、拆完照樣全過；改舊世界後一定跑（`seg0 nw3 nw3b nw6 nw33 ow1 ow2`）：
 - ow1：登入（年級／班級／座號、錯誤提醒、名字固定、`mg_me`）、版本紀錄、新手教學（跳過、完整走完量手速定層級）、天賦介紹、練習戰一場到結算與存檔欄位、天賦面板買／重置、排行榜（班級／全校、三個指標、舊紀錄）、標點挑戰入口、新世界入口按鈕在各 `nwMode` 的顯示（登入頁與營地）。
 - ow2：老師設定帶到登入頁、老師門與 email 登入（記住這台電腦 Local／Session）、舊控制台四個分頁（校對台、成績管理、數據圖、比賽控制）、存設定（密語只存雜湊）、開戰／結束／回營地、結算預覽、老師開戰時學生被拉進戰場、完全離線的登入頁。
