@@ -5,6 +5,16 @@
 
 ---
 
+## v3.18.1 — 2026-12-04 — 登入畫面改版（新世界優先）、架構重建、存檔刪鍵修正
+
+> 老師 2026-12-04 同意上線。`OPEN_STAGES` 不變。與 `VERSION_LOG` 同步。
+
+- 改了：登入畫面改成新世界優先（`screens/login.js`、`art/login-scene.js`）：像素場景、主按鈕「進入新世界」、老玩家顯示獵人等級與武器、舊世界紀錄收進 `<details>`；Enter 執行主按鈕；登入畫面隱藏 `#hdr-sub`。
+- 修好了：結算重建 `MY_HIST` 漏帶 `talentIntroDone`（天賦介紹重複跳）；重置天賦送 `talents:{}`＋merge 雲端沒清（改送 `deleteField()`）；新世界存檔刪鍵（`svc/save.js` 刪鍵 diff，旗標 `SAVE_DELKEYS` 預設開，nw42）。
+- 架構：v2 重建（`docs/architecture/REBUILD-PLAN.md`）：`config/ data/ core/ svc/ art/ oldworld/ app/ screens/`，舊檔名保留轉接；Tailwind 預編 `assets/app.css`、三個函式庫延後載入；importmap 版本戳（ADR-004）；`npm run check` 守門會擋；單元測試 258 項。
+
+---
+
 ## v3.18.0 — 2026-12-03 — 新手禮包、正式魔物、改名免審、委託板刷新修正
 
 > 老師 2026-12-03 同意合併上線。`OPEN_STAGES＝['1','2b','3s']` 不變。與 `VERSION_LOG` 同步。

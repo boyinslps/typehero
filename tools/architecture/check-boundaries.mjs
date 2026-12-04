@@ -135,7 +135,10 @@ for (const f of Object.keys(cur.lines)) if (f.startsWith('core/')) {
   for (const k of CORE_HARD) { const ok = (CORE_ALLOW[f] || {})[k] || 0; if ((m[k] || 0) > ok) add('core', f, `core/ 不准有 ${METRICS[k][1]}：${m[k]} 處（允許 ${ok}）`); }
   if (cur.lines[f] > 400) add('lines', f, `core/ 每檔 ≤ 400 行，現在 ${cur.lines[f]} 行`);
 }
+/* 版本紀錄與公告每次發版都在最前面加一筆、舊的不刪（ANNOUNCEMENT-GUIDE），本來就只會變長，不套行數棘輪 */
+const APPEND_ONLY = new Set(['data/versions.js', 'data/notices.js']);
 for (const [f, n] of Object.entries(cur.lines)) {
+  if (APPEND_ONLY.has(f)) continue;
   const b = base.lines[f];
   if (b === undefined) { const cap = /^(oldworld|screens)\//.test(f) ? 600 : 400; if (n > cap) add('lines', f, `新檔 ${n} 行，超過 ${cap} 行上限`); }   // 舊世界與畫面 600、其餘 400（REBUILD-PLAN 工作包 I）
   else if (n > b) add('lines', f, `行數 ${b} → ${n}（舊大檔只減不增）`);
