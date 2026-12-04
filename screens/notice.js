@@ -7,6 +7,7 @@
      沒有 className／seat 時從文件 ID 拆（「五年級4班_5號」）。 */
 import { NICK_EMPTY, clsShort, displayName } from '../core/util/name.js';
 import { toMs } from '../core/ranking/events.js';
+import * as P from '../svc/paths.js';
 
 export const BUG_TOP = 10;
 /* 抓蟲徽章的分數門檻（WORDS 的 bug1、bug3、bug5、bug10）；常駐活動的詳情頁畫進度條與徽章用 */
@@ -55,7 +56,7 @@ export function createNotice(C, h) {
     if (!C.online()) return news.list;
     if (!force && news.at && Date.now() - news.at < CACHE_MS) return news.list;
     try {
-      const snap = await C.withTimeout(C.getDocs(C.query(C.collection(C.db, 'mg_news'), C.orderBy('t', 'desc'), C.limit(20))), 6000, 'nw-news');
+      const snap = await C.withTimeout(C.fb.list(C.db, P.newsCol(), C.fb.orderBy('t', 'desc'), C.fb.limit(20)), 6000, 'nw-news');
       const list = [];
       snap.forEach(d => { const n = normalizeNews(d.id, d.data()); if (n) list.push(n); });
       news = { at: Date.now(), list: sortNews(list), ok: true };
@@ -69,15 +70,14 @@ export function createNotice(C, h) {
      暱稱：老師隱藏的（bugboard.hideNick）不讀；其他人讀他們 mg_scores 最外層的 nwNick（一次用 in 讀完）。 */
   async function loadBugBoard(force) {
     if (!force && bug.v && Date.now() - bug.at < CACHE_MS) return bug.v;
-    const col = C.collection(C.db, 'mg_bugboard');
-    const snap = await C.withTimeout(C.getDocs(C.query(col, C.orderBy('score', 'desc'), C.limit(BUG_TOP))), 6000, 'nw-bugboard');
+    const snap = await C.withTimeout(C.fb.list(C.db, P.bugboardCol(), C.fb.orderBy('score', 'desc'), C.fb.limit(BUG_TOP)), 6000, 'nw-bugboard');
     const byId = new Map();
     const take = d => { const x = d.data() || {}, p = idParts(d.id); byId.set(d.id, { id: d.id, className: x.className || p.className, seat: x.seat !== undefined && x.seat !== '' ? x.seat : p.seat, score: +x.score || 0, n: +x.n || 0, firstAt: toMs(x.firstAt), hideNick: !!x.hideNick }); };
     let lastScore = null, cnt = 0;
     snap.forEach(d => { take(d); cnt++; lastScore = +((d.data() || {}).score) || 0; });
     if (cnt >= BUG_TOP && lastScore > 0) {
       try {
-        const ties = await C.withTimeout(C.getDocs(C.query(col, C.where('score', '==', lastScore))), 6000, 'nw-bugboard-ties');
+        const ties = await C.withTimeout(C.fb.list(C.db, P.bugboardCol(), C.fb.where('score', '==', lastScore)), 6000, 'nw-bugboard-ties');
         ties.forEach(take);
       } catch (err) { console.warn('讀同分的人失敗', err); }
     }
@@ -87,7 +87,7 @@ export function createNotice(C, h) {
     const ids = comp.rows.filter(r => !r.hideNick && !r.mine).map(r => r.id);
     if (ids.length) {
       try {
-        const ns = await C.withTimeout(C.getDocs(C.query(C.collection(C.db, 'mg_scores'), C.where(C.documentId(), 'in', ids))), 6000, 'nw-bugboard-nick');
+        const ns = await C.withTimeout(C.fb.list(C.db, P.scoresCol(), C.fb.where(C.fb.documentId(), 'in', ids)), 6000, 'nw-bugboard-nick');
         ns.forEach(d => { const x = d.data() || {}; if (x.nwNick) nicks[d.id] = x.nwNick; });
       } catch (err) { console.warn('讀暱稱失敗，先一律顯示神秘獵人', err); }
     }

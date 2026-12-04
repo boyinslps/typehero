@@ -29,7 +29,7 @@
     "teacher/ev-calc.js": 3,
     "teacher/export-bugs.js": 363,
     "teacher/export-speed.js": 229,
-    "teacher/fb.js": 22,
+    "teacher/fb.js": 19,
     "teacher/gift-ui.js": 57,
     "teacher/gifts.js": 145,
     "teacher/ids.js": 3,
@@ -84,10 +84,10 @@
     "data/schema/quests.js": 79,
     "data/schema/shop.js": 45,
     "svc/events-io.js": 180,
-    "svc/fb.js": 85,
+    "svc/fb.js": 82,
     "svc/lazy.js": 40,
-    "svc/paths.js": 69,
-    "svc/save.js": 205,
+    "svc/paths.js": 71,
+    "svc/save.js": 191,
     "oldworld/admin.js": 229,
     "oldworld/adminproof.js": 88,
     "oldworld/adminscores.js": 321,
@@ -103,7 +103,7 @@
     "oldworld/bosses.js": 222,
     "oldworld/combat.js": 206,
     "oldworld/endbattle.js": 178,
-    "oldworld/fb.js": 25,
+    "oldworld/fb.js": 15,
     "oldworld/fx.js": 96,
     "oldworld/game.js": 97,
     "oldworld/hist.js": 102,
@@ -124,40 +124,40 @@
     "oldworld/ui.js": 43,
     "oldworld/verlog.js": 36,
     "app/css.js": 55,
-    "app/ctx.js": 194,
+    "app/ctx.js": 179,
     "app/main.js": 188,
     "app/nw-bridge.js": 61,
     "app/nw.js": 147,
     "app/reward.js": 218,
-    "app/store.js": 130,
+    "app/store.js": 107,
     "screens/academy.js": 332,
-    "screens/access.js": 81,
+    "screens/access.js": 82,
     "screens/bag.js": 200,
     "screens/battle.js": 794,
     "screens/board.js": 333,
     "screens/creator.js": 134,
     "screens/events-ui.js": 206,
-    "screens/feedback.js": 148,
+    "screens/feedback.js": 149,
     "screens/forge.js": 390,
-    "screens/gift.js": 87,
-    "screens/guild.js": 188,
-    "screens/hub.js": 175,
+    "screens/gift.js": 88,
+    "screens/guild.js": 189,
+    "screens/hub.js": 176,
     "screens/hunt.js": 149,
     "screens/intro.js": 56,
-    "screens/mail.js": 130,
+    "screens/mail.js": 131,
     "screens/missions.js": 65,
     "screens/name.js": 72,
-    "screens/notice-ui.js": 146,
+    "screens/notice-ui.js": 147,
     "screens/notice.js": 107,
     "screens/pack.js": 107,
-    "screens/preview.js": 422,
+    "screens/preview.js": 423,
     "screens/quests.js": 131,
-    "screens/rank.js": 270,
+    "screens/rank.js": 271,
     "screens/result.js": 68,
-    "screens/runs.js": 61,
+    "screens/runs.js": 62,
     "screens/shop.js": 195,
     "screens/village.js": 423,
-    "screens/workshop.js": 75,
+    "screens/workshop.js": 72,
     "core/board/quests.js": 27,
     "core/board/rot-goal.js": 257,
     "core/board/rot.js": 294,
@@ -219,34 +219,20 @@
     "svc/lazy.js": {
       "deleteKey": 1
     },
-    "app/store.js": {
-      "firestoreCalls": 5,
-      "mgStrings": 3
-    },
     "screens/access.js": {
-      "mgStrings": 1,
       "flagReads": 1
     },
     "screens/battle.js": {
       "flagReads": 3
     },
     "screens/feedback.js": {
-      "firestoreCalls": 2,
-      "mgStrings": 2,
       "deleteKey": 1
     },
     "screens/gift.js": {
-      "firestoreCalls": 3,
-      "mgStrings": 3,
       "flagReads": 1
     },
     "screens/guild.js": {
-      "firestoreCalls": 3,
-      "mgStrings": 2,
       "flagReads": 1
-    },
-    "screens/hub.js": {
-      "mgStrings": 1
     },
     "screens/hunt.js": {
       "deleteKey": 1
@@ -254,42 +240,23 @@
     "screens/intro.js": {
       "flagReads": 1
     },
-    "screens/mail.js": {
-      "firestoreCalls": 2,
-      "mgStrings": 1
-    },
     "screens/name.js": {
       "flagReads": 2
     },
     "screens/notice-ui.js": {
-      "mgStrings": 1,
       "deleteKey": 1,
       "flagReads": 1
     },
-    "screens/notice.js": {
-      "firestoreCalls": 4,
-      "mgStrings": 3
-    },
     "screens/pack.js": {
-      "firestoreCalls": 2,
       "flagReads": 3
     },
     "screens/preview.js": {
-      "firestoreCalls": 7,
-      "mgStrings": 2,
       "deleteKey": 4
     },
     "screens/rank.js": {
-      "firestoreCalls": 1,
-      "mgStrings": 1,
       "deleteKey": 1
     },
-    "screens/runs.js": {
-      "firestoreCalls": 2,
-      "mgStrings": 2
-    },
     "screens/workshop.js": {
-      "firestoreCalls": 1,
       "flagReads": 1
     },
     "core/gear/forge.js": {

@@ -2,7 +2,7 @@
 import { paintLoadout } from './battleui.js';
 import { runBossSequence } from './boss.js';
 import { makeBossRun, applyDamage } from './combat.js';
-import { db, serverTimestamp, where } from './fb.js';
+import { db } from './fb.js';
 import { fb } from '../svc/fb.js';
 import * as P from '../svc/paths.js';
 import { histFromDoc, mergeHist, readLocalHist, writeLocalHist } from './hist.js';
@@ -127,7 +127,7 @@ async function saveScore() {
     tier: hist.tier, tutorialDone: true,
     growthPts: hist.growthPts, growthTotal: hist.growthTotal,
     plays: hist.plays, balanceVer: BALANCE.ver,
-    lastPlayedAt: serverTimestamp(),
+    lastPlayedAt: fb.serverTs(),
     lastGrowth: gained.total,
     /* last*：最近一場的當場數字，練習也寫。
        改版前只有正式比賽才寫 accuracy/wpm/kills，而學生九成時間在練習，
@@ -143,7 +143,7 @@ async function saveScore() {
     weapon: S.G.weapon, quality: S.G.quality, kills: S.G.kills,
     byWeapon: S.G.byWeapon,
     roundId: S.ROUND.roundId || '', mode: CFG.mode,
-    timestamp: serverTimestamp()
+    timestamp: fb.serverTs()
   });
 
   try {
@@ -160,7 +160,7 @@ export async function fetchClassData() {
   let rows = [], err = null;
   try {
     const snap = await withTimeout(S.ROUND.roundId
-      ? fb.list(db, P.scoresCol(), where('roundId', '==', S.ROUND.roundId))
+      ? fb.list(db, P.scoresCol(), fb.where('roundId', '==', S.ROUND.roundId))
       : fb.list(db, P.scoresCol()), 8000, '讀取逾時');
     snap.forEach(d => rows.push({ id: d.id, ...d.data() }));
   } catch (e) {

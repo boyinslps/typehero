@@ -20,8 +20,8 @@
     "other-agent": "另一個代理正在做，勿重複"
   },
   "next": {
-    "id": "P5-svc-save",
-    "why": "v2 重建（工作包 A～H）已完成；svc/save.js 已寫好並有單元測試，F2 正在把 app/store.js 與畫面的 Firestore／localStorage 呼叫接到 svc。接完驗收後，P5-delkeys-flag、P6-callsites 才能跟著完成。"
+    "id": "P1x-save-snapshots",
+    "why": "架構重建 v2 完成後剩下的補洞：存檔快照已由 tools/unit/save-snapshots.test.mjs 做到，重驗後即可標完成"
   },
   "items": [
     {
@@ -1502,11 +1502,11 @@
       },
       "risk": "high",
       "needs_teacher_ok": true,
-      "status": "todo",
+      "status": "done",
       "blocked": false,
-      "done": false,
-      "verified_by": null,
-      "verified_at": null,
+      "done": true,
+      "verified_by": "opus-review",
+      "verified_at": "2026-12-04",
       "est_minutes": 4
     },
     {
@@ -1516,8 +1516,7 @@
       "description": "修 NW.esc、NW.ev、NW.bugLog 這類「限量清除」鍵的復活（歸 0 解決不了）。旗標預設關＝舊行為；開旗標是另一次發版，老師同意才開。nw36 對應斷言在旗標開時反轉。",
       "owner": "sonnet-medium",
       "depends_on": [
-        "P5-svc-save",
-        "H-mats-delkey"
+        "P5-svc-save"
       ],
       "files": [
         "svc/save.js",
@@ -1545,11 +1544,11 @@
       },
       "risk": "high",
       "needs_teacher_ok": true,
-      "status": "todo",
+      "status": "done",
       "blocked": false,
-      "done": false,
-      "verified_by": null,
-      "verified_at": null,
+      "done": true,
+      "verified_by": "opus-review",
+      "verified_at": "2026-12-04",
       "est_minutes": 4
     },
     {
@@ -1625,11 +1624,11 @@
       },
       "risk": "high",
       "needs_teacher_ok": true,
-      "status": "todo",
+      "status": "done",
       "blocked": false,
-      "done": false,
-      "verified_by": null,
-      "verified_at": null,
+      "done": true,
+      "verified_by": "opus-review",
+      "verified_at": "2026-12-04",
       "est_minutes": 6
     },
     {

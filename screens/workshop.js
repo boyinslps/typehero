@@ -1,7 +1,6 @@
 /* 鐵匠鋪、商店、倉庫的入口：把存檔與同步函式包成 forge.js／shop.js 要的 ctx，並處理「做完／買完後」的任務與稱號檢查。 */
 import { MAT_INFO } from '../data/mats.js';
 import { PX } from '../art/px.js';
-import { normalizeNw } from '../core/save/normalize.js';
 import { checkWords } from '../core/progress/words.js';
 import { openShop } from './shop.js';
 import { giveClothBps, craftList } from '../core/gear/forge.js';
@@ -20,11 +19,9 @@ export function installWorkshop(X) {
   async function syncGear() {
     if (!C.online()) return false;
     try {
-      const s = await C.withTimeout(C.getDoc(X.docRef()), 4000, 'nw-gear-sync');
-      const cloud = s.exists() ? s.data().nw : null;
+      const cloud = await X.save.readCloud(4000, 'nw-gear-sync');
       if (cloud && (cloud.savedAt || 0) > (X.nw.savedAt || 0)) {
-        X.nw = normalizeNw(cloud);
-        try { localStorage.setItem(X.lkey(), JSON.stringify(X.nw)); } catch (e) { /* 空間滿了就只存雲端 */ }
+        X.nw = X.save.adopt(cloud);   // adopt 順便寫本機、更新刪鍵 diff 的雲端鍵集合
         return true;
       }
     } catch (e) { console.warn('同步裝備存檔失敗', e); }

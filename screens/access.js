@@ -2,6 +2,7 @@
    進場開關（nwMode）與密語雜湊由 index.html 透過 C 傳進來，這裡不存任何明文密語。 */
 import { DEFAULT_CODE_HASH, sha256Hex, cleanCode } from '../nw-access.js';
 import { PX } from '../art/px.js';
+import { LS } from '../svc/paths.js';
 
 /** @param {import('../app/ctx.js').NwContext} X */
 export function installAccess(X) {
@@ -9,7 +10,7 @@ export function installAccess(X) {
   let access = false;
 
   const unlocked = () => C.bestLevel() >= C.unlockLevel;
-  const HKEY = 'mg_nw_code';
+  const HKEY = LS.nwCode;
   const effHash = () => (location.hostname === 'localhost' && window.__NW_CODE_HASH__) || C.nwCodeHash() || DEFAULT_CODE_HASH;
 
   async function refreshAccess() {

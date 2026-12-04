@@ -10,13 +10,14 @@ import { PX } from '../art/px.js';
 import { mountVillage } from './village.js';
 import { VILLAGE } from '../data/village.js';
 import { craftList } from '../core/gear/forge.js';
+import { LS } from '../svc/paths.js';
 
 /** @param {import('../app/ctx.js').NwContext} X */
 export function installHub(X) {
   const { toast, escHtml, ME } = X;
   let guideNew = null;
 
-  const FAST = location.hostname === 'localhost' && (() => { try { return localStorage.getItem('mg_nw_fast') === '1'; } catch (e) { return false; } })();
+  const FAST = location.hostname === 'localhost' && (() => { try { return localStorage.getItem(LS.nwFast) === '1'; } catch (e) { return false; } })();
   /* 村莊地圖版本：2＝32×22 的新地圖。存檔裡 posV 不是 2 的舊座標（舊 22×15 地圖）一律回出生點 */
   const POS_V = 2;
   const myChibi = () => chibiOf(X.nw);

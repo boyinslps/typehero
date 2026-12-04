@@ -2,7 +2,7 @@
 import { initNwPreview } from '../nw-preview.js';
 import { initNewWorld } from '../newworld.js';
 import { ensureAdmin } from '../oldworld/admin.js';
-import { db, doc, onSnapshot, setDoc, arrayUnion, arrayRemove, increment, deleteField, ADMIN_PASSWORD, getDoc, deleteDoc, collection, getDocs, query, where, documentId, REF, orderBy, limit, getCountFromServer, serverTimestamp, auth } from '../oldworld/fb.js';
+import { db, ADMIN_PASSWORD, auth } from '../oldworld/fb.js';
 import { readLocalHist, writeLocalHist } from '../oldworld/hist.js';
 import { gotoLobby } from '../oldworld/lobby.js';
 import { paintWho, myBestLevel, setNwTitle } from '../oldworld/profile.js';
@@ -23,7 +23,7 @@ function nwWho() {
 }
 export function initNw() {
   initNwPreview({
-    $, show, toast, escHtml, setTxt, db, doc, onSnapshot, setDoc, arrayUnion, arrayRemove, increment, deleteField, withTimeout,
+    $, show, toast, escHtml, setTxt, db, fb, withTimeout,
     adminDb: ensureAdmin,
     online: () => S.ONLINE, who: nwWho, adminPw: ADMIN_PASSWORD
   });
@@ -32,8 +32,8 @@ export function initNw() {
    拆檔後 main.js 的事件綁定不該知道合約長什麼樣子。 */
 export function initNwBridge() {
   S.NWG = initNewWorld({
-    $, show, toast, escHtml, ME, db, fb, doc, getDoc, setDoc, deleteDoc, collection, getDocs, query, where, documentId, increment, REF, withTimeout, gotoLobby,
-    orderBy, limit, getCountFromServer, serverTimestamp, adminDb: ensureAdmin,
+    $, show, toast, escHtml, ME, db, fb, withTimeout, gotoLobby,
+    adminDb: ensureAdmin,
     online: () => S.ONLINE,
     /* 每場紀錄（mg_nw_runs）要帶匿名登入的 uid 與程式版本 */
     uid: () => (auth.currentUser && auth.currentUser.uid) || '',

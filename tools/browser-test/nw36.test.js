@@ -1,8 +1,7 @@
-/* 存檔往返與「刪鍵」特徵測試（架構重建 P1；編號接在 nw35 之後）。不改任何遊戲程式，只記錄「現在」的行為。
-   為什麼要這支：存檔是 setDoc(..., { merge: true })，本機 `delete obj[k]` 不會傳到雲端；下次載入選雲端（savedAt 相等選雲端），
-   被刪的鍵會回來。docs/architecture/CURRENT-STATE.md §3 列了 5 處。這支把「現在會復活」釘成特徵測試：
-     - 名稱帶 KNOWN-ISSUE 的項目＝斷言「目前的（有問題的）行為」，所以現在會 PASS，並在輸出印出明顯警示。
-     - 之後修好（歸 0 不刪，或送 deleteField()）時，這幾項會變 FAIL：那是好事，把斷言改成「不復活」、名稱拿掉 KNOWN-ISSUE 即可。
+/* 存檔往返與「刪鍵」測試（架構重建 P1 建立；編號接在 nw35 之後）。
+   背景：存檔是 setDoc(..., { merge: true })，本機 `delete obj[k]` 不會傳到雲端，下次載入選雲端時被刪的鍵會回來
+   （docs/architecture/CURRENT-STATE.md §3 列了 5 處）。P1 時這支把「會復活」釘成特徵測試（名稱帶 KNOWN-ISSUE）；
+   F2 工作包 svc/save.js 的刪鍵 diff（旗標預設開）修好之後，B 系列改斷言「不復活」。旗標關掉的舊行為在 nw42。
    A. 存檔往返：假資料 → 玩一場（會存檔）→ 換電腦／同一台重新載入 → 各欄位相同。
    B. 材料（打造用光）、NW.esc（打贏）、NW.ev（30 天清除）、NW.bugLog（只留 20 筆）各一項刪鍵路徑。
    截圖不需要。假 Firebase 的 merge 語意跟 Firestore 相同（mock/fs.js deepMerge），見 README。 */
@@ -131,7 +130,7 @@ const J = x => JSON.stringify(x, (k, v) => (v && typeof v === 'object' && !Array
   }
 
   /* ───── B1. 材料刪鍵：打造用光 → 存檔 → 重新載入 ───── */
-  warn('已知問題（KNOWN-ISSUE）：材料刪鍵會復活 — 以下 B1～B4 是「特徵測試」，斷言目前的（有問題的）行為；PASS 不代表正常。');
+  /* F2（svc/save.js 刪鍵 diff，旗標預設開）之後，B1～B4 斷言「刪除有傳到雲端、不會復活」；旗標關掉的舊行為由 nw42 釘住。 */
   {
     const nw = Object.assign(RICH(), { mats: { shroom_cap: 3, coo_feather: 6 }, coins: 300 });
     const p = await open(b, { docs: seedFor(nw) });
@@ -145,16 +144,12 @@ const J = x => JSON.stringify(x, (k, v) => (v && typeof v === 'object' && !Array
     const cloud = await cloudNw(p);
     const carried = await carry(p);
     await p.close();
-    const staleInCloud = cloud.mats.shroom_cap === 3;
-    ok(staleInCloud, 'KNOWN-ISSUE：雲端 mats.shroom_cap 還是 3（merge 寫入沒有把刪除傳上去）');
+    ok(!('shroom_cap' in cloud.mats) && cloud.mats.coo_feather === 6, '雲端 mats 也沒有 shroom_cap（刪鍵 diff 送了 deleteField）、其他材料不動');
     for (const [name, withLocal] of [['換電腦', false], ['同一台重新整理', true]]) {
       const q = await open(b, { docs: carried.docs, ls: withLocal ? carried.ls : {} });
       const n2 = await nwOf(q);
-      const revived = n2.mats.shroom_cap === 3;
-      ok(revived, `KNOWN-ISSUE：${name}重新載入後，用掉的蘑菇傘「復活」成 3 個（可複製材料）`);
-      if (revived) warn(`已知問題：材料刪鍵會復活（${name}：蘑菇傘 3 → 用光 → 重新載入又變 3，同時多出一件布帽）`);
-      else console.log(`  （${name}沒有復活：mats.shroom_cap=${n2.mats.shroom_cap}。若是修好了，請把這幾項改成斷言「不復活」）`);
-      ok(n2.forge.made === 2 && n2.gear.length === 3, `${name}：打造出的布帽還在（gear ${n2.gear.length} 件）— 材料復活但成品也在，才會變成複製`);
+      ok(!('shroom_cap' in n2.mats) && n2.mats.coo_feather === 6, `${name}重新載入後，用掉的蘑菇傘沒有復活（mats.shroom_cap=${n2.mats.shroom_cap}）`);
+      ok(n2.forge.made === 2 && n2.gear.length === 3, `${name}：打造出的布帽還在（gear ${n2.gear.length} 件）`);
       await q.close();
     }
   }
@@ -168,11 +163,10 @@ const J = x => JSON.stringify(x, (k, v) => (v && typeof v === 'object' && !Array
     ok(await syncWait(p), '雲端存檔追上本機');
     const cloud = await cloudNw(p), carried = await carry(p);
     await p.close();
-    ok(cloud.esc['coo:1'] === 2, 'KNOWN-ISSUE：雲端 esc.coo:1 還是 2（刪除沒傳上去）');
+    ok(!('coo:1' in cloud.esc) && cloud.esc['frog:2'] === 1, '雲端 esc 也沒有 coo:1（刪除有傳上去）、別的鍵不動');
     const q = await open(b, { docs: carried.docs });
     const n2 = await nwOf(q);
-    ok(n2.esc['coo:1'] === 2, 'KNOWN-ISSUE：換電腦重新載入後 esc.coo:1 又變回 2（結算提示「試試藤蔓流」的計數沒清掉，下次逃走一次就會提示）');
-    if (n2.esc['coo:1'] === 2) warn('已知問題：NW.esc 刪鍵會復活（newworld.js:2191）');
+    ok(!('coo:1' in n2.esc) && n2.esc['frog:2'] === 1, '換電腦重新載入後 esc.coo:1 沒有變回來');
     await q.close();
   }
 
@@ -186,9 +180,8 @@ const J = x => JSON.stringify(x, (k, v) => (v && typeof v === 'object' && !Array
     ok(await syncWait(p), '雲端存檔追上本機');
     const cloud = await cloudNw(p);
     await p.close();
-    ok(cloud.ev.OLDEV && cloud.ev.OLDEV.n === 1, 'KNOWN-ISSUE：雲端 ev.OLDEV 一直留著（30 天清除只在本機）');
-    ok(!cloud.evDone.some(x => x.startsWith('OLDEV|')), '對照：evDone 是陣列，整個換掉，所以雲端的有縮短（陣列不受刪鍵陷阱影響）');
-    if (cloud.ev.OLDEV) warn('已知問題：NW.ev 刪鍵不會傳到雲端（nw-events.js:281），舊活動紀錄永遠留在雲端文件');
+    ok(!('OLDEV' in cloud.ev) && cloud.ev.NEWEV && cloud.ev.NEWEV.n === 1, '雲端 ev 也沒有 OLDEV（30 天清除傳上去了），NEWEV 留著');
+    ok(!cloud.evDone.some(x => x.startsWith('OLDEV|')), '對照：evDone 是陣列，整個換掉，所以雲端的有縮短');
   }
 
   /* ───── B4. NW.bugLog：只留最新 20 筆，多的 delete ───── */
@@ -204,11 +197,10 @@ const J = x => JSON.stringify(x, (k, v) => (v && typeof v === 'object' && !Array
     ok(await syncWait(p), '雲端存檔追上本機');
     const cloud = await cloudNw(p), carried = await carry(p);
     await p.close();
-    ok(Object.keys(cloud.bugLog).length === 22, `KNOWN-ISSUE：雲端 bugLog 有 ${Object.keys(cloud.bugLog).length} 筆（22＝刪除沒傳上去，文件會慢慢變大）`);
+    ok(Object.keys(cloud.bugLog).length === 20 && !(`bug_${ID}_1000` in cloud.bugLog), `雲端 bugLog 也只有 ${Object.keys(cloud.bugLog).length} 筆（最舊的被刪掉了，文件不會一直變大）`);
     const q = await open(b, { docs: carried.docs });
     const n2 = await nwOf(q);
-    ok(Object.keys(n2.bugLog).length === 22, `KNOWN-ISSUE：換電腦重新載入後 bugLog 變回 ${Object.keys(n2.bugLog).length} 筆`);
-    if (Object.keys(n2.bugLog).length === 22) warn('已知問題：NW.bugLog 刪鍵會復活（newworld.js:1484）');
+    ok(Object.keys(n2.bugLog).length === 20, `換電腦重新載入後 bugLog 還是 ${Object.keys(n2.bugLog).length} 筆`);
     await q.close();
   }
 

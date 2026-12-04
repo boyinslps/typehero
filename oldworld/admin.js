@@ -5,7 +5,7 @@ import { buildProofreader } from './adminproof.js';
 import { loadScores } from './adminscores.js';
 import { buildViz } from './adminviz.js';
 import { runBossSequence } from './boss.js';
-import { adminAuth, adminDb, where, setPersistence, browserLocalPersistence, browserSessionPersistence, signInWithEmailAndPassword, signOut, db, deleteField } from './fb.js';
+import { adminAuth, adminDb, setPersistence, browserLocalPersistence, browserSessionPersistence, signInWithEmailAndPassword, signOut, db } from './fb.js';
 import { fb } from '../svc/fb.js';
 import * as P from '../svc/paths.js';
 import { freshGame } from './game.js';
@@ -152,7 +152,7 @@ export async function tgLoad() {
     const rows = Object.entries(codes).sort((a, b) => (b[1].t || 0) - (a[1].t || 0));
     /* 次數改成數 mg_gift_used（一人一份）。舊版 increment 出來的 used 不會再增加，加上去才不會少算 */
     await Promise.all(rows.map(async ([h, c]) => {
-      try { c.usedN = (c.used || 0) + (await withTimeout(fb.count(db, P.giftUsedCol(), where('h', '==', h)), 5000, '讀取逾時')).data().count; }
+      try { c.usedN = (c.used || 0) + (await withTimeout(fb.count(db, P.giftUsedCol(), fb.where('h', '==', h)), 5000, '讀取逾時')).data().count; }
       catch (e) { c.usedN = c.used || 0; }
     }));
     box.innerHTML = rows.length ? rows.map(([h, c]) => `<div class="flex items-center gap-2 text-sm py-1"><span class="flex-1">${escHtml(c.label || '')}　<span style="color:var(--dim)">已領 ${c.usedN || 0}${c.max ? ' / ' + c.max : ''}</span></span><button data-del="${h}" class="btn btn-ghost text-xs px-2 py-1">刪除</button></div>`).join('')
@@ -175,7 +175,7 @@ export async function tgAdd() {
 export async function tgDel(h) {
   if (!confirm('確定要刪除這組序號嗎？')) return;
   try { const adb = await ensureAdmin();
-        await withTimeout(fb.set(adb, P.giftCodesDoc(), { codes: { [h]: deleteField() } }, { merge: true }), 6000, '儲存逾時'); tgLoad(); }
+        await withTimeout(fb.set(adb, P.giftCodesDoc(), { codes: { [h]: fb.deleteField() } }, { merge: true }), 6000, '儲存逾時'); tgLoad(); }
   catch (e) { adminErr(e, '刪除序號'); }
 }
 export async function saveConfig() {
