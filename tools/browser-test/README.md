@@ -21,7 +21,7 @@ Firebase 的三個模組，換成 `mock/` 裡的記憶體版資料庫（`window.
 沒有 CSS 時 `fixed inset-0` 這類 class 全部失效，蓋在村莊上的視窗被地圖擋住、按鈕點不到。
 
 ```bash
-cd typehero && python3 -m http.server 8765      # 換埠：TH_PORT=8801，單支手動跑再加 TH_BASE=http://localhost:8801
+cd typehero && python3 -m http.server 8765      # 換埠就改埠號，並設 TH_BASE=http://localhost:8801
 ```
 
 ```bash
