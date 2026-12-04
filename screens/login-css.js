@@ -1,7 +1,7 @@
 // 登入畫面的樣式。為什麼放 JS 字串而不是 game.css：跟 app/css.js 一樣，樣式跟著畫面走，
 // 舊的 #screen-login／#login-form 規則已從 game.css 刪掉，這裡是唯一來源；色碼全部取自 UI-ART-SPEC §2 調色盤。
 export const LOGIN_CSS = `
-#screen-login:not(.hidden){position:fixed;inset:0;z-index:2;overflow-x:hidden;overflow-y:auto;display:flex;justify-content:flex-end;align-items:center;
+#screen-login:not(.hidden){position:fixed;inset:0;z-index:2;overflow-x:hidden;overflow-y:auto;display:flex;justify-content:flex-end;align-items:flex-start;
   box-sizing:border-box;padding:72px 6vw 24px;animation:lgIn .4s both}
 @keyframes lgIn{from{opacity:0}to{opacity:1}}
 /* 場景與標題固定在畫面上不跟著捲動；表單才會捲 */
@@ -19,7 +19,7 @@ export const LOGIN_CSS = `
 .lg-spark{position:absolute;width:4px;height:4px;background:#d9ccff;box-shadow:0 0 0 2px rgba(123,77,255,.45);animation:lgUp 5s steps(10) infinite;opacity:0}
 .lg-spark.g{background:#ffd98a;box-shadow:0 0 0 2px rgba(232,182,76,.4)}
 @keyframes lgUp{0%{opacity:0;transform:translate(0,0)}20%{opacity:1}100%{opacity:0;transform:translate(var(--dx,8px),-90px)}}
-.lg-col{position:relative;z-index:1;width:min(430px,100%);flex:none}
+.lg-col{position:relative;z-index:1;width:min(430px,100%);flex:none;margin:auto 0}   /* margin:auto＝垂直置中，內容比畫面高時不會被切掉上緣 */
 .lg-card{padding:16px 18px 14px}
 .lg-who{display:flex;gap:12px;align-items:center;margin:0 0 12px;min-height:80px;padding:8px 10px}
 .lg-av canvas,.lg-wp canvas{display:block;image-rendering:pixelated}
