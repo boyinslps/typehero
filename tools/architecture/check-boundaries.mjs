@@ -80,7 +80,8 @@ const cur = { lines: {}, metrics: {}, edges: [], cycles: [] };
 for (const f of files) {
   const raw = fs.readFileSync(path.join(ROOT, f), 'utf8');
   const t = strip(raw);
-  cur.lines[f] = raw.split('\n').length;
+  /* importmap 區塊是 stamp.mjs 產生的，模組越多越長，不算手寫程式的行數 */
+  cur.lines[f] = raw.replace(/<!-- importmap:start -->[\s\S]*?<!-- importmap:end -->/, '').split('\n').length;
   const m = {};
   for (const [k, [re]] of Object.entries(METRICS)) {
     if (PURE_ONLY.has(k) && !PURE.has(f)) continue;
