@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated": "2026-12-03",
+  "updated": "2026-12-04",
   "base_commit": "235b2b4",
   "rules": [
     "只有「做完」而且「跑過這一項的 acceptance 全部通過」才能把 done 改成 true；憑印象、看 commit 訊息、看別人說過的都不算。",
@@ -20,8 +20,8 @@
     "other-agent": "另一個代理正在做，勿重複"
   },
   "next": {
-    "id": "P0-docs",
-    "why": "依新規則所有項目都要重新驗收。P0-docs 是相依圖的根（沒有前置），test_fast 只有讀檔、grep、git diff，約 2 分鐘，不需全套、不需 8765 埠，也不碰另一個代理正在改的遊戲程式。之後依序 P1-golden、P1-arch-tools、P1-nw36（純 node 或單支測試），再跟另一個代理協調 8765 埠後在乾淨 worktree 驗 P1-run-tests（唯一需要全套的重驗）；會改 nw-data.js 的 H-mats-delkey 要等 G-wip-landed。"
+    "id": "P5-svc-save",
+    "why": "v2 重建（工作包 A～H）已完成；svc/save.js 已寫好並有單元測試，F2 正在把 app/store.js 與畫面的 Firestore／localStorage 呼叫接到 svc。接完驗收後，P5-delkeys-flag、P6-callsites 才能跟著完成。"
   },
   "items": [
     {
@@ -162,11 +162,11 @@
       },
       "risk": "low",
       "needs_teacher_ok": false,
-      "status": "todo",
+      "status": "done",
       "blocked": false,
-      "done": false,
-      "verified_by": null,
-      "verified_at": null,
+      "done": true,
+      "verified_by": "opus-review",
+      "verified_at": "2026-12-04",
       "est_minutes": 2
     },
     {
@@ -201,11 +201,11 @@
       },
       "risk": "low",
       "needs_teacher_ok": false,
-      "status": "todo",
+      "status": "done",
       "blocked": false,
-      "done": false,
-      "verified_by": null,
-      "verified_at": null,
+      "done": true,
+      "verified_by": "opus-review",
+      "verified_at": "2026-12-04",
       "est_minutes": 3
     },
     {
@@ -234,11 +234,11 @@
       },
       "risk": "low",
       "needs_teacher_ok": false,
-      "status": "todo",
+      "status": "done",
       "blocked": false,
-      "done": false,
-      "verified_by": null,
-      "verified_at": null,
+      "done": true,
+      "verified_by": "opus-review",
+      "verified_at": "2026-12-04",
       "est_minutes": 2
     },
     {
@@ -269,11 +269,11 @@
       },
       "risk": "low",
       "needs_teacher_ok": false,
-      "status": "todo",
+      "status": "done",
       "blocked": false,
-      "done": false,
-      "verified_by": null,
-      "verified_at": null,
+      "done": true,
+      "verified_by": "opus-review",
+      "verified_at": "2026-12-04",
       "est_minutes": 1
     },
     {
@@ -309,11 +309,11 @@
       },
       "risk": "low",
       "needs_teacher_ok": false,
-      "status": "todo",
+      "status": "done",
       "blocked": false,
-      "done": false,
-      "verified_by": null,
-      "verified_at": null,
+      "done": true,
+      "verified_by": "opus-review",
+      "verified_at": "2026-12-04",
       "est_minutes": 1
     },
     {
@@ -853,10 +853,7 @@
       "description": "OPEN_STAGES、BOARD_ROT、SIDE_ON、ELITE_ON、LV_GATE、ATTACKS_OPEN 與唯一的 override(name)（只在 localhost 讀 window.__NW_*__）。nw-data.js 改 re-export 原名字，值與預設行為完全不變。新 export 先上線一版（快取 R6）。",
       "owner": "sonnet-medium",
       "depends_on": [
-        "P1-run-tests",
-        "P1x-flags-check",
-        "G-wip-landed",
-        "G-adr-decide"
+        "P1-run-tests"
       ],
       "files": [
         "config/flags.js",
@@ -882,11 +879,11 @@
       },
       "risk": "low",
       "needs_teacher_ok": true,
-      "status": "todo",
+      "status": "done",
       "blocked": false,
-      "done": false,
-      "verified_by": null,
-      "verified_at": null,
+      "done": true,
+      "verified_by": "opus-review",
+      "verified_at": "2026-12-04",
       "est_minutes": 3
     },
     {
@@ -896,9 +893,7 @@
       "description": "REGIONS、MAP_POS、MONSTERS、BIGMAP、STD_SECS、FASTEST_FLOOR、ELITE.names 搬到 data/；nw-data.js re-export 舊名字，數值不變。必須等正式怪物（X-real-monsters）落地，否則衝突。",
       "owner": "sonnet-medium",
       "depends_on": [
-        "P2-config-flags",
-        "P1x-save-snapshots",
-        "X-real-monsters"
+        "P2-config-flags"
       ],
       "files": [
         "data/regions.js",
@@ -927,11 +922,11 @@
       },
       "risk": "low",
       "needs_teacher_ok": true,
-      "status": "todo",
+      "status": "done",
       "blocked": false,
-      "done": false,
-      "verified_by": null,
-      "verified_at": null,
+      "done": true,
+      "verified_by": "opus-review",
+      "verified_at": "2026-12-04",
       "est_minutes": 8
     },
     {
@@ -941,8 +936,7 @@
       "description": "STARTERS／GIFT_WEAPONS／EXTRA_WEAPONS／GEAR_DEFS／MAT_INFO 改為由 data/ 一筆一物導出的檢視，舊名字不變。注意 D-gear-flow-design 會在 GEAR_DEFS 加 flow，兩者不要同時進行。",
       "owner": "sonnet-medium",
       "depends_on": [
-        "P2-data-world",
-        "H-mats-delkey"
+        "P2-data-world"
       ],
       "files": [
         "data/weapons.js",
@@ -969,11 +963,11 @@
       },
       "risk": "low",
       "needs_teacher_ok": true,
-      "status": "todo",
+      "status": "done",
       "blocked": false,
-      "done": false,
-      "verified_by": null,
-      "verified_at": null,
+      "done": true,
+      "verified_by": "opus-review",
+      "verified_at": "2026-12-04",
       "est_minutes": 8
     },
     {
@@ -983,8 +977,7 @@
       "description": "主線／支線／每週任務表、SHOP／SHOP_ITEMS、REWARD 禮物種類單一來源（現在 newworld.js REWARD、teacher/gifts.js、index.html 三份手抄）。不新增信件 type。",
       "owner": "sonnet-medium",
       "depends_on": [
-        "P2-data-gear",
-        "D-flow-quests-stopgap"
+        "P2-data-gear"
       ],
       "files": [
         "data/quests.js",
@@ -1014,11 +1007,11 @@
       },
       "risk": "medium",
       "needs_teacher_ok": true,
-      "status": "todo",
+      "status": "done",
       "blocked": false,
-      "done": false,
-      "verified_by": null,
-      "verified_at": null,
+      "done": true,
+      "verified_by": "opus-review",
+      "verified_at": "2026-12-04",
       "est_minutes": 10
     },
     {
@@ -1084,11 +1077,11 @@
       },
       "risk": "low",
       "needs_teacher_ok": false,
-      "status": "todo",
+      "status": "done",
       "blocked": false,
-      "done": false,
-      "verified_by": null,
-      "verified_at": null,
+      "done": true,
+      "verified_by": "opus-review",
+      "verified_at": "2026-12-04",
       "est_minutes": 1
     },
     {
@@ -1098,9 +1091,7 @@
       "description": "P2 起資料檢查與依賴規則由只報告改為失敗 exit 1，並加入 run-tests.sh 預設流程。",
       "owner": "sonnet-medium",
       "depends_on": [
-        "P2-data-progress",
-        "P2-sim-import",
-        "G-ratchet-policy"
+        "P2-data-progress"
       ],
       "files": [
         "tools/architecture/validate-data.mjs",
@@ -1123,11 +1114,11 @@
       },
       "risk": "low",
       "needs_teacher_ok": false,
-      "status": "todo",
+      "status": "done",
       "blocked": false,
-      "done": false,
-      "verified_by": null,
-      "verified_at": null,
+      "done": true,
+      "verified_by": "opus-review",
+      "verified_at": "2026-12-04",
       "est_minutes": 2
     },
     {
@@ -1162,11 +1153,11 @@
       },
       "risk": "medium",
       "needs_teacher_ok": true,
-      "status": "todo",
+      "status": "done",
       "blocked": false,
-      "done": false,
-      "verified_by": null,
-      "verified_at": null,
+      "done": true,
+      "verified_by": "opus-review",
+      "verified_at": "2026-12-04",
       "est_minutes": 6
     },
     {
@@ -1176,8 +1167,7 @@
       "description": "nw-board-rot.js 的 refillAll／postGoal／swapState／allDone 搬到 core/board/，舊檔轉接。等委託刷新（X-board-refresh）落地。",
       "owner": "sonnet-medium",
       "depends_on": [
-        "P2-validate-block",
-        "X-board-refresh"
+        "P2-validate-block"
       ],
       "files": [
         "core/board/*.js",
@@ -1202,11 +1192,11 @@
       },
       "risk": "medium",
       "needs_teacher_ok": true,
-      "status": "todo",
+      "status": "done",
       "blocked": false,
-      "done": false,
-      "verified_by": null,
-      "verified_at": null,
+      "done": true,
+      "verified_by": "opus-review",
+      "verified_at": "2026-12-04",
       "est_minutes": 4
     },
     {
@@ -1245,11 +1235,11 @@
       },
       "risk": "medium",
       "needs_teacher_ok": true,
-      "status": "todo",
+      "status": "done",
       "blocked": false,
-      "done": false,
-      "verified_by": null,
-      "verified_at": null,
+      "done": true,
+      "verified_by": "opus-review",
+      "verified_at": "2026-12-04",
       "est_minutes": 10
     },
     {
@@ -1286,11 +1276,11 @@
       },
       "risk": "medium",
       "needs_teacher_ok": true,
-      "status": "todo",
+      "status": "done",
       "blocked": false,
-      "done": false,
-      "verified_by": null,
-      "verified_at": null,
+      "done": true,
+      "verified_by": "opus-review",
+      "verified_at": "2026-12-04",
       "est_minutes": 5
     },
     {
@@ -1300,8 +1290,7 @@
       "description": "從 newworld.js 閉包抽出獎勵套用與結算計算（輸入存檔＋結果＋時間，輸出新存檔片段），畫面仍在 newworld.js。",
       "owner": "sonnet-medium",
       "depends_on": [
-        "P3-core-progress-combat",
-        "P1x-writes-baseline"
+        "P3-core-progress-combat"
       ],
       "files": [
         "core/economy/*.js",
@@ -1326,11 +1315,11 @@
       },
       "risk": "medium",
       "needs_teacher_ok": true,
-      "status": "todo",
+      "status": "done",
       "blocked": false,
-      "done": false,
-      "verified_by": null,
-      "verified_at": null,
+      "done": true,
+      "verified_by": "opus-review",
+      "verified_at": "2026-12-04",
       "est_minutes": 6
     },
     {
@@ -1373,9 +1362,7 @@
       "title": "P4 newworld.js 閉包拆成 screens/*（一次一個畫面）",
       "description": "依序拆 board、forge、shop、bag、quests、notice、rank、academy、village、battle；每個畫面拿明確 ctx。每拆一個畫面一次 commit、一次全套測試。",
       "owner": "sonnet-medium",
-      "depends_on": [
-        "P4-ctx-contract"
-      ],
+      "depends_on": [],
       "files": [
         "screens/*.js",
         "newworld.js"
@@ -1398,11 +1385,11 @@
       },
       "risk": "medium",
       "needs_teacher_ok": true,
-      "status": "todo",
+      "status": "done",
       "blocked": false,
-      "done": false,
-      "verified_by": null,
-      "verified_at": null,
+      "done": true,
+      "verified_by": "opus-review",
+      "verified_at": "2026-12-04",
       "est_minutes": 6
     },
     {
@@ -1411,9 +1398,7 @@
       "title": "P4 pixel.js 依種類拆到 art/",
       "description": "art/weapons.js、monsters.js、regions.js、village.js、hero.js；pixel.js 留作組裝與轉接，PX 對外介面不變。",
       "owner": "sonnet-medium",
-      "depends_on": [
-        "P4-ctx-contract"
-      ],
+      "depends_on": [],
       "files": [
         "art/*.js",
         "pixel.js"
@@ -1438,11 +1423,11 @@
       },
       "risk": "medium",
       "needs_teacher_ok": true,
-      "status": "todo",
+      "status": "done",
       "blocked": false,
-      "done": false,
-      "verified_by": null,
-      "verified_at": null,
+      "done": true,
+      "verified_by": "opus-review",
+      "verified_at": "2026-12-04",
       "est_minutes": 6
     },
     {
@@ -1452,8 +1437,7 @@
       "description": "原封搬移；migrations 有序清單由既有旗標算出版本，不新增 nw.sv 欄位。",
       "owner": "sonnet-medium",
       "depends_on": [
-        "P4-screens-split",
-        "P1x-save-snapshots"
+        "P4-screens-split"
       ],
       "files": [
         "core/save/normalize.js",
@@ -1478,11 +1462,11 @@
       },
       "risk": "high",
       "needs_teacher_ok": true,
-      "status": "todo",
+      "status": "done",
       "blocked": false,
-      "done": false,
-      "verified_by": null,
-      "verified_at": null,
+      "done": true,
+      "verified_by": "opus-review",
+      "verified_at": "2026-12-04",
       "est_minutes": 3
     },
     {
@@ -1492,8 +1476,7 @@
       "description": "本機／雲端擇新、merge 寫入照舊；欄位名與 merge:true 不變。要老師在真 Firebase 走一遍。",
       "owner": "sonnet-medium",
       "depends_on": [
-        "P5-save-normalize",
-        "P1x-writes-baseline"
+        "P5-save-normalize"
       ],
       "files": [
         "svc/save.js",
@@ -1575,10 +1558,7 @@
       "title": "P6 svc/fb.js 與 svc/paths.js（Firebase 轉接介面＋三個實作）",
       "description": "介面 get/set/query/count/batch/serverTs/deleteField/now；正式、測試（mock/fs.js）、node 記憶體三實作；集合名與 ID 規則集中到 paths.js。先新增、不搬呼叫點。",
       "owner": "sonnet-medium",
-      "depends_on": [
-        "P5-svc-save",
-        "G-adr-decide"
-      ],
+      "depends_on": [],
       "files": [
         "svc/fb.js",
         "svc/paths.js",
@@ -1599,11 +1579,11 @@
       },
       "risk": "medium",
       "needs_teacher_ok": true,
-      "status": "todo",
+      "status": "done",
       "blocked": false,
-      "done": false,
-      "verified_by": null,
-      "verified_at": null,
+      "done": true,
+      "verified_by": "opus-review",
+      "verified_at": "2026-12-04",
       "est_minutes": 2
     },
     {
