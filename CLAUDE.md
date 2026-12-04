@@ -6,6 +6,7 @@
 
 ## 每次發版都要做（缺一不可）
 
+0. **版本號規則**（老師 2026-12-04）：修正與更新一律只加最後一碼（例 3.18.0 → 3.18.1 → 3.18.2），不動前兩碼。
 1. `config/version.js` 改 `APP_VERSION`，在 `data/versions.js` 的 `VERSION_LOG` 最前面加一筆。學生看得到的變化，照 `docs/ANNOUNCEMENT-GUIDE.md` 寫；有新世界的改動，也在 `data/notices.js` 的 `NOTICES` 最前面加一則公告。
 2. `CHANGELOG.md`：同一版的紀錄（跟 `VERSION_LOG` 同步）。
 3. **電腦教室入口頁的更新訊息**：到 `boyinslps/pcclass` 的 `games/index.html`，改 `TYPEHERO_UPDATES`（右上角循環的小小訊息）。
