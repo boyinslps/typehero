@@ -3,7 +3,7 @@ import { doAdminLogin, closeAdminLogin, switchTab, startRound, stopRound, resetR
 import { togglePolyFilter, exportProofSheet } from '../oldworld/adminproof.js';
 import { loadScores, exportScoresExcel, clearScores, renderScores } from '../oldworld/adminscores.js';
 import { renderViz, buildViz, VIZ } from '../oldworld/adminviz.js';
-import { doLogin, scheduleHistoryLookup, gotoLogin } from '../oldworld/auth.js';
+import { doLogin, scheduleHistoryLookup, gotoLogin, onLoginEvent } from '../oldworld/auth.js';
 import { onInput, submitAttack, skipQuestion } from '../oldworld/battle.js';
 import { fitMonsterArt } from '../oldworld/battledraw.js';
 import { selectWeapon, fitViewmodel } from '../oldworld/battleui.js';
@@ -13,6 +13,7 @@ import { initNw, initNwBridge } from './nw-bridge.js';
 import { quitPunctDrill, skipPunct, PT, closePtLesson, submitPunct } from '../oldworld/punct.js';
 import { openRankBoard, RANKVIEW, loadRankRows, renderRankBoard } from '../oldworld/ranking.js';
 import { saveResultImage } from '../oldworld/result.js';
+import { installLogin } from '../screens/login.js';
 import { S } from '../oldworld/state.js';
 import { openTalentPanel, openTalentIntro, talentIntroStep, closeTalentIntro, resetTalents } from '../oldworld/talents.js';
 import { tutorialNext, tutorialSkip } from '../oldworld/tutorial.js';
@@ -22,14 +23,13 @@ import { openVerlog } from '../oldworld/verlog.js';
 /* ── 事件綁定 ───────────────────────────────────────── */
 
 export function wireEvents() {
+  /* 登入畫面要先畫出來：後面的 fillClassSelects 會往裡面的下拉選單填班級 */
+  installLogin({ $, doLogin, scheduleLookup: scheduleHistoryLookup, onLoginEvent, nameTyped: () => { S.NAME_AUTOFILLED = false; } });
   initNwBridge();
   $('nw-door').addEventListener('click', () => {
     const g = S.NWG.gate();
     if (g.ok) S.NWG.enter(); else toast(g.why, 3200);
   });
-  $('btn-enter').addEventListener('click', () => doLogin());
-  $('btn-nw-enter').addEventListener('click', () => doLogin(true));
-  $('in-name').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
 
   /* 新手教學 */
   $('tut-next').addEventListener('click', tutorialNext);
@@ -96,12 +96,7 @@ export function wireEvents() {
   /* 結算：提早結束這一場，成績照存 */
   $('btn-escape').addEventListener('click', escapeBattle);
 
-  /* 班級或座號一改就重撈歷史成績；姓名一旦自己打過就不再被自動蓋掉 */
-  $('in-grade').addEventListener('change', scheduleHistoryLookup);
-  $('in-class').addEventListener('change', scheduleHistoryLookup);
-  $('in-seat').addEventListener('input',  scheduleHistoryLookup);
-  $('in-seat').addEventListener('keydown', e => { if (e.key === 'Enter') $('in-name').focus(); });
-  $('in-name').addEventListener('input', () => { S.NAME_AUTOFILLED = false; });
+  /* 班級座號改了重撈紀錄、Enter 登入：都在 screens/login.js */
   addEventListener('resize', fitViewmodel);
   addEventListener('resize', fitMonsterArt);
 

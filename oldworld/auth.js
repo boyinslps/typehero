@@ -4,13 +4,12 @@ import { db } from './fb.js';
 import { fb } from '../svc/fb.js';
 import * as P from '../svc/paths.js';
 import { histFromDoc, mergeHist, readLocalHist, writeLocalHist } from './hist.js';
+import { paintLoginHistory } from './auth-history.js';
 import { gotoLobby } from './lobby.js';
-import { NW_TITLE_BY_ID, NW_TITLEN_BY_ID, QUALITY_ORDER, qualityUnlocked, QUALITIES, paintWho } from './profile.js';
-import { rankOf, nextRankOf } from './rank.js';
+import { NW_TITLE_BY_ID, NW_TITLEN_BY_ID, paintWho } from './profile.js';
 import { CFG, ME, S } from './state.js';
-import { BALANCE } from './tuning.js';
 import { startTutorial } from './tutorial.js';
-import { normSeat, $, show, seatDocId, withTimeout, setTxt, fmt, toast } from './ui.js';
+import { normSeat, $, show, seatDocId, withTimeout, toast } from './ui.js';
 
 /* ══════════════════════════════════════════════════════════════
    登入畫面的歷史成績
@@ -21,6 +20,13 @@ let LOOKUP_T = null;             // debounce
 let LOOKUP_SEQ = 0;              // 連打座號時，只認最後一次的結果
 let LOOKUP_ID = '';              // 上一次撈的是哪一筆
 
+/* 登入畫面已搬到 screens/login.js（新世界優先的畫面）。登入「邏輯」留在這裡因為舊世界也要用，
+   畫面要的資料（撈到的紀錄、新世界開不開）用事件送出去，這個檔就不必知道新畫面長怎樣，
+   也不必 import screens/。 */
+const LOGIN_LISTENERS = [];
+export function onLoginEvent(fn) { LOGIN_LISTENERS.push(fn); }
+const emitLogin = ev => LOGIN_LISTENERS.forEach(fn => { try { fn(ev); } catch (e) { console.warn('登入畫面事件失敗', e); } });
+
 
 export function scheduleHistoryLookup() {
   clearTimeout(LOOKUP_T);
@@ -30,16 +36,16 @@ export function scheduleHistoryLookup() {
 async function lookupHistory() {
   const seat = normSeat($('in-seat').value);
   const className = $('in-grade').value + $('in-class').value;
-  if (!seat) { show('login-history', false); LOOKUP_ID = ''; S.LOOKUP_CLOUD_NAME = null; return; }
+  if (!seat) { show('login-history', false); LOOKUP_ID = ''; S.LOOKUP_CLOUD_NAME = null; emitLogin({ type: 'lookup', id: '' }); return; }
 
   const id = seatDocId(className, seat);
   const seq = ++LOOKUP_SEQ;
 
-  let cloud = null, cloudName = null;
+  let cloud = null, cloudName = null, cloudNw = null, cloudTitle = '';
   if (S.ONLINE) {
     try {
       const snap = await withTimeout(fb.get(db, P.scoreDoc(id)), 5000, '讀取逾時');
-      if (snap.exists()) { cloud = histFromDoc(snap.data()); cloudName = cloud.name || ''; NW_TITLE_BY_ID[id] = snap.data().nwTitle || ''; NW_TITLEN_BY_ID[id] = snap.data().nwTitleN || 0; }
+      if (snap.exists()) { cloud = histFromDoc(snap.data()); cloudName = cloud.name || ''; NW_TITLE_BY_ID[id] = snap.data().nwTitle || ''; NW_TITLEN_BY_ID[id] = snap.data().nwTitleN || 0; cloudNw = snap.data().nw || null; cloudTitle = snap.data().nwTitle || ''; }
     } catch (e) { console.warn('讀取歷史成績失敗', e); }
   }
   if (seq !== LOOKUP_SEQ) return;                 // 期間又改了座號，這次結果作廢
@@ -47,6 +53,7 @@ async function lookupHistory() {
   LOOKUP_ID = id; S.LOOKUP_CLOUD_NAME = cloudName;
   const hist = mergeHist(cloud, readLocalHist(id));
   paintLoginHistory(hist);
+  emitLogin({ type: 'lookup', id, hist, nw: cloudNw, nwTitle: cloudTitle });   // 新畫面的「歡迎回來」卡（新世界摘要）
   S.MY_HIST = hist;                      // 難度鎖看的就是這筆的 bestKills
   paintLoadout();
 
@@ -58,41 +65,14 @@ async function lookupHistory() {
   }
 }
 
-function paintLoginHistory(h) {
-  if (!h || (!h.bestDamage && !h.plays)) { show('login-history', false); return; }
-  const score = h.bestScore || 0;
-  const r = rankOf(score), nx = nextRankOf(score);
-  const lv = h.bestLevel || (h.bestKills || 0) * 2;   // 舊紀錄沒有等級，粗略換算
-  $('lh-badge').innerHTML = r.svg || '';
-  setTxt('lh-title', r.title);
-  setTxt('lh-best',  fmt(h.bestDamage));
-  /* v3.3：速度與正確率顯示「戰績分最高的那一場」的數字（同一場），
-     不再是兩場不同比賽各取最高——那樣會出現「85 字、100%」這種從沒發生過的組合。 */
-  const newScore = (h.scoreVer || 0) >= BALANCE.rank.scoreVer && h.bestScoreWpm;
-  setTxt('lh-wpm',   newScore ? h.bestScoreWpm : (h.bestWpm || 0));
-  setTxt('lh-bestgame', newScore
-    ? `最佳一場：每分鐘 ${h.bestScoreWpm} 字・正確率 ${h.bestScoreAcc}%・戰績分 ${(Math.round(h.bestScore * 10) / 10).toFixed(1)}`
-    : '戰績分改版了：再打一場（正確率 85% 以上），就會換成新的紀錄');
-  setTxt('lh-kills', lv);
-  setTxt('lh-plays', h.plays || 0);
-  setTxt('lh-next', nx
-    ? `再加油一點就升上「${nx.title}」`
-    : '已經是最高階級了');
-  const open = QUALITY_ORDER.filter(k => qualityUnlocked(k, lv));
-  setTxt('lh-unlock', '已解鎖難度：' + open.map(k => QUALITIES[k].name).join('、'));
-  setTxt('lh-last', h.lastPlayedMs
-    ? '上次挑戰：' + new Date(h.lastPlayedMs).toLocaleString('zh-TW',
-        { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })
-    : '');
-  show('login-history', true);
-}
-
 let LOGIN_BUSY = false;
 /* 登入頁的「直接進新世界」：老師關閉（closed）時不顯示；有通關密語的人照樣看得到。
    「只開 LV8 以上」要登入後才知道等級，所以按鈕照常顯示、登入後交給 NWG.gate() 擋並說明原因 */
 export function paintLoginNw() {
   let hasCode = false; try { hasCode = !!localStorage.getItem(P.LS.nwCode); } catch (e) { /* 沒權限就當沒有 */ }
-  show('btn-nw-enter', CFG.nwMode !== 'closed' || hasCode);
+  const on = CFG.nwMode !== 'closed' || hasCode;
+  show('btn-nw-enter', on);
+  emitLogin({ type: 'nwMode', on });   // 新世界入口關著時，畫面要把舊世界按鈕升成主要按鈕
 }
 let NW_AFTER_LOGIN = false;
 export async function doLogin(toNw) {

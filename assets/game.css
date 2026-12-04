@@ -675,20 +675,7 @@ kbd{font-family:ui-monospace,Consolas,monospace;font-size:14px;padding:3px 8px;
 input,select,textarea{color:var(--ink)}
 select option{background:var(--panel2);color:var(--ink)}
 .divider{height:2px;background:var(--line)}
-/* ══════════ 登入：表單在左、歷史成績在右，整頁不捲動 ══════════ */
-#screen-login:not(.hidden){display:flex;align-items:center;justify-content:center;
-  gap:18px;padding:10px 16px 16px;min-height:calc(100dvh - 88px)}
-#login-form{flex:0 0 auto;width:392px}
-#login-history{flex:0 0 auto;width:372px;align-self:center}
-/* 撈不到紀錄時右邊整塊不存在，表單自己置中 */
-@media (max-width:820px){
-  #screen-login:not(.hidden){flex-direction:column;min-height:0;align-items:stretch}
-  #login-form,#login-history{width:100%;max-width:392px;margin-inline:auto}
-}
-@media (max-height:720px){
-  #login-form{width:360px}
-  #login-icon{display:none}
-}
+/* 登入畫面的樣式在 screens/login-css.js（跟畫面一起走） */
 /* ══════════ 班級數據圖（教師控制台） ══════════
    一個指標固定一個顏色（藍＝打字速度、橘＝正確率、綠＝擊倒數），
    同一張圖裡所有長條同色——長條長度已經在講大小了，不需要再用
