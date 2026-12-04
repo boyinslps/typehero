@@ -146,6 +146,7 @@ export function mountBoard(host, env) {
   g.imageSmoothingEnabled = false;
 
   const changed = env.changed || {};
+  let newPlayed = false;
   const TAG = { quest: '📌 任務目標', path: '📌 往任務前進', event: '🎪 活動' };
   const sealOf = () => {
     const c = document.createElement('canvas'); c.width = 6; c.height = 6; c.className = 'qs-seal'; c.setAttribute('aria-hidden', 'true');
@@ -183,11 +184,12 @@ export function mountBoard(host, env) {
       if (isGoal(q)) { wrap.classList.add('goal'); const tg = document.createElement('div'); tg.className = 'qs-goal'; tg.textContent = rot ? TAG[q.tag] + (q.both ? '＋🎪 活動' : '') : '📌 任務目標'; wrap.appendChild(tg); }
       if (rot && q.role === 'hard' && !q.locked) { b.appendChild(sealOf()); }
       if (rot && changed[q.key]) {
-        wrap.classList.add('new');
+        if (!newPlayed) wrap.classList.add('new');   // 動畫只在第一次畫出來時播，切分頁回來不再跳
         const nt = document.createElement('div'); nt.className = 'qs-newtag'; nt.textContent = changed[q.key] === 'ladder' ? '🪜 換一隻比較好打的' : '✨ 新的！'; wrap.appendChild(nt);
       }
       list.appendChild(wrap);
     });
+    newPlayed = true;
     if (rot && (env.locks || []).length) {
       const box = document.createElement('div'); box.className = 'nwbd-locks'; box.style.gridColumn = '1 / -1'; box.style.width = '100%';
       box.innerHTML = env.locks.map(l => `<div class="nwbd-lock">🔒 ${REGIONS[l.rk].name}：打倒${REGIONS[l.needs].name} ★5 就會出現</div>`).join('');
@@ -300,7 +302,13 @@ export function mountBoard(host, env) {
   }
   const pinIcon = PX.pin('#e8453a');
 
-  function select(id) { sel = id; renderSheets(); renderInfo(); env.onSelect && env.onSelect(id); }
+  /* 點一張只換選取框：重畫整排會讓其他張的「新單」掉落動畫再播一次，看起來像全部在跳 */
+  function select(id) {
+    sel = id;
+    if (tab === 'quests') list.querySelectorAll('.qs-wrap').forEach(w => w.classList.toggle('on', w.querySelector('[data-q]')?.dataset.q === id));
+    else renderSheets();
+    renderInfo(); env.onSelect && env.onSelect(id);
+  }
   async function refreshRooms() {
     try { rooms = await env.loadRooms(); } catch (e) { rooms = []; }
     host.querySelector('#nwbd-rc').textContent = rooms.length;

@@ -238,6 +238,14 @@ const evDoc = (o = {}) => Object.assign({ type: 'ranking', metric: 'kills', titl
     await hunt(q, h2.id); await toBoard(q);
     const an2 = await q.$$eval('.qs-wrap.new', els => els.map(e => getComputedStyle(e).animationName));
     ok(an2.length >= 1 && an2.every(x => x === 'qsDrop'), '一般情況：有貼上落下動畫（qsDrop）');
+    /* 點一張只換選取框：其他張不能被重畫（舊 bug：全部重畫，新單的落下動畫又播一次，其他張跟著跳） */
+    await q.evaluate(() => { document.querySelectorAll('.qs-wrap').forEach((w, i) => { w.dataset.keep = i; }); });
+    const others = await q.$$('.qs-wrap');
+    await (await others[others.length - 1].$('[data-q]')).click();
+    await (await others[0].$('[data-q]')).click();
+    const kept = await q.$$eval('.qs-wrap', els => els.every((w, i) => w.dataset.keep === String(i)));
+    ok(kept, '點選委託單：其他張沒有被重畫（同一個元素還在）');
+    ok((await q.$$('.qs-wrap.on')).length === 1, '點選委託單：只有被點的那一張是選取狀態');
     await q.close();
   }
 
