@@ -51,11 +51,11 @@
       },
       "risk": "low",
       "needs_teacher_ok": false,
-      "status": "todo",
+      "status": "done",
       "blocked": false,
-      "done": false,
-      "verified_by": null,
-      "verified_at": null,
+      "done": true,
+      "verified_by": "opus-review",
+      "verified_at": "2026-12-04",
       "est_minutes": 3
     },
     {
