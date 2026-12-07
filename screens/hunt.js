@@ -130,7 +130,7 @@ export function installHunt(X) {
       if (sum.win && res.star >= 3 && (res.flow === 'guard' || res.flow === 'vine')) X.nw.stat.flowWin = (X.nw.stat.flowWin || 0) + 1;
       if (sideOn()) sum.side = sideEvent(X.nw, 'run', { rk: res.rk, mk: res.mk, star: res.star, win: sum.win, flow: res.flow || 'normal', accuracy: +res.accuracy || 0, hits: Number.isFinite(+res.hits) && res.hits != null ? +res.hits : -1, secs: +res.secs || 0, prevBest: sum.prevBest, weapon: weaponBase(curWeapon(X.nw)), elite: !!res.elite }, X.now());
     }
-    if (res.valid && !EL && sum.dayN === 1 && eliteRoll(X.nw, X.now(), Math.random, 'run')) X.boardToast = X.boardToast || '👑 委託板上來了一隻菁英魔物！';
+    if (res.valid && !EL && (sum.dayN === 1 || sum.win) && eliteRoll(X.nw, X.now(), Math.random, sum.dayN === 1 ? 'run' : 'again') && X.nw.elite.on === 1) X.boardToast = X.boardToast || '👑 委託板上來了一隻菁英魔物！';   // 第 1 場一定刷，之後打贏才有機會
     sum.quests = X.checkQuests();
     sum.unlocked = X.pendingUnl().map(b => b.name);
     sum.words = checkWords(X.nw);

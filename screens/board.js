@@ -2,6 +2,7 @@ import { MONSTERS, ELEM, STATUS } from '../data/monsters.js';
 import { REGIONS } from '../data/regions.js';
 import { COLOR_HEX, COLOR_NAME } from '../data/mats.js';
 import { BIGMAP } from '../data/bigmap.js';
+import { BOARD } from '../data/board.js';
 import { boardQuests } from '../core/board/quests.js';
 /* R6：nw-data.js 新增的 export 這版先不跨檔 import（Pages 快取讓新舊檔混搭），以下是 nw-data.js 同名函式的本地複本；下一版改回 import 並刪掉 */
 const plainRegion = rk => !!(REGIONS[rk] && REGIONS[rk].plain);
@@ -72,7 +73,6 @@ const CSS = `
 .nwbd-note{position:relative;z-index:2;margin:0 0 8px;padding:5px 10px;background:#f4e6b8;color:#4a2a08;border:3px solid #b8903a;font-size:.88em;line-height:1.4}
 .nwbd-role{margin:2px 0 6px;font-weight:800;line-height:1.5}
 .nwbd-elite{position:relative;display:flex;gap:12px;align-items:center;margin:0 0 12px;padding:10px 12px;outline:3px solid #e8b64c;outline-offset:-3px}
-.nwbd-elite.gray{outline-color:#6a6458;filter:grayscale(1);opacity:.8}
 .nwbd-elite canvas{flex:none;image-rendering:pixelated;background:#e8d8b0;border:3px solid #1c1008;width:80px;height:64px}
 .nwbd-elite .ne-t{flex:1;min-width:0;line-height:1.45;overflow-wrap:anywhere}
 .nwbd-elite .ne-n{font-weight:900;color:#ffd98a;font-size:1.1em}
@@ -195,16 +195,15 @@ export function mountBoard(host, env) {
     }
   }
 
-  /* 菁英卡：不佔板上的 4 張（pickBoard 不變），獨立在最上面。今天打完換成灰的 */
+  /* 菁英卡：不佔板上的 4 張（pickBoard 不變），獨立在最上面。打完就拿掉，之後照機率再出現 */
   function renderElite() {
     const box = host.querySelector('#nwbd-elite'), E = env.elite;
-    if (!E) { box.innerHTML = env.eliteHint ? '<div class="nwbd-note">📌 菁英魔物有時候會出現在委託板上。今天沒看到的話，先打一場看看！</div>' : ''; return; }
-    const done = E.state === 'done';
-    box.innerHTML = `<div class="px-panel nwbd-elite${done ? ' gray' : ''}" data-elite-card>${E.goal && !done ? '<div class="qs-goal">📌 任務目標</div>' : ''}<canvas width="80" height="64"></canvas>
+    if (!E) { box.innerHTML = env.eliteHint ? `<div class="nwbd-note">${env.eliteHint}</div>` : ''; return; }
+    box.innerHTML = `<div class="px-panel nwbd-elite" data-elite-card>${E.goal ? '<div class="qs-goal">📌 任務目標</div>' : ''}<canvas width="80" height="64"></canvas>
       <div class="ne-t"><div class="ne-n">👑 ${E.name}　${REGIONS[E.rk].name} ★${E.star}</div>
-        <div class="ne-s">${done ? '今天的菁英打完了，下次上課再來！' : '這隻是照你的本事挑的！血比較多、打人比較痛。'}</div>
-        ${done ? '' : `<div class="ne-s" style="color:#ffd98a">本領：${monSp(E.mk, E.rk, true)}</div>`}</div>
-      ${done ? '' : '<button class="px-btn gold" data-elite>👑 挑戰</button>'}</div>`;
+        <div class="ne-s">這隻是照你的本事挑的！血比較多、打人比較痛。</div>
+        <div class="ne-s" style="color:#ffd98a">本領：${monSp(E.mk, E.rk, true)}</div></div>
+      <button class="px-btn gold" data-elite>👑 挑戰</button></div>`;
     const c = box.querySelector('canvas'), x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(PX.elite(E.mk, 2, 0, true), 0, 0);
   }
 
@@ -221,7 +220,7 @@ export function mountBoard(host, env) {
     });
   }
 
-  /* 刷新：不是任務目標的單子整批換新、補滿 4 張。每天第 1 次免費，之後收字元（一天最多 3 次）。
+  /* 刷新：不是任務目標的單子整批換新、補滿 4 張。每天前 2 次免費，之後收字元（次數與價錢在 data/board.js）。
      能不能按、要多少字元由 newworld.js 算（swapState 是純函式）；按鈕在處理完之前一直灰著，連點不會成交兩次 */
   const swapBtn = host.querySelector('[data-swap]');
   let busy = false;
@@ -232,7 +231,7 @@ export function mountBoard(host, env) {
     if (st.why === 'used') txt = '🔄 今天刷新完了，明天再來';
     else if (st.why === 'none') txt = '🔄 沒有可以換的單子';
     else if (st.cost > 0 && st.coins < st.cost) txt = `🔄 刷新要 ${st.cost} 字元`;
-    else { on = true; txt = st.cost > 0 ? `🔄 刷新（🪙 ${st.cost}）` : '🔄 刷新（今天免費 1 次）'; }
+    else { on = true; txt = st.cost > 0 ? `🔄 刷新（🪙 ${st.cost}）` : `🔄 刷新（今天免費 ${BOARD.swapCost.slice(-st.left).filter(c => !c).length} 次）`; }
     swapBtn.disabled = !on || busy; swapBtn.textContent = txt; swapBtn.dataset.cost = st.cost || 0; swapBtn.dataset.why = on ? '' : (st.why || 'coins');
   }
   function askSwap(cost) {

@@ -60,7 +60,7 @@ const chip = p => p.textContent('[data-act="bagq"]');
 
 
 const OLD = ['1-0', '1-0a', '1-1', '1-1u', '1-5', '1-2', '1-2u', '1-3', '1-4', '1-6', '1-7'];
-const SOFT = ['2-3', '2-4', '2-5', '2-6', '3-1', '3-3', '3-5'];
+const SOFT = ['2-3', '2-5', '2-6', '3-1', '3-3', '3-5'];
 const hunt = (p, res) => p.evaluate(r => { r.t0 = r.t0 || Date.now(); const s = window.__NWG.finishHunt(r); return JSON.parse(JSON.stringify(s)); }, res);
 const BASE = { hr: 12, hrExp: 0, starter: 'dagger', hunts: 20, dex: { coo: 3, frog: 3, shroom: 3 }, zone: { grass: 5, forest: 0 }, wwin: { dagger: 3 } };
 (async () => {
@@ -90,10 +90,10 @@ const BASE = { hr: 12, hrExp: 0, starter: 'dagger', hunts: 20, dex: { coo: 3, fr
   { const p = await open(b, { nw: Object.assign({}, BASE, { quest: { done: OLD } }) });
     const q = await p.evaluate(() => { const D = window.__NWG.nw; return D.quest.done.join(','); });
     ok(!q.includes('2-1'), '1-7 剛完成：2-1 還沒完成');
-    await p.click('[data-act="bagq"]'); await p.waitForSelector('#nw-bag [data-body]'); await p.waitForTimeout(300);
-    ok((await p.textContent('#nw-bag [data-body]')).includes('走進迷霧森林') && (await p.textContent('#nw-bag [data-body]')).includes('第 2 章　迷霧森林'), '任務頁：主線 第 2 章 迷霧森林「走進迷霧森林」');
+    await p.click('[data-act="bagq"]'); await p.waitForSelector('#nw-quests [data-fbody]'); await p.waitForTimeout(300);
+    ok((await p.textContent('#nw-quests [data-fbody]')).includes('走進迷霧森林') && (await p.textContent('#nw-quests [data-fbody]')).includes('第 2 章　迷霧森林'), '任務面板：主線 第 2 章 迷霧森林「走進迷霧森林」');
     await p.screenshot({ path: OUT + '/nw34-quest-main-desktop.png' });
-    await p.evaluate(() => document.querySelector('[data-bag-close]').click());
+    await p.evaluate(() => document.querySelector('#nw-quests [data-frame-close]').click());
     await toBoard(p);
     const cs = await cardsOf(p);
     ok(cs.some(c => c.id.startsWith('forest:') && c.id.endsWith(':1') && c.tag.includes('任務目標')), '委託板 goal0＝森林 ★1、有 📌 任務目標：' + JSON.stringify(cs.filter(c => c.tag)));
@@ -121,22 +121,18 @@ const BASE = { hr: 12, hrExp: 0, starter: 'dagger', hunts: 20, dex: { coo: 3, fr
     await p.click('#nw-pickgreen [data-pick]:last-child'); await p.waitForTimeout(300);
     const m1 = await p.evaluate(() => Object.values(window.__NWG.nw.mats).reduce((a, x) => a + x, 0));
     ok(await p.$('#nw-pickgreen') === null && m1 === Object.values(JSON.parse(m0)).reduce((a, x) => a + x, 0), '選一個：總數不變（先自動給、改選是換一個）');
-    await p.click('[data-act="bagq"]'); await p.waitForSelector('#nw-bag [data-body]'); await p.waitForTimeout(300);
-    ok((await p.textContent('#nw-bag [data-body]')).includes('第 3 章完成了！新的地方開放時，會有新的任務。'), '章末文字');
+    await p.click('[data-act="bagq"]'); await p.waitForSelector('#nw-quests [data-fbody]'); await p.waitForTimeout(300);
+    ok((await p.textContent('#nw-quests [data-fbody]')).includes('第 3 章完成了！新的地方開放時，會有新的任務。'), '章末文字');
     await p.close(); }
 
   /* ── 4. 支線 ── */
   { const p = await open(b, { nw: Object.assign({}, BASE, { quest: { done: [...OLD, '2-1', '2-2', '2-8', '3-2'] }, zone: { grass: 5, forest: 5 }, fastMk: { 'wolf:5': 200, 'coo:3': 90 }, dex: { coo: 3, frog: 3, shroom: 3, wolf: 4 }, questV: 1 }) });
     await dismissGifts(p);
-    const e0 = async () => p.evaluate(() => window.__NWG.nw.side.p.sx4 || 0);
-    await hunt(p, fakeRes({ rk: 'forest', mk: 'coo', star: 3, flow: 'vine', secs: 100, live: 90, hits: 1 }));
-    ok((await e0()) === 2, 'sx4：藤蔓流贏 ★3 → 位元 2（藤蔓）');
-    await hunt(p, fakeRes({ rk: 'forest', mk: 'coo', star: 3, flow: 'guard', secs: 200, live: 10, hits: 1 }));
-    ok((await e0()) === 2, 'u<0.6（live 很小）不算');
-    const x0 = await p.evaluate(() => window.__NWG.nw.hrExp + window.__NWG.nw.hr * 10000);
-    await hunt(p, fakeRes({ rk: 'forest', mk: 'coo', star: 3, flow: 'guard', secs: 100, live: 90, hits: 1 }));
-    const s1 = await nwOf(p, 'side');
-    ok(s1.done.sx4 === 1 && (await p.evaluate(() => window.__NWG.nw.hrExp + window.__NWG.nw.hr * 10000)) >= x0 + 40, 'guard 贏 → sx4 完成、經驗 +40');
+    const bits = async () => p.evaluate(() => { let n = window.__NWG.nw.side.p.sh3 | 0, c = 0; for (; n; n &= n - 1) c++; return c; });
+    await hunt(p, fakeRes({ rk: 'forest', mk: 'coo', star: 3, secs: 100, live: 90, hits: 1 }));
+    ok((await bits()) === 1, 'sh3：森林打贏咕咕鳥 → 記 1 個位元');
+    await hunt(p, fakeRes({ rk: 'forest', mk: 'shroom', star: 3, secs: 200, live: 10, hits: 1 }));
+    ok((await bits()) === 1, 'u<0.6（live 很小）不算');
     await hunt(p, fakeRes({ rk: 'grass', mk: 'shroom', star: 1, secs: 90, live: 80, hits: 0 }));
     ok(!(await nwOf(p, 'side')).done.sx1, 'sx1：跳跳菇 ★1（不攻擊、也不到 ★3）不算');
     await hunt(p, fakeRes({ rk: 'forest', mk: 'wolf', star: 3, secs: 150, live: 140, hits: 0 }));
@@ -145,9 +141,13 @@ const BASE = { hr: 12, hrExp: 0, starter: 'dagger', hunts: 20, dex: { coo: 3, fr
     const s2 = await nwOf(p, 'side');
     ok(s2.done.sx3 === 1 && s2.done.sx2 === 1, 'sx3（全對）、sx2（比自己最快還快 90 → 80）完成');
     await dismissGifts(p);
-    await p.click('[data-act="bagq"]'); await p.waitForSelector('#nw-bag [data-body]'); await p.click('[data-qtab="side"]'); await p.waitForTimeout(300);
-    const st = await p.textContent('#nw-bag [data-body]');
-    ok(st.includes('每週任務') && st.includes('📦 收集') && st.includes('🎯 挑戰') && st.includes('🧭 探索') && (await p.$$('#nw-bag [data-wk]')).length === 3, '支線頁：每週 3 張在最上面、分組');
+    await p.click('[data-act="bagq"]'); await p.waitForSelector('#nw-quests'); await p.click('[data-fcat="weekly"]'); await p.waitForTimeout(200);
+    ok((await p.$$('#nw-quests [data-wk]')).length === 3, '每週分類：3 張');
+    await p.click('[data-fcat="side"]'); await p.waitForTimeout(300);
+    const st = await p.textContent('#nw-quests [data-fbody]');
+    ok(st.includes('📦 收集') && st.includes('🧭 探索') && !st.includes('🎯 挑戰'), '支線分類：分組（挑戰組三個都做完了，不再列）');
+    await p.click('[data-fcat="done"]'); await p.waitForTimeout(200);
+    ok((await p.textContent('#nw-quests [data-fbody]')).includes('🗂 支線'), '做完的支線收到「完成了」');
     await p.screenshot({ path: OUT + '/nw34-quest-side-desktop.png', fullPage: false });
     await p.close(); }
 
@@ -172,11 +172,11 @@ const BASE = { hr: 12, hrExp: 0, starter: 'dagger', hunts: 20, dex: { coo: 3, fr
     await p.evaluate(() => { for (let i = 0; i < 5; i++) window.__NWG.sideEv('run', { win: true, rk: 'grass', mk: 'coo', star: 3 }); });
     ok((await p.evaluate(() => JSON.stringify(window.__NWG.nw.mats))) === g1, '加碼綠材料只給一次、做完的不再給');
     await p.close();
-    const q = await open(b, { nw: Object.assign({}, BASE, { quest: { done: [...OLD, '2-1', '2-2', '2-8', '3-2'] }, zone: { grass: 5, forest: 5 }, fastMk: { 'wolf:5': 200 }, dex: { coo: 3, frog: 3, shroom: 3, wolf: 4 }, questV: 1, side: { done: {}, p: { sx4: 1 }, wk: 1, wq: 'w1,w2,w3', wp: { w1: 2, w2: 1 }, wd: 1, wb: 0 } }) });
+    const q = await open(b, { nw: Object.assign({}, BASE, { quest: { done: [...OLD, '2-1', '2-2', '2-8', '3-2'] }, zone: { grass: 5, forest: 5 }, fastMk: { 'wolf:5': 200 }, dex: { coo: 3, frog: 3, shroom: 3, wolf: 4 }, questV: 1, side: { done: {}, p: { sh3: 1 }, wk: 1, wq: 'w1,w2,w3', wp: { w1: 2, w2: 1 }, wd: 1, wb: 0 } }) });
     await q.evaluate(() => window.__NWG.sideEv('tp'));
     const r = await nwOf(q, 'side');
     ok(r.wk > 1 && r.wd === 0 && r.wb === 0 && r.wp.w1 === 0 && r.wp.w2 === 0 && 'w1' in r.wp, '跨週：重抽、wp 各鍵歸 0（鍵還在）、wd=0、wb=0 ' + JSON.stringify(r));
-    ok(r.p.sx4 === 1, '一次性支線的進度不會被週換掉');
+    ok(r.p.sh3 === 1, '一次性支線的進度不會被週換掉');
     await q.close(); }
 
   /* ── 6. 存檔合法性（Firestore 不收 undefined、陣列裡的陣列）── */
@@ -190,24 +190,26 @@ const BASE = { hr: 12, hrExp: 0, starter: 'dagger', hunts: 20, dex: { coo: 3, fr
 
   /* ── 7. 老師信 quest ── */
   { const T = Date.now(), mail = (id, items) => ['mg_mail/' + id, { aud: ['id:' + ID], title: '信 ' + id, body: '', items, from: '老師', sendAt: T - 1000, expireAt: 0, t: T - 1000, src: 'manual' }];
-    const p = await open(b, { nw: Object.assign({}, BASE, { quest: { done: OLD }, questV: 1 }), docs: Object.fromEntries([mail('q1', [{ type: 'quest', key: '2-4' }]), mail('q2', [{ type: 'quest', key: '2-4' }, { type: 'quest', key: 'sc1' }])]) });
+    const p = await open(b, { nw: Object.assign({}, BASE, { quest: { done: OLD }, questV: 1 }), docs: Object.fromEntries([mail('q1', [{ type: 'quest', key: '3-3' }]), mail('q2', [{ type: 'quest', key: '3-3' }, { type: 'quest', key: 'sc1' }])]) });
     await p.evaluate(() => window.__NWV.teleport('mail')); await p.waitForTimeout(250); await p.click('.vb[data-bld="mail"]'); await p.waitForSelector('#nw-mail'); await p.waitForTimeout(400);
-    ok((await p.textContent('#nw-mail')).includes('補發任務：換個打法打贏一場'), '信上的標籤：📌 補發任務');
+    ok((await p.textContent('#nw-mail')).includes('補發任務：三格穿上綠色以上的裝備'), '信上的標籤：📌 補發任務');
     const h0 = await p.evaluate(() => window.__NWG.nw.hr * 10000 + window.__NWG.nw.hrExp);
     await p.click('#nw-mail [data-all]'); await p.waitForSelector('#nw-gift'); await dismissGifts(p);
     const d = await nwOf(p, 'quest'), s = await nwOf(p, 'side');
-    ok(d.done.includes('2-4') && s.done.sc1 === 1, '信 quest:2-4 → 完成；sc1（支線）也標完成');
+    ok(d.done.includes('3-3') && s.done.sc1 === 1, '信 quest:3-3 → 完成；sc1（支線）也標完成');
     const h1 = await p.evaluate(() => window.__NWG.nw.hr * 10000 + window.__NWG.nw.hrExp);
-    ok(h1 - h0 === 30, '2-4 的獎勵（經驗 +30）只給一次，第二封信裡的 2-4 不重給（' + (h1 - h0) + '）');
+    ok(h1 - h0 === 60, '3-3 的獎勵（經驗 +60）只給一次，第二封信裡的 3-3 不重給（' + (h1 - h0) + '）');
     await p.close(); }
 
-  /* ── 8. 390 手機：支線頁不橫向捲 ── */
+  /* ── 8. 390 寬：任務面板不橫向捲 ── */
   { const p = await open(b, { vp: { width: 390, height: 800 }, nw: Object.assign({}, BASE, { quest: { done: [...OLD, '2-1', '2-2', '2-8', '3-2'] }, zone: { grass: 5, forest: 5 }, fastMk: { 'wolf:5': 200 }, questV: 1 }) });
     await p.evaluate(() => { document.querySelector('[data-act="bagq"]') && document.querySelector('[data-act="bagq"]').click(); });
-    await p.waitForSelector('#nw-bag [data-body]'); await p.waitForTimeout(300);
+    await p.waitForSelector('#nw-quests [data-fbody]'); await p.waitForTimeout(300);
+    const fits = () => p.evaluate(() => [document.querySelector('.nwf'), document.querySelector('.nwf-body')].every(s => s.scrollWidth <= s.clientWidth + 1));
+    ok(await fits(), '390 寬：主線頁不橫向捲出');
     await p.screenshot({ path: OUT + '/nw34-quest-main-390.png' });
-    await p.click('[data-qtab="side"]'); await p.waitForTimeout(300);
-    ok(await noOverflow(p) && await p.evaluate(() => { const s = document.querySelector('#nw-bag'); return s.scrollWidth <= s.clientWidth + 1; }), '390 寬：支線頁不橫向捲出');
+    await p.click('[data-fcat="side"]'); await p.waitForTimeout(300);
+    ok(await noOverflow(p) && await fits(), '390 寬：支線頁不橫向捲出');
     await p.screenshot({ path: OUT + '/nw34-quest-side-390.png' });
     await p.close(); }
 

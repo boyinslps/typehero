@@ -60,7 +60,7 @@ const chip = p => p.textContent('[data-act="bagq"]');
 
 
 const OLD = ['1-0', '1-0a', '1-1', '1-1u', '1-5', '1-2', '1-2u', '1-3', '1-4', '1-6', '1-7'];
-const MID = [...OLD, '2-1', '2-2', '2-3', '2-4', '2-5', '2-8', '3-1', '3-2', '3-3', '3-5'];   // 目前主線＝2-6（打倒一隻菁英）
+const MID = [...OLD, '2-1', '2-2', '2-3', '2-5', '2-8', '3-1', '3-2', '3-3', '3-5'];   // 目前主線＝2-6（打倒一隻菁英）
 const BASE = { hr: 12, hrExp: 0, starter: 'dagger', hunts: 20, dex: { coo: 3, frog: 3, shroom: 3, wolf: 4 }, zone: { grass: 5, forest: 5 }, wwin: { dagger: 3 }, quest: { done: MID }, questV: 1,
   fastMk: { 'wolf:5': 200, 'coo:5': 150, 'frog:5': 170, 'shroom:5': 180, 'coo:3': 90 }, fastest: { 'forest:5': 200, 'grass:5': 150 }, side: { done: {}, p: {}, wk: 0, wq: '', wp: {}, wd: 0, wb: 0 } };
 const WEEK = Math.floor((TODAY + 3) / 7);
@@ -81,7 +81,9 @@ const E5 = { d: TODAY, wk: WEEK, on: 1, b: 'forest:wolf:5', hm: 1.2, am: 2.5, s:
     ok(await p.$('[data-elite-card]') !== null && (await el(p)).on === 1, '做完 1-4、random 0.5（<0.6）：開板出現');
     const t = await p.textContent('[data-elite-card]');
     ok(/👑/.test(t) && t.includes('這隻是照你的本事挑的！血比較多、打人比較痛。') && t.includes('★'), '卡片字：👑 名字、區域 ★、說明 ' + t.slice(0, 40));
-    ok(await p.$('[data-elite-card] .qs-goal') === null, '主線目前是 2-1…（BASE 預設是 2-6）：這裡檢查 📌 見後面案例');
+    /* 這一案主線是 2-1，📌 只剩「本週任務有還沒做完的 w8（打倒菁英）」會讓它出現；週任務照週數抽，所以照抽到的結果比對 */
+    const w8 = await p.evaluate(async () => (await import('/core/progress/side.js')).weeklyList(window.__NWG.nw).some(w => w.id === 'w8' && !w.done));
+    ok((await p.$('[data-elite-card] .qs-goal') !== null) === w8, '主線不是菁英任務時，菁英卡只在本週有 w8 才掛 📌（本週 w8：' + w8 + '）');
     await p.screenshot({ path: OUT + '/nw35-board-elite-desktop.png' });
     ok((await p.$$('[data-elite-card]')).length === 1, '同時最多 1 隻');
     await p.close(); }
@@ -149,7 +151,7 @@ const E5 = { d: TODAY, wk: WEEK, on: 1, b: 'forest:wolf:5', hm: 1.2, am: 2.5, s:
     const lv = await p.evaluate(async () => (await import('/nw-data.js')).regionLv('forest', 5));
     const sum = await hunt(p, fakeRes({ rk: 'forest', mk: 'wolf', star: 5, lv, elite: 1, eliteS: 3, secs: 250, live: 240, hits: 2 }));
     const e1 = await el(p);
-    ok(e1.s === 4 && e1.on === 2 && e1.won === 1 && e1.wn === 1 && e1.n === 1, '贏：階 +1、今天結束、won／wn +1 ' + JSON.stringify(e1));
+    ok(e1.s === 4 && e1.on === 0 && e1.won === 1 && e1.wn === 1 && e1.n === 1, '贏：階 +1、這隻離開、won／wn +1 ' + JSON.stringify(e1));
     ok(sum.elite === 'win' && (await snap()) === s0, '菁英不更新 fastMk／fastest／zone／esc');
     const D = await p.evaluate(async () => { const m = await import('/nw-data.js'); return { exp: m.huntExp(m.regionLv('forest', 5), true), coins: m.huntCoins(m.regionLv('forest', 5), true) }; });
     ok(sum.exp === D.exp * 2 && sum.coins === D.coins, '獎勵：經驗 ×2（' + sum.exp + '）、字元 ×1（' + sum.coins + '）');
@@ -159,7 +161,7 @@ const E5 = { d: TODAY, wk: WEEK, on: 1, b: 'forest:wolf:5', hm: 1.2, am: 2.5, s:
     const tier = await p.evaluate(() => { const l = Object.entries(window.__FS).filter(([k]) => k.startsWith('mg_nw_runs/')).map(([, v]) => v).concat(window.__NWG.nw.runQ.map(x => x.run)); return l.length ? l[l.length - 1].tier : null; });
     ok(tier === 'E3', '寫進 runQ 的 tier＝\'E\'＋階（' + tier + '）');
     await toHub(p); await toBoard(p);
-    ok(await p.$('.nwbd-elite.gray') !== null && (await p.textContent('[data-elite-card]')).includes('今天的菁英打完了，下次上課再來！') && await p.$('[data-elite]') === null, '打完：卡片變灰、「今天的菁英打完了，下次上課再來！」');
+    ok(await p.$('[data-elite-card]') === null && (await p.textContent('#nwbd-elite')).includes('打贏幾場看看'), '打完：不留灰卡，寫怎麼再遇到');
     await p.screenshot({ path: OUT + '/nw35-board-elite-done.png' });
     await setElite(p, { on: 1, s: 4, sm: 2, n: 0 });
     await hunt(p, fakeRes({ rk: 'forest', mk: 'wolf', star: 5, lv, elite: 1, eliteS: 4, result: 'fail', secs: 300, live: 280, accuracy: .9 }));
@@ -176,7 +178,7 @@ const E5 = { d: TODAY, wk: WEEK, on: 1, b: 'forest:wolf:5', hm: 1.2, am: 2.5, s:
     ok(D0 === 0 && D1 === 10 + 28, '防具戰力看「擁有」的最高，脫掉也一樣（' + D1 + '）');
     await setElite(p, { n: 2, on: 1 });
     await hunt(p, fakeRes({ rk: 'forest', mk: 'wolf', star: 5, lv, elite: 1, eliteS: 4, result: 'fail', secs: 300, live: 280 }));
-    ok((await el(p)).n === 3 && (await el(p)).on === 2, '試滿 3 次：今天結束（卡片變灰）');
+    ok((await el(p)).n === 3 && (await el(p)).on === 0, '試滿 3 次：這隻離開');
     await p.close(); }
 
   /* ── 5. 老師信 elite ── */

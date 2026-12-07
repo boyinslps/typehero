@@ -118,9 +118,23 @@ test('elite：實力估計、底、刷出、打完、獎勵', async () => {
   assert.equal(a.elite.n, 1);
   assert.ok(a.elite.s <= s0);
   assert.equal(E.eliteAfter(a, { valid: true, win: true }), 'win');
-  assert.deepEqual([a.elite.on, a.elite.won, a.elite.wn], [2, 1, 1]);
-  assert.equal(E.eliteCard(a).state, 'done');
+  assert.deepEqual([a.elite.on, a.elite.won, a.elite.wn], [0, 1, 1]);
+  assert.equal(E.eliteCard(a), null);                               // 打贏就離開，不留灰卡
   G.check('eliteAfter', a.elite);
+  /* 概率刷新：打贏一般魔物後照 pAgain 再來一隻；週上限照舊 */
+  const again = structuredClone(a);
+  E.eliteRoll(again, T0, seq(ELITE.pAgain), 'again');
+  assert.equal(again.elite.on, 0);                                  // 擲不中
+  assert.equal(E.eliteRoll(again, T0, seq(ELITE.pAgain - 0.01), 'again'), true);
+  assert.deepEqual([again.elite.on, again.elite.n], [1, 0]);        // 新的一隻，次數重算
+  assert.equal(E.eliteRoll(again, T0, seq(0), 'again'), false);     // 板上最多 1 隻
+  const full = structuredClone(a); full.elite.wn = ELITE.perWeek;
+  E.eliteRoll(full, T0, seq(0), 'again');
+  assert.equal(full.elite.on, 0);
+  const old = structuredClone(a); old.elite.on = 2;                 // 舊存檔「今天打完了」
+  assert.equal(E.eliteCard(old), null);
+  E.eliteRoll(old, T0, seq(0), 'again');
+  assert.equal(old.elite.on, 1);
   /* 獎勵 */
   const drops = [{ id: 'coo_feather', name: '羽毛', color: 'gray', n: 3 }];
   const r = E.eliteWinReward(nw, 'coo', 5, drops, null);

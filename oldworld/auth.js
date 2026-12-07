@@ -127,18 +127,21 @@ export async function doLogin(toNw) {
   show('login-err', false);
   show('screen-login', false);
   paintWho();
-  /* 史上第一次登入（從沒完成教學、也沒打過任何一場）才會跳新手教學；
+  /* 史上第一次登入（從沒完成教學、也沒打過任何一場）才會跳新手教學，那是舊世界的教學：
+     按「進入新世界」的人直接進新世界，等他哪天按「舊世界」再上。
      老師已經開戰中就不打斷，直接進戰場（這位學生那堂課就先跳過教學）。 */
+  const isNew = !S.MY_HIST || (!S.MY_HIST.tutorialDone && !S.MY_HIST.plays);
+  const oldWorld = () => (isNew ? startTutorial() : gotoLobby());
   if (S.ROUND.state === 'running') startBattle(false);
-  else if (!S.MY_HIST || (!S.MY_HIST.tutorialDone && !S.MY_HIST.plays)) startTutorial();
-  else {
-    gotoLobby();
-    /* 跟點「新世界之門」同一套判斷（NWG.gate）：不能進就留在主畫面，gate 會用白話說明原因 */
-    if (NW_AFTER_LOGIN && S.NWG) S.NWG.refresh().then(() => {
+  else if (NW_AFTER_LOGIN && S.NWG) {
+    /* 不先打開舊世界營地（畫面會閃一下）。跟點「新世界之門」同一套判斷（NWG.gate）：
+       不能進才回舊世界，gate 會用白話說明原因 */
+    S.NWG.refresh().then(() => {
       const g = S.NWG.gate();
-      if (g.ok) S.NWG.enter(); else toast(g.why, 3600);
+      if (g.ok) return S.NWG.enter();
+      oldWorld(); toast(g.why, 3600);
     });
-  }
+  } else oldWorld();
   NW_AFTER_LOGIN = false;
 }
 

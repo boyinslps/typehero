@@ -209,7 +209,7 @@ const chip = p => p.textContent('[data-act="bagq"]');
     ok((await nwOf(q, 'items')).renameCard === 1, '真的買到改名卡（不綁等級）');
     await q.click('[data-shop-close]'); await q.waitForTimeout(400);
     await toBoard(q);
-    ok((await q.textContent('[data-swap]')).includes('今天免費 1 次') && !(await q.$eval('[data-swap]', e => e.disabled)), 'Lv4：委託板刷新可以按（不綁等級）');
+    ok((await q.textContent('[data-swap]')).includes('今天免費 2 次') && !(await q.$eval('[data-swap]', e => e.disabled)), 'Lv4：委託板刷新可以按（不綁等級）');
     ok(q.errs.length === 0, '沒有 JS 錯誤 ' + q.errs.join(';'));
     await q.close();
     /* Lv1 也能刷新（只看有沒有開，不看等級） */

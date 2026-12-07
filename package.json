@@ -1,6 +1,7 @@
 {
   "name": "typehero",
   "private": true,
+  "author": "資訊老師黃博胤",
   "description": "打字勇者：只有開發端工具用 npm（型別檢查、Tailwind 預編）；學生端零建置、沒有 runtime 依賴。",
   "scripts": {
     "check": "node tools/architecture/syntax-check.mjs && node tools/architecture/check-boundaries.mjs --strict && node tools/architecture/dependency-scan.mjs && node tools/architecture/validate-data.mjs && node tools/architecture/module-index.mjs --check && npm run unit && node tools/release/stamp.mjs --warn",

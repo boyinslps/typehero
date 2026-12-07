@@ -59,7 +59,7 @@
  * @property {any[]} mailList  讀回來的信
  * @property {number} mailAt  上次讀信箱的時間（60 秒內不重讀）
  * @property {any[]} pendingGreen  任務送了「自選綠材料」、等視窗讓孩子換的排隊
- * @property {string} questTab  背包任務頁停在 'main' 或 'side'
+ * @property {string} questTab  任務面板上次停在哪個分類（main／weekly／side／done）
  * @property {boolean} stateGifted  這次領信是否補發了「狀態類」禮物（領完要重算任務）
  * @property {{ news: boolean, ev: boolean, bug: boolean, any: boolean }} nflags  佈告欄各分頁有沒有沒看過的東西
  * @property {Record<string, string>} boardChanged  剛貼上的委託格子（只在記憶體，下次打開就沒有）
@@ -92,7 +92,7 @@
  * @property {(got: any[]) => void} sideNotify
  * @property {(type: string, e?: any) => any[]} sideEv
  * @property {() => void} flushPending
- * @property {() => string} questBody
+ * @property {(cat?: string) => void} openQuests  打開任務面板（screens/quest-panel.js）
  * app/nw.js
  * @property {(weapon?: string, gear?: any) => HTMLCanvasElement} myHero
  * @property {(name: string, html: string, mount?: (el: Element) => void) => void} setView

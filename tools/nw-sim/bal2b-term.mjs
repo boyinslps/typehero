@@ -237,7 +237,6 @@ function runStudent(st, seed) {
       let t = pickTarget(nw, st, r, lossStreak);
       if (ROUTE) t = routeTarget(nw, t, r);
       const lv = regionLv(t.rk, t.star), gs = gearStats(nw), w = equippedItem(nw, 'weapon');
-      if (ROUTE && RULES_ON && !nw.quest.done.includes('2-4') && t.star >= 3) flowNow = 'guard';   // 2-4「換個打法」
       let wb = w ? weaponBase(gearDef(w.k).wk) : st.weapon;
       if (ROUTE) { const o = routeWeapon(nw, t); if (o) wb = o; }
       const exp = Math.min(1, 0.2 + 0.05 * s);

@@ -44,9 +44,8 @@ export const MAIN_QUEST_ROWS = [
   },
   { id: '2-1u', unlock: 'rooms', lv: 8, stage: '3a', ch: 2 },
   { id: '2-3', ch: 2, soft: true, building: 'forge', t: '做出一件藍色裝備', hint: '藍色裝備要用炎牙和狼毛，到鐵匠鋪看看哪張圖紙做得出來。跟著黃色箭頭走', rewardText: '炎牙 ×2', reward: { mats: { wolf_fang: 2 } } },
-  { id: '2-4', ch: 2, soft: true, t: '換個打法打贏一場', hint: '穿上有打法效果的裝備（還在準備中），打贏一場 ★3 以上的委託', rewardText: '獵人經驗 +30', reward: { hrExp: 30 } },
   { id: '2-5', ch: 2, soft: true, building: 'shop', t: '到商店買一次材料', hint: '市集的商店，用字元買材料。跟著黃色箭頭走', rewardText: '獵人經驗 +20', reward: { hrExp: 20 } },
-  { id: '2-6', ch: 2, soft: true, building: 'board', t: '打倒一隻 👑 菁英魔物', hint: '菁英魔物有時候會出現在委託板上。今天沒看到的話，先打一場看看！', rewardText: '稱號詞條「菁英獵人」', reward: { word: 'elite1' } },
+  { id: '2-6', ch: 2, soft: true, building: 'board', t: '打倒一隻 👑 菁英魔物', hint: '菁英魔物有時候會出現在委託板上。沒看到的話，打贏幾場看看！', rewardText: '稱號詞條「菁英獵人」', reward: { word: 'elite1' } },
   { id: '2-3u', unlock: 'armor', lv: 10, stage: '3b', ch: 2 },
   { id: '2-8', ch: 2, target: { rk: 'forest', star: 5 }, t: '打倒森林任何 ★5 的魔物', hint: '森林的星要一顆一顆往上打，每天最多開 2 顆新的星', rewardText: '獵人經驗 +60、稱號詞條「迷霧行者」', reward: { hrExp: 60, word: 'mist' } },
   { id: '3-1', ch: 3, soft: true, building: 'forge', t: '把一件裝備強化到 +5', hint: '鐵匠鋪的「強化」分頁，一次加 1。強化一定會成功', rewardText: '字元 ×100', reward: { coins: 100 } },
@@ -55,14 +54,14 @@ export const MAIN_QUEST_ROWS = [
     ch: 3,
     target: { rk: 'forest', mk: 'wolf', star: 5 },
     t: '打倒最強的炎牙狼（森林 ★5）',
-    hint: '要先打過森林 ★4。裝備穿好、選合適的打法再去',
+    hint: '要先打過森林 ★4。裝備穿好、強化過再去',
     rewardText: '炎牙刀圖紙',
     reward: { bp: ['bp_flame_dagger'], dupCoins: true }
   },
   /* 規格原本是五格全綠。quest-route.mjs 重算：到第 14 節只有 0～14% 的人做得到（綠色圖紙要靠掉落，收不齊），所以改成三格 */
   { id: '3-3', ch: 3, soft: true, t: '三格穿上綠色以上的裝備', hint: '武器、頭盔、盔甲、護手、護腳裡，有三格是綠色或藍色就算', rewardText: '獵人經驗 +60', reward: { hrExp: 60 } },
   { id: '3-5', ch: 3, soft: true, t: '4 種初心武器各打贏一場', hint: '法杖、長弓、雙刀、連弩都用過。要換武器的話，到背包的裝備格點一下', rewardText: '獵人經驗 +40', reward: { hrExp: 40 } },
-  { id: '3-4', ch: 3, t: '打倒 3 隻 👑 菁英魔物', hint: '菁英魔物每天最多拿一次獎勵。打贏的越多，牠們會越強', rewardText: '稱號詞條「菁英剋星」、綠色材料 ×1（自己選）', reward: { word: 'elite3', pickGreen: 1 } },
+  { id: '3-4', ch: 3, t: '打倒 3 隻 👑 菁英魔物', hint: '菁英魔物每週最多拿 3 次獎勵。打贏的越多，牠們會越強', rewardText: '稱號詞條「菁英剋星」、綠色材料 ×1（自己選）', reward: { word: 'elite3', pickGreen: 1 } },
   { id: '3-0u', unlock: 'star', lv: 12, stage: '5', ch: 4 }
 ];
 

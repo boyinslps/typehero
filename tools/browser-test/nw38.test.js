@@ -68,13 +68,13 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
     const nw = mk(3), b0 = pickBoard(nw, now, 11, [], 480);
     ok(ids(b0).length === 4, '一塊板子 4 張');
     const costs = []; let b = b0;
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 5; i++) {
       const st = swapState(nw, b, now, [], 480), r = refillAll(nw, b, now, [], 480, 'swap');
       costs.push(r.refused ? 'x' + (st.why === 'used' ? 'used' : '') : r.cost);
       if (!r.refused) b = r.board;
     }
-    ok(costs.join() === '0,40,80,xused', `刷新價錢 0、40、80，第 4 次被擋（${costs.join()}）`);
-    ok(b.swapN === 3 && b.swapCoin === 120, '一天 3 次、共 120 字元');
+    ok(costs.join() === '0,0,40,80,xused', `刷新價錢 0、0、40、80，第 5 次被擋（${costs.join()}）`);
+    ok(b.swapN === 4 && b.swapCoin === 120, '一天 4 次、共 120 字元');
     ok(firestoreOk(b), '板子能存 Firestore');
     const bd = JSON.parse(JSON.stringify(b0)); BOARD.keys.forEach(k => { if (bd.slots[k].id && k !== BOARD.keys[0]) bd.slots[k] = { id: '', k: '', at: 0, m: 0 }; });
     const all = refillAll(nw, bd, now, [], 480, 'all');

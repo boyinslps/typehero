@@ -73,8 +73,8 @@ async function winHunt(p, rk, mk, star) {
     ok((await p.textContent('#nw-tour')).includes('第 2 / 3 步') && (await p.textContent('#nw-tour')).includes('測試者之刃'), '打開背包後，換成第 2 步：點測試者之刃');
     await p.click('#nw-bag [data-bag-close]'); await p.waitForTimeout(400);
     ok((await p.textContent('#nw-tour')).includes('第 1 / 3 步'), '第 2 步時太快把背包關掉：退回第 1 步，不會指著不存在的按鈕');
-    await p.click('[data-act="bagq"]'); await p.waitForTimeout(400);
-    ok((await p.textContent('#nw-tour')).includes('裝備背包') && await p.$('#nw-bag [data-gear-k="testblade"]') === null, '背包開在「任務」那一頁：提示改成請你先點「裝備背包」那一頁');
+    await p.click('[data-act="bagopen"]'); await p.click('#nw-bag [data-bag-tab="items"]'); await p.waitForTimeout(400);
+    ok((await p.textContent('#nw-tour')).includes('裝備背包') && await p.$('#nw-bag [data-gear-k="testblade"]') === null, '背包開在別的分頁：提示改成請你先點「裝備背包」那一頁');
     await p.click('#nw-bag [data-bag-tab="equip"]'); await p.waitForTimeout(400);
     ok((await p.textContent('#nw-tour')).includes('測試者之刃'), '切到裝備背包以後，回到「點測試者之刃」');
     await p.click('#nw-bag [data-gear-k="testblade"]'); await p.waitForTimeout(500);

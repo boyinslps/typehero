@@ -139,10 +139,10 @@ export function initNwPreview(C) {
           </div>
           <div class="nwp-text">
             <h3>背包</h3>
-            <p>按 <b>B</b> 或右上角的按鈕打開。左邊是你的角色和 5 個裝備格，右邊有裝備、道具、材料、圖紙、任務、圖鑑。</p>
-            <p>第一把武器可以<b>四選一</b>（前 3 場可以免費換）：</p>
+            <p>按 <b>B</b> 或右上角的按鈕打開。左邊是你的角色和 5 個裝備格，右邊有裝備、道具、材料、圖紙、圖鑑；任務在上面的「📜 任務」（按 J）。</p>
+            <p>第一把武器可以<b>四選一</b>（選了就不能換，想用別的到鐵匠鋪打造）：</p>
             <div class="nwp-four">${WEAPONS.slice(0, 4).map(w => `<div>${pic('weapon', w.k, .1)}<b>${w.n}</b></div>`).join('')}</div>
-            <p class="nwp-sm">髮型、髮色、膚色可以自己改。其他裝備格等鐵匠鋪開張才能用。</p>
+            <p class="nwp-sm">髮型、髮色、膚色可以自己改。其他裝備格穿鐵匠鋪打造的裝備。</p>
           </div>
         </div>`;
       case 'title': return `

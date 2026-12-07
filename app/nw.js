@@ -26,6 +26,7 @@ import { installHunt } from '../screens/hunt.js';
 import { installRuns } from '../screens/runs.js';
 import { installResult } from '../screens/result.js';
 import { CSS } from './css.js';
+import { throughPortal } from '../screens/loading.js';
 
 export function initNewWorld(C) {
   /** @type {import('./ctx.js').NwContext} */
@@ -87,7 +88,7 @@ export function initNewWorld(C) {
   function setView(name, html, mount) {
     X.view = name;
     if (X.village) { X.village.destroy(); X.village = null; }
-    X.root.innerHTML = `<div class="max-w-5xl mx-auto p-4 pb-16 nwv" data-view="${name}">${html}</div>`;
+    X.root.innerHTML = `<div class="${name === 'hub' || name === 'board' ? 'nwv-wide' : 'max-w-5xl mx-auto p-4 pb-16'} nwv" data-view="${name}">${html}</div>`;
     X.root.scrollTo({ top: 0 });
     if (mount) mount(X.root.firstElementChild);
   }
@@ -102,15 +103,14 @@ export function initNewWorld(C) {
   async function enter() {
     const g = X.gate();
     if (!g.ok) { toast(g.why, 3600); return; }
-    toast('穿過傳送門…', 1200);
-    await X.loadNw();
-    await X.EV.load(true);
-    show('screen-lobby', false); show('btn-verlog', false); show('app-header', false);
-    show('nw-root', true);
-    if (!X.nw.look) X.viewCreator(true);
-    else if (!X.nw.starter) X.viewStarter();
-    else X.viewHub();
-    X.eventsCheck();
+    await throughPortal(X, async () => {
+      await X.loadNw(); await X.EV.load(true);
+      show('screen-lobby', false); show('btn-verlog', false); show('app-header', false); show('nw-root', true);
+      if (!X.nw.look) X.viewCreator(true);
+      else if (!X.nw.starter) X.viewStarter();
+      else X.viewHub();
+      X.eventsCheck();
+    });
   }
   function leave() {
     X.stopAnims();
@@ -131,7 +131,7 @@ export function initNewWorld(C) {
     const a = e.target.closest('[data-act]');
     if (a) {
       const act = a.dataset.act;
-      ({ leave, gift: X.openGiftInput, book: X.openTesterBook, bug: X.openBugReport, notice: () => X.openNotice(false), hub: X.viewHub, map: X.viewBoard, bagopen: () => X.openBackpack('equip'), bagq: () => X.openBackpack('quest'),
+      ({ leave, gift: X.openGiftInput, book: X.openTesterBook, bug: X.openBugReport, notice: () => X.openNotice(false), hub: X.viewHub, map: X.viewBoard, bagopen: () => X.openBackpack('equip'), bagq: () => X.openQuests('main'),
          bag: () => { X.viewHub(); X.openBackpack('equip'); }, creator: () => X.viewCreator(false),
          leaveroom: () => { X.closeRoom(); X.viewBoard(); }, startroom: () => X.launch(X.cur.q),
          starter: X.viewStarter, rank: () => openRank() }[act] || (() => {}))();

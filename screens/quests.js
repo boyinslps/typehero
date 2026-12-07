@@ -1,16 +1,10 @@
-/* 任務：主線檢查（checkQuests）、支線事件入口（sideEv）、補算與自選綠材料的排隊視窗、背包「任務」頁的內容。 */
-import { MAIN_QUESTS, currentQuest, qText } from '../core/progress/quests.js';
+/* 任務：主線檢查（checkQuests）、支線事件入口（sideEv）、補算與自選綠材料的排隊視窗、任務面板在 quest-panel.js。 */
+import { MAIN_QUESTS } from '../core/progress/quests.js';
 import { syncUnlocks } from '../core/progress/unlocks.js';
-import {
-  applyQuestReward, sideEvent, greenChoices, moveGreen, sideRoll, weeklyList, sideVisible, sideProg,
-  sideNeedsZone
-} from '../core/progress/side.js';
-import { sideOn, stageOpen } from '../core/util/flags.js';
+import { applyQuestReward, sideEvent, greenChoices, moveGreen } from '../core/progress/side.js';
+import { sideOn } from '../core/util/flags.js';
 import { MAT_INFO } from '../data/mats.js';
-import { CHAPTERS } from '../data/quests.js';
-import { SIDE_QUESTS } from '../core/progress/side-data.js';
-import { REGIONS } from '../data/regions.js';
-import { SIDE_KINDS } from '../data/side.js';
+import { installQuestPanel } from './quest-panel.js';
 
 /** @param {import('../app/ctx.js').NwContext} X */
 export function installQuests(X) {
@@ -50,7 +44,7 @@ export function installQuests(X) {
     if (!got || !got.length) return;
     X.saveNw();
     got.slice(0, 2).forEach((g, i) => setTimeout(() => toast(`${g.id ? '支線完成：' : ''}${g.t}　獎勵：${g.rewardText}`, 3400), i * 3500));
-    if (got.length > 2) setTimeout(() => toast(`還有 ${got.length - 2} 個任務完成了，到背包的任務頁看看`, 3400), 7000);
+    if (got.length > 2) setTimeout(() => toast(`還有 ${got.length - 2} 個任務完成了，按 J 打開任務看看`, 3400), 7000);
     got.forEach(g => X.pendingGreen.push(...g.green));
     setTimeout(flushPending, 400);
   }
@@ -89,42 +83,6 @@ export function installQuests(X) {
     }
   }
 
-  /* 背包的任務頁：主線｜支線兩個分頁。支線只列已開放的段；每週任務放最上面 */
-  const qbar = (n, need) => `<div class="px-bar ok mt-1" style="max-width:260px"><i style="width:${Math.max(0, Math.min(100, need ? n / need * 100 : 0))}%"></i></div>`;
-  function questBody() {
-    const tabs = `<div class="flex gap-2 mb-3">${[['main', '📌 主線'], ['side', '🗂 支線']].filter(x => x[0] === 'main' || sideOn()).map(([k, n]) => `<button class="px-btn ${X.questTab === k ? 'gold' : ''}" data-qtab="${k}">${n}</button>`).join('')}</div>`;
-    return tabs + (X.questTab === 'side' && sideOn() ? sideBody() : mainBody());
-  }
-  function mainBody() {
-    const q = currentQuest(X.nw), done = MAIN_QUESTS.filter(x => X.nw.quest.done.includes(x.id));
-    /* 不擋後面的任務（soft）可以同時做：一起列出來，不然只看得到最前面那一個 */
-    const also = [];
-    if (q) for (const x of MAIN_QUESTS.slice(MAIN_QUESTS.indexOf(q) + 1)) { if (X.nw.quest.done.includes(x.id) || (x.hold && x.hold(X.nw))) continue; if (!q.soft && !x.soft && !x.early) break; also.push(x); if (!x.soft) break; }
-    return `
-      <div class="label mb-1">主線 第 ${q ? q.ch : 3} 章　${CHAPTERS[q ? q.ch : 3]}</div>
-      ${q ? `<div class="text-2xl px-title">${escHtml(qText(X.nw, q))}</div>
-        <p class="mt-2 px-text">${escHtml(q.hint)}</p>
-        ${q.prog ? `<p class="mt-2 font-bold" style="color:#ffd98a">${q.prog(X.nw)}</p>` : ''}
-        <p class="mt-2 text-sm px-text">獎勵：<b style="color:#ffd98a">${escHtml(q.rewardText)}</b></p>`
-      : '<div class="text-xl px-title">第 3 章完成了！新的地方開放時，會有新的任務。</div>'}
-      ${also.length ? `<h3 class="text-lg mt-4 mb-2">也可以先做</h3><div class="grid gap-2">${also.map(d => `<div class="px-panel in"><div class="flex justify-between gap-2"><span>⬜ ${escHtml(qText(X.nw, d))}</span><span class="text-sm" style="color:#ffd98a;text-align:right">${escHtml(d.rewardText)}</span></div>${d.prog ? `<div class="text-sm mt-1" style="color:#aab0d8">${d.prog(X.nw)}</div>` : ''}</div>`).join('')}</div>` : ''}
-      ${done.length ? `<h3 class="text-lg mt-4 mb-2">完成了</h3><div class="grid gap-2">${done.map(d => `<div class="px-panel in flex justify-between gap-2"><span>✅ ${escHtml(d.t)}</span>
-        <span class="text-sm" style="color:#aab0d8;text-align:right">${escHtml(d.rewardText)}</span></div>`).join('')}</div>` : ''}
-      <p class="text-xs mt-3" style="color:#aab0d8">${stageOpen('2b') ? '' : '還有幾個任務要等鐵匠鋪開張才會出現。'}</p>`;
-  }
-  function sideBody() {
-    if (sideRoll(X.nw, X.now())) X.saveNw();
-    const wl = weeklyList(X.nw), vis = SIDE_QUESTS.filter(sideVisible);
-    const item = q => {
-      const need = q.need, n = Math.min(need, +sideProg(X.nw, q) || 0), dn = !!X.nw.side.done[q.id], far = !dn && sideNeedsZone(X.nw, q);
-      return `<div class="px-panel in" data-side="${q.id}" style="${far ? 'opacity:.6' : ''}"><div class="flex justify-between gap-2"><span>${dn ? '✅' : '⬜'} ${escHtml(q.t)}</span><span class="text-sm" style="color:#ffd98a;text-align:right">${escHtml(q.rewardText)}</span></div>
-        ${dn ? '' : `<div class="text-sm" style="color:#aab0d8">${far ? `去過${REGIONS[q.zone].name}才能做` : escHtml(q.hint)}</div>${need > 1 ? `${qbar(n, need)}<div class="text-xs" style="color:#aab0d8">${n}／${need}</div>` : ''}`}</div>`;
-    };
-    return `<div class="label mb-1">每週任務</div>
-      <p class="text-sm px-text">每週一換新的 3 張，沒做完下週就換，不用天天來。每張可以拿灰色材料 ×2 和經驗，3 張都做完再多拿 1 個綠色材料。</p>
-      <div class="grid gap-2 mt-2" data-weekly>${wl.length ? wl.map(w => `<div class="px-panel in" data-wk="${w.id}"><div class="flex justify-between gap-2"><span>${w.done ? '✅' : '⬜'} ${escHtml(w.t)}</span><span class="text-sm" style="color:#ffd98a">${w.n}／${w.need}</span></div>${w.done ? '' : qbar(w.n, w.need)}</div>`).join('') : '<div class="px-text text-sm">這週還沒有任務。</div>'}</div>
-      ${Object.entries(SIDE_KINDS).map(([k, name]) => { const l = vis.filter(q => q.kind === k); return l.length ? `<h3 class="text-lg mt-4 mb-2">${name}</h3><div class="grid gap-2">${[...l.filter(q => !X.nw.side.done[q.id]), ...l.filter(q => X.nw.side.done[q.id])].map(item).join('')}</div>` : ''; }).join('')}`;
-  }
-
-  Object.assign(X, { checkQuests, sideNotify, sideEv, flushPending, questBody });
+  installQuestPanel(X);
+  Object.assign(X, { checkQuests, sideNotify, sideEv, flushPending });
 }

@@ -73,8 +73,6 @@ const seed = {
   await p.screenshot({ path: OUT + '/nw1-bag.png' });
   await p.click('[data-bag-tab="dex"]'); await p.waitForTimeout(200);
   ok(((await p.textContent('#nw-bag')).match(/🔒/g) || []).length === 5, '圖鑑裡 5 把武器鎖著');
-  await p.click('[data-bag-tab="quest"]'); await p.waitForTimeout(200);
-  ok((await p.textContent('#nw-bag')).includes('教學大樓'), '背包的任務頁顯示第一個任務：到教學大樓');
   await p.click('[data-bag-tab="mats"]'); await p.click('[data-bag-tab="items"]');
   ok((await p.textContent('#nw-bag')).includes('回復藥'), '道具裡有任務給的回復藥');
   await p.click('[data-bag-close]'); await p.waitForTimeout(100);
@@ -82,6 +80,10 @@ const seed = {
   await p.keyboard.press('b'); await p.waitForTimeout(150);
   ok(await p.isVisible('#nw-bag'), '按 B 也能開背包');
   await p.keyboard.press('Escape'); await p.waitForTimeout(100);
+  await p.keyboard.press('j'); await p.waitForSelector('#nw-quests');
+  ok((await p.textContent('#nw-quests [data-fbody]')).includes('教學大樓'), '按 J 打開任務面板，主線寫到教學大樓');
+  await p.keyboard.press('Escape'); await p.waitForTimeout(100);
+  ok(!(await p.$('#nw-quests')), 'Esc 關掉任務面板');
 
   await p.evaluate(() => {
     window.__FS['mg_rooms/五年級4班_9號'] = { host: '阿華', cls: '五年級4班', mk: 'coo', rk: 'grass', star: 1, state: 'open', members: ['x'], t: Date.now() };

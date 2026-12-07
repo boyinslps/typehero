@@ -1,11 +1,12 @@
-/* 獵人村主畫面：頂部資訊列、進建築、等級不夠的提示、解鎖慶祝、施工中提示、進村後依序跳出的視窗（hubStart）。 */
+/* 獵人村主畫面：頂部資訊列（hud.js）與任務條（quest-panel.js）、進建築、等級不夠的提示、解鎖慶祝、施工中提示、進村後依序跳出的視窗（hubStart）。 */
 import { chibiOf } from '../art/card.js';
-import { doorTile, buildingLocked, buildingOpen, nextLock, lvBuildings } from '../core/progress/unlocks.js';
+import { doorTile, buildingLocked, buildingOpen, lvBuildings } from '../core/progress/unlocks.js';
 import { boardRotOn, lvGateOn } from '../core/util/flags.js';
 import { checkWords } from '../core/progress/words.js';
 import { hrNeed, expTotal } from '../core/progress/hr.js';
-import { HR_MAX } from '../data/balance.js';
-import { currentQuest, qText, goalOf } from '../core/progress/quests.js';
+import { hudHtml } from './hud.js';
+import { goalOf } from '../core/progress/quests.js';
+import { questStripHtml } from './quest-panel.js';
 import { PX } from '../art/px.js';
 import { mountVillage } from './village.js';
 import { VILLAGE } from '../data/village.js';
@@ -46,33 +47,8 @@ export function installHub(X) {
     /* 補發的任務（例如 1-3 → 見習）要連稱號詞條一起給，不然要等下一次狩獵才拿到 */
     if (caught.length && checkWords(X.nw).length) X.saveNw();
     X.sideEv('');   // 收集、探索、經濟這類「看存檔就知道」的支線，進村時補算一次
-    const need = hrNeed(X.nw.hr), pct = X.nw.hr >= HR_MAX ? 100 : Math.min(100, X.nw.hrExp / need * 100);
-    const matN = Object.values(X.nw.mats).reduce((a, b) => a + b, 0);
-    const q = currentQuest(X.nw);
-    X.setView('hub', `
-      <div class="px-panel" style="position:sticky;top:6px;z-index:5;margin-bottom:12px;padding:10px 14px">
-        <div class="flex gap-3 items-center flex-wrap">
-          <div class="px-img" data-hero="1" style="background:#0e0b16;padding:4px;border:3px solid #0a0714"></div>
-          <div class="flex-1 min-w-[200px]">
-            <div class="text-xl px-text font-black">${escHtml(ME.name)} ${X.nw.title ? `<span class="px-chip" style="color:var(--gold)">${escHtml(X.nw.title)}</span>` : ''}</div>
-            <div class="flex items-center gap-2 mt-1"><b class="px-text" style="color:#ffd98a">獵人 Lv ${X.nw.hr}</b>
-              <div class="px-bar xp flex-1"><i style="width:${pct}%"></i></div>
-              <span class="text-xs mono">${X.nw.hr >= HR_MAX ? '滿級' : `${X.nw.hrExp}/${need}`}</span></div>
-            <div class="flex gap-4 mt-1 text-sm flex-wrap px-text"><span>🪙 ${X.nw.coins}</span><span>📦 ${matN}</span><span>⭐ ${X.nw.stars}</span>
-              ${q ? `<button class="px-chip" data-act="bagq" style="color:#ffd98a;cursor:pointer">📌 ${escHtml(qText(X.nw, q))}</button>` : ''}</div>
-            ${(nl => nl && lvGateOn() ? `<div class="text-xs px-text mt-1" data-nextlock style="color:#aab0d8">下一個：🔒 ${nl.b.name} Lv ${nl.b.lv}（再 ${nl.need} 經驗）</div>` : '')(nextLock(X.nw))}
-          </div>
-          <button class="px-btn gold" data-act="bagopen" style="position:relative">🎒 背包<i data-bagdot style="display:${X.mailCount > 0 ? 'block' : 'none'};position:absolute;top:-5px;right:-5px;width:14px;height:14px;background:#d83a3a;border:2px solid #0a0714"></i></button>
-          <button class="px-btn" data-act="gift">🎁 序號</button>
-          <button class="px-btn" data-act="notice" style="position:relative">📢 佈告欄<i data-noticedot style="display:${X.nflags.any ? 'block' : 'none'};position:absolute;top:-5px;right:-5px;width:14px;height:14px;background:#d83a3a;border:2px solid #0a0714"></i></button>
-          <button class="px-btn" data-act="book">📓 測試員手冊</button>
-          <button class="px-btn" data-act="bug">🐛 回報問題</button>
-          <button class="px-btn" data-act="leave">← 回舊世界</button>
-        </div>
-      </div>
-      <div id="vmap"></div>
-      <p class="px-text text-sm mt-3 text-center" style="padding-right:min(190px,30vw)">電腦：用 WASD 或方向鍵走路，走到建築旁邊按 Enter 進去，也可以直接點建築。按 B 打開背包。手機：點建築或點地面。右下角的小地圖，點建築就傳送到它的門口。灰色的建築還在施工中。</p>`, el => {
-      el.querySelector('[data-hero]').replaceChildren(PX.chibi(myChibi(), 'down', 0, 3));
+    X.setView('hub', `${hudHtml(X)}${questStripHtml(X)}<div class="nwh-stage"><div id="vmap"></div><div class="nwh-legend px-text">WASD／方向鍵 走路・Enter 進門・B 背包・J 任務・右下角小地圖點房子就傳送</div></div>`, el => {
+      el.querySelector('[data-hero]').replaceChildren(PX.chibi(myChibi(), 'down', 0, 2));
       X.village = mountVillage(el.querySelector('#vmap'), {
         PX, look: myChibi(), open: VILLAGE.buildings.filter(b => buildingOpen(X.nw, b)).map(b => b.id),
         locked: VILLAGE.buildings.filter(b => buildingLocked(X.nw, b)).map(b => ({ id: b.id, lv: b.lv })),

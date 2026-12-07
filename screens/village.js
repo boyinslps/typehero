@@ -22,7 +22,7 @@ export function mountVillage(host, o) {
   /* 容器要是 position:relative，stage.offsetLeft／offsetTop 才是相對於它，鏡頭才算得準 */
   host.style.cssText += ';position:relative;overflow:auto';
   const hostTop = host.getBoundingClientRect().top - (scroller ? scroller.getBoundingClientRect().top : 0);
-  const availH = (scroller ? scroller.clientHeight : innerHeight) - hostTop - 64;
+  const availH = (scroller ? scroller.clientHeight : innerHeight) - hostTop - 12;
   host.style.height = Math.max(240, Math.min(availH, H * sc + 8)) + 'px';
   const stage = document.createElement('div');
   stage.style.cssText = `position:relative;width:${W * sc}px;height:${H * sc}px;margin:0 auto;cursor:pointer;border:4px solid #0a0714;box-sizing:content-box;touch-action:manipulation`;

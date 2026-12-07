@@ -4,10 +4,10 @@ export const SIDE_KINDS = { collect: '📦 收集', hunt: '⚔ 討伐', challeng
 /* ── 菁英魔物的參數與名字（docs/SPEC-QUESTS-ELITE.md §4）。數字用 tools/nw-sim/elite.mjs 驗過：不要憑感覺改 ──
    tt＝快的人打一場約幾秒（血量倍率 hm＝clamp(tt／預估秒數, 1, hmMax)）；tmax＝挑底時預估秒數的上限；
    s0＝第一次的攻擊階（加 floor(防具戰力／40)），每階攻擊 +step、贏 +up、輸 −dn（不低於 sm）、最高 smax；
-   uMin＝輸了要有在打字（u≥0.6）才算；tries／perDay／perWeek＝一天試幾次、一天、一週最多拿幾次獎勵；pAppear＝每天第一次開板出現的機率 */
+   uMin＝輸了要有在打字（u≥0.6）才算；tries＝同一隻最多試幾次；perWeek＝一週最多拿幾次獎勵；pAppear＝每天第一次開板出現的機率；pAgain＝之後每打贏一場一般魔物再刷出一隻的機率 */
 export const ELITE = {
   names: { coo: '暴風咕咕鳥', frog: '巨浪泡泡蛙', shroom: '毒霧跳跳菇', wolf: '烈焰炎牙狼' },
-  tt: 300, tmax: 450, hmMax: 3, s0: 2, step: 0.5, up: 1, dn: 2, smax: 6, uMin: 0.6, tries: 3, perDay: 1, perWeek: 3, pAppear: 0.6, expMul: 2, matMul: 1.5
+  tt: 300, tmax: 450, hmMax: 3, s0: 2, step: 0.5, up: 1, dn: 2, smax: 6, uMin: 0.6, tries: 3, perWeek: 3, pAppear: 0.6, pAgain: 0.3, expMul: 2, matMul: 1.5
 };
 
 export const SIDE_QUEST_ROWS = [
@@ -20,7 +20,6 @@ export const SIDE_QUEST_ROWS = [
   { id: 'sx1', kind: 'challenge', stage: '2b', t: '一下都沒被打到，打贏 ★3 以上', hint: '看準紅線，閃開或擋住每一下', need: 1, rewardText: '稱號詞條「無傷」', reward: { word: 'ghost' } },
   { id: 'sx2', kind: 'challenge', stage: '2b', t: '打贏時比自己的最快紀錄還快', hint: '打過的魔物，這次要比以前更快打倒牠', need: 1, rewardText: '獵人經驗 +40', reward: { hrExp: 40 } },
   { id: 'sx3', kind: 'challenge', stage: '2b', t: '一個字都沒打錯，打贏 ★3 以上', hint: '慢一點沒關係，每個字都要打對', need: 1, rewardText: '字元 ×60', reward: { coins: 60 } },
-  { id: 'sx4', kind: 'challenge', stage: '2b', t: '用 🛡 守護流、🌿 藤蔓流各打贏一場 ★3 以上', hint: '穿上有打法效果的裝備（還在準備中）。兩種都要試試', need: 2, bits: true, rewardText: '獵人經驗 +40', reward: { hrExp: 40 } },
   { id: 'se1', kind: 'econ', stage: '3s', t: '在商店買 3 次灰色材料', hint: '商店在市集。灰色材料比較便宜', need: 3, rewardText: '獵人經驗 +30', reward: { hrExp: 30 } },
   { id: 'se2', kind: 'econ', stage: '3s', t: '在商店買 1 個綠色材料', hint: '綠色材料比較貴，一天只能買 1 個', need: 1, rewardText: '稱號詞條「精打細算」', reward: { word: 'thrift' } },
   { id: 'se3', kind: 'econ', stage: '2b', t: '做出 3 個不同部位的裝備', hint: '頭盔、盔甲、護手、護腳、武器，是不同的部位', need: 3, rewardText: '字元 ×50', reward: { coins: 50 } },
@@ -37,6 +36,5 @@ export const SIDE_WEEKLY_ROWS = [
   { id: 'w4', need: 2, mon: true },
   { id: 'w5', stage: '3s', need: 1 },
   { id: 'w6', stage: '2b', need: 1 },
-  { id: 'w7', need: 1 },
   { id: 'w8', elite: true, need: 1 }
 ];

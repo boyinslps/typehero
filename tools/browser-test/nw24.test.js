@@ -121,19 +121,19 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   ok(ids(ab).length === 4 && ids(ab).filter(x => roleOf(all, x) === 'hard').length <= 1, `全破：照樣 4 張（${ids(ab).join('、')}）`);
   ok(frontier(all, 480).cleared === true, '全破：frontier.cleared＝true');
 
-  /* ── 刷新：不是目標的全換；免費／40／80，一天最多 3 次 ── */
-  ok(JSON.stringify(BOARD.swapCost) === '[0,40,80]' && BOARD.outN === 8, '刷新價格常數：[0, 40, 80]、out 最多 8 個');
+  /* ── 刷新：不是目標的全換；免費／免費／40／80，一天最多 4 次 ── */
+  ok(JSON.stringify(BOARD.swapCost) === '[0,0,40,80]' && BOARD.outN === 8, '刷新價格常數：[0, 0, 40, 80]、out 最多 8 個');
   const st0 = swapState(nw1, a.board, now, [], 300);
-  ok(st0.ok && st0.cost === 0 && st0.left === 3, '刷新狀態：今天免費、還有 3 次');
+  ok(st0.ok && st0.cost === 0 && st0.left === 4, '刷新狀態：今天免費、還有 4 次');
   const sw1 = refillAll(nw1, a.board, now, [], 300, 'swap'), gslots = k => /^goal/.test(a.board.slots[k].k);
   const kept = BOARD.keys.filter(k => a.board.slots[k].id && gslots(k)), moved = BOARD.keys.filter(k => a.board.slots[k].id && !gslots(k));
   ok(!sw1.refused && sw1.cost === 0 && sw1.board.swapN === 1 && sw1.board.swap === D.twDay(now) && sw1.board.swapCoin === 0, '第 1 次：免費、swapN＝1');
   ok(kept.every(k => sw1.board.slots[k].id === a.board.slots[k].id), '目標單不動');
   ok(moved.length > 0 && moved.every(k => sw1.board.slots[k].id !== a.board.slots[k].id && sw1.board.out.includes(a.board.slots[k].id)), '不是目標的全部換掉，被換的 id 記在 out（平的陣列）');
   ok(firestoreOk(sw1.board) && sw1.board.out.every(x => typeof x === 'string'), '刷新後的板子符合 Firestore');
-  const sw2 = refillAll(nw1, sw1.board, now, [], 300, 'swap'), sw3 = refillAll(nw1, sw2.board, now, [], 300, 'swap'), sw4 = refillAll(nw1, sw3.board, now, [], 300, 'swap');
-  ok(sw2.cost === 40 && sw2.board.swapN === 2 && sw2.board.swapCoin === 40 && sw3.cost === 80 && sw3.board.swapN === 3 && sw3.board.swapCoin === 120, '第 2 次 40、第 3 次 80，swapCoin 累計 120');
-  ok(sw4.refused === 'used' && sw4.board === sw3.board && swapState(nw1, sw3.board, now, [], 300).why === 'used', '第 4 次：拒絕（used），狀態是用完了');
+  const sw2 = refillAll(nw1, sw1.board, now, [], 300, 'swap'), sw3 = refillAll(nw1, sw2.board, now, [], 300, 'swap'), sw4 = refillAll(nw1, sw3.board, now, [], 300, 'swap'), sw5 = refillAll(nw1, sw4.board, now, [], 300, 'swap');
+  ok(sw2.cost === 0 && sw2.board.swapN === 2 && sw3.cost === 40 && sw3.board.swapCoin === 40 && sw4.cost === 80 && sw4.board.swapN === 4 && sw4.board.swapCoin === 120, '第 2 次免費、第 3 次 40、第 4 次 80，swapCoin 累計 120');
+  ok(sw5.refused === 'used' && sw5.board === sw4.board && swapState(nw1, sw4.board, now, [], 300).why === 'used', '第 5 次：拒絕（used），狀態是用完了');
   ok(refillAll(nw1, sw3.board, now + 86400e3, [], 300, 'swap').board.swapN === 1, '隔天重新算（swapN 從 0 起算到 1）');
   const ndy = ensureBoard(Object.assign({}, nw1, { board: sw3.board }), now + 86400e3, [], 300);
   ok(ndy.board.swapN === 0 && Array.isArray(ndy.board.out) && ndy.board.out.length === 0, '換日：swapN 歸 0、out 清成 []');

@@ -2,6 +2,14 @@
 
 > **在別的雲端（只讀得到 GitHub）接手的 Claude，先讀 [HANDOFF-CLOUD.md](HANDOFF-CLOUD.md)，提示詞在 [PROMPT-CLOUD.md](PROMPT-CLOUD.md)。**
 
+## 2026-12-07 v3.18.2 發版：版面改版（老師同意上 main）
+- 任務搬出背包成獨立的全螢幕面板（J；`screens/quest-panel.js`，骨架 `screens/frame.js`）；村莊改一行資訊列＋任務條、地圖吃滿高度；委託板、背包改寬版；署名移到最上層；商店補導覽（修支線 sv1）。
+- 刪掉做不到的主線 2-4、支線 sx4、每週 w7（原本 `D-flow-quests-stopgap` 的問題）。
+- 同版還有：進新世界的載入畫面（不再閃舊世界）、新帳號直接進新世界、菁英改機率刷新、委託板每天免費刷新 2 次。
+- **老師待辦**：到教師頁信箱紀錄確認有沒有寄過「補發 2-4／sx4」且還沒領的信，有的話刪掉那封。
+- 開發流程改照 [`development/WORKFLOW.md`](development/WORKFLOW.md)。
+- 之後再說：佈告欄與測試員手冊改用 `openFrame`、背包改分類左欄（見規格 §10）。
+
 ## 2026-12-04 架構重建完成
 
 > 老師 2026-12-03 指示做商用等級架構（沒有學生在線、先處理架構）。計畫見 [`architecture/REBUILD-PLAN.md`](architecture/REBUILD-PLAN.md)；**開發分支 `ccr-cc2cff7f-80cbtu`，沒有推 main，等老師看過再說**。遊戲數值、`OPEN_STAGES`、Firestore 欄位語意與規則、學生看得到的文字與 UI 都沒變。

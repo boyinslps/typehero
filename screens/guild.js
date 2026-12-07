@@ -58,13 +58,13 @@ export function installGuild(X) {
     return out;
   }
   const boardSeed = () => hash32(ME.docId + ':board1');
-  /* 菁英卡的資料：開板就擲一次（今天第一次 60%）；主線目前是 2-6／3-4 或本週有 w8 時掛 📌 */
+  /* 菁英卡的資料：開板就擲一次（今天第一次 60%）；主線目前是 2-6／3-4 或本週有 w8 時掛 📌；打完不留灰卡，所以沒牠時寫一句怎麼再遇到 */
   function eliteEnv() {
     if (!eliteOn()) return {};
     if (eliteRoll(X.nw, X.now(), Math.random, 'enter')) X.saveNw();
     const c = eliteCard(X.nw), q = currentQuest(X.nw);
     const goal = !!q && (q.id === '2-6' || q.id === '3-4') || (sideOn() && weeklyList(X.nw).some(w => w.id === 'w8' && !w.done));
-    return { elite: c ? Object.assign({ name: eliteName(c.mk), goal }, c) : null, eliteHint: !c && goal, onElite: c => askElite(c) };
+    return { elite: c ? Object.assign({ name: eliteName(c.mk), goal }, c) : null, eliteHint: c ? '' : X.nw.elite.wn >= ELITE.perWeek ? '👑 這週的菁英打完了，下星期再來！' : goal || X.nw.elite.wn ? '📌 菁英魔物有時候會出現在委託板上。沒看到的話，打贏幾場看看！' : '', onElite: c => askElite(c) };
   }
   function askElite(c) {
     const sheet = document.createElement('div');
@@ -169,7 +169,7 @@ export function installGuild(X) {
     let elite = null;
     if (q.elite) {
       const c = eliteCard(X.nw);
-      if (!c || c.state !== 'on' || c.id !== q.id) { toast('今天的菁英打完了，下次上課再來！', 3000); closeRoom(); viewBoard(); return; }
+      if (!c || c.id !== q.id) { toast('這隻菁英已經走了，下次再挑戰！', 3000); closeRoom(); viewBoard(); return; }
       elite = { hm: X.nw.elite.hm, am: X.nw.elite.am, s: X.nw.elite.s, name: eliteName(q.mk) };
     }
     X.stopAnims();

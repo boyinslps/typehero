@@ -181,7 +181,7 @@ const evDoc = (o = {}) => Object.assign({ type: 'ranking', metric: 'kills', titl
     await toBoard(p);
     let cs = await cardsOf(p);
     const goal = cs.find(c => c.tag), plain = cs.filter(c => !c.tag);
-    ok((await p.textContent('[data-swap]')).includes('今天免費 1 次') && !(await p.$eval('[data-swap]', e => e.disabled)), '看板上方的按鈕：「🔄 刷新（今天免費 1 次）」亮著');
+    ok((await p.textContent('[data-swap]')).includes('今天免費 2 次') && !(await p.$eval('[data-swap]', e => e.disabled)), '看板上方的按鈕：「🔄 刷新（今天免費 2 次）」亮著');
     ok(!(await p.textContent('.nwbd-wrap')).includes('換一張') && !(await p.textContent('.nwbd-wrap')).includes('明天才能再換'), '舊字「換一張」「明天才能再換」都沒有了');
     ok((await p.textContent('[data-prog]')).includes('還剩 3 張，打完就送來新的一批！'), '看板上方：「還剩 3 張，打完就送來新的一批！」（4 張裡挑戰單與任務單不算）');
     await p.evaluate(() => { window.__NWG.nw.coins = 300; });
@@ -192,19 +192,22 @@ const evDoc = (o = {}) => Object.assign({ type: 'ranking', metric: 'kills', titl
     ok(b1.swapN === 1 && b1.swap > 0 && Array.isArray(b1.out) && plain.every(c => b1.out.includes(c.id)) && b1.out.every(x => typeof x === 'string') && fsOk(b1), '存檔：swapN＝1、out 是平的字串陣列、符合 Firestore');
     ok((await p.evaluate(() => window.__NWG.nw.coins)) === coins0, '第 1 次免費：字元沒扣');
     ok(after.filter(c => c.isNew).length === plain.length && after.filter(c => /挑戰/.test(c.role)).length === cs.filter(c => /挑戰/.test(c.role)).length, '被換的格子有「新的」小牌子，🔥 挑戰還是挑戰');
-    /* 第 2 次：要 40，先問 */
-    ok((await p.textContent('[data-swap]')).includes('🪙 40'), '第 2 次按鈕：「🔄 刷新（🪙 40）」');
+    ok((await p.textContent('[data-swap]')).includes('今天免費 1 次'), '用掉一次：「🔄 刷新（今天免費 1 次）」');
+    await p.click('[data-swap]'); await p.waitForTimeout(500);
+    ok((await board(p)).swapN === 2 && (await p.evaluate(() => window.__NWG.nw.coins)) === coins0, '第 2 次也免費：不問、字元沒扣');
+    /* 第 3 次：要 40，先問 */
+    ok((await p.textContent('[data-swap]')).includes('🪙 40'), '第 3 次按鈕：「🔄 刷新（🪙 40）」');
     await p.click('[data-swap]'); await p.waitForSelector('#nwbd-ask');
     ok((await p.textContent('#nwbd-ask')).includes('花 40 字元，把板上的單子全部換新？') && (await p.textContent('#nwbd-ask')).includes('任務單會留著'), '跳確認小視窗：「花 40 字元，把板上的單子全部換新？📌 任務單會留著。」');
     await p.screenshot({ path: '/tmp/board-swap-ask.png' });
     await p.click('[data-ask-no]'); await p.waitForTimeout(200);
-    ok((await board(p)).swapN === 1 && (await p.evaluate(() => window.__NWG.nw.coins)) === coins0, '按「不要」：沒換、沒扣');
+    ok((await board(p)).swapN === 2 && (await p.evaluate(() => window.__NWG.nw.coins)) === coins0, '按「不要」：沒換、沒扣');
     /* 連點 5 下：只成交 1 次 */
     await p.click('[data-swap]'); await p.waitForSelector('#nwbd-ask');
     await p.evaluate(() => { const y = document.querySelector('[data-ask-yes]'); for (let i = 0; i < 5; i++) y.click(); });
     await p.waitForTimeout(500);
     b1 = await board(p);
-    ok(b1.swapN === 2 && b1.swapCoin === 40 && (await p.evaluate(() => window.__NWG.nw.coins)) === coins0 - 40, '按「換新」連點 5 下：只換 1 次、只扣 40');
+    ok(b1.swapN === 3 && b1.swapCoin === 40 && (await p.evaluate(() => window.__NWG.nw.coins)) === coins0 - 40, '按「換新」連點 5 下：只換 1 次、只扣 40');
     /* 字元不夠 */
     await p.evaluate(() => { window.__NWG.nw.coins = 10; });
     await toBoard(p);
@@ -214,8 +217,8 @@ const evDoc = (o = {}) => Object.assign({ type: 'ranking', metric: 'kills', titl
     await toBoard(p);
     await p.click('[data-swap]'); await p.waitForSelector('#nwbd-ask'); await p.click('[data-ask-yes]'); await p.waitForTimeout(500);
     b1 = await board(p);
-    ok(b1.swapN === 3 && b1.swapCoin === 120 && (await p.evaluate(() => window.__NWG.nw.coins)) === 420, '第 3 次扣 80：swapN＝3、swapCoin＝120、字元 500→420');
-    ok(await p.$eval('[data-swap]', e => e.disabled) && (await p.textContent('[data-swap]')).includes('今天刷新完了'), '第 3 次後：灰掉，寫「今天刷新完了，明天再來」');
+    ok(b1.swapN === 4 && b1.swapCoin === 120 && (await p.evaluate(() => window.__NWG.nw.coins)) === 420, '第 4 次扣 80：swapN＝4、swapCoin＝120、字元 500→420');
+    ok(await p.$eval('[data-swap]', e => e.disabled) && (await p.textContent('[data-swap]')).includes('今天刷新完了'), '第 4 次後：灰掉，寫「今天刷新完了，明天再來」');
     await toBoard(p);
     ok(await p.$eval('[data-swap]', e => e.disabled) && (await p.textContent('[data-swap]')).includes('今天刷新完了'), '離開再進來還是灰的（重整不會回復）');
     await p.close();

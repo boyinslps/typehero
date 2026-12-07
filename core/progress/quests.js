@@ -103,7 +103,6 @@ const MAIN_FN = {
   '2-1': { test: nw => (nw.zone.forest || 0) >= 1 },
   '2-2': { test: nw => [2, 3, 4, 5].some(k => (nw.fastMk || {})['wolf:' + k] > 0) },
   '2-3': { hold: nw => !buildingOpen(nw, bldOf('forge')), test: nw => (nw.gear || []).some(g => g.c === 'blue' && !g.s) },
-  '2-4': { test: nw => (nw.stat.flowWin || 0) >= 1 },
   '2-5': { hold: nw => !buildingOpen(nw, bldOf('shop')), test: nw => ((nw.shop && nw.shop.n) || 0) >= 1 },
   '2-6': { hold: () => !eliteOn(), test: nw => ((nw.elite && nw.elite.won) || 0) >= 1 },
   '2-8': { test: nw => (nw.zone.forest || 0) >= 5 },

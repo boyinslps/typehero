@@ -106,13 +106,13 @@ const NOW = Date.now(), HOUR = 3600e3;
     const stamped = JSON.parse(JSON.stringify(fresh)); const sk0 = keys.find(k => stamped.slots[k].id); stamped.slots[sk0].ok = 1;
     ok(D.normalizeBoard(stamped).slots[sk0].id === '', '舊存檔「蓋完成章」（ok＝1）的單子：當作已撤下，不留在板上');
     const nw2 = Object.assign({}, nw, { board: nb });
-    ok(swapState(nw2, nb, now0, [], 300).cost === 40, '下一次刷新要 40 字元');
+    ok(swapState(nw2, nb, now0, [], 300).cost === 0, '下一次刷新還是免費（今天第 2 次）');
     const r = refillAll(nw2, nb, now0, [], 300, 'swap');
-    ok(r.cost === 40 && r.board.swapN === 2 && r.board.swapCoin === 40, '舊存檔：刷新收 40、swapN＝2、swapCoin＝40');
+    ok(r.cost === 0 && r.board.swapN === 2 && r.board.swapCoin === 0, '舊存檔：第 2 次免費、swapN＝2、swapCoin＝0');
     const nb0 = D.normalizeBoard(Object.assign({}, old, { swap: D.twDay(now0) - 1, day: D.twDay(now0) }));
     ok(nb0.swapN === 0, '舊存檔：上次換是昨天 → swapN＝0');
     const bad = D.normalizeBoard(Object.assign({}, old, { out: ['grass:frog:1', 'grass:frog:1', 'bad', 'grass:coo:2', 7, null, 'grass:coo:3', 'grass:coo:4', 'grass:coo:5', 'grass:shroom:1', 'grass:shroom:2', 'grass:shroom:3'], swapN: 99, swapCoin: -5 }));
-    ok(bad.out.length <= 8 && new Set(bad.out).size === bad.out.length && bad.out.every(x => /^[a-z]+:[a-z]+:[1-5]$/.test(x)) && bad.swapN === 3 && bad.swapCoin === 0, 'out 只留合法、不重複的前 8 個；swapN 夾到 3、swapCoin 不為負');
+    ok(bad.out.length <= 8 && new Set(bad.out).size === bad.out.length && bad.out.every(x => /^[a-z]+:[a-z]+:[1-5]$/.test(x)) && bad.swapN === 4 && bad.swapCoin === 0, 'out 只留合法、不重複的前 8 個；swapN 夾到 4、swapCoin 不為負');
     ok(D.normalizeBoard(Object.assign({}, old, { out: 5 })).out.length === 0 && D.normalizeBoard(Object.assign({}, old, { out: '' })).out.length === 0, 'out 不是字串或陣列 → []');
   }
 
@@ -202,17 +202,19 @@ const NOW = Date.now(), HOUR = 3600e3;
     await p.evaluate(() => { window.__NWG.nw.coins = 300; });
     await p.click('[data-swap]'); await p.waitForTimeout(400);
     await toBoard(p);
+    await p.click('[data-swap]'); await p.waitForTimeout(600);   // 第 2 次也免費
+    await toBoard(p);
     const c0 = await p.evaluate(() => window.__NWG.nw.coins);
-    /* 第 2 次（要錢）：確認框「換新」連點 5 下 */
+    /* 第 3 次（要錢）：確認框「換新」連點 5 下 */
     await p.click('[data-swap]'); await p.waitForSelector('#nwbd-ask');
     await p.evaluate(() => { const y = document.querySelector('[data-ask-yes]'); for (let i = 0; i < 5; i++) y.click(); });
     await p.waitForTimeout(600);
     const b1 = await board(p), c1 = await p.evaluate(() => window.__NWG.nw.coins);
-    ok(b1.swapN === 2 && c1 === c0 - 40 && b1.swapCoin === 40, `連點 5 下只成交 1 次：字元 ${c0}→${c1}、swapN＝${b1.swapN}`);
+    ok(b1.swapN === 3 && c1 === c0 - 40 && b1.swapCoin === 40, `連點 5 下只成交 1 次：字元 ${c0}→${c1}、swapN＝${b1.swapN}`);
     ok(fsOk(b1) && Array.isArray(b1.out) && b1.out.every(x => typeof x === 'string'), '存檔 NW.board 符合 Firestore、out 是平的字串陣列');
     await p.waitForTimeout(1200);
     const cloud = await p.evaluate(() => window.__FS['mg_scores/五年級3班_5號'].nw);
-    ok(cloud.coins === c1 && cloud.board.swapN === 2 && fsOk(cloud.board), '雲端存檔也一樣（字元與次數都寫進去了）');
+    ok(cloud.coins === c1 && cloud.board.swapN === 3 && fsOk(cloud.board), '雲端存檔也一樣（字元與次數都寫進去了）');
     /* 免費那次：直接點 5 下（沒有確認框） */
     const q = await open(b, { rot: true, nw: G3 });
     await toBoard(q);

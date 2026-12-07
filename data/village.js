@@ -52,7 +52,7 @@ export const VILLAGE = {
     { k: 'flowers', x: 11, y: 9 }, { k: 'flowers', x: 20, y: 9 }, { k: 'flowers', x: 13, y: 8 }, { k: 'flowers', x: 12, y: 5 }
   ],
   npcs: [
-    { id: 'elder', name: '村長', x: 16, y: 10, look: { style: 'short', hair: '#e8e8e8', armor: '#8a4ad8', trim: '#e0c8ff' }, say: ['歡迎來到新世界！西邊的「教學大樓」可以學閃避、防禦和打字，先去學一學吧。', '廣場上的佈告欄會貼活動和公告，記得常常去看！', '按 B 或點右上角的背包，可以看你的東西和任務。', '右下角的小地圖可以點，點到哪棟房子就傳送過去！'] },
+    { id: 'elder', name: '村長', x: 16, y: 10, look: { style: 'short', hair: '#e8e8e8', armor: '#8a4ad8', trim: '#e0c8ff' }, say: ['歡迎來到新世界！西邊的「教學大樓」可以學閃避、防禦和打字，先去學一學吧。', '廣場上的佈告欄會貼活動和公告，記得常常去看！', '按 B 看背包裡的東西，按 J 看任務。', '右下角的小地圖可以點，點到哪棟房子就傳送過去！'] },
     { id: 'kid', name: '小朋友', x: 19, y: 12, look: { style: 'pony', hair: '#ff7aa8', armor: '#e0802a', trim: '#ffe2a8' }, say: ['灰色的店還沒開張，再等一等！', '打倒草原的魔物，就能去迷霧森林囉。'] },
     { id: 'smith', name: '鐵匠', x: 21, y: 11, openFor: 'forge', look: { style: 'spiky', hair: '#5a3a22', armor: '#6a4a3a', trim: '#b8b8b8' }, say: ['鐵匠鋪還在蓋，快好了！打到的材料先幫你存著。', '東邊過了小橋就是市集。'],
       /* 鐵匠鋪開張（2b）以後換這組 */ sayOpen: ['材料夠了，鐵匠鋪的圖紙會發亮！', '強化一定會成功，放心！', '帽子、衣服這些，對會攻擊你的魔物才有用喔。'] }

@@ -26,7 +26,6 @@ const SIDE_FN = {
   sx1: { on: { run: e => winRun(e) && attacksFor(e.mk, e.star).length > 0 && e.hits === 0 } },
   sx2: { on: { run: e => !!e.win && e.prevBest > 0 && e.secs < e.prevBest } },
   sx3: { on: { run: e => winRun(e) && e.accuracy >= 1 } },
-  sx4: { on: { run: e => winRun(e) && (e.flow === 'guard' ? { bit: 0 } : e.flow === 'vine' ? { bit: 1 } : false) } },
   se1: { on: { buy: e => e.c === 'gray' } },
   se2: { on: { buy: e => e.c === 'green' } },
   se3: {
@@ -49,7 +48,6 @@ const WEEKLY_FN = {
   w4: { t: c => `打倒 2 隻「${c.mon}」（本週魔物）`, on: { run: (e, nw, c) => !!e.win && e.mk === c.monKey } },
   w5: { t: () => '在商店買 1 次東西', on: { buy: () => true } },
   w6: { t: () => '到鐵匠鋪強化 1 次', on: { up: () => true } },
-  w7: { t: () => '守護流或藤蔓流打贏 1 場', on: { run: e => !!e.win && (e.flow === 'guard' || e.flow === 'vine') } },
   w8: { t: () => '打倒 1 隻 👑 菁英魔物', on: { elite: e => !!e.win } }
 };
 export const SIDE_WEEKLY = SIDE_WEEKLY_ROWS.map(r => Object.assign({}, r, WEEKLY_FN[r.id]));

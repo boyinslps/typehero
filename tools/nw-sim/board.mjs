@@ -24,7 +24,7 @@ export const BOARD = {
   loseSoft: 2,                          // 挑戰單連續 2 次沒贏 → 換成那一星最好打的
   recentN: 3,                           // 記最近幾張打贏的單子（避免馬上又出現）
   easyAge: 4,                           // 輕鬆單最多比你打過的最高星低 4 星（草原 ★1 不會在森林 ★3 時還掛著）
-  swapCost: [0, 40, 80],                // 刷新：第 1 次免費，之後收字元，一天最多 3 次（docs/SPEC-SHOP-BOARD2.md B1）
+  swapCost: [0, 0, 40, 80],             // 刷新：前 2 次免費，之後收字元，一天最多 4 次（docs/SPEC-SHOP-BOARD2.md B1）
   outN: 8
 };
 
@@ -547,7 +547,7 @@ function selfTest() {
   ok(a3.board === a.board, '不算數的場次（valid＝false）→ 什麼都不變');
   /* 刷新：不是目標的全換、補滿 4 張；免費／40／80，一天最多 3 次 */
   const r1 = refillAll(nw1, a.board, now, [], 300, 'swap'), r2 = refillAll(nw1, r1.board, now, [], 300, 'swap'), r3 = refillAll(nw1, r2.board, now, [], 300, 'swap'), r4 = refillAll(nw1, r3.board, now, [], 300, 'swap');
-  ok(!r1.refused && r1.cost === 0 && r2.cost === 40 && r3.cost === 80 && r4.refused === 'used', '刷新：免費、40、80，第 4 次不行');
+  ok(!r1.refused && r1.cost === 0 && r2.cost === 0 && r3.cost === 40 && r4.cost === 80, '刷新：免費、免費、40、80');
   /* 換日整理：適合的留著 */
   const d1 = ensureBoard(Object.assign({}, nw1, { board: r1.board }), now + 7 * 86400e3, [], 300);
   ok(d1.changed.length <= 1, `隔週打開：進度沒變的話最多換 1 張（換了 ${d1.changed.length} 張）`);

@@ -87,8 +87,8 @@ export function eliteDay(nw, nowMs) {
   if (e.d !== d) { e.d = d; e.on = 0; e.n = 0; e.ent = 0; e.b = ''; e.hm = 1; e.am = 1; return true; }
   return false;
 }
-/* 刷出。why＝'enter'（開委託板）｜'run'（今天第 1 場有效場結束）。回有沒有改存檔。
-   enter：今天第一次開板擲 60%；run：今天還沒出現就一定出現（沒出現的人不會整天看不到） */
+/* 刷出，回有沒有改存檔。why：'enter' 今天第一次開板擲 60%｜'run' 今天第 1 場有效場結束，沒出現就一定出現（不會整天看不到）｜
+   'again' 之後打贏一般魔物照 pAgain 再來一隻。板上同時只有 1 隻；一週獎勵拿滿就不再出現 */
 /**
  * @param {NwSave} nw
  * @param {number} nowMs
@@ -100,15 +100,15 @@ export function eliteRoll(nw, nowMs, rnd, why) {
   if (!eliteOn()) return false;
   let ch = eliteDay(nw, nowMs);
   const e = nw.elite;
-  if (!eliteUnlocked(nw) || e.on !== 0 || e.wn >= ELITE.perWeek) return ch;
-  if (why === 'enter') { if (e.ent) return ch; e.ent = 1; ch = true; if (!(rnd() < ELITE.pAppear)) return ch; }
+  if (!eliteUnlocked(nw) || e.on === 1 || e.wn >= ELITE.perWeek) return ch;
+  if (why === 'enter') { if (e.ent) return ch; e.ent = 1; ch = true; if (!(rnd() < ELITE.pAppear)) return ch; } else if (why === 'again' && !(rnd() < ELITE.pAgain)) return ch;
   const b = eliteBase(nw, e.d);
   if (!b) return ch;
   if (!e.s) { const s0 = ELITE.s0 + Math.floor(eliteArmor(nw) / 40); e.s = Math.min(ELITE.smax, s0); e.sm = Math.max(1, s0 - 2); }
-  e.b = `${b.rk}:${b.mk}:${b.star}`; e.hm = Math.round(eliteHm(b.T) * 100) / 100; e.am = eliteAm(e.s); e.on = 1; e.ent = 1;
+  e.b = `${b.rk}:${b.mk}:${b.star}`; e.hm = Math.round(eliteHm(b.T) * 100) / 100; e.am = eliteAm(e.s); e.on = 1; e.ent = 1; e.n = 0;
   return true;
 }
-/* 現在板上的菁英（給畫面）：null＝沒有；state＝'on'（可以打）｜'done'（今天打完了） */
+/* 現在板上的菁英（給畫面）：null＝沒有（打贏、試完的那隻直接離開，不留灰卡） */
 /**
  * @param {NwSave} nw
  * @returns {any}
@@ -116,10 +116,10 @@ export function eliteRoll(nw, nowMs, rnd, why) {
 export function eliteCard(nw) {
   const e = nw.elite; if (!eliteOn() || !e.b) return null;
   const [rk, mk, star] = e.b.split(':');
-  if (e.on === 0) return null;
-  return { rk, mk, star: +star, lv: regionLv(rk, +star), hm: e.hm, am: e.am, s: e.s, n: e.n, left: Math.max(0, ELITE.tries - e.n), state: e.on === 1 && e.n < ELITE.tries ? 'on' : 'done', id: `elite:${e.b}` };
+  if (e.on !== 1 || e.n >= ELITE.tries) return null;   // 舊存檔的 on＝2（今天打完了）也當成沒有
+  return { rk, mk, star: +star, lv: regionLv(rk, +star), hm: e.hm, am: e.am, s: e.s, n: e.n, left: Math.max(0, ELITE.tries - e.n), state: 'on', id: `elite:${e.b}` };
 }
-/* 打完一場（valid 才算）：贏 s+up、今天結束、記一次獎勵；輸／逃走且 u≥uMin：s−dn（不低於 sm）；撤退、u 不夠＝不動、不算次數。回 'win'｜'lose'｜'none' */
+/* 打完一場（valid 才算）：贏 s+up、這隻離開、記一次獎勵；輸／逃走且 u≥uMin：s−dn（不低於 sm）；撤退、u 不夠＝不動、不算次數。回 'win'｜'lose'｜'none' */
 /**
  * @param {NwSave} nw
  * @param {any} o
@@ -128,10 +128,10 @@ export function eliteCard(nw) {
 export function eliteAfter(nw, o) {
   const e = nw.elite;
   if (!o.valid) return 'none';
-  if (o.win) { e.s = Math.min(ELITE.smax, e.s + ELITE.up); e.on = 2; e.n++; e.wn++; e.won++; return 'win'; }
+  if (o.win) { e.s = Math.min(ELITE.smax, e.s + ELITE.up); e.on = 0; e.n++; e.wn++; e.won++; return 'win'; }
   if (o.result === 'retreat' || !(o.u >= ELITE.uMin)) return 'none';
   e.s = Math.max(e.sm, e.s - ELITE.dn); e.n++;
-  if (e.n >= ELITE.tries) e.on = 2;
+  if (e.n >= ELITE.tries) e.on = 0;
   return 'lose';
 }
 /* 獎勵（贏）：經驗 ×2、字元 ×1、材料 ×1.5 進位＋那隻的綠材料 1 個；圖紙那隻還沒學會的一定給 1 張（學完就再 +1 綠材料）。輸／逃走照 ratio、不加碼（呼叫的人處理） */

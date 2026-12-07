@@ -1,4 +1,4 @@
-/* 背包視窗：裝備、道具、材料、圖紙、任務、圖鑑分頁，以及稱號編輯。按 B 開關背包的鍵盤監聽也在這裡。
+/* 背包視窗：裝備、道具、材料、圖紙、圖鑑分頁，以及稱號編輯。按 B 開關背包的鍵盤監聽也在這裡。
    plainRegion／monSp 是 R6 時留的本地複本（舊 Pages 快取混搭用），行為跟 core/combat/monsters.js 同名函式一樣，這裡維持原樣。 */
 import { curWeapon, weaponInfo } from '../core/gear/weapons.js';
 import { gearTab, matsTab, bpTab } from './forge.js';
@@ -60,7 +60,6 @@ export function installBag(X) {
     }
     if (tab === 'mats') return matsTab(X.forgeCtx(), bagMat);
     if (tab === 'bp') return bpTab(X.forgeCtx());
-    if (tab === 'quest') return X.questBody();
     const mons = Object.entries(MONSTERS).map(([k, m]) => `<div class="px-panel in text-center" data-dex="${(X.nw.dex[k] || 0) ? k : ''}" style="padding:6px;${(X.nw.dex[k] || 0) ? 'cursor:pointer;' : ''}${bagDex === k ? 'outline:3px solid #e8b64c' : ''}"><div class="px-img" data-sprite="monster:${k}:3" style="${(X.nw.dex[k] || 0) ? '' : 'filter:grayscale(1) brightness(.35)'}"></div>
       <div class="text-sm font-bold">${(X.nw.dex[k] || 0) ? m.name : '？？？'}</div><div class="text-xs" style="color:#aab0d8">打過 ${X.nw.dex[k] || 0} 次</div></div>`).join('');
     const own = Object.entries(STARTERS).map(([k, st]) => `<div class="px-panel in text-center" style="padding:6px;${k === X.nw.starter ? 'outline:3px solid #e8b64c' : ''}"><div class="px-img" data-sprite="weapon:${k}:3"></div><div class="text-sm font-bold">${st.kind}</div></div>`).join('');
@@ -115,8 +114,8 @@ export function installBag(X) {
   }
 
   function openBackpack(tab) {
-    closeBag();
-    const TABS = [['equip', '⚔', '裝備背包'], ['items', '🧪', '道具'], ['mats', '📦', '材料'], ['bp', '📜', '圖紙'], ['quest', '🧭', '任務'], ['dex', '📖', '圖鑑'], ['mail', '✉', '信箱']];
+    closeBag(); const qp = /** @type {any} */ (document.getElementById('nw-quests')); if (qp && qp._close) qp._close();
+    const TABS = [['equip', '⚔', '裝備背包'], ['items', '🧪', '道具'], ['mats', '📦', '材料'], ['bp', '📜', '圖紙'], ['dex', '📖', '圖鑑'], ['mail', '✉', '信箱']];
     const sheet = document.createElement('div');
     sheet.id = 'nw-bag'; sheet.className = 'nw-sheet fixed inset-0 z-[75] overflow-y-auto'; sheet.style.background = 'rgba(9,8,18,.9)';
     sheet.innerHTML = `<style>
@@ -126,7 +125,7 @@ export function installBag(X) {
       .bp-cell{aspect-ratio:1;display:grid;place-items:center;background:#0e0b16;border:3px solid #2a2450;position:relative}
       .bp-cell.on{border-color:#e8b64c}
       .bp-cell.dark{overflow:visible}
-    </style><div class="max-w-5xl mx-auto p-3"><div class="px-panel" style="padding:12px">
+    </style><div class="nwb-box"><div class="px-panel" style="padding:12px">
       <div class="flex items-center justify-between mb-3"><div class="px-title text-2xl">🎒 背包</div><button class="px-btn" data-bag-close>關閉（B）</button></div>
       <div class="flex gap-3 flex-wrap items-start">
         <div class="px-panel in" style="width:340px;max-width:100%;padding:12px" data-card></div>
@@ -161,8 +160,6 @@ export function installBag(X) {
       const t = e.target.closest('[data-bag-tab]');
       if (t && t.dataset.bagTab === 'mail') { X.openMail(); return; }   // 信箱是獨立視窗，跟郵筒打開的是同一個
       if (t) { render(t.dataset.bagTab); return; }
-      const qt = e.target.closest('[data-qtab]');
-      if (qt) { X.questTab = qt.dataset.qtab; render('quest'); return; }
       const dx = e.target.closest('[data-dex]');
       if (dx && dx.dataset.dex) { bagDex = dx.dataset.dex; render('dex'); X.sideEv('dex', { mk: bagDex }); return; }
       if (e.target.closest('[data-name-edit]')) { X.openRename(renderCard); return; }

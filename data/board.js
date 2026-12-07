@@ -9,7 +9,7 @@ export const BOARD = {
   loseSoft: 2,                          // 挑戰單連續 2 次沒贏 → 換成那一星最好打的
   recentN: 3,                           // 記最近幾張打贏的單子（避免馬上又出現）
   easyAge: 4,                           // 輕鬆單最多比你打過的最高星低 4 星（草原 ★1 不會在森林 ★3 時還掛著）
-  /* 刷新（docs/SPEC-SHOP-BOARD2.md B1）：第 1 次免費，之後每次收字元；一天最多 swapCost.length 次，擋「一直換到出現想要的」。要調價改這兩個數字 */
-  swapCost: [0, 40, 80],
+  /* 刷新（docs/SPEC-SHOP-BOARD2.md B1）：前 2 次免費（老師 2026-12-07），之後每次收字元；一天最多 swapCost.length 次，擋「一直換到出現想要的」。要調價改這幾個數字 */
+  swapCost: [0, 0, 40, 80],
   outN: 8                               // 今天刷新換掉的單子最多記幾張（當天不會又出現）
 };
