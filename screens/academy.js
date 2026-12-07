@@ -1,3 +1,4 @@
+import { laneStep, laneRelease } from '../core/combat/lane-keys.js';
 const LANE_C = [27, 80, 133];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -272,12 +273,11 @@ function makeScene(cv, PX, look, monKey, hostW) {
     else if (code === 'ControlRight') S.lane = Math.min(2, S.lane + 1);
     else if (code === 'AltLeft' || code === 'AltRight' || code === 'Alt') S.shieldUntil = Math.max(S.shieldUntil, now() + 1.5);
   };
-  const kd = e => {
+  const held = new Map(), ku = e => laneRelease(held, e), kd = e => {
     if (e.code === 'AltLeft' || e.code === 'AltRight') e.preventDefault();
-    if (e.repeat && e.code.startsWith('Control')) return;
-    press(e.code);
+    if (!e.code.startsWith('Control') || laneStep(held, e)) press(e.code);
   };
-  addEventListener('keydown', kd);
+  addEventListener('keydown', kd); addEventListener('keyup', ku);
 
   const api = {
     get lane() { return S.lane; }, set lane(v) { S.lane = v; },
@@ -287,7 +287,7 @@ function makeScene(cv, PX, look, monKey, hostW) {
     setMax(n) { S.max = n; S.hp = n; },
     hit() { S.hp = Math.max(0, S.hp - 1); S.monFlash = now(); },
     get hp() { return S.hp; },
-    stop() { alive = false; cancelAnimationFrame(raf); removeEventListener('keydown', kd); },
+    stop() { alive = false; cancelAnimationFrame(raf); removeEventListener('keydown', kd); removeEventListener('keyup', ku); },
     spawn(kind, o = {}) {
       return new Promise(resolve => {
         const T = now(), W = o.W || 3, H = T + W, group = { resolve, strikes: [] };

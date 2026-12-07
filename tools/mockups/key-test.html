@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<!-- Ctrl 按鍵檢查頁：學生回報按一下 Ctrl 衝到最左／最右。模擬按鍵重現不出教室鍵盤與輸入法的行為，
+     所以做這一頁直接看「按一次到底收到幾個事件」。不連網、不存任何東西，直接用瀏覽器打開就能用。 -->
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="author" content="資訊老師黃博胤">
+<meta name="robots" content="noindex">
+<title>Ctrl 按鍵檢查</title>
+<style>
+body{margin:0;padding:20px;background:#FBF1DE;color:#1e293b;font-family:"Microsoft JhengHei",sans-serif;line-height:1.6}
+.card{background:#E3F3FD;border-radius:10px;padding:12px 16px;margin-bottom:12px}
+input{width:100%;box-sizing:border-box;font-size:22px;padding:8px 12px;background:#FFF8EC;border:2px solid #7aa8c8;border-radius:8px}
+#sum{background:#E0F7F3;font-size:20px;font-weight:700}
+#sum.bad{background:#FFE6EA}
+table{width:100%;border-collapse:collapse;background:#EEEAFE;font-family:Consolas,monospace;font-size:14px}
+th,td{border-bottom:1px solid #cfc6f0;padding:3px 8px;text-align:left}
+tr.down td{font-weight:700}
+footer{position:fixed;right:10px;bottom:6px;font-size:12px;color:#64748b}
+</style>
+</head>
+<body>
+<div class="card">
+  <b>怎麼測：</b>點下面的格子，切到注音，打幾個字<b>但不要按 Enter</b>（字下面有底線時），這時「右 Ctrl」按一下就放開。
+  再試沒在打字的時候按、按久一點、左右快速換著按。
+  <input id="box" placeholder="在這裡打注音，打到一半按 Ctrl" autofocus>
+</div>
+<div class="card" id="sum">還沒按 Ctrl</div>
+<table><thead><tr><th>隔多久(毫秒)</th><th>事件</th><th>哪一顆</th><th>key</th><th>keyCode</th><th>重複</th><th>組字中</th></tr></thead><tbody id="log"></tbody></table>
+<footer>made by 資訊老師黃博胤</footer>
+<script>
+const log = document.getElementById('log'), sum = document.getElementById('sum');
+let last = 0, downs = {}, ups = {};
+function row(e) {
+  if (!/^Control/.test(e.code) && e.key !== 'Control') return;
+  const code = e.code || '（空白）', t = e.timeStamp;
+  const tr = document.createElement('tr'); tr.className = e.type === 'keydown' ? 'down' : '';
+  [last ? Math.round(t - last) : '—', e.type === 'keydown' ? '按下' : '放開', code, e.key, e.keyCode, e.repeat ? '是' : '', e.isComposing ? '是' : '']
+    .forEach(v => { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); });
+  log.prepend(tr); last = t;
+  while (log.rows.length > 40) log.deleteRow(-1);
+  if (e.type === 'keydown') {
+    const d = downs[code] || (downs[code] = { n: 0, bounce: ups[code] !== undefined && t - ups[code] < 50 });
+    d.n++;
+  } else {
+    const d = downs[code]; delete downs[code]; ups[code] = t;
+    const n = d ? d.n : 0;
+    const bad = n !== 1 || (d && d.bounce);
+    sum.className = 'card' + (bad ? ' bad' : ''); sum.id = 'sum';
+    sum.textContent = `${code}：這次收到 ${n} 個「按下」` + (d && d.bounce ? '，而且離上次放開不到 50 毫秒（彈跳）' : '') + (bad ? '　⚠ 請把這個畫面拍下來' : '　✓ 正常');
+  }
+}
+addEventListener('keydown', row);
+addEventListener('keyup', row);
+</script>
+</body>
+</html>

@@ -11,6 +11,7 @@ import { RANK_MIN_ACC, SUS } from '../data/rank.js';
 import { qBand } from '../core/ranking/sus.js';
 import { SHORT_CHANTS } from '../data/words.js';
 import { strikeDamage } from '../core/combat/damage.js';
+import { laneStep, laneRelease } from '../core/combat/lane-keys.js';
 import { NW_V2, v2On } from '../core/util/flags.js';
 import { REGIONS } from '../data/regions.js';
 /* R6：nw-data.js 新增的 export 這版先不跨檔 import（Pages 快取讓新舊檔混搭），以下是 nw-data.js 同名函式的本地複本；下一版改回 import 並刪掉 */
@@ -731,17 +732,16 @@ export function startBattle(env, cfg, done) {
     if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); submit(); }
     else if (e.key === 'Escape') { e.preventDefault(); skip(); }
   };
-  const laneKey = e => {
+  const held = new Map(), laneKey = e => {
     if (S.over) return;
     const alt = e.code === 'AltLeft' || e.code === 'AltRight';
     /* 預警出現後第一次按 Ctrl／Alt 花了多久（只記，校準護腳與預警秒數用） */
     if ((alt || e.code === 'ControlLeft' || e.code === 'ControlRight') && S.cast && !S.cast.firstKey && nowS() >= S.cast.w0) S.cast.firstKey = nowS();
     if (alt) { e.preventDefault(); if (!S.me.down) S.shieldUntil = Math.max(S.shieldUntil, nowS() + 1.5 + GS.shield + (flow === 'guard' ? FD.shield : 0)); return; }
-    if (S.me.down || e.repeat) return;
-    if (e.code === 'ControlLeft') S.lane = Math.max(0, S.lane - 1);
-    else if (e.code === 'ControlRight') S.lane = Math.min(2, S.lane + 1);
+    const step = laneStep(held, e);   // 倒下中也要記按鍵，站起來才不會把長按當成新的一下
+    if (!S.me.down) S.lane = Math.max(0, Math.min(2, S.lane + step));
   };
-  const laneKeyUp = e => { if (e.code === 'AltLeft' || e.code === 'AltRight') e.preventDefault(); };
+  const laneKeyUp = e => { laneRelease(held, e); if (e.code === 'AltLeft' || e.code === 'AltRight') e.preventDefault(); };
   addEventListener('keydown', laneKey); addEventListener('keyup', laneKeyUp);
   const blockPaste = e => { e.preventDefault(); S.flags.paste++; toast('這裡不能貼上喔，要自己打！'); };
   inp.addEventListener('input', onInput);

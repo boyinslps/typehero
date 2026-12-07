@@ -93,7 +93,7 @@ const snap = p => S(p, 'S => ({ g: S.guards, f: S.dmgFlow, t: S.dmgType, v: S.vi
 
 
 const lane = p => S(p, 'S => S.lane');
-const press = async (p, code) => { await p.keyboard.down(code); await p.keyboard.up(code); await p.waitForTimeout(30); };
+const press = async (p, code) => { await p.keyboard.down(code); await p.keyboard.up(code); await p.waitForTimeout(70); };   // 人手連按的間隔；比 50 毫秒快會被當成鍵盤彈跳
 /* 畫面上紅色警告格的中心 x（畫布座標）；沒有紅格回 null */
 const redRuns = p => p.evaluate(() => {
   const c = document.getElementById('nwb-cv'), d = c.getContext('2d').getImageData(0, 20 + 70, c.width, 1).data, runs = [], ox = Math.round((c.width - 160) / 2);
@@ -131,7 +131,7 @@ const redRuns = p => p.evaluate(() => {
     ok(await lane(p) === want, `連按 ${seq.map(c => c.slice(7)).join('、')}：lane＝${await lane(p)}`);
   }
   await p.evaluate(() => { window.__NWB.S.lane = 1; });
-  for (let i = 0; i < 6; i++) { await p.keyboard.down('ControlLeft'); await p.keyboard.up('ControlLeft'); await p.keyboard.down('ControlRight'); await p.keyboard.up('ControlRight'); }
+  for (let i = 0; i < 6; i++) { await press(p, 'ControlLeft'); await press(p, 'ControlRight'); await p.waitForTimeout(40); }
   ok(await lane(p) === 1, '左右左右連按 6 輪：回到中間');
 
   /* 三、同時按住兩個 Ctrl（先左後右、不放）：左 Ctrl 先 −1，右 Ctrl 再 +1 → 回到中間；放開不會再動 */
@@ -139,10 +139,20 @@ const redRuns = p => p.evaluate(() => {
   await p.keyboard.down('ControlLeft'); const l1 = await lane(p); await p.keyboard.down('ControlRight'); const l2 = await lane(p);
   await p.keyboard.up('ControlLeft'); await p.keyboard.up('ControlRight');
   ok(l1 === 0 && l2 === 1 && await lane(p) === 1, `同時按住兩個 Ctrl：${l1} → ${l2}，放開後 ${await lane(p)}（停在中間）`);
-  await p.keyboard.down('ControlRight'); await p.keyboard.down('ControlLeft'); await p.keyboard.up('ControlRight'); await p.keyboard.up('ControlLeft');
+  await p.waitForTimeout(80); await p.keyboard.down('ControlRight'); await p.keyboard.down('ControlLeft'); await p.keyboard.up('ControlRight'); await p.keyboard.up('ControlLeft');
   ok(await lane(p) === 1, '先右後左同時按住：也是回到中間');
+  /* 一顆 Ctrl 還沒放開就按另一顆：瀏覽器判斷「長按重複」時不分左右，第二顆可能帶 e.repeat，這一下不能丟掉（學生回報「中間那條過不去」） */
+  const fire = (type, code, repeat) => p.evaluate(a => window.dispatchEvent(new KeyboardEvent(a.type, { code: a.code, key: 'Control', repeat: a.repeat, ctrlKey: true, bubbles: true })), { type, code, repeat });
+  for (const [first, second] of [['ControlLeft', 'ControlRight'], ['ControlRight', 'ControlLeft']]) {
+    await p.waitForTimeout(80); await p.evaluate(() => { window.__NWB.S.lane = 1; });
+    await p.keyboard.down(first); await fire('keydown', second, true);
+    const l3 = await lane(p); await fire('keydown', second, true); const l4 = await lane(p);
+    await fire('keyup', second); await p.keyboard.up(first);
+    ok(l3 === 1 && l4 === 1, `按住 ${first.slice(7)} 再按 ${second.slice(7)}（被標成重複）：回到中間、長按不再多跳（${l3}、${l4}）`);
+  }
 
   /* 四、輸入框有焦點、組字中（isComposing）、e.repeat、倒下中 */
+  await p.waitForTimeout(80);
   ok(await p.evaluate(() => document.activeElement && document.activeElement.id === 'nwb-in'), '輸入框有焦點');
   await p.evaluate(() => { window.__NWB.S.lane = 1; });
   await press(p, 'ControlLeft'); ok(await lane(p) === 0, '輸入框有焦點時，左 Ctrl 照樣換線');
@@ -150,9 +160,17 @@ const redRuns = p => p.evaluate(() => {
   await p.evaluate(() => { const ev = new KeyboardEvent('keydown', { code: 'ControlRight', key: 'Control', isComposing: true, bubbles: true }); document.getElementById('nwb-in').dispatchEvent(ev); });
   ok(await lane(p) === 1, '注音組字中（isComposing）按右 Ctrl：照樣從最左回到中間');
   await p.evaluate(() => { const ev = new KeyboardEvent('keydown', { code: 'ControlRight', key: 'Control', isComposing: true, keyCode: 229, bubbles: true }); document.getElementById('nwb-in').dispatchEvent(ev); });
-  ok(await lane(p) === 2, '組字中、keyCode 229：照樣移動');
+  ok(await lane(p) === 1, '同一次按壓又收到一個 keyCode 229 的 keydown（輸入法重送）：不多跳');
+  await fire('keyup', 'ControlRight'); await p.waitForTimeout(80); await fire('keydown', 'ControlRight'); ok(await lane(p) === 2, '放開再按：照樣移動');
+  await fire('keyup', 'ControlRight');
+  /* 一次按壓的各種「多出來的事件」都只能移一格 */
+  await p.evaluate(() => { window.__NWB.S.lane = 0; }); await p.waitForTimeout(80);
+  await fire('keydown', 'ControlRight'); await fire('keydown', 'ControlRight'); await fire('keydown', 'ControlRight');
+  ok(await lane(p) === 1, '長按卻沒標 e.repeat（連續 3 個 keydown）：只移一格');
+  await fire('keyup', 'ControlRight'); await fire('keydown', 'ControlRight'); await fire('keyup', 'ControlRight');
+  ok(await lane(p) === 1, '放開後瞬間又按下（鍵盤彈跳）：不多跳');
   await p.evaluate(() => { document.getElementById('nwb-in').dispatchEvent(new CompositionEvent('compositionend')); });
-  await p.evaluate(() => { window.__NWB.S.lane = 0; });
+  await p.waitForTimeout(80); await p.evaluate(() => { window.__NWB.S.lane = 0; });
   await p.evaluate(() => { for (let i = 0; i < 3; i++) window.dispatchEvent(new KeyboardEvent('keydown', { code: 'ControlRight', key: 'Control', repeat: true, bubbles: true })); });
   ok(await lane(p) === 0, '長按產生的 e.repeat 重複事件：不會連跳（保持不動，要放開再按）');
   await p.evaluate(() => { window.__NWB.S.me.down = true; });

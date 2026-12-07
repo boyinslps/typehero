@@ -2,6 +2,11 @@
 
 > **在別的雲端（只讀得到 GitHub）接手的 Claude，先讀 [HANDOFF-CLOUD.md](HANDOFF-CLOUD.md)，提示詞在 [PROMPT-CLOUD.md](PROMPT-CLOUD.md)。**
 
+## 2026-12-07 v3.18.3 發版：Ctrl 換線按一下跳到底（老師同意上 main）
+- 學生回報按一下 Ctrl 就到最左／最右、停不到中間（12/3 也回報過，當時模擬按鍵重現不出）。改成「手指按一次只移一格」：`core/combat/lane-keys.js`（戰鬥與教學大樓共用）；擋掉同一次按壓多出來的 keydown（輸入法重送、長按沒標 repeat）與 50 毫秒內的彈跳。單元 `core-lane-keys`、`nw37`。
+- **真正的原因還沒在實機確認**：在教室電腦開 `tools/mockups/key-test.html` 按 Ctrl，看一次按壓收到幾個事件。若是正常的 1 個但遊戲仍跳兩格，要往別處查。
+- 檢查頁線上版：`tools/mockups/key-test.html`（GitHub Pages，不連 Firebase、不存資料）。
+
 ## 2026-12-07 v3.18.2 發版：版面改版（老師同意上 main）
 - 任務搬出背包成獨立的全螢幕面板（J；`screens/quest-panel.js`，骨架 `screens/frame.js`）；村莊改一行資訊列＋任務條、地圖吃滿高度；委託板、背包改寬版；署名移到最上層；商店補導覽（修支線 sv1）。
 - 刪掉做不到的主線 2-4、支線 sx4、每週 w7（原本 `D-flow-quests-stopgap` 的問題）。
