@@ -15,6 +15,7 @@
 | 架構守門 | `tools/architecture/`：`syntax-check validate-data check-boundaries dependency-scan roadmap-check`；`npm run check` 一次跑完（含單元測試與發版戳記提醒） | — | 只要 node |
 
 ## 2. 跑法
+**跑哪幾支**：只測改到的節點，全套只在老師要求時跑；挑法與這台 Windows 的已知狀況見 [`WORKFLOW.md`](WORKFLOW.md) §4。
 ```bash
 npm run check                           # 平常開發先跑：守門＋單元測試（數十秒）
 npm run unit                            # 只跑單元測試
@@ -57,14 +58,14 @@ cd tools/rules-test && npm test                                      # 規則測
 每個檔對應哪些測試：看 [`MODULE-INDEX.md`](../architecture/MODULE-INDEX.md) 該檔的「測試」欄，或直接 `node tools/architecture/impact.mjs <檔>`（資料來源 `tools/architecture/map.json`，人維護）。常用的：
 | 改了… | 至少跑 |
 |---|---|
-| `data/*.js`（資料表）、`core/*`（純函式） | `npm run unit`、`node tools/architecture/validate-data.mjs`、`nw13 nw18 nw24`（純 node，幾秒）→ 再全跑；`bash tools/golden/check.sh` |
+| `data/*.js`（資料表）、`core/*`（純函式） | `npm run unit`、`node tools/architecture/validate-data.mjs`、`nw13 nw18 nw24`（純 node，幾秒）＋用到那份資料的畫面測試；`bash tools/golden/check.sh` |
 | `screens/battle.js`、`core/combat/` | `nw2 nw14 nw15 nw19～nw23 nw29` |
 | `screens/forge.js`、`core/gear/`（打造強化） | `nw12 nw28 nw32 nw36` |
 | `screens/shop.js` | `nw26 nw28 nw32` |
 | 委託板（`screens/board.js`、`core/board/`） | `nw24 nw25 nw27` |
 | 支線／菁英（`core/progress/side.js`、`core/combat/elite.js`） | `nw34 nw35` |
 | 活動、公告（`svc/events-io.js`、`screens/events-ui.js`、`screens/notice.js`） | `nw8 nw9 nw11 t2` |
-| 存檔（`svc/save.js`、`app/store.js`、`core/save/`） | `npm run unit`（`core-save*`、`save*`）、`nw13 nw36 nw12 nw7`、`writes-baseline --check`，再全跑 |
+| 存檔（`svc/save.js`、`app/store.js`、`core/save/`） | `npm run unit`（`core-save*`、`save*`）、`nw13 nw36 nw12 nw7`、`writes-baseline --check`，再加 `impact.mjs` 列的「改了對外介面才加跑」 |
 | 村莊（`screens/village.js`） | `nw10 nw30 nw32` |
 | 榮譽碑（`core/ranking/`、`screens/rank.js`） | `nw16 nw17` |
 | 教師頁（`teacher/*`） | `t1`～`t7`、`nw16` |

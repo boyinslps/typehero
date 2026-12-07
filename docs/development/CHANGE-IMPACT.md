@@ -16,6 +16,7 @@ npm run docs:index                                               # 新增／改�
 | `dependency-scan.mjs` | 循環依賴數（目前 **0**，含動態 `import()`）、壞的 import 名字（目前 **0**） | 非 0 就是這次改動造成的，先修 |
 | `check-boundaries.mjs` | 「現況不符目標規則（已列入 baseline）」的處數＋「新增違規」清單 | 規則依 `TARGET-ARCHITECTURE.md §3`：越層 import、Firebase SDK 與 `mg_` 集合名只准 `svc/`、`core/` 純邏輯不碰全域、刪鍵、旗標只在 `config/flags.js` 讀、行數棘輪。**baseline 記在 `tools/architecture/baseline.json`；只准下降**。有新增違規要嘛修掉，要嘛說明為什麼（老師同意）才 `--update-baseline` |
 | `validate-data.mjs` | 錯誤／提醒數與清單 | 目前 0／0。改了資料表後一定要跑；漏標準秒數、大地圖座標、掉落材料不在 `MAT_INFO`、任務目標不存在都會抓到 |
+- `impact.mjs` 目前挑得太寬（常見 40 支以上）：超過 10 支照 [`WORKFLOW.md`](WORKFLOW.md) §4 人工挑。
 - `map.json`（測試／文件／旗標／集合對應）是**人維護**的：新增模組或測試時補一行，否則 `impact.mjs` 看不到。
 - 核對這四個腳本沒壞：`bash tools/run-tests.sh --arch`（或 `bash tools/run-tests.sh arch`）。
 

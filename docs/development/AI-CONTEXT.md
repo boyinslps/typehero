@@ -7,7 +7,7 @@
 國小中文打字遊戲：舊世界（個人戰績、排行、天賦）＋新世界（獵人村：委託板、戰鬥、鐵匠鋪、商店、任務、活動）。學生用瀏覽器玩，老師用教師頁管理；一位老師＋AI 維護，正式環境是 GitHub Pages＋Firebase（Auth 匿名登入＋Firestore）。學生端零建置（純 ES modules、沒有 runtime 依賴）；npm 只給開發端（TypeScript 型別檢查、Tailwind 預編）。
 
 ## 2. 必守規則（完整版 [`../../CLAUDE.md`](../../CLAUDE.md)，一條都不能省）
-- **發版**：改 `config/version.js` 的 `APP_VERSION`＋`data/versions.js` 的 `VERSION_LOG`（最前面加）＋`CHANGELOG.md`＋（有新世界改動）`data/notices.js` 的 `NOTICES`＋pcclass 入口頁 `TYPEHERO_UPDATES`；跑 `npm run release:stamp`、`npm run release:check`、瀏覽器測試全過才發。
+- **發版**：改 `config/version.js` 的 `APP_VERSION`＋`data/versions.js` 的 `VERSION_LOG`（最前面加）＋`CHANGELOG.md`＋（有新世界改動）`data/notices.js` 的 `NOTICES`＋pcclass 入口頁 `TYPEHERO_UPDATES`；跑 `npm run release:stamp`、`npm run release:check`、相關的瀏覽器測試通過才發（範圍見下面「測試範圍」）。
 - **推送**：main 只在老師明說才推；新世界相關提交未經同意不上 main。通關密語、私鑰、學生姓名座號不進 repo。
 - **對外只寫已上線**：公告、`TYPEHERO_UPDATES` 不寫預告；分段開放看 [`../RELEASE-STAGES.md`](../RELEASE-STAGES.md)。
 - **文字**：給學生看的字用國小生看得懂的白話（用詞表 `GDD-NEWWORLD.md §2.3`；公告先讀 `ANNOUNCEMENT-GUIDE.md`）。
@@ -64,7 +64,7 @@ node tools/browser-test/writes-baseline.mjs --check   # Firestore 寫入基準�
 npm run release:stamp                      # 新增／改名模組、發版時蓋 importmap 戳記
 npm run release:check                      # 發版前總檢查
 ```
-- 瀏覽器測試全跑約 40 分鐘，跑的時候不要改檔案；`seg0` 看有沒有 `no page errors`；`nw4` 偶發逾時，單獨重跑。
+- 瀏覽器測試全套約 50 分鐘，**只在老師要求時跑**；跑的時候不要改檔案；`seg0` 看有沒有 `no page errors`；`nw4` 偶發逾時，單獨重跑。
 - 新測試一律開 `window.__RULES = true`；純函式優先寫 node 單元測試。
 
 ## 6. 禁區（違反會出事）
@@ -77,6 +77,7 @@ npm run release:check                      # 發版前總檢查
 ## 7. 想做事先看哪
 | 任務 | 文件 |
 |---|---|
+| **開工前**：怎麼分工、何時請教 advisor、測哪些、何時開子代理 | [`WORKFLOW.md`](WORKFLOW.md) |
 | 新增武器／魔物／區域／任務／商店／禮物／公告／發版（要改哪些表、圖、測試） | [`FEATURE-GUIDE.md`](FEATURE-GUIDE.md) |
 | 找模組、export、被誰用、對應測試 | [`../architecture/MODULE-INDEX.md`](../architecture/MODULE-INDEX.md) |
 | 改完要檢查什麼、牽動誰 | [`CHANGE-IMPACT.md`](CHANGE-IMPACT.md) |

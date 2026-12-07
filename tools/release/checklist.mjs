@@ -38,7 +38,7 @@ ok(chk.status === 0, 'npm run check 通過');
 console.log(`
 ── 以下無法自動檢查，請人工確認 ──
  ☐ pcclass（boyinslps/pcclass）games/index.html 的 TYPEHERO_UPDATES 已更新（3～5 則、20 字內、只寫已上線功能）
- ☐ 完整瀏覽器測試全過：bash tools/run-tests.sh（約 42 分鐘；可用 TH_PORT 指定埠）
+ ☐ 相關的瀏覽器測試通過（只測改到的節點，見 docs/development/WORKFLOW.md §4；全套只在老師要求時跑）
  ☐ 學生看得到的變化已照 docs/ANNOUNCEMENT-GUIDE.md 寫；有新世界改動也加了 NOTICES
  ☐ 改了企畫書規格 → docs/GDD-NEWWORLD.md；進度 → docs/HANDOFF.md
  ☐ 新世界相關提交推上 main 前，老師說可以`);

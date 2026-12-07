@@ -5,7 +5,7 @@ description: 打字勇者（TypeHero）倉庫導覽。任何程式碼修改、�
 
 # typehero-map：先看地圖，再開檔
 
-詳細規則在 `docs/development/AI-CONTEXT.md`（先讀它）與 `CLAUDE.md`（發版清單、文字與美術規範，必守）。這裡只放最常用的導覽，不重複內容。
+詳細規則在 `docs/development/AI-CONTEXT.md`（先讀它）與 `CLAUDE.md`（發版清單、文字與美術規範，必守）；分工、何時請教 advisor、測哪些在 `docs/development/WORKFLOW.md`。這裡只放最常用的導覽，不重複內容。
 
 ## 鐵則
 - **不要整個讀大檔**。先查 `docs/architecture/MODULE-INDEX.md`（自動產生，每個檔一列：說明、export、import、被誰用、測試），只開列出的檔，再用 `grep -n` 找函式。

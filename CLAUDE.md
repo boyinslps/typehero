@@ -4,6 +4,12 @@
 
 給之後接手的人（含 Claude）。開工前先讀 `docs/HANDOFF.md`。在只讀得到 GitHub 的雲端接手：先讀 `docs/HANDOFF-CLOUD.md`（提示詞在 `docs/PROMPT-CLOUD.md`）。
 
+## 工作流程（每個任務都照做，完整版 [`docs/development/WORKFLOW.md`](docs/development/WORKFLOW.md)）
+
+- **模型**：主模型 Sonnet 做事；advisor 用 Opus（`.claude/settings.json`），在**動手定做法前、同一個錯誤第 2 次、說完成或推 main 前**請教，一個任務約 1～3 次，小事不問。
+- **一個任務一個對話**；子代理只在老師要求或工作很大且獨立時才開。
+- **測試只測改到的節點**（見下面「測試範圍」）：前置條件直接寫進存檔，不照流程打過去。
+
 ## 每次發版都要做（缺一不可）
 
 0. **版本號規則**（老師 2026-12-04）：修正與更新一律只加最後一碼（例 3.18.0 → 3.18.1 → 3.18.2），不動前兩碼。
@@ -17,7 +23,7 @@
    - 推送到 pcclass 的 `main` 後頁面才會更新；改完用瀏覽器看一眼右上角有沒有在循環。
 4. 跑這次改動相關的測試，全部通過才發（範圍見下面「測試範圍」）。
 
-**測試範圍**（老師 2026-12-04）：只測改過的區塊與直接連動的項目，不跑全套。用 `node tools/architecture/impact.mjs <改的檔…>`（或 `--git`）印出的「跑法（平常）」那行，加上 `npm run check`。只有改到共用核心（存檔 `svc/save.js`、`core/save/`、Firebase 轉接 `svc/fb.js`、假 Firebase `tools/browser-test/mock/`、對外 export 名稱或簽名）才加跑 impact 列的「改了對外介面才加跑」；全套只在老師要求時跑。
+**測試範圍**（老師 2026-12-04）：只測改過的區塊與直接連動的項目，不跑全套。用 `node tools/architecture/impact.mjs <改的檔…>`（或 `--git`）印出的「跑法（平常）」那行，加上 `npm run check`。只有改到共用核心（存檔 `svc/save.js`、`core/save/`、Firebase 轉接 `svc/fb.js`、假 Firebase `tools/browser-test/mock/`、對外 export 名稱或簽名）才加跑 impact 列的「改了對外介面才加跑」；全套只在老師要求時跑。`impact.mjs` 挑超過 10 支時不要照單全跑，照 `docs/development/WORKFLOW.md` §4 人工挑。
 5. 有改企畫書規格的，同步 `docs/GDD-NEWWORLD.md`；進度更新 `docs/HANDOFF.md`。
 
 ## 對外開放與推送
