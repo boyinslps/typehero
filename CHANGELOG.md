@@ -10,7 +10,7 @@
 > 老師 2026-12-07 同意上線。`OPEN_STAGES` 不變。與 `VERSION_LOG` 同步。
 
 - 修正：學生回報按一下 Ctrl 衝到最左／最右、停不到中間。換線改成「手指按一次只移一格」（`core/combat/lane-keys.js`，戰鬥與教學大樓共用）：擋掉同一次按壓多出來的 keydown（輸入法重送、長按沒標 repeat）與放開後 50 毫秒內的彈跳；一顆沒放就按另一顆也照算。
-- 未確認：教室鍵盤實際是哪一種原因。用 `tools/mockups/key-test.html` 在實機查。
+- 原因（2026-12-08 老師用 `tools/mockups/key-test.html` 確認）：注音組字中按一下 Ctrl，瀏覽器送 2 個 keydown（`Process` 與 `Control`，隔 1 毫秒、都沒標 repeat），舊程式各移一格。
 
 ---
 

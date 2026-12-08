@@ -43,6 +43,8 @@ function row(e) {
     const d = downs[code] || (downs[code] = { n: 0, bounce: ups[code] !== undefined && t - ups[code] < 50 });
     d.n++;
   } else {
+    /* 組字中一次按壓有兩個放開，第二個不能把「收到 2 個」蓋成「0 個」 */
+    if (!downs[code] && t - ups[code] < 50) return;
     const d = downs[code]; delete downs[code]; ups[code] = t;
     const n = d ? d.n : 0;
     const bad = n !== 1 || (d && d.bounce);

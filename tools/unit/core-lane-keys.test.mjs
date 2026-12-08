@@ -45,6 +45,17 @@ test('漏掉放開（切視窗）：過 1.5 秒再按照樣移動', () => {
   assert.equal(down(held, L, 1700), -1);
 });
 
+/* 老師 2026-12-08 用檢查頁抓到的實際順序：注音組字中按一下，Process 與 Control 各送一次按下、一次放開 */
+test('注音組字中按一下（2 個按下＋2 個放開）：只移一格', () => {
+  const held = new Map();
+  let moved = 0;
+  for (const t of [1000, 3600, 19000]) {
+    moved += down(held, L, t) + down(held, L, t + 1);
+    up(held, L, t + 136); up(held, L, t + 137);
+  }
+  assert.equal(moved, -3);
+});
+
 test('戰鬥開始前就按著的長按：不移動', () => {
   assert.equal(down(new Map(), R, 100, true), 0);
 });
