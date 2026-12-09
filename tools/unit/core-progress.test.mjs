@@ -196,6 +196,12 @@ test('side：領獎、換週抽三張、事件進度、完成', async () => {
   G.check('sideEvent-run2', { again, side: ev.side });
   G.check('sideEvent-buy-up', [S.sideEvent(ev, 'buy', { c: 'gray' }, T0), S.sideEvent(ev, 'up', {}, T0), S.sideEvent(ev, 'tp', {}, T0), S.sideEvent(ev, 'dex', {}, T0), S.sideEvent(ev, 'elite', { win: true }, T0)]);
   G.check('checkSide', S.checkSide(await sampleNw({ mats: { coo_down: 9, wolf_fang: 9 } }), T0));
+  /* 這週抽到已刪掉的 w7（v3.18.2 前抽的）：只列 2 張，2 張做完就該拿全勤獎，不能卡在「要 3 張」 */
+  const gone = await sampleNw({ side: { done: {}, p: {}, wk: twWeek(T0), wq: 'w5,w7,w6', wp: {}, wd: 0b101, wb: 0 } });
+  assert.equal(S.weeklyList(gone).length, 2);
+  const bonus = S.checkSide(gone, T0);
+  assert.equal(gone.side.wb, 1);
+  assert.ok(bonus.some(x => x.green === 1 || /任務都完成了/.test(x.t)));
   /* 旗標關掉＝什麼都不做 */
   const save = { location: globalThis.location, window: globalThis.window };
   try {

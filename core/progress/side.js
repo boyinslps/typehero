@@ -177,7 +177,9 @@ export function sideEvent(nw, type, e, nowMs) {
     if (s.done[q.id] || !sideVisible(q) || !q.test) continue;
     if (q.test(nw)) { s.done[q.id] = 1; finish(q, q.reward, q.t, q.rewardText); }
   }
-  if (popc(s.wd) >= 3 && !s.wb) { s.wb = 1; finish(null, { pickGreen: 1 }, '本週的 3 張任務都完成了', '綠色材料 ×1'); }
+  /* 看「本週列出來的都做完」，不寫死 3：v3.18.2 刪掉 w7 時，已經抽到 w7 的那一週只剩 2 張，寫死 3 會讓那週的獎勵拿不到 */
+  const wn = weeklyList(nw).length;
+  if (wn && popc(s.wd) >= wn && !s.wb) { s.wb = 1; finish(null, { pickGreen: 1 }, `本週的 ${wn} 張任務都完成了`, '綠色材料 ×1'); }
   return got;
 }
 /**
