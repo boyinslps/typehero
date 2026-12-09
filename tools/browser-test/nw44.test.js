@@ -128,6 +128,51 @@ const S3A = ['1', '2b', '3a'];
     ok(!p.errs.length, '沒有錯誤：' + p.errs.join('|'));
     await p.close();
   }
+  {
+    /* 戰鬥同步：血量 ×1.8、隊友的傷害算進共用血條、隊友打倒就一起結束、組隊場次不寫 mg_nw_runs、每 3 秒回報自己的傷害 */
+    const p = await open(b, { nw: NW, rot: true, stages: S3A, docs: SEED() });
+    await toBoard(p); await p.click('[data-tab="rooms"]'); await p.waitForTimeout(600);
+    await (await (await rowOf(p, '小華')).$('[data-join]')).click(); await p.waitForTimeout(900);
+    await hostWrite(p, 'mg_rooms/五年級3班_9號', { state: 'fighting', go: NOW() + 1000 }); await p.waitForTimeout(2600);
+    const st = await p.evaluate(async () => { const m = await import('/core/combat/monsters.js'); const S = window.__NWB.S; return { max: S.mon.max, solo: m.nwMaxHp('coo', 1, undefined, 1), two: m.nwMaxHp('coo', 1, undefined, 2) }; });
+    ok(st.max === st.two && st.two > st.solo, `2 人血量比單人多（${st.solo} → ${st.max}）`);
+    await hostWrite(p, 'mg_rooms/五年級3班_9號/members/五年級3班_9號', { dmg: 40, hp: 50, max: 100, downs: 0, down: 0, over: '' }); await p.waitForTimeout(700);
+    ok(await p.evaluate(() => { const S = window.__NWB.S; return Math.abs(S.mon.hp - (S.mon.max - 40)) <= 1; }), '隊友的傷害算進共用血條（最大血量 − 40）');
+    ok(await p.$('.nwb3-stage div.px-panel[style*="left:8px"]') !== null || (await p.textContent('#nwb-root')).includes('小華'), '戰鬥畫面看得到隊友');
+    await p.waitForTimeout(3300);
+    ok(await p.evaluate(() => { const d = window.__FS['mg_rooms/五年級3班_9號/members/五年級3班_5號']; return !!d && typeof d.dmg === 'number' && 'hp' in d && 'downs' in d; }), '每 3 秒把自己的傷害、生命、倒下次數寫進 member 文件');
+    await hostWrite(p, 'mg_rooms/五年級3班_9號/members/五年級3班_9號', { dmg: st.max, over: 'win' }); await p.waitForTimeout(800);
+    ok(await p.evaluate(() => window.__NWB.S.over === true), '隊友把魔物打倒：自己也一起結束');
+    await p.waitForTimeout(2500);
+    ok((await fsKeys(p, 'mg_nw_runs/')).length === 0, '組隊的場次不寫 mg_nw_runs');
+    ok(!p.errs.length, '沒有錯誤：' + p.errs.join('|'));
+    await p.close();
+  }
+  {
+    /* 全隊共用 3 次倒下：隊友已經倒 2 次、自己再倒 1 次就輸 */
+    const p = await open(b, { nw: NW, rot: true, stages: S3A, docs: SEED() });
+    await toBoard(p); await p.click('[data-tab="rooms"]'); await p.waitForTimeout(600);
+    await (await (await rowOf(p, '小華')).$('[data-join]')).click(); await p.waitForTimeout(900);
+    await hostWrite(p, 'mg_rooms/五年級3班_9號', { state: 'fighting', go: NOW() + 1000 }); await p.waitForTimeout(2600);
+    await hostWrite(p, 'mg_rooms/五年級3班_9號/members/五年級3班_9號', { dmg: 0, hp: 10, max: 100, downs: 2, down: 0, over: '' }); await p.waitForTimeout(500);
+    ok(await p.evaluate(() => window.__NWB.S.over === false), '隊友倒 2 次：還沒輸');
+    await hostWrite(p, 'mg_rooms/五年級3班_9號/members/五年級3班_9號', { downs: 3 }); await p.waitForTimeout(600);
+    ok(await p.evaluate(() => window.__NWB.S.over === true), '全隊倒下滿 3 次：一起輸');
+    await p.close();
+  }
+  {
+    /* 菁英可以多人：隊友加入房主的菁英房，血量用房主的倍率，自己不用有菁英卡 */
+    const sd = SEED(); sd['mg_rooms/五年級3班_9號'] = room('小華', '五年級3班', { elite: { hm: 2, am: 1.2, s: 1, name: '菁英咕咕鳥' } });
+    const p = await open(b, { nw: NW, rot: true, stages: S3A, docs: sd });
+    await toBoard(p); await p.click('[data-tab="rooms"]'); await p.waitForTimeout(600);
+    await (await (await rowOf(p, '小華')).$('[data-join]')).click(); await p.waitForTimeout(900);
+    ok((await p.textContent('#nw-root')).includes('👑'), '等待室標出菁英');
+    await hostWrite(p, 'mg_rooms/五年級3班_9號', { state: 'fighting', go: NOW() + 1000 }); await p.waitForTimeout(2600);
+    const st = await p.evaluate(async () => { const m = await import('/core/combat/monsters.js'); return { max: window.__NWB.S.mon.max, two: m.nwMaxHp('coo', 1, undefined, 2) }; });
+    ok(st.max === Math.round(st.two * 2), `菁英血量 ×2 倍率照房主的（${st.max}）`);
+    ok(!p.errs.length, '沒有錯誤：' + p.errs.join('|'));
+    await p.close();
+  }
   await b.close();
   console.log(fails ? `\n${fails} 項失敗` : '\n全部通過');
   process.exit(fails ? 1 : 0);

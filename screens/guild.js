@@ -125,12 +125,12 @@ export function installGuild(X) {
 
   async function openRoom(q) {
     X.cur.q = q;
-    await writeRoom({ host: ME.name, cls: ME.className, mk: q.mk, rk: q.rk, star: q.star, state: 'open', lv: q.lv, n: 1, members: [ME.docId], t: Date.now() });
+    await writeRoom({ host: ME.name, cls: ME.className, mk: q.mk, rk: q.rk, star: q.star, state: 'open', lv: q.lv, n: 1, elite: q.elite ? { hm: X.nw.elite.hm, am: X.nw.elite.am, s: X.nw.elite.s, name: eliteName(q.mk) } : null, members: [ME.docId], t: Date.now() });
     viewRoom(q);
   }
 
   function viewRoom(q) {
-    if (!q.elite && X.partyOn && X.partyOn()) { X.viewParty(q); return; } const m = MONSTERS[q.mk], r = REGIONS[q.rk];
+    if (X.partyOn && X.partyOn()) { X.viewParty(q); return; } const m = MONSTERS[q.mk], r = REGIONS[q.rk];
     X.setView('room', `
       ${X.topbar('🚪 你的房間', 'leaveroom', '← 離開房間')}
       <div class="px-panel">
@@ -166,8 +166,7 @@ export function installGuild(X) {
   }
   function launch(q) {
     if (q.wait || newStarLocked(X.nw, q.rk, q.star, twDay(X.now()))) { toast('今天已經開了新的一星，明天再來挑戰吧！', 3000); return; }   // 已經在房間裡才發現（跨過午夜、雙分頁）也擋住
-    let elite = null;
-    if (q.elite) {
+    let elite = q.eliteCfg || null; if (q.elite && !q.guest) {
       const c = eliteCard(X.nw);
       if (!c || c.id !== q.id) { toast('這隻菁英已經走了，下次再挑戰！', 3000); closeRoom(); viewBoard(); return; }
       elite = { hm: X.nw.elite.hm, am: X.nw.elite.am, s: X.nw.elite.s, name: eliteName(q.mk) };
@@ -176,7 +175,7 @@ export function installGuild(X) {
     if (!q.guest) writeRoom({ state: 'fighting', t: Date.now() }, true);
     show('nw-root', false);
     const t0 = X.now();
-    startBattle(X.env(), { rk: q.rk, mk: q.mk, star: q.star, flow: flowOf(X.nw), elite }, res => {
+    startBattle(X.env(), { rk: q.rk, mk: q.mk, star: q.star, flow: flowOf(X.nw), elite, ...(X.partyCfg ? X.partyCfg() : {}) }, res => {
       show('nw-root', true);
       closeRoom();
       res.t0 = t0;

@@ -10,6 +10,7 @@ import { twDay } from '../core/util/time.js';
 import { VILLAGE } from '../data/village.js';
 import { REGIONS } from '../data/regions.js';
 import { MONSTERS } from '../data/monsters.js';
+import { eliteName } from '../core/combat/elite.js';
 import { PX } from '../art/px.js';
 import * as P from '../svc/paths.js';
 
@@ -55,7 +56,7 @@ export function installParty(X) {
       if (newStarLocked(X.nw, d.rk, d.star, twDay(X.now()))) { toast('今天已經開了新的一星，明天再來挑戰吧！', 3000); return; }
       if ((d.n || 1) >= MAX) { toast('房間滿了，換一間吧！', 2400); X.viewBoard(); return; }
       S = { id: r.id, host: false, q: null, unM: null, unR: null, members: [], go: false, tm: 0 };
-      const q = { id: 'party:' + r.id, rk: d.rk, mk: d.mk, star: d.star, lv: d.lv || 1, guest: true };
+      const q = { id: 'party:' + r.id, rk: d.rk, mk: d.mk, star: d.star, lv: d.lv || 1, guest: true, elite: !!d.elite, eliteCfg: d.elite || null };
       S.q = X.cur.q = q;
       await writeMine();
       /* 軟上限檢查：同時加入多人時，按加入時間排在第 4 名之後的退出 */
@@ -79,7 +80,7 @@ export function installParty(X) {
         <div class="px-panel in text-center" style="background:#e8d8b0!important;color:#3a2814;min-width:170px">
           <div style="color:#9a2a1a;font-weight:900">${'★'.repeat(q.star)}<span style="color:#b8a888">${'☆'.repeat(5 - q.star)}</span></div>
           <div class="px-img" data-ink style="display:inline-block;margin:4px 0"></div>
-          <div style="font-weight:900;font-size:1.15em">討伐 ${m.name}</div><div style="font-size:.85em">Lv ${q.lv}・${r.name}</div></div>
+          <div style="font-weight:900;font-size:1.15em">${q.elite ? '👑 ' + escHtml(eliteName(q.mk)) : '討伐 ' + m.name}</div><div style="font-size:.85em">Lv ${q.lv}・${r.name}</div></div>
         <div class="flex-1" style="min-width:260px">
           <div class="label mb-2">隊伍（<span data-cnt>1</span>/${MAX} 人）</div>
           <div class="grid gap-2" data-slots style="grid-template-columns:repeat(auto-fill,minmax(120px,1fr))"></div>
@@ -87,7 +88,7 @@ export function installParty(X) {
           <div class="mt-4 flex gap-3 flex-wrap">${host ? '<button class="px-btn gold" style="padding:12px 28px;font-size:1.15em" data-pstart>⚔ 開始討伐</button>' : ''}
             <button class="px-btn" data-act="leaveroom">離開房間</button></div>
         </div></div></div>`, el => {
-      el.querySelector('[data-ink]').replaceChildren(PX.ink('monster', q.mk, 4));
+      el.querySelector('[data-ink]').replaceChildren(q.elite ? PX.elite(q.mk, 4, 0, true) : PX.ink('monster', q.mk, 4));
       const draw = () => paint(el);
       if (host) writeMine().catch(e => console.warn('房主登記失敗', e));
       S.unM = C.fb.onSnap(C.db, C.fb.col(C.db, membersPath(S.id)), snap => {
@@ -111,7 +112,7 @@ export function installParty(X) {
     if (!S || S.go) return; S.go = true;
     const left = Math.max(0, Math.min(GO_MS + 1000, (go || 0) - X.now())), q = S.q;
     const hint = document.querySelector('[data-hint]');
-    let n = Math.ceil(left / 1000); const tick = () => { if (!S) return; if (hint) hint.textContent = n > 0 ? `${n}…準備開打！` : '開打！'; if (n-- <= 0) { stopWatch(); X.launch(q); } else S.tm = setTimeout(tick, 1000); };
+    let n = Math.ceil(left / 1000); const tick = () => { if (!S) return; if (hint) hint.textContent = n > 0 ? `${n}…準備開打！` : '開打！'; if (n-- <= 0) { S.n = S.members.length; if (S.unR) S.unR(); S.unR = null; X.launch(q); } else S.tm = setTimeout(tick, 1000); };
     tick();
   }
   function paint(el) {
@@ -131,5 +132,16 @@ export function installParty(X) {
     if (h && !S.go) h.innerHTML = S.host ? '你是房主，人到齊就按「開始討伐」。' : '等房主按「開始討伐」。<span style="color:#ffd98a">不能踢人，大家都是好夥伴！</span>';
   }
 
-  Object.assign(X, { partyOn, joinRoom, viewParty, partyLeave });
+  /* 傳給 startBattle 的組隊設定。1 個人（房主自己開打）跟單人一樣，不進組隊模式、場次照常記錄 */
+  const others = () => {
+    const o = { dmg: 0, downs: 0, over: '' };
+    if (!S) return o;
+    S.members.forEach(m => { if (m.id === ME.docId) return; o.dmg += +m.dmg || 0; o.downs += +m.downs || 0; if (m.over === 'win' || m.over === 'fail') o.over = o.over === 'win' ? 'win' : m.over; });
+    return o;
+  };
+  const peers = () => (S ? S.members : []).filter(m => m.id !== ME.docId).map(m => ({ name: m.name, hp: +m.hp || 0, max: +m.max || 0, down: !!m.down }));
+  const report = snap => { if (S && C.online()) C.withTimeout(C.fb.set(C.db, memberPath(S.id), Object.assign({ t: Date.now() }, snap), { merge: true }), 4000, 'nw-member-sync').catch(() => {}); };
+  const partyCfg = () => (S && (S.n || 0) > 1 ? { players: S.n, party: { n: S.n, guest: !S.host, others, peers, report } } : {});
+
+  Object.assign(X, { partyOn, joinRoom, viewParty, partyLeave, partyCfg });
 }
