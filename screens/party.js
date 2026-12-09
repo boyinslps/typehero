@@ -143,5 +143,18 @@ export function installParty(X) {
   const report = snap => { if (S && C.online()) C.withTimeout(C.fb.set(C.db, memberPath(S.id), Object.assign({ t: Date.now() }, snap), { merge: true }), 4000, 'nw-member-sync').catch(() => {}); };
   const partyCfg = () => (S && (S.n || 0) > 1 ? { players: S.n, party: { n: S.n, guest: !S.host, others, peers, report } } : {});
 
-  Object.assign(X, { partyOn, joinRoom, viewParty, partyLeave, partyCfg });
+  /* 結算用：結束那一刻的隊員成績。要在 partyLeave 之前拿（guild 的 launch 回呼先拿再關房）；一個人開打就沒有隊伍面板 */
+  const partyTeam = () => (S && (S.n || 0) > 1 ? S.members.map(m => ({ name: m.name, me: m.id === ME.docId, dmg: +m.dmg || 0, acc: +m.acc || 0, ok: +m.ok || 0 })) : null);
+  /* 組隊結算（GDD §17.4）：貢獻長條＋獎章。💥 控場高手要記「讓魔物讀條停多久」，現在沒有這個數字，先不給 */
+  function teamPanel(res) {
+    const t = res.team, tot = t.reduce((a, m) => a + m.dmg, 0) || 1;
+    const top = (key, min) => { const best = Math.max(...t.map(m => m[key])); return best > min ? t.filter(m => m[key] === best).map(m => m.name) : []; };
+    const badges = [['⚔ 最多傷害', top('dmg', 0)], ['🎯 最準', top('acc', 0)], ['🛡 最佳隊友', top('ok', 0)]].filter(b => b[1].length);
+    return `<div class="label mt-4 mb-2">隊伍貢獻</div><div data-team>${t.map(m => `<div class="flex items-center gap-2 mt-1 px-text"><span style="min-width:84px;${m.me ? 'color:#ffd98a;font-weight:900' : ''}">${escHtml(m.name)}</span><div class="px-bar flex-1"><i style="width:${Math.round(m.dmg / tot * 100)}%"></i></div><b>${m.dmg}</b></div>`).join('')}</div>
+      <div class="flex gap-2 flex-wrap mt-2" data-badges>${badges.map(b => `<span class="px-chip">${b[0]}：${b[1].map(escHtml).join('、')}</span>`).join('')}</div>`;
+  }
+  /* 酒館的入口：開委託板直接停在「房間」分頁 */
+  const openRooms = () => { X.viewBoard(); setTimeout(() => { const b = document.querySelector('[data-tab="rooms"]'); if (b) b.click(); }, 30); };
+
+  Object.assign(X, { partyOn, joinRoom, viewParty, partyLeave, partyCfg, partyTeam, teamPanel, openRooms });
 }

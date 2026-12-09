@@ -36,7 +36,7 @@ export function installHub(X) {
     const d = doorTile(b);
     X.nw.pos = [d[0], d[1] + 1]; X.nw.posV = POS_V;
     if (buildingLocked(X.nw, b)) { openLocked(b); return; }
-    if (buildingOpen(X.nw, b)) { const go = { map: X.viewBoard, rank: X.openRank, academy: X.openAcademyUI, notice: () => X.openNotice(false), forge: X.openForgeUI, storage: X.openStorageUI, shop: X.openShopUI }[b.act] || (() => {}); X.introOnce(b.id === 'board' ? 'board' : b.id).then(() => (b.id === 'board' && boardRotOn() ? X.introOnce('board2') : null)).then(() => go()); return; }
+    if (buildingOpen(X.nw, b)) { const go = { map: X.viewBoard, rank: X.openRank, academy: X.openAcademyUI, notice: () => X.openNotice(false), forge: X.openForgeUI, storage: X.openStorageUI, shop: X.openShopUI, rooms: X.openRooms }[b.act] || (() => {}); X.introOnce(b.id === 'board' ? 'board' : b.id).then(() => (b.id === 'board' && boardRotOn() ? X.introOnce('board2') : null)).then(() => go()); return; }
     openWip(b);
   }
 

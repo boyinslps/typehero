@@ -54,7 +54,7 @@ export function installResult(X) {
           ${(sum.unlocked || []).length ? `<div class="px-title mt-2 px-cursor" data-unlock-line style="font-size:1.2em;color:#8ec96b">🔓 ${sum.unlocked.map(escHtml).join('、')}開張了！</div>` : ''}
           ${(sum.words || []).length ? `<div class="px-title mt-2 px-cursor" style="font-size:1.1em">${PX.badge(3, 2)} 新的稱號詞條：${sum.words.map(escHtml).join('、')}！到背包點名字下面的稱號，自己拚拚看</div>` : ''}
           ${stageOpen('2b') ? (fh => `<p class="px-text mt-2" data-forge-hint style="color:#ffd98a;font-weight:900">⚒ 鐵匠鋪：${escHtml(fh ? fh.text : '材料和圖紙先存著，打造和強化都在鐵匠鋪')}</p>`)(forgeHint(X.nw)) : '<p class="text-xs mt-2" style="color:#aab0d8">材料和圖紙先幫你存著，鐵匠鋪開張就能用。</p>'}` : ''}
-        <div class="mt-5 text-right"><button class="px-btn gold" style="padding:10px 30px;font-size:1.1em" data-close>回公會</button></div>
+        ${res.team ? X.teamPanel(res) : ''}<div class="mt-5 text-right"><button class="px-btn gold" style="padding:10px 30px;font-size:1.1em" data-close>回公會</button></div>
       </div></div>`;
     sheet.addEventListener('click', e => { if (e.target.closest('[data-close]')) { sheet.remove(); done(); } });
     document.body.appendChild(sheet);

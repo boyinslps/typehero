@@ -16,7 +16,7 @@ export function partyHooks(S, cfg, api) {
   const P = cfg.party;
   let nextReport = 0, nextHud = 0, hud = null;
   const dealt = () => Math.round(S.dmgType + S.dmgFlow);
-  const snap = over => ({ dmg: dealt(), hp: Math.max(0, Math.round(S.me.hp)), max: S.me.max, downs: S.me.downs, down: S.me.down ? 1 : 0, over: over || '' });
+  const snap = over => ({ dmg: dealt(), hp: Math.max(0, Math.round(S.me.hp)), max: S.me.max, downs: S.me.downs, down: S.me.down ? 1 : 0, over: over || '', acc: S.typed ? Math.round(S.correct / S.typed * 100) : 0, ok: S.dodgeOk + S.defOk });
 
   function paintHud() {
     if (!hud) {

@@ -145,6 +145,7 @@ const S3A = ['1', '2b', '3a'];
     ok(await p.evaluate(() => window.__NWB.S.over === true), '隊友把魔物打倒：自己也一起結束');
     await p.waitForTimeout(2500);
     ok((await fsKeys(p, 'mg_nw_runs/')).length === 0, '組隊的場次不寫 mg_nw_runs');
+    ok(await p.$('#nw-result [data-team]') !== null && /最多傷害/.test(await p.textContent('#nw-result [data-badges]')), '結算有隊伍貢獻長條與獎章');
     ok(!p.errs.length, '沒有錯誤：' + p.errs.join('|'));
     await p.close();
   }
@@ -159,6 +160,17 @@ const S3A = ['1', '2b', '3a'];
     await hostWrite(p, 'mg_rooms/五年級3班_9號/members/五年級3班_9號', { downs: 3 }); await p.waitForTimeout(600);
     ok(await p.evaluate(() => window.__NWB.S.over === true), '全隊倒下滿 3 次：一起輸');
     await p.close();
+  }
+  {
+    /* 村莊的酒館：3a 開了、等級夠就點得進去，直接停在房間分頁；3a 沒開就維持灰色 */
+    const p = await open(b, { nw: NW, rot: true, stages: S3A, docs: SEED() });
+    await p.waitForSelector('.vb[data-bld="rooms"]'); await p.click('.vb[data-bld="rooms"]'); await p.waitForTimeout(900);
+    ok(await p.$('#nwbd-board') !== null && await p.$('.nwbd-room') !== null, '點酒館：進委託板的房間分頁');
+    await p.close();
+    const q = await open(b, { nw: NW, rot: true, stages: ['1', '2b'], docs: SEED() });
+    await q.waitForSelector('.vb[data-bld="rooms"]'); await q.click('.vb[data-bld="rooms"]'); await q.waitForTimeout(600);
+    ok(await q.$('#nwbd-board') === null, '3a 沒開：酒館點了不會進去');
+    await q.close();
   }
   {
     /* 菁英可以多人：隊友加入房主的菁英房，血量用房主的倍率，自己不用有菁英卡 */

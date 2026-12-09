@@ -177,7 +177,7 @@ export function installGuild(X) {
     const t0 = X.now();
     startBattle(X.env(), { rk: q.rk, mk: q.mk, star: q.star, flow: flowOf(X.nw), elite, ...(X.partyCfg ? X.partyCfg() : {}) }, res => {
       show('nw-root', true);
-      closeRoom();
+      res.team = X.partyTeam && X.partyTeam(); closeRoom();
       res.t0 = t0;
       X.afterHunt(res);
     });
