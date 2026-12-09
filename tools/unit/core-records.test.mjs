@@ -1,7 +1,7 @@
 /* 魔物紀錄保持人與破紀錄獎勵（core/ranking/records.js）、HR／戰力榜（core/ranking/rank-lv.js）、進步榜新規則 */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { recordRank, recPayout, recCoins, REC_COINS_PER_STAR } from '../../core/ranking/records.js';
+import { recordRank, recPayout, recCoins, REC_WINS } from '../../core/ranking/records.js';
 import { levelLists } from '../../core/ranking/rank-lv.js';
 import { updateBoards } from '../../core/ranking/rank-calc.js';
 import { gradeOf } from '../../core/ranking/rank-run.js';
@@ -21,16 +21,17 @@ test('recordRank：前三名才算；同秒數不算贏；比「人做不到」�
   assert.equal(recordRank(L, NaN, 'coo'), 0);
 });
 
-test('recCoins／recPayout：只在名次變好時補差額，不會重複領', () => {
-  assert.deepEqual(REC_COINS_PER_STAR, { 1: 60, 2: 40, 3: 25 });
-  assert.equal(recCoins(1, 3), 180);
-  assert.equal(recCoins(0, 3), 0);
-  assert.equal(recPayout(0, 3, 2), 50);
-  assert.equal(recPayout(3, 1, 2), 120 - 50, '第 3 名升到第 1 名：補差額');
-  assert.equal(recPayout(1, 1, 2), 0, '已經領過第 1 名');
-  assert.equal(recPayout(1, 3, 2), 0, '名次掉下來不扣、也不再領');
-  assert.equal(recPayout(0, 0, 2), 0);
-  assert.equal(recPayout(0, 1, 5) + recPayout(1, 1, 5), 300, '同一格再打破也不會多領');
+test('recCoins／recPayout：第 1／2／3 名＝贏 3／2／1 場；只在名次變好時補差額，不會重複領', () => {
+  assert.deepEqual(REC_WINS, { 1: 3, 2: 2, 3: 1 });
+  assert.equal(recCoins(1, 50), 150);
+  assert.equal(recCoins(0, 50), 0);
+  assert.equal(recCoins(1, NaN), 0);
+  assert.equal(recPayout(0, 3, 50), 50);
+  assert.equal(recPayout(3, 1, 50), 150 - 50, '第 3 名升到第 1 名：補差額');
+  assert.equal(recPayout(1, 1, 50), 0, '已經領過第 1 名');
+  assert.equal(recPayout(1, 3, 50), 0, '名次掉下來不扣、也不再領');
+  assert.equal(recPayout(0, 0, 50), 0);
+  assert.equal(recPayout(0, 1, 50) + recPayout(1, 1, 50), 150, '同一格再打破也不會多領');
 });
 
 test('levelLists：HR、戰力各前 N 名；同分同名次；先不上榜與別年級不列；神秘獵人', () => {

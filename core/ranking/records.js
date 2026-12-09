@@ -3,9 +3,10 @@
    學生端驗不了真偽，所以：同一格只在名次變好時補差額、秒數低於 FASTEST_FLOOR（人做不到）不算、總量被「魔物×星級」格數限住。 */
 import { FASTEST_FLOOR } from '../../data/std-secs.js';
 
-/* 第 1、2、3 名每一星可以拿的字元：★3 第 1 名 = 180。數字是暫定，老師要調就改這裡 */
-export const REC_COINS_PER_STAR = { 1: 60, 2: 40, 3: 25 };
-export const recCoins = (rank, star) => (REC_COINS_PER_STAR[rank] || 0) * (Number.isInteger(star) ? star : 0);
+/* 獎勵＝「打贏幾場的字元」：第 1／2／3 名＝3／2／1 場（base＝打贏這隻魔物一場的字元，huntCoins(lv, true)）。
+   跟著魔物等級走，新區域不用改；一格只在名次變好時補差額，全部魔物每格都第 1 名也只有約 30 場的收入，不會讓商店失衡（2026-12-09 推算） */
+export const REC_WINS = { 1: 3, 2: 2, 3: 1 };
+export const recCoins = (rank, base) => (REC_WINS[rank] || 0) * (Number.isFinite(base) && base > 0 ? base : 0);
 
 /**
  * 這個秒數在榜上排第幾（只看前三名；進不了回 0）。list＝board.fast['魔物:星級']（已由快到慢排好，可能是 undefined）。
@@ -25,7 +26,7 @@ export function recordRank(list, secs, mk) {
  * 該補發的字元＝新名次的獎勵 − 以前這一格已經領過的名次的獎勵（沒進步就 0）。
  * @param {number} prevRank  0＝沒領過
  * @param {number} rank
- * @param {number} star
+ * @param {number} base  打贏這隻魔物一場的字元
  * @returns {number}
  */
-export const recPayout = (prevRank, rank, star) => (rank >= 1 && (!prevRank || rank < prevRank) ? recCoins(rank, star) - recCoins(prevRank, star) : 0);
+export const recPayout = (prevRank, rank, base) => (rank >= 1 && (!prevRank || rank < prevRank) ? recCoins(rank, base) - recCoins(prevRank, base) : 0);
