@@ -35,7 +35,7 @@ export function installGuild(X) {
       if (!r || !r.mk || r.state === 'closed' || now - (r.t || 0) > 20 * 60 * 1000) return;
       out.push({ id: d.id, host: r.host, cls: r.cls, mk: r.mk, rk: r.rk, star: r.star, lv: r.lv, n: r.n || (r.members || []).length || 1, state: r.state, me: d.id === roomId(), t: r.t || 0 });
     });
-    return (X.partyOn && X.partyOn() ? out.filter(r => r.me || String(r.cls).replace(/\d+班.*$/, '') === String(ME.className).replace(/\d+班.*$/, '')) : out).sort((a, b) => (b.me ? 1 : 0) - (a.me ? 1 : 0) || b.t - a.t);
+    return (X.partyOn && X.partyOn() ? X.partyRooms(out) : out).sort((a, b) => (b.me ? 1 : 0) - (a.me ? 1 : 0) || b.t - a.t);
   }
   const writeRoom = (data, merge) => C.online()
     ? C.withTimeout(C.fb.set(C.db, roomPath(), data, merge ? { merge: true } : undefined), 4000, 'nw-room').catch(e => console.warn('房間寫入失敗', e)) : Promise.resolve();
@@ -85,7 +85,7 @@ export function installGuild(X) {
   function viewBoard(noSync) {
     if (!boardRotOn()) {
       X.setView('board', `${X.topbar('📜 冒險者公會', 'hub')}<div id="board"></div>`, el => {
-        X.village = mountBoard(el.querySelector('#board'), { PX, NW: X.nw, today: twDay(X.now()), classLeft, goal: goalOf(X.nw), selected: boardSel, loadRooms, loadRecords: () => loadRecords(C, ME), onSelect: id => { boardSel = id; }, onHunt: q => openRoom(q), onJoin: X.partyOn && X.partyOn() ? r => X.joinRoom(r) : null, ...eliteEnv() });
+        X.village = mountBoard(el.querySelector('#board'), { PX, NW: X.nw, today: twDay(X.now()), classLeft, goal: goalOf(X.nw), selected: boardSel, loadRooms, loadRecords: () => loadRecords(C, ME), onSelect: id => { boardSel = id; }, onHunt: q => openRoom(q), onJoin: X.partyOn && X.partyOn() ? r => X.joinRoom(r) : null, onQuick: r => X.quickJoin(r), ...eliteEnv() });
       });
       return;
     }
@@ -98,7 +98,7 @@ export function installGuild(X) {
     const bv = boardView(X.nw, X.nw.board, evs.list, T, twDay(X.now()));
     const keyOf = id => (bv.cards.find(c => c.id === id) || {}).key;
     X.setView('board', `${X.topbar('📜 冒險者公會', 'hub')}<div id="board"></div>`, el => {
-      X.village = mountBoard(el.querySelector('#board'), { PX, NW: X.nw, today: twDay(X.now()), classLeft, goal: goalOf(X.nw), selected: boardSel, loadRooms, loadRecords: () => loadRecords(C, ME), onSelect: id => { boardSel = id; }, onHunt: q => openRoom(q), onJoin: X.partyOn && X.partyOn() ? r => X.joinRoom(r) : null, ...eliteEnv(),
+      X.village = mountBoard(el.querySelector('#board'), { PX, NW: X.nw, today: twDay(X.now()), classLeft, goal: goalOf(X.nw), selected: boardSel, loadRooms, loadRecords: () => loadRecords(C, ME), onSelect: id => { boardSel = id; }, onHunt: q => openRoom(q), onJoin: X.partyOn && X.partyOn() ? r => X.joinRoom(r) : null, onQuick: r => X.quickJoin(r), ...eliteEnv(),
         cards: bv.cards, locks: bv.locks, notes: bv.notes, cleared: bv.cleared, evAny: evs.any, changed,
         left: bv.left,
         swapInfo: () => { const st = swapState(X.nw, X.nw.board, X.now(), evs.list, T); return Object.assign({ coins: X.nw.coins }, st); },

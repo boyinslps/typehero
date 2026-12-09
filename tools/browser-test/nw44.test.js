@@ -185,6 +185,61 @@ const S3A = ['1', '2b', '3a'];
     ok(!p.errs.length, '沒有錯誤：' + p.errs.join('|'));
     await p.close();
   }
+  {
+    /* 建議戰力：高等級房間顯示建議戰力、戰力不夠的灰掉；快速加入挑一間進得去的；表情 */
+    const sd = SEED(); sd['mg_rooms/五年級1班_8號'] = room('小高', '五年級1班', { lv: 40, n: 2 });
+    const p = await open(b, { nw: NW, rot: true, stages: S3A, docs: sd });
+    await toBoard(p); await p.click('[data-tab="rooms"]'); await p.waitForTimeout(600);
+    const hi = await rowOf(p, '小高');
+    ok(/建議戰力 \d+/.test(await hi.textContent()) && /戰力不夠/.test(await hi.textContent()), '高等級房間：寫出建議戰力與「戰力不夠」');
+    ok(await hi.$eval('[data-join]', e => e.disabled), '戰力不夠：加入鈕灰的');
+    await p.click('[data-quick]'); await p.waitForTimeout(900);
+    ok(await p.$('[data-slots]') !== null, '快速加入：進了一間房間的等待室');
+    ok((await fsKeys(p, 'mg_rooms/五年級3班_9號/members/')).length === 2 && (await fsKeys(p, 'mg_rooms/五年級1班_8號/members/')).length === 0, '快速加入：挑的是進得去的那間（不是戰力不夠的）');
+    await p.click('[data-emo="0"]'); await p.waitForTimeout(400);
+    ok(await p.evaluate(() => { const d = window.__FS['mg_rooms/五年級3班_9號/members/五年級3班_5號']; return !!d.emo && d.emo.k === 0; }), '按表情：寫進自己的 member 文件');
+    await hostWrite(p, 'mg_rooms/五年級3班_9號/members/五年級3班_9號', { emo: { k: 1, n: NOW() } }); await p.waitForTimeout(400);
+    ok(/加油/.test(await p.textContent('[data-slots]')), '隊友按表情：等待室看得到');
+    await p.close();
+    const q = await open(b, { nw: NW, rot: true, stages: S3A, docs: { 'mg_rooms/五年級2班_3號': room('小美', '五年級2班', { n: 4 }) } });
+    await toBoard(q); await q.click('[data-tab="rooms"]'); await q.waitForTimeout(600);
+    await q.click('[data-quick]'); await q.waitForTimeout(500);
+    ok(await q.$('[data-slots]') === null, '沒有適合的房間：快速加入不會亂進');
+    await q.close();
+  }
+  {
+    /* 戰場上的隊友動作與拉起：動作寫進自己的文件、隊友的動作會被畫出來；點名條打字拉起倒下的隊友；自己倒下要等隊友拉、半血起來 */
+    const p = await open(b, { nw: NW, rot: true, stages: S3A, docs: SEED() });
+    await toBoard(p); await p.click('[data-tab="rooms"]'); await p.waitForTimeout(600);
+    await (await (await rowOf(p, '小華')).$('[data-join]')).click(); await p.waitForTimeout(900);
+    await hostWrite(p, 'mg_rooms/五年級3班_9號', { state: 'fighting', go: NOW() + 1000 }); await p.waitForTimeout(2600);
+    const HM = 'mg_rooms/五年級3班_9號/members/五年級3班_9號', ME_ = 'mg_rooms/五年級3班_9號/members/五年級3班_5號';
+    await p.keyboard.press('Alt'); await p.waitForTimeout(500);
+    ok(await p.evaluate(m => { const d = window.__FS[m]; return !!d.act && d.act.k === 'guard'; }, ME_), '舉盾：動作寫進自己的文件（每秒最多多寫 1 次）');
+    const myChibi = await p.evaluate(m => window.__FS[m].chibi, ME_);   // 真的造型資料（種子裡的太簡單，畫不出來）
+    await hostWrite(p, HM, { chibi: myChibi, act: { k: 'atk', n: 1 }, wk: 'staff', hp: 80, max: 100, down: 0 }); await p.waitForTimeout(600);
+    ok(!p.errs.length, '隊友的動作畫出來：沒有錯誤 ' + p.errs.join('|'));
+    ok(await p.evaluate(() => !document.querySelector('[data-heal]')), '隊友站著：沒有「點我治療」');
+    await hostWrite(p, HM, { down: 1, hp: 0 }); await p.waitForTimeout(900);
+    ok(await p.$('[data-heal]') !== null, '隊友倒下：名條出現「點我治療」');
+    await p.screenshot({ path: path.join(OUT, 'nw44-battle.png') });   // 看隊友站位、倒下、名條
+    await p.click('[data-heal]'); await p.waitForTimeout(200);
+    const dmg0 = await p.evaluate(() => window.__NWB.S.dmgType);
+    await p.evaluate(() => { const S = window.__NWB.S, i = document.getElementById('nwb-in'); i.value = S.q.t; S.qAt = -99; i.dispatchEvent(new Event('input', { bubbles: true })); });
+    await p.keyboard.press('Enter'); await p.waitForTimeout(500);
+    ok(await p.evaluate(m => typeof window.__FS[m].rv === 'number', HM), '打對一題：寫 rv 拉起隊友');
+    ok(await p.evaluate(d => window.__NWB.S.dmgType === d, dmg0), '拿來治療的那題不打魔物');
+    /* 自己倒下：隊友還站著，不會自己起來；隊友把我拉起 → 半血 */
+    await hostWrite(p, HM, { down: 0, hp: 60, max: 100 });
+    await p.evaluate(() => { const S = window.__NWB.S; S.me.down = true; S.me.downs = 1; S.downAt = performance.now() / 1000; S.me.downUntil = performance.now() / 1000 + 1; S.me.hp = 0; document.getElementById('nwb-in').disabled = true; });
+    await p.waitForTimeout(2200);
+    ok(await p.evaluate(() => window.__NWB.S.me.down === true), '隊友還站著：自己躺著等拉起，不會自己站起來');
+    await hostWrite(p, ME_, { rv: NOW() + 50 }); await p.waitForTimeout(700);
+    const up = await p.evaluate(() => { const S = window.__NWB.S; return { down: S.me.down, ratio: S.me.hp / S.me.max }; });
+    ok(!up.down && Math.abs(up.ratio - .5) < .02, `被拉起：站起來、半血（${up.ratio}）`);
+    ok(!p.errs.length, '沒有錯誤：' + p.errs.join('|'));
+    await p.close();
+  }
   await b.close();
   console.log(fails ? `\n${fails} 項失敗` : '\n全部通過');
   process.exit(fails ? 1 : 0);

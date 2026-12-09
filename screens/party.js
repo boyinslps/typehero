@@ -11,6 +11,10 @@ import { VILLAGE } from '../data/village.js';
 import { REGIONS } from '../data/regions.js';
 import { MONSTERS } from '../data/monsters.js';
 import { eliteName } from '../core/combat/elite.js';
+import { recPower, powerOk } from '../core/combat/rec-power.js';
+import { gearPower } from '../core/gear/forge.js';
+import { curWeapon } from '../core/gear/weapons.js';
+import { EMOTES } from './battle-party.js';
 import { PX } from '../art/px.js';
 import * as P from '../svc/paths.js';
 
@@ -29,7 +33,7 @@ export function installParty(X) {
   /* 組隊酒館有沒有開：段開了、連著網路、獵人等級夠（或已解鎖）。不用 buildingOpen：酒館在村莊裡還沒有 act（可以點進去），等入口做好再接 */
   const partyOn = () => stageOpen('3a') && C.online() && lvOk(X.nw, 'rooms', (VILLAGE.buildings.find(b => b.id === 'rooms') || {}).lv);
 
-  const myMember = () => JSON.parse(JSON.stringify({ name: ME.name, cls: ME.className, chibi: X.myChibi(), ready: true, dmg: 0, j: Date.now(), t: Date.now() }));
+  const myMember = () => JSON.parse(JSON.stringify({ name: ME.name, cls: ME.className, chibi: X.myChibi(), wk: curWeapon(X.nw), ready: true, dmg: 0, j: Date.now(), t: Date.now() }));
   const writeMine = () => C.withTimeout(C.fb.set(C.db, memberPath(S.id), myMember()), 4000, 'nw-member');
 
   function stopWatch() {
@@ -54,6 +58,7 @@ export function installParty(X) {
       if (!d || d.state !== 'open') { toast('這間房間已經開打或關掉了。', 2600); X.viewBoard(); return; }
       if (gradeOf(d.cls) !== gradeOf(ME.className)) { toast('只能加入同年級的房間。', 2600); return; }
       if (newStarLocked(X.nw, d.rk, d.star, twDay(X.now()))) { toast('今天已經開了新的一星，明天再來挑戰吧！', 3000); return; }
+      if (!powerOk(gearPower(X.nw), d.lv || 1)) { toast(`戰力還不夠（要 ${Math.ceil(recPower(d.lv || 1) / 2)} 以上），先去鍛造強化吧！`, 3000); return; }
       if ((d.n || 1) >= MAX) { toast('房間滿了，換一間吧！', 2400); X.viewBoard(); return; }
       S = { id: r.id, host: false, q: null, unM: null, unR: null, members: [], go: false, tm: 0 };
       const q = { id: 'party:' + r.id, rk: d.rk, mk: d.mk, star: d.star, lv: d.lv || 1, guest: true, elite: !!d.elite, eliteCfg: d.elite || null };
@@ -85,11 +90,13 @@ export function installParty(X) {
           <div class="label mb-2">隊伍（<span data-cnt>1</span>/${MAX} 人）</div>
           <div class="grid gap-2" data-slots style="grid-template-columns:repeat(auto-fill,minmax(120px,1fr))"></div>
           <p class="text-sm mt-3 px-text" data-hint></p>
+          <div class="flex gap-2 flex-wrap mt-2" data-emotes>${EMOTES.map((t, i) => `<button class="px-btn" data-emo="${i}">${t}</button>`).join('')}</div>
           <div class="mt-4 flex gap-3 flex-wrap">${host ? '<button class="px-btn gold" style="padding:12px 28px;font-size:1.15em" data-pstart>⚔ 開始討伐</button>' : ''}
             <button class="px-btn" data-act="leaveroom">離開房間</button></div>
         </div></div></div>`, el => {
       el.querySelector('[data-ink]').replaceChildren(q.elite ? PX.elite(q.mk, 4, 0, true) : PX.ink('monster', q.mk, 4));
       const draw = () => paint(el);
+      el.querySelector('[data-emotes]').onclick = e => { const b = e.target.closest('[data-emo]'); if (b) emote(+b.dataset.emo); };
       if (host) writeMine().catch(e => console.warn('房主登記失敗', e));
       S.unM = C.fb.onSnap(C.db, C.fb.col(C.db, membersPath(S.id)), snap => {
         const a = []; snap.forEach(d => a.push(Object.assign({ id: d.id }, d.data())));
@@ -122,7 +129,8 @@ export function installParty(X) {
       const mem = S.members[i], d = document.createElement('div');
       d.className = 'px-panel in text-center'; d.style.cssText = mem ? '' : 'opacity:.5;display:grid;place-items:center;min-height:110px';
       if (mem) {
-        d.innerHTML = `<div class="px-img" data-c style="display:inline-block"></div><div class="font-bold">${escHtml(mem.name)}</div>${i === 0 ? '<div class="px-chip" style="color:#ffd98a">房主</div>' : ''}`;
+        const eb = emoBubble(mem);
+        d.innerHTML = `<div class="px-img" data-c style="display:inline-block"></div><div class="font-bold">${escHtml(mem.name)}</div>${i === 0 ? '<div class="px-chip" style="color:#ffd98a">房主</div>' : ''}${eb ? `<div class="px-chip" data-emo-show style="color:#ffd98a">${eb}</div>` : ''}`;
         try { d.querySelector('[data-c]').replaceChildren(PX.chibi(mem.chibi, 'down', 0, 5)); } catch (e) { /* 對方的造型資料壞掉就只顯示名字 */ }
       } else d.textContent = '等待隊友';
       slots.appendChild(d);
@@ -132,6 +140,33 @@ export function installParty(X) {
     if (h && !S.go) h.innerHTML = S.host ? '你是房主，人到齊就按「開始討伐」。' : '等房主按「開始討伐」。<span style="color:#ffd98a">不能踢人，大家都是好夥伴！</span>';
   }
 
+  /* 四個固定表情（GDD §17.1、§24：沒有聊天）。寫進自己的文件，每 2 秒最多一次；看的人用「第一次看到這個編號」起算 4 秒，不比對電腦時鐘 */
+  let lastEmo = 0; const emoSeen = {};
+  function emote(k) {
+    if (!S || !C.online() || Date.now() - lastEmo < 2000 || !(k >= 0 && k < EMOTES.length)) return;
+    lastEmo = Date.now();
+    C.withTimeout(C.fb.set(C.db, memberPath(S.id), { emo: { k, n: Date.now() } }, { merge: true }), 4000, 'nw-emote').catch(() => {});
+  }
+  function emoBubble(m) {
+    if (!m.emo) return '';
+    const seen = emoSeen[m.id];
+    if (!seen || seen.n !== m.emo.n) { emoSeen[m.id] = { n: m.emo.n, t0: Date.now() }; setTimeout(() => { if (S && S.q && document.querySelector('[data-slots]')) paint(document); }, 4100); return EMOTES[m.emo.k] || ''; }
+    return Date.now() - seen.t0 < 4000 ? EMOTES[m.emo.k] || '' : '';
+  }
+  /* 倒下的隊友：寫一個 rv 時間戳到他的文件，他的戰鬥端看到就半血站起來 */
+  const healMember = id => { if (S && C.online()) C.withTimeout(C.fb.set(C.db, membersPath(S.id) + '/' + id, { rv: Date.now() }, { merge: true }), 4000, 'nw-heal').catch(() => {}); };
+  const selfRv = () => { const me = S && S.members.find(m => m.id === ME.docId); return me ? +me.rv || 0 : 0; };
+
+  /* 房間列表：只留同年級、算出建議戰力與「戰力不夠」（低於建議的一半）；自己的房間不用算 */
+  const partyRooms = list => list.filter(r => r.me || gradeOf(r.cls) === gradeOf(ME.className)).map(r => Object.assign(r, { rec: recPower(r.lv || 1), low: !r.me && !powerOk(gearPower(X.nw), r.lv || 1) }));
+  /* 快速加入：不用開口拜託誰，幫他找一間還有位子、戰力夠、今天進得去的（人多的先，房間比較快湊滿） */
+  function quickJoin(list) {
+    const ok = (partyRooms(list || [])).filter(r => !r.me && r.state === 'open' && r.n < MAX && !r.low && !newStarLocked(X.nw, r.rk, r.star, twDay(X.now())));
+    ok.sort((a, b) => b.n - a.n || b.t - a.t);
+    if (!ok.length) { toast('現在沒有適合你的房間，自己開一間吧！', 2800); return; }
+    joinRoom(ok[0]);
+  }
+
   /* 傳給 startBattle 的組隊設定。1 個人（房主自己開打）跟單人一樣，不進組隊模式、場次照常記錄 */
   const others = () => {
     const o = { dmg: 0, downs: 0, over: '' };
@@ -139,9 +174,9 @@ export function installParty(X) {
     S.members.forEach(m => { if (m.id === ME.docId) return; o.dmg += +m.dmg || 0; o.downs += +m.downs || 0; if (m.over === 'win' || m.over === 'fail') o.over = o.over === 'win' ? 'win' : m.over; });
     return o;
   };
-  const peers = () => (S ? S.members : []).filter(m => m.id !== ME.docId).map(m => ({ name: m.name, hp: +m.hp || 0, max: +m.max || 0, down: !!m.down }));
+  const peers = () => (S ? S.members : []).filter(m => m.id !== ME.docId).map(m => ({ id: m.id, name: m.name, hp: +m.hp || 0, max: +m.max || 0, down: !!m.down, out: m.over === 'out', hero: m.chibi, wk: m.wk, act: m.act, emo: m.emo }));
   const report = snap => { if (S && C.online()) C.withTimeout(C.fb.set(C.db, memberPath(S.id), Object.assign({ t: Date.now() }, snap), { merge: true }), 4000, 'nw-member-sync').catch(() => {}); };
-  const partyCfg = () => (S && (S.n || 0) > 1 ? { players: S.n, party: { n: S.n, guest: !S.host, others, peers, report } } : {});
+  const partyCfg = () => (S && (S.n || 0) > 1 ? { players: S.n, party: { n: S.n, guest: !S.host, others, peers, report, heal: healMember, selfRv, emote } } : {});
 
   /* 結算用：結束那一刻的隊員成績。要在 partyLeave 之前拿（guild 的 launch 回呼先拿再關房）；一個人開打就沒有隊伍面板 */
   const partyTeam = () => (S && (S.n || 0) > 1 ? S.members.map(m => ({ name: m.name, me: m.id === ME.docId, dmg: +m.dmg || 0, acc: +m.acc || 0, ok: +m.ok || 0 })) : null);
@@ -156,5 +191,5 @@ export function installParty(X) {
   /* 酒館的入口：開委託板直接停在「房間」分頁 */
   const openRooms = () => { X.viewBoard(); setTimeout(() => { const b = document.querySelector('[data-tab="rooms"]'); if (b) b.click(); }, 30); };
 
-  Object.assign(X, { partyOn, joinRoom, viewParty, partyLeave, partyCfg, partyTeam, teamPanel, openRooms });
+  Object.assign(X, { partyOn, joinRoom, quickJoin, partyRooms, viewParty, partyLeave, partyCfg, partyTeam, teamPanel, openRooms });
 }
