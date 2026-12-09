@@ -28,6 +28,7 @@
 | 新增支線／每週任務 | `data/side.js`（`SIDE_QUEST_ROWS`、`SIDE_WEEKLY_ROWS`、`SIDE_KINDS`） | — | 判斷函式在 `core/progress/side.js`（`SIDE_FN`／`WEEKLY_FN`） | `nw34 nw35`、單元 `core-progress` |
 | 新增商店品項 | `data/shop.js`（`SHOP` 的 `price day`、`ITEM_DEFS`） | 物品圖 `art/icons.js`（`pixel` 鍵） | 購買在 `screens/shop.js`（`shopBuy`）；每日計數歸 0，不刪鍵 | `nw26 nw28 nw32`、單元 `items` |
 | 新增信件禮物種類 | `data/rewards.js`（`GIFT_KINDS` 文字與數量範圍，**單一來源**） | — | `app/reward.js` 的 `REWARD`（學生端領取）**和** `teacher/gifts.js` 的 `GIFT_FN`（教師端清單）兩邊要同步；`oldworld/admin.js` 的 `TG_LABEL`（舊控制台序號） | `t5 nw7`（`t5` 驗教師清單涵蓋學生端所有 type）、`nw18` |
+| 新增打字題目 | `assets/banks/*.json`（遊戲抽題）**和** `oldworld/banks.js`（後備）逐題一樣、加在最後面；規則看 `assets/banks/README.txt`（共用池無標點、普通／精良 2 字、史詩 3～4 字、傳奇 5～14 字），字數分布照原比例 | — | — | `node tools/banks/verify.mjs --readings`（同步、注音數、重複，並列出多讀音的字給人工核對）、`npm run check`；golden 會因為模擬器讀真實題長而變，菁英勝率用 `elite.mjs --n 150` 比新舊，差 ±5% 內是雜訊 |
 | 新增公告 | `data/notices.js`（`NOTICES` 最前面加）；先讀 `ANNOUNCEMENT-GUIDE.md` | — | — | `nw9`（公告排序、跳一次）、`npm run release:check` |
 | 發版 | `config/version.js`（`APP_VERSION`）、`data/versions.js`（`VERSION_LOG` 最前面加）、`CHANGELOG.md`、`data/notices.js`（有新世界改動）、pcclass `TYPEHERO_UPDATES` | — | `npm run release:stamp` 蓋 importmap 戳記 | `npm run release:check`、完整 `bash tools/run-tests.sh`；推 main 要老師明說 |
 | 新增活動類型／規則 | `data/events.js` | `art/rankboard.js` | `svc/events-io.js`、`core/ranking/`（`applyRun saneScore`）、`teacher/tab-events.js`、`teacher/ev-calc.js` | `nw8 nw9 nw11 t2`、單元 `core-ranking` |

@@ -53,7 +53,7 @@
 
 ## 5. 怎麼測試（完整版 [`TESTING-GUIDE.md`](TESTING-GUIDE.md)）
 ```bash
-npm run check                              # 語法、邊界、相依、validate-data、單元測試、戳記（平常開發先跑這個）
+npm run check                              # 語法、邊界、相依、validate-data、題庫、單元測試、戳記（平常開發先跑這個）
 npm run unit                               # tools/unit 單元測試（core、save、items…，node --test）
 npm run typecheck                          # tsc --checkJs（core/ data/ config/ svc/）
 npm run docs:index                         # 重產 MODULE-INDEX.md（加 -- --check 只檢查）
