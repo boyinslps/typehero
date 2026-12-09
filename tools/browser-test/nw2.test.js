@@ -155,7 +155,7 @@ async function playUntil(p, pred, max = 80) {
     ok(await lane(p) === 0, '左 Ctrl：往左一線');
     await p.keyboard.press('ControlLeft'); await p.waitForTimeout(80);
     ok(await lane(p) === 0, '最左邊再按左 Ctrl：不會跑出去');
-    await p.keyboard.press('ControlRight'); await p.keyboard.press('ControlRight'); await p.waitForTimeout(80);
+    await p.keyboard.press('ControlRight'); await p.waitForTimeout(80); await p.keyboard.press('ControlRight'); await p.waitForTimeout(80);   // 兩次按壓要隔開：3.18.3 起 50 毫秒內放開又按算彈跳、不算
     ok(await lane(p) === 2, '右 Ctrl：往右（兩下到最右）');
     await p.fill('#nwb-in', '1'); await p.keyboard.press('AltLeft'); await p.waitForTimeout(80);
     ok(await p.$eval('#nwb-root', e => e.dataset.shield) === '1', 'Alt：舉盾');
