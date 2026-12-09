@@ -317,14 +317,14 @@ export function publish(states, now, people) {
     const accRows = L.acc.map(x => Object.assign({ id: x.id }, person(x.id), { at: x.at }));
     const board = {
       v: BOARD_V, g, t: now, week: W,
-      improve: strip(imp, ['id', 'rids']), fast: fastB, hr: lv.hr, pw: lv.pw,
+      improve: strip(imp, ['id', 'rids']), fast: fastB, hr: lv.hr.map(({ id, ...o }) => o), pw: lv.pw.map(({ id, ...o }) => o),
       acc: { list: accRows.slice(0, RANK.accListMax).map(({ id, ...o }) => o), more: Math.max(0, accRows.length - RANK.accListMax) },
       cut
     };
     const nst = Object.assign({}, st, { week: W, t: now, prev: prev || null, cur });
     out.states[g] = safeDoc(nst);
     out.boards[g] = safeDoc(board);
-    out.view[g] = { improve: imp.slice(0, RANK.viewMax), fast: Object.fromEntries(Object.keys(fastV).map(k => [k, fastV[k].slice(0, RANK.viewMax)])), acc: accRows };
+    out.view[g] = { hr: lv.hr, pw: lv.pw, improve: imp.slice(0, RANK.viewMax), fast: Object.fromEntries(Object.keys(fastV).map(k => [k, fastV[k].slice(0, RANK.viewMax)])), acc: accRows };
     const held = [], fastWarn = [];
     for (const id of Object.keys(st.students).sort()) for (const e of st.students[id].runs) if (e.h) held.push({ id, c: st.students[id].c, s: st.students[id].s, rid: `${id}_${e.t}`, ts: e.u, mk: e.m, star: e.r, why: e.y || [] });
     for (const k of Object.keys(fastV)) fastV[k].slice(0, N).forEach(x => { const [mk, star] = k.split(':'), floor = FASTEST_FLOOR[mk]; if (floor && x.v < floor) fastWarn.push({ id: x.id, rid: x.rid, mk, star: +star, v: x.v, floor }); });

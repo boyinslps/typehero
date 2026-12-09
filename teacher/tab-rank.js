@@ -20,7 +20,7 @@ import { $, esc, fmtT, fmtD, relT, log, ask, modal, toast, errText, helpBox } fr
 const DAY = 24 * 3600 * 1000;
 const GRADE_NAME = { 4: '四', 5: '五', 6: '六' };
 const ZONES = [['pending', '待審核'], ['approved', '已放行'], ['rejected', '不採用']];
-const SUBS = [['improve', '🌱 進步'], ['fast', '⚡ 最快討伐'], ['acc', '🎯 神準名單']];
+const SUBS = [['improve', '🌱 進步'], ['hr', '⭐ 獵人等級'], ['pw', '⚒ 戰力'], ['fast', '⚡ 最快討伐（委託板）'], ['acc', '🎯 神準名單']];
 const WHY_HINT = {
   keys: '打對的字比按下的鍵多很多（像是貼上或外掛輸入）',
   fast: '有一題比手能打的速度快，或整場速度比全校最快的人還快很多',
@@ -37,7 +37,7 @@ const pct = a => (Number.isFinite(a) ? Math.round(a * 1000) / 10 + '%' : '—');
 
 export default async function mount(el, ctx, params = {}) {
   const env = { db };
-  let priv = {}, boards = {}, flags = [], pub = null, loadErr = '', dataErr = '', last = null, busy = false;
+  let priv = {}, boards = {}, flags = [], pub = null, people = null, loadErr = '', dataErr = '', last = null, busy = false;
   let gsel = '5', tsel = 'improve', fkey = '', zone = ZONES.some(z => z[0] === params.zone) ? params.zone : 'pending', showPrev = false;
   const details = {};   // rid → { cpm, acc, secs, win }｜null：私有狀態裡沒有那一場時，才去讀原始紀錄
 
@@ -62,7 +62,7 @@ export default async function mount(el, ctx, params = {}) {
     const t = IO.lastUpdate(boards);
     dataErr = '';
     const badVer = GRADES.filter(g => isObj(priv[g]) && priv[g].v !== 1);
-    try { pub = publish(priv, t || Date.now()); }
+    try { pub = publish(priv, t || Date.now(), people); }   // people＝這次開頁後更新時讀到的存檔彙總（HR、戰力榜用）；還沒更新過就沒有
     catch (e) { console.warn('榮譽碑私有狀態讀不懂', e); pub = publish(null, Date.now()); dataErr = '私有資料讀不懂，下面先當成空的。按「從頭重算」可以重建（「先不上榜」名單也會一起重建，不會留下）。'; }
     if (!dataErr && badVer.length) dataErr = `${badVer.map(g => GRADE_NAME[g] + '年級').join('、')}的私有資料版本不認得，下面先當成空的。按「從頭重算」可以重建。`;
   }
@@ -107,7 +107,6 @@ export default async function mount(el, ctx, params = {}) {
   }
   /* 榜單與標記都剛寫過：總覽的快取要丟掉，不然切回去還是舊的更新時間與待審數 */
   async function refresh() { invalidate('rankboards', 'flags'); derive(); await fetchDetails(); paint(); }
-
   /* ── 畫面 ── */
   function statusHtml() {
     const t = IO.lastUpdate(boards), n = items().filter(i => i.status === 'pending').length;
@@ -135,7 +134,6 @@ export default async function mount(el, ctx, params = {}) {
       ${s.capped ? '<div class="warn" data-rk-capped>紀錄很多，這次只讀了一部分，請再按一次「更新榜單」讀完。</div>' : ''}
       ${(s.warn || []).map(w => `<div class="warn">${esc(w)}</div>`).join('')}</div>`;
   }
-
   function cardHtml(it) {
     const d = it.d, z = it.status, mon = it.mk ? `${esc(monName(it.mk))} ★${esc(it.star)}` : '（不明）';
     const why = it.why.length ? it.why.map(c => `<div data-rk-why>${esc(SUS_WHY[c] || '不認得的代碼')}<span class="dim">：${esc(WHY_HINT[c] || '')}</span></div>`).join('') : '<span class="dim">（沒有原因）</span>';
@@ -174,8 +172,9 @@ export default async function mount(el, ctx, params = {}) {
       const rows = V.improve.slice(0, N).map(r => rowBox(r, `<span>打字變快 <b>${r.v}%</b>（${bandStar(r.qb)}）</span>${upHtml(r.up)}`, warn.has(r.id) ? `進步超過 ${IMPROVE_SANE_MAX}%，請看一下` : '')).join('');
       const hold = R.improveHold.length ? `<div class="note bad" data-rk-hold><b>進步超過 ${RANK.improveHold}%，先不放上榜</b>（${R.improveHold.length} 人）：${R.improveHold.map(x => `<div data-rk-holdrow="${esc(x.id)}">${esc(who(x.id))}　${bandStar(x.qb)}　+${x.v}%</div>`).join('')}
         <div class="dim">初學者剛開始進步很快是正常的，這裡只是請你看一眼。現在沒有「放行」按鈕；如果確定是真的，之後想加請告訴開發者。</div></div>` : '';
-      return (rows || '<p class="dim" data-rk-empty>這個年級還沒有人達到進步榜的條件（同一種題目，兩邊各至少 3 場）。</p>') + hold;
+      return (rows || '<p class="dim" data-rk-empty>這個年級還沒有人達到進步榜的條件（同一種題目，打滿 6 場：最早 3 場對之後最好 3 場）。</p>') + hold;
     }
+    if (tsel === 'hr' || tsel === 'pw') return V[tsel].map(r => rowBox(r, `<span><b>${r.v}</b> ${tsel === 'hr' ? 'HR' : '戰力'}</span>`, '')).join('') || '<p class="dim" data-rk-empty>這個年級還沒有資料（更新榜單時讀學生存檔；存檔學生改得到，可疑就用「先不上榜」）。</p>';
     if (tsel === 'fast') {
       const keys = Object.keys(V.fast);
       if (!keys.length) return '<p class="dim" data-rk-empty>這個年級還沒有人打贏而且正確率 90% 以上的場次。</p>';
@@ -199,6 +198,7 @@ export default async function mount(el, ctx, params = {}) {
     const line = (r, mid) => `<div data-rk-prow style="padding:3px 0;overflow-wrap:anywhere"><b>${medal(r.r)}</b>　${esc(r.c)}・${esc(r.s)}號　${esc(r.n)}　${mid}</div>`;
     let rows = '';
     if (tsel === 'improve') rows = (b.improve || []).map(r => line(r, `打字變快 ${esc(r.v)}%（${bandStar(r.qb)}）${upHtml(r.up)}`)).join('');
+    else if (tsel === 'hr' || tsel === 'pw') rows = (b[tsel] || []).map(r => line(r, `${esc(r.v)} ${tsel === 'hr' ? 'HR' : '戰力'}`)).join('');
     else if (tsel === 'fast') rows = ((b.fast || {})[fkey] || []).map(r => line(r, `${esc(r.v)} 秒${r.pw ? `　戰力 ${esc(r.pw)}` : ''}${upHtml(r.up)}`)).join('');
     else rows = ((b.acc && b.acc.list) || []).map(r => `<div data-rk-prow style="padding:3px 0;overflow-wrap:anywhere">⭐　${esc(r.c)}・${esc(r.s)}號　${esc(r.n)}</div>`).join('') + (b.acc && b.acc.more ? `<div class="dim">還有 ${esc(b.acc.more)} 人也很準！</div>` : '');
     return `<div class="px-panel" data-rk-preview style="max-width:560px"><b>🏆 榮譽碑・${GRADE_NAME[g]}年級</b><div class="dim" style="font-size:.9em">榮譽碑每週更新，上次：${esc(fmtD(b.t))}</div>
@@ -247,7 +247,7 @@ export default async function mount(el, ctx, params = {}) {
       log: (b, st) => log('rank', 'update', `${rebuild ? '從頭重算' : '更新榜單'}：讀 ${st.read} 筆（新 ${st.fresh} 筆）、新上榜 ${st.newOnBoard} 人`, b)
     });
     priv = out.priv; boards = out.r.boards; flags = out.flags;
-    last = Object.assign({}, out.stats, { warn: out.stats.warn });
+    last = Object.assign({}, out.stats, { warn: out.stats.warn }); people = out.people;
     await refresh();
     toast(rebuild ? '從頭重算完成' : out.stats.fresh ? `榜單更新了，新增 ${out.stats.fresh} 筆紀錄` : '榜單更新了（沒有新紀錄）');
   });

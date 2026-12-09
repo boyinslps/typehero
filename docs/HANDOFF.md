@@ -2,12 +2,17 @@
 
 > **在別的雲端（只讀得到 GitHub）接手的 Claude，先讀 [HANDOFF-CLOUD.md](HANDOFF-CLOUD.md)，提示詞在 [PROMPT-CLOUD.md](PROMPT-CLOUD.md)。**
 
+## 2026-12-09（深夜）教師頁加 HR、戰力榜（分支 `claude/upbeat-dirac-pc6apu`，沒推 main、沒改版號）
+- 教師頁「榮譽碑」多了 ⭐ 獵人等級、⚒ 戰力兩個子分頁（每列有「先不上榜」）。資料是**按「更新榜單」時**讀 `mg_scores` 彙總的，開頁還沒更新過會顯示「還沒有資料」（不為了這個多讀 `mg_scores`）。`core/ranking/rank-lv.js` 回傳的列帶 `id`，寫進 `mg_nw_board` 前拿掉；`view` 才有 `id`。
+- 「最快討伐」子分頁仍在（標「委託板」），因為老師還是要能檢視與移除。
+- 測試：`nw16`（多了 HR、戰力分頁與「學生榜單的 hr 沒有文件 ID」）、`t2`、單元 `core-records`、`core-ranking` 快照。
+
 ## 2026-12-09（深夜）榮譽碑改版、魔物紀錄保持人（分支 `claude/upbeat-dirac-pc6apu`，沒發版）
 - **進步榜**改成「最早 3 場 vs 之後最好 3 場」、至少 6 場，不看日曆（原本兩週切割開放初期沒人達標）。
 - **榮譽碑**拿掉最快討伐分頁，新增 ⭐ 獵人等級、⚒ 戰力（老師端讀 `mg_scores` 彙總，`mg_nw_board` 多選填欄位 `hr`／`pw`，規則不動）。
 - **委託板**魔物資訊顯示同年級最快前三名；**破紀錄獎勵**學生端當場發字元（`core/ranking/records.js`，第 1／2／3 名＝贏 3／2／1 場的字元，跟著魔物等級；存檔新欄位 `nw.rec`）。學生端驗不了真偽，見 `SPEC-STAGE2.md` 最後一節。
 - 測試：`npm run check`、`writes-baseline`（多了 `nw.rec`）、`nw1 nw13 nw15 nw16 nw17 nw28 nw32 nw36 seg0 t2` 過。
-- **老師要做**：更新榜單一次（HR、戰力榜才有資料）；發版前照 CLAUDE.md 清單（版本、`VERSION_LOG`、`NOTICES`、`CHANGELOG`、pcclass、`release:stamp`）。教師頁的榮譽碑分頁還沒顯示 HR／戰力榜。
+- **老師要做**：更新榜單一次（HR、戰力榜才有資料）；發版前照 CLAUDE.md 清單（版本、`VERSION_LOG`、`NOTICES`、`CHANGELOG`、pcclass、`release:stamp`）。
 
 ## 2026-12-09（晚）開 2a 榮譽碑、可疑標記縮小（分支 `claude/upbeat-dirac-pc6apu`，沒發版、沒上 main）
 - **老師決定**：階段順序調整——防具店 3b 作廢（鐵匠鋪已能做五格裝備），防具改成「附魔、刷詞條」放第 5 段；星圖台改放第 4 段（畫面與邏輯還沒做，GDD §19）；區域探索度解鎖不做。這些**只是決定，程式與 `RELEASE-STAGES` 的 3b／5 列還沒改**。

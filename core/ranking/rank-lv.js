@@ -12,7 +12,7 @@ const cmpStr = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
  * @param {(cls: any) => string|null} gradeOf
  * @param {(id: string) => boolean} blocked
  * @param {number} max
- * @returns {{ hr: any[], pw: any[] }}
+ * @returns {{ hr: any[], pw: any[] }}  每列含 id
  */
 export function levelLists(people, grade, gradeOf, blocked, max) {
   const out = { hr: [], pw: [] };
@@ -29,7 +29,7 @@ export function levelLists(people, grade, gradeOf, blocked, max) {
       const p = people[id];
       if (i === 0 || p[key] !== people[list[i - 1]][key]) r = i + 1;
       const nick = p.hide ? NICK_EMPTY : [...displayName(typeof p.name === 'string' ? p.name : '')].slice(0, 20).join('');
-      return { c: clsShort(p.cls), s: p.seat, n: nick, v: Math.round(p[key]), r };
+      return { id, c: clsShort(p.cls), s: p.seat, n: nick, v: Math.round(p[key]), r };   // id 只給教師頁（先不上榜用），寫進 mg_nw_board 前要拿掉
     });
   }
   return out;

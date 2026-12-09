@@ -56,4 +56,6 @@ test('publish：板子帶 hr／pw 前 10 名（老師端 people 給）', () => {
   assert.equal(r.boards['5'].hr[0].v, 7);
   assert.equal(r.boards['5'].pw[0].v, 60);
   assert.deepEqual(r.boards['4'].hr, []);
+  assert.equal('id' in r.boards['5'].hr[0] || 'id' in r.boards['5'].pw[0], false, '學生讀得到的榜單不放文件 ID');
+  assert.equal(r.view['5'].hr[0].id, '五年級4班_5號', '教師頁檢視帶 ID（先不上榜用）');
 });

@@ -553,6 +553,8 @@ async function browserHalf(R, D) {
     seed.__total = runs.length + 1;
     const fl = (k, why) => { const r = byK(k)[0]; seed[`mg_nw_flags/run_${r.rid}`] = { type: 'run', status: 'pending', docId: idOf(k), cls: P[k][0], seat: P[k][1], name: FLAGNAME[k], runId: r.rid, why, mk: 'coo', star: 3, t: r.d.t }; };
     fl('e', ['sum']); fl('h', ['fast']);
+    const hrId = `mg_scores/${idOf('a')}`;
+    if (seed[hrId]) seed[hrId].nw = { hr: 7 };   // HR、戰力榜要有一位有存檔的學生
     return seed;
   };
   const stripMeta = seed => { const s = Object.assign({}, seed), meta = { rid: s.__rid, total: s.__total }; delete s.__rid; delete s.__total; return { seed: s, meta }; };
@@ -620,7 +622,7 @@ async function browserHalf(R, D) {
     ok(t0.includes('榮譽碑') && t0.includes('還沒更新過'), 'A 空狀態：「還沒更新過」');
     ok(await p.isVisible('[data-rk-nodata]') && (await T(p, '[data-rk-nodata]')).includes('更新榜單'), 'A 空狀態：榜單區說明怎麼開始（按更新榜單）');
     ok((await T(p, '[data-rk-items] [data-rk-empty]')).includes('沒有待審核'), 'A 空狀態：待審核寫「沒有待審核的場次…」');
-    ok((await p.$$('[data-rk-grade]')).length === 3 && (await p.$$('[data-rk-sub]')).length === 3, 'A 三個年級頁籤、三個榜單分頁');
+    ok((await p.$$('[data-rk-grade]')).length === 3 && (await p.$$('[data-rk-sub]')).length === 5, 'A 三個年級頁籤、五個榜單分頁（進步、獵人等級、戰力、最快討伐、神準）');
     ok(await p.isVisible('[data-help]') && (await T(p, '[data-help] summary')).includes('怎麼用'), 'A 有「？這頁怎麼用」');
     await upd(p);
     const s1 = await T(p, '[data-rk-summary]');
@@ -653,6 +655,12 @@ async function browserHalf(R, D) {
   await upd(p);
   const s2 = await T(p, '[data-rk-summary]');
   ok(new RegExp(`讀了 ${meta.total} 筆`).test(s2) && new RegExp(`新的 ${meta.total - 1} 筆`).test(s2), `B 第一次更新：讀了 ${meta.total} 筆（含 1 筆壞資料）、新的 ${meta.total - 1} 筆（壞資料不算）（${s2.slice(0, 50)}）`);
+  await p.click('[data-rk-grade="5"]'); await p.click('[data-rk-sub="hr"]'); await p.waitForTimeout(200);
+  ok((await p.$$('[data-rk-row]')).length === 1 && (await p.$$('[data-rk-row] [data-rk-act="block"]')).length === 1 && (await T(p, '[data-rk-row]')).includes('7') && (await T(p, '[data-rk-row]')).includes('HR'), 'B 更新後：獵人等級分頁列出有存檔的學生（HR 7），每列有「先不上榜」');
+  await p.click('[data-rk-sub="pw"]'); await p.waitForTimeout(200);
+  ok(((await p.$$('[data-rk-row]')).length === 1 && (await T(p, '[data-rk-row]')).includes('戰力')) || (await T(p, '[data-rk-empty]')).includes('還沒有資料'), 'B 更新後：戰力分頁可以打開（最小存檔沒有裝備時戰力是 0，不列；有戰力就列出）');
+  ok(((await p.evaluate(() => Object.keys(window.__FS).filter(k => k === 'mg_nw_board/5').map(k => JSON.stringify(window.__FS[k])))).join()).includes('"hr"') && !(await p.evaluate(() => JSON.stringify(window.__FS['mg_nw_board/5'].hr))).includes('_'), 'B 寫進 mg_nw_board 的 hr 沒有文件 ID（學生讀得到）');
+  await p.click('[data-rk-sub="improve"]'); await p.waitForTimeout(150);
   ok(/新上榜 [1-9]\d* 人/.test(s2), 'B 新上榜人數大於 0');
   ok((await p.isVisible('[data-rk-skipped]')) && (await T(p, '[data-rk-skipped]')).includes('1 筆'), 'B 壞資料：略過 1 筆並說明，不影響其他人');
   ok((await T(p, '[data-rk-last]')).includes('/'), 'B 顯示最後更新時間');

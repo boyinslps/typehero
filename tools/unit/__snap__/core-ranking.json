@@ -1104,6 +1104,8 @@
    }
   },
   "viewKeys": [
+   "hr",
+   "pw",
    "improve",
    "fast",
    "acc"
