@@ -135,8 +135,9 @@ for (const f of Object.keys(cur.lines)) if (f.startsWith('core/')) {
   for (const k of CORE_HARD) { const ok = (CORE_ALLOW[f] || {})[k] || 0; if ((m[k] || 0) > ok) add('core', f, `core/ 不准有 ${METRICS[k][1]}：${m[k]} 處（允許 ${ok}）`); }
   if (cur.lines[f] > 400) add('lines', f, `core/ 每檔 ≤ 400 行，現在 ${cur.lines[f]} 行`);
 }
-/* 版本紀錄與公告每次發版都在最前面加一筆、舊的不刪（ANNOUNCEMENT-GUIDE），本來就只會變長，不套行數棘輪 */
-const APPEND_ONLY = new Set(['data/versions.js', 'data/notices.js']);
+/* 版本紀錄與公告每次發版都在最前面加一筆、舊的不刪（ANNOUNCEMENT-GUIDE），本來就只會變長，不套行數棘輪。
+   oldworld/banks.js 是題庫資料（一題一行，跟 assets/banks 同步），加題就會變長；老師 2026-12-09 同意不套 600 行與棘輪 */
+const APPEND_ONLY = new Set(['data/versions.js', 'data/notices.js', 'oldworld/banks.js']);
 for (const [f, n] of Object.entries(cur.lines)) {
   if (APPEND_ONLY.has(f)) continue;
   const b = base.lines[f];
