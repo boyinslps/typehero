@@ -12,8 +12,8 @@
 
 | 檔 | 行 | 說明（檔頭） | 對外 export | import | 被誰用 | 測試 |
 |---|---|---|---|---|---|---|
-| `index.html` | 1075 | 樣式分兩份：app.css 是預編的 Tailwind（tools/css/build.mjs），game.css 是遊戲自己的。… | — | app/main.js | — | seg0、nw、nw3、nw3b、nw6、ow1…（共 8） |
-| `teacher.html` | 160 | 教師管理頁（docs/SPEC-TEACHER-ADMIN.md §2）。入口 teacher/main.js，每個分頁一個檔 teacher/tab-*.js。 不用 Tailwind：管理頁沒有要給學生看，少一個 CDN 依賴，雲端測試環境也不用另外編 CSS。 | — | teacher/main.js | — | — |
+| `index.html` | 1084 | 樣式分兩份：app.css 是預編的 Tailwind（tools/css/build.mjs），game.css 是遊戲自己的。… | — | app/main.js | — | seg0、nw、nw3、nw3b、nw6、ow1…（共 8） |
+| `teacher.html` | 161 | 教師管理頁（docs/SPEC-TEACHER-ADMIN.md §2）。入口 teacher/main.js，每個分頁一個檔 teacher/tab-*.js。 不用 Tailwind：管理頁沒有要給學生看，少一個 CDN 依賴，雲端測試環境也不用另外編 CSS。 | — | teacher/main.js | — | — |
 
 ## config
 
@@ -42,7 +42,7 @@
 | `data/look.js` | 8 | 人物外觀選項（不是遊戲數值）。 | DEFAULT_LOOK、LOOK | — | core/gear/look.js、nw-data.js、screens/creator.js | nw1、nw7、nw12、nw13、nw14、nw15…（共 17） |
 | `data/mats.js` | 22 | 材料與圖紙的名稱表（由魔物、初心武器、裝備導出，不手寫）與顏色。 | COLOR_HEX、COLOR_NAME、MAT_INFO | data/monsters.js、data/weapons.js、data/gear.js | core/gear/forge.js、core/gear/look.js、core/gear/materials.js、core/save/normalize.js、data/items.js…（共 14） | nw1、nw7、nw12、nw13、nw14、nw15…（共 17）；unit:items |
 | `data/monsters.js` | 63 | 魔物資料表：屬性、招式、掉落（drops／rare 是材料與圖紙的來源，MAT_INFO 由它導出）、招式倍率、攻擊表（V2）。 spKeyOf／statusOf／attacksFor 等函式在 nw-data.js。 | ATTACKS_V2、ATTACK_DMG、ATTACK_FROM、ELEM、MONSTERS、STATUS、TEST_TAGS | — | app/reward.js、core/board/rot-goal.js、core/board/rot.js、core/combat/elite.js、core/combat/monsters.js…（共 29） | nw1、nw7、nw12、nw13、nw14、nw15…（共 17）；unit:items |
-| `data/notices.js` | 89 | 改版公告資料。 | NOTICES | — | nw-data.js、screens/notice-ui.js | nw1、nw7、nw12、nw13、nw14、nw15…（共 17） |
+| `data/notices.js` | 96 | 改版公告資料。 | NOTICES | — | nw-data.js、screens/notice-ui.js | nw1、nw7、nw12、nw13、nw14、nw15…（共 17） |
 | `data/quest-cats.js` | 9 | 任務面板左邊的分類。要加一類：這裡加一列，再到 screens/quest-panel.js 的 BODY／BADGE 各加一個同 k 的函式。 side: true＝支線功能（SIDE_ON）關著時整類不出現 | QUEST_CATS | — | screens/quest-panel.js | nw1、nw7、nw12、nw13、nw14、nw15…（共 17） |
 | `data/quests.js` | 77 | 主線任務的資料欄位（文字、獎勵、目標）。要讀存檔的判斷（test／hold／prog）留在 nw-data.js 的 MAIN_FN，以 id 對上； 解鎖任務（unlock）由 nw-data.js 的 unlockQuest 依這一列產生。 | CHAPTERS、MAIN_QUEST_ROWS、TESTER_MISSION_ROWS、TUT_LESSONS | — | app/reward.js、core/progress/quests.js、data/items.js、nw-data.js、screens/quest-panel.js…（共 6） | nw1、nw7、nw12、nw13、nw14、nw15…（共 17） |
 | `data/rank.js` | 9 | 榮譽碑與可疑偵測的門檻。 | RANK_MIN_ACC、SUS、SUS_WHY | — | core/ranking/rank-calc.js、core/ranking/rank-run.js、core/ranking/sus.js、nw-data.js、screens/battle.js…（共 7） | nw1、nw7、nw12、nw13、nw14、nw15…（共 17） |
@@ -51,7 +51,7 @@
 | `data/shop.js` | 12 | 道具定義與商店的價格、每日上限。normalizeShop 在 nw-data.js。 | ITEM_DEFS、SHOP | — | app/reward.js、data/items.js、nw-data.js、screens/bag.js、screens/pack.js…（共 7） | nw1、nw7、nw12、nw13、nw14、nw15…（共 17）；unit:items |
 | `data/side.js` | 41 | 支線、每週任務的資料欄位，與菁英魔物參數（docs/SPEC-QUESTS-ELITE.md）。判斷函式（test／on／prog）留在 nw-data.js 的 SIDE_FN／WEEKLY_FN。 | ELITE、SIDE_KINDS、SIDE_QUEST_ROWS、SIDE_WEEKLY_ROWS | — | core/combat/elite.js、core/progress/side-data.js、data/items.js、nw-data.js、screens/guild.js…（共 8） | nw1、nw7、nw12、nw13、nw14、nw15…（共 17）；unit:core-combat |
 | `data/std-secs.js` | 13 | 各區域、各魔物的標準時間與最快討伐下限（秒）。改血量、攻擊表、裝備數值後要用 tools/nw-sim/curves.mjs 重算。 | FASTEST_FLOOR、STD_SECS | — | core/combat/monsters.js、core/ranking/events.js、core/ranking/rank-calc.js、core/ranking/records.js、nw-data.js | nw1、nw7、nw12、nw13、nw14、nw15…（共 17） |
-| `data/versions.js` | 394 | 版本紀錄：首頁右下角那顆 v 按鈕點開看到的內容。 跟 CHANGELOG.md 是同一份資料，改一邊也要記得改另一邊。版本號本身在 config/version.js。 | VERSION_LOG | — | oldworld/verlog.js | nw1、nw7、nw12、nw13、nw14、nw15…（共 17） |
+| `data/versions.js` | 404 | 版本紀錄：首頁右下角那顆 v 按鈕點開看到的內容。 跟 CHANGELOG.md 是同一份資料，改一邊也要記得改另一邊。版本號本身在 config/version.js。 | VERSION_LOG | — | oldworld/verlog.js | nw1、nw7、nw12、nw13、nw14、nw15…（共 17） |
 | `data/village.js` | 61 | 村莊 32×22 的格子、建築、裝飾與村民。doorTile、buildingOpen 等函式在 nw-data.js。 | VILLAGE | — | app/reward.js、core/progress/quests.js、core/progress/side-data.js、core/progress/unlocks.js、data/items.js…（共 12） | nw1、nw7、nw12、nw13、nw14、nw15…（共 17）；unit:core-progress |
 | `data/weapons.js` | 23 | 武器資料表：初心武器、老師送的武器、打造才有的武器，以及還沒開放的武器預告。weaponInfo／weaponBase 在 nw-data.js。 | EXTRA_WEAPONS、GIFT_WEAPONS、LOCKED_WEAPONS、STARTERS | — | app/reward.js、core/gear/items.js、core/gear/legacy.js、core/gear/weapons.js、data/items.js…（共 14） | nw1、nw7、nw12、nw13、nw14、nw15…（共 17） |
 | `data/words.js` | 74 | 稱號詞條與短咒語。條件判斷（test）留在 nw-data.js 的 WORD_FN，以 id 對上；武器稱號用 wk／n 描述，由 wword() 產生。 | SHORT_CHANTS、WORD_GROUPS、WORD_ROWS | — | core/progress/words.js、data/items.js、nw-data.js、screens/bag.js、screens/battle.js…（共 6） | nw1、nw7、nw12、nw13、nw14、nw15…（共 17） |
