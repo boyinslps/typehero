@@ -20,21 +20,36 @@ body{margin:0;background:#0e0a1e;color:#f0eee8;font-family:system-ui,'Noto Sans 
 .wk-sec h2{margin:6px 0 10px;font-size:1.15rem;color:#ffd98a}
 .wk-sec h3{margin:14px 0 8px;font-size:1rem;color:#e8c37a}
 .wk-note{color:#b8b0a0;font-size:.9rem;margin:0 0 10px}
-.wk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
-.wk-card{display:flex;flex-direction:column;gap:6px;font-size:.92rem}
-.wk-top{display:flex;gap:10px;align-items:center}
-.wk-art{flex:none;min-width:56px;min-height:56px;display:flex;align-items:center;justify-content:center;background:#0a0714;border:2px solid #3a3070;font-size:2rem}
-.wk-art canvas,.wk-art svg{image-rendering:pixelated;max-width:96px;max-height:96px}
-.wk-name{font-weight:900;font-size:1.05rem}
-.wk-uid{font-family:ui-monospace,monospace;font-size:.78rem;color:#9ad0ff;background:#0a0714;border:1px solid #3a3070;padding:0 6px;cursor:pointer;display:inline-block}
-.wk-uid:hover{border-color:#e8b64c}
-.wk-line{margin:0}
-.wk-line b{color:#ffd98a}
-.wk-src{margin:0;padding-left:1.1em;color:#d8d2c0}
+.wk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.wk-tile{display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;color:inherit;cursor:pointer;text-align:center;min-width:0}
+.wk-tile:hover,.wk-tile:focus-visible{outline:3px solid #e8b64c}
+.wk-tile .wk-art{min-width:0;min-height:56px;font-size:2rem}
+.wk-tile .wk-art canvas,.wk-tile .wk-art svg{max-width:56px;max-height:56px}
+.wk-tile .wk-tname{font-weight:900;font-size:.88rem;line-height:1.25;overflow-wrap:anywhere}
+.wk-tile .wk-uid{font-size:.66rem;max-width:100%;overflow-wrap:anywhere;color:#9ad0ff}
+.wk-card{display:flex;flex-direction:column;gap:8px;font-size:.95rem}
+.wk-modal{position:fixed;inset:0;background:rgba(5,3,14,.82);z-index:20;display:flex;align-items:center;justify-content:center;padding:12px}
+.wk-modal .wk-win{position:relative;width:min(460px,100%);max-height:92vh;overflow:auto}
+.wk-x{position:absolute;top:6px;right:8px;z-index:2;font:inherit;font-weight:900;font-size:1.1rem;color:#f0eee8;background:#3a3280;border:2px solid #0a0714;cursor:pointer;padding:0 8px}
+.wk-tbl{border-collapse:collapse;width:100%;font-size:.88rem}
+.wk-tbl th{color:#cfc8ee;text-align:left;font-weight:800;border-bottom:2px solid #3a3070;padding:1px 6px 1px 0}
+.wk-tbl td{padding:1px 6px 1px 0;vertical-align:top}
+.wk-bar{margin:0;text-align:center;background:#2c2562;border:2px solid #4a3f94;border-radius:10px;padding:3px 8px}
+.wk-name{font-weight:900;font-size:1.3rem}
+.wk-subbar{font-size:.85rem;font-weight:800;color:#cfc8ee;padding:1px 8px}
+.wk-art{align-self:center;min-width:64px;min-height:64px;display:flex;align-items:center;justify-content:center;font-size:2.4rem}
+.wk-art canvas,.wk-art svg{image-rendering:pixelated;max-width:150px;max-height:130px;width:auto;height:auto}
+.wk-rows{display:grid;grid-template-columns:minmax(4.2em,34%) 1fr;gap:3px 10px;margin:0;align-items:baseline}
+.wk-rows dt{text-align:right;font-weight:900;color:#7fd8e8}
+.wk-rows dd{margin:0;color:#fff;overflow-wrap:anywhere}
+.wk-box{display:inline-block;border:2px solid #6a5ab0;border-radius:6px;padding:0 8px;background:#0a0714}
+.wk-uid{font-family:ui-monospace,monospace;font-size:.78rem;color:#9ad0ff;cursor:pointer}
+.wk-uid:hover{color:#e8b64c}
+.wk-tile[hidden],.wk-grid[hidden],.wk-sec h3[hidden]{display:none}
 .wk-lock{opacity:.7}
-.wk-lock .wk-name{color:#9a927f}
+.wk-lock .wk-name{color:#9a927f;font-size:1.05rem}
 .wk-empty{color:#9a927f;padding:14px}
-.wk-toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#e8b64c;color:#2a1a00;font-weight:900;padding:6px 14px;z-index:9}
+.wk-toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#e8b64c;color:#2a1a00;font-weight:900;padding:6px 14px;z-index:30}
 .wk-guide p,.wk-guide li{margin:4px 0}
 .wk-keys kbd{background:#3a3280;border:2px solid #0a0714;padding:0 6px;font-family:inherit;font-weight:900}
 `;
@@ -80,33 +95,58 @@ const copy = text => {
   else toast(text);
 };
 
-/**
- * 一張卡片。lines＝HTML 字串陣列（呼叫端負責 esc）；sources＝取得管道白話陣列。
- * search 只放名字與 uid：沒開放的卡片不放 uid，免得搜 uid 就洩漏
- */
-export function card({ uid, name, rarity, art, lines = [], sources = [], search }) {
-  const el = document.createElement('div');
-  el.className = 'px-panel in wk-card';
-  el.dataset.search = (search || (name + ' ' + (uid || ''))).toLowerCase();
+/* 彈出框：點背景、✕、Esc 都能關。同時只開一個 */
+function openModal(content) {
+  const m = document.createElement('div'); m.className = 'wk-modal';
+  const win = document.createElement('div'); win.className = 'px-panel wk-win';
+  const x = document.createElement('button'); x.className = 'wk-x'; x.textContent = '✕'; x.setAttribute('aria-label', '關閉');
+  const close = () => { m.remove(); document.removeEventListener('keydown', onKey); };
+  const onKey = e => { if (e.key === 'Escape') close(); };
+  x.addEventListener('click', close);
+  m.addEventListener('click', e => { if (e.target === m) close(); });
+  document.addEventListener('keydown', onKey);
+  win.append(x, content); m.appendChild(win); document.body.appendChild(m); x.focus();
+}
+export const table = (heads, rows) => `<table class="wk-tbl"><tr>${heads.map(h => `<th>${h}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</table>`;
+
+/* 詳細資料（Terraria wiki 資訊框的樣子）。rows＝[標籤, HTML]（呼叫端負責 esc，值是 null 就略過） */
+function detail({ uid, name, rarity, art, rows }) {
+  const el = document.createElement('div'); el.className = 'wk-card';
   const col = rarity ? rarHex(rarity) : '#f0eee8';
-  el.innerHTML = `<div class="wk-top"><div class="wk-art"></div><div><div class="wk-name" style="color:${col}">${esc(name)}</div>
-    ${rarity ? `<span class="px-chip" style="color:${col}">${rarName(rarity)}</span> ` : ''}
-    ${uid ? `<span class="wk-uid" title="點一下複製">${esc(uid)}</span>` : ''}</div></div>
-    ${lines.map(l => `<p class="wk-line">${l}</p>`).join('')}
-    ${sources.length ? `<div class="wk-line"><b>怎麼拿到</b><ul class="wk-src">${sources.map(s => `<li>${s}</li>`).join('')}</ul></div>` : ''}`;
-  el.querySelector('.wk-art').appendChild(art);
+  const all = rows.filter(r => r && r[1] != null && r[1] !== '');
+  if (uid) all.push(['uid', `<span class="wk-uid" title="點一下複製">${esc(uid)}</span>`]);
+  el.innerHTML = `<div class="wk-bar" style="margin-right:34px"><div class="wk-name" style="color:${col}">${esc(name)}</div></div><div class="wk-art"></div>
+    <div class="wk-bar wk-subbar">屬性</div>
+    <dl class="wk-rows">${all.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join('')}</dl>`;
+  el.querySelector('.wk-art').appendChild(art());
   const u = el.querySelector('.wk-uid');
   if (u) u.addEventListener('click', () => copy(uid));
   return el;
 }
 
-/* 沒開放：只給名字與「還沒開放」，不放 uid、圖、數值、掉落 */
-export function lockedCard(name, hint) {
-  const el = document.createElement('div');
-  el.className = 'px-panel in wk-card wk-lock';
+/**
+ * 列表上的小格子（圖＋名字＋uid），點了才開詳細資料。art 是函式：格子和彈出框各畫一張。
+ * search 只放名字與 uid：沒開放的格子不放 uid，免得搜 uid 就洩漏
+ */
+export function card(o) {
+  const el = document.createElement('button'); el.type = 'button';
+  el.className = 'px-panel in wk-tile';
+  el.dataset.search = (o.search || (o.name + ' ' + (o.uid || ''))).toLowerCase();
+  el.innerHTML = `<div class="wk-art"></div><div class="wk-tname" style="color:${o.rarity ? rarHex(o.rarity) : '#f0eee8'}">${esc(o.name)}</div>${o.uid ? `<div class="wk-uid">${esc(o.uid)}</div>` : ''}`;
+  el.querySelector('.wk-art').appendChild(o.art());
+  el.addEventListener('click', () => openModal(detail(o)));
+  return el;
+}
+export const box = t => `<span class="wk-box">${esc(t)}</span>`;
+export const rarRow = c => c ? ['稀有度', `<b style="color:${rarHex(c)}">${rarName(c)}</b>`] : null;
+
+/* 沒開放：只給鎖與名字，點了只說「還沒開放」，不放 uid、圖、數值、掉落 */
+export function lockedCard(name) {
+  const el = document.createElement('button'); el.type = 'button';
+  el.className = 'px-panel in wk-tile wk-lock';
   el.dataset.search = String(name).toLowerCase();
-  el.innerHTML = `<div class="wk-top"><div class="wk-art">🔒</div><div><div class="wk-name">🔒 ${esc(name)}</div></div></div>
-    <p class="wk-line">還沒開放${hint ? '（' + esc(hint) + '）' : ''}</p>`;
+  el.innerHTML = `<div class="wk-art">🔒</div><div class="wk-tname">${esc(name)}</div>`;
+  el.addEventListener('click', () => toast('還沒開放'));
   return el;
 }
 
@@ -133,6 +173,20 @@ export function sourceText(s) {
     case 'achievement': return esc(s.how);
     default: return '';
   }
+}
+
+/* 「怎麼拿」一行：同一種管道合併（例：好幾隻魔物掉同一個材料），用「／」串起來 */
+export function howText(sources, first = []) {
+  const parts = [...first], names = [], rare = [];
+  for (const s of sources) {
+    if (s.type === 'drop') { const m = MONSTERS[s.mk]; (s.rare ? rare : names).push(esc(m ? m.name : s.mk)); }
+    else if (s.type === 'craft') parts.push(s.bp ? `打造（${esc(matName(s.bp))}）` : '打造');
+    else if (s.type === 'npc') parts.push('鐵匠送的');
+    else parts.push(sourceText(s));
+  }
+  if (names.length) parts.push(`${[...new Set(names)].join('、')}掉落`);
+  if (rare.length) parts.push(`${[...new Set(rare)].join('、')}有機會掉（很少見）`);
+  return [...new Set(parts.filter(Boolean))].join('／') || null;
 }
 
 export function section(title, note) {

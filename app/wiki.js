@@ -36,7 +36,7 @@ function boot() {
   function show(k) {
     cur = k; history.replaceState(null, '', '#' + k);
     for (const t of TABS) { secs[t[0]].classList.toggle('on', t[0] === k); btns[t[0]].setAttribute('aria-pressed', String(t[0] === k)); btns[t[0]].classList.toggle('gold', t[0] === k); }
-    secs[k].querySelectorAll('[data-search],h3').forEach(e => { e.hidden = false; });
+    secs[k].querySelectorAll('[data-search],h3,.wk-grid').forEach(e => { e.hidden = false; });
     empty.hidden = true;
   }
   /* 搜尋時所有分頁一起找：只留符合的卡片，沒有符合卡片的分頁整段收起來 */

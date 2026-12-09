@@ -16,24 +16,23 @@ export function guideSection() {
   box.innerHTML = `
     <h3>怎麼打</h3>
     <ol>
-      <li>畫面上會出現一個詞（有注音小字），照著用注音打出來，再按 <b>Enter</b> 送出。</li>
-      <li>打對了，魔物就會受傷；字太難可以按 <b>Esc</b> 換一題。</li>
-      <li>魔物生命歸零，就打贏了！可以拿到材料、圖紙和獵人經驗。</li>
+      <li>畫面出現一個詞，用注音打出來，按 <b>Enter</b> 送出。</li>
+      <li>打對了魔物就受傷；太難可以按 <b>Esc</b> 換一題。</li>
+      <li>魔物生命歸零就贏了，會掉材料和圖紙。</li>
     </ol>
     <h3>閃避和舉盾</h3>
-    <p>有些魔物會攻擊你。這時候一邊打字，一邊看地上的線：</p>
+    <p>魔物攻擊時，一邊打字一邊看地上的線：</p>
     <ul class="wk-keys">
       <li>某一條線變<b style="color:#ff7a6a">紅色</b>：用 <kbd>左 Ctrl</kbd> 或 <kbd>右 Ctrl</kbd> 換到沒有紅色的線。</li>
       <li>整排變<b style="color:#6aa8e8">藍色</b>：沒地方躲！按 <kbd>Alt</kbd> 舉盾擋住（盾可以舉 1.5 秒）。</li>
-      <li>只有一條線紅的時候，站在紅線上舉盾只能擋掉一半，所以能換線就換線。</li>
-      <li>不確定怎麼做？村莊西邊的「教學大樓」可以練習。</li>
+            <li>想練習？去村莊西邊的「教學大樓」。</li>
     </ul>
-    <h3>四種武器的特殊攻擊</h3>
+    <h3>武器的特殊攻擊</h3>
     <div id="wk-weapons" style="display:grid;gap:8px"></div>
     <h3>題目會越來越難</h3>
-    <p>魔物的星級越高，詞就越長：${lens.map(n => `${lenOf(n)} 最多 ${n} 個字`).join('；')}。魔物等級越高（Lv 10、Lv 20 以上）或魔物生氣的時候，會換成比較難的詞，多練習就會越打越快。</p>
+    <p>星級越高，詞越長：${lens.map(n => `${lenOf(n)} 最多 ${n} 個字`).join('；')}。魔物等級越高（Lv 10、Lv 20 以上）或魔物生氣時，詞也會變難。</p>
     <h3>打不贏怎麼辦</h3>
-    <p>被打倒不會扣東西，再挑戰一次就好。到鐵匠鋪用材料打造更強的武器和裝備，也很有幫助。</p>`;
+    <p>倒下不會扣東西，再挑戰一次。到鐵匠鋪打造更強的裝備也有幫助。</p>`;
   const list = box.querySelector('#wk-weapons');
   for (const [k, w] of Object.entries(STARTERS)) {
     const row = document.createElement('div');

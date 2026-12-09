@@ -4,18 +4,13 @@
 import { MONSTERS } from '../data/monsters.js';
 import { REGIONS, ZONE_STAR_MAX } from '../data/regions.js';
 import { VILLAGE } from '../data/village.js';
-import { uidOf } from '../data/items.js';
-import { attacksFor, monSp, regionLv } from '../core/combat/monsters.js';
-import { card, ELEM_NAME, esc, grid, isOpen, lockedCard, matName, pxArt, section } from './wiki-ui.js';
+import { attacksFor, regionLv } from '../core/combat/monsters.js';
+import { MAT_INFO } from '../data/mats.js';
+import { card, ELEM_NAME, esc, grid, isOpen, lockedCard, matName, pxArt, rarHex, rarName, section, table } from './wiki-ui.js';
 
-/* 招式代號 → 學生看得懂的說明（代號本身是戰鬥程式用的） */
-const ATTACK_TEXT = {
-  single: '單線攻擊：一條線變紅，換線躲開',
-  pair: '夾擊：兩條線變紅，站到沒紅色的那條',
-  sweep: '橫掃：紅線一條接一條，要連續換線',
-  fake: '假動作：紅線會騙人，看清楚再動',
-  slam: '重壓：整排變藍色，按 Alt 舉盾'
-};
+/* 招式代號 → 學生看得懂的名字（代號本身是戰鬥程式用的；怎麼閃在新手指南講） */
+const ATTACK_NAME = { single: '單線攻擊', pair: '夾擊', sweep: '橫掃', fake: '假動作', slam: '重壓' };
+const ATTACK_DODGE = { single: '換到沒紅色的線', pair: '站到沒紅色的那條', sweep: '紅線一條接一條，連續換線', fake: '紅線會騙人，看清楚再動', slam: '整排藍色，按 Alt 舉盾' };
 const elemName = e => (ELEM_NAME[e] || e) + (e === 'none' ? '' : '屬性');
 const regionsOf = mk => Object.entries(REGIONS).filter(([, r]) => isOpen(r.wip) && (r.mons || []).includes(mk)).map(([, r]) => r.name);
 
@@ -24,17 +19,17 @@ export function monstersSection() {
   const cards = Object.entries(MONSTERS).map(([mk, m]) => {
     if (!isOpen(m.wip)) return lockedCard(m.name);
     const atk = [...new Set(Array.from({ length: ZONE_STAR_MAX }, (_, i) => attacksFor(mk, i + 1)).flat())];
-    const drops = (m.drops || []).map(d => `${esc(d[1])}（${esc(uidOf('mat', d[0]))}）${d[3]}～${d[4]} 個`);
-    const rare = (m.rare || []).map(d => `${esc(matName(d[0]))}（${esc(uidOf('bp', d[0]))}）`);
-    const lines = [
-      `<b>屬性</b> ${elemName(m.elem)}　<b>怕</b> ${ELEM_NAME[m.fear] || '—'}　<b>不怕</b> ${ELEM_NAME[m.resist] || '—'}`,
-      `<b>特殊能力</b> ${esc(monSp(mk))}`,
-      `<b>生命</b> 一般魔物的 ×${m.hpMul}　<b>偏向</b> ${esc(m.lean || '—')}`,
-      `<b>招式</b>${atk.length ? '<ul class="wk-src">' + atk.map(a => `<li>${esc(ATTACK_TEXT[a] || a)}</li>`).join('') + '</ul>' : ' 不會攻擊'}`,
-      `<b>出沒</b> ${regionsOf(mk).map(esc).join('、') || '—'}`
-    ];
-    lines.push(`<b>掉落</b><ul class="wk-src">${drops.map(d => `<li>${d}</li>`).join('')}${rare.map(d => `<li>有機會掉落（很少見）：${d}</li>`).join('')}</ul>`);
-    return card({ uid: `mon:${mk}`, name: m.name, art: pxArt('monster', mk, 4, '👾'), lines });
+    const names = (list, f) => list.map(f).join('、');
+    const rare = names(m.rare || [], d => esc(matName(d[0])));
+    return card({
+      uid: `mon:${mk}`, name: m.name, art: () => pxArt('monster', mk, 6, '👾'),
+      rows: [
+        ['屬性', esc(elemName(m.elem))], ['怕', ELEM_NAME[m.fear] || '—'], ['不怕', ELEM_NAME[m.resist] || '—'],
+        ['生命', `×${m.hpMul}`], ['招式', atk.length ? table(['招式', '怎麼躲'], atk.map(a => [esc(ATTACK_NAME[a] || a), esc(ATTACK_DODGE[a] || '')])) : '不會攻擊'],
+        ['出沒', regionsOf(mk).map(esc).join('、') || '—'], ['掉落', (m.drops || []).length ? table(['材料', '數量', '稀有度'], m.drops.map(d => { const c = MAT_INFO[d[0]] ? MAT_INFO[d[0]][1] : 'gray'; return [esc(d[1]), `${d[3]}～${d[4]}`, `<b style="color:${rarHex(c)}">${rarName(c)}</b>`]; })) : '—'],
+        rare ? ['稀有圖紙', rare] : null
+      ]
+    });
   });
   root.appendChild(grid(cards));
   return root;
@@ -44,14 +39,15 @@ export function regionsSection() {
   const root = section('區域', '在委託板選區域出發。要先打贏前一個區域，才能去下一個。');
   root.appendChild(grid(Object.entries(REGIONS).map(([rk, r]) => {
     if (!isOpen(r.wip)) return lockedCard(r.name);
-    const art = pxArt('region', rk, 1, r.icon); art.style.cssText = 'max-width:150px;max-height:110px';
-    const lines = [
-      `<b>魔物等級</b> Lv ${regionLv(rk, 1)}～${regionLv(rk, ZONE_STAR_MAX)}（★1～★${ZONE_STAR_MAX}）`,
-      `<b>魔物</b> ${(r.mons || []).map(k => esc(MONSTERS[k] ? MONSTERS[k].name : k)).join('、') || '—'}`,
-      `<b>要先通過</b> ${r.needs ? esc(REGIONS[r.needs].name) : '不用，一開始就能去'}`
-    ];
-    if (r.note) lines.push(esc(r.note));
-    return card({ uid: `region:${rk}`, name: `${r.icon} ${r.name}`, art, lines });
+    const art = () => pxArt('region', rk, 1, r.icon);
+    return card({
+      uid: `region:${rk}`, name: `${r.icon} ${r.name}`, art,
+      rows: [
+        ['魔物等級', `Lv ${regionLv(rk, 1)}～${regionLv(rk, ZONE_STAR_MAX)}`],
+        ['魔物', (r.mons || []).map(k => esc(MONSTERS[k] ? MONSTERS[k].name : k)).join('、') || '—'],
+        ['要先通過', r.needs ? esc(REGIONS[r.needs].name) : '不用']
+      ]
+    });
   })));
   return root;
 }
@@ -60,8 +56,10 @@ export function buildingsSection() {
   const root = section('村莊建築', '村莊裡的建築，獵人等級到了才會開門。');
   root.appendChild(grid(VILLAGE.buildings.map(b => {
     if (!isOpen(b.wip)) return lockedCard(b.name);
-    const lines = [esc(b.text), b.lv ? `<b>獵人等級 ${b.lv} 開放</b>` : '<b>一開始就能進去</b>'];
-    return card({ uid: `bld:${b.id}`, name: b.name, art: pxArt('building', b.kind, 2, '🏠'), lines });
+    return card({
+      uid: `bld:${b.id}`, name: b.name, art: () => pxArt('building', b.kind, 4, '🏠'),
+      rows: [['功能', esc(b.text)], ['開門', b.lv ? `獵人等級 ${b.lv}` : '一開始就能進']]
+    });
   })));
   return root;
 }
