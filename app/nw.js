@@ -21,7 +21,7 @@ import { installFeedback } from '../screens/feedback.js';
 import { installMail } from '../screens/mail.js';
 import { installName } from '../screens/name.js';
 import { installPack } from '../screens/pack.js';
-import { installGuild } from '../screens/guild.js';
+import { installGuild } from '../screens/guild.js'; import { installParty } from '../screens/party.js';
 import { installHunt } from '../screens/hunt.js';
 import { installRuns } from '../screens/runs.js';
 import { installResult } from '../screens/result.js';
@@ -77,7 +77,7 @@ export function initNewWorld(C) {
   installMail(X);
   installName(X);
   installPack(X);
-  installGuild(X);
+  installGuild(X); installParty(X);
   installHunt(X);
   installRuns(X);
   installResult(X);

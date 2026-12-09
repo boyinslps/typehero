@@ -33,13 +33,13 @@ export function installGuild(X) {
     snap.forEach(d => {
       const r = d.data();
       if (!r || !r.mk || r.state === 'closed' || now - (r.t || 0) > 20 * 60 * 1000) return;
-      out.push({ id: d.id, host: r.host, cls: r.cls, mk: r.mk, rk: r.rk, star: r.star, n: (r.members || []).length || 1, state: r.state, me: d.id === roomId(), t: r.t || 0 });
+      out.push({ id: d.id, host: r.host, cls: r.cls, mk: r.mk, rk: r.rk, star: r.star, lv: r.lv, n: r.n || (r.members || []).length || 1, state: r.state, me: d.id === roomId(), t: r.t || 0 });
     });
-    return out.sort((a, b) => (b.me ? 1 : 0) - (a.me ? 1 : 0) || b.t - a.t);
+    return (X.partyOn && X.partyOn() ? out.filter(r => r.me || String(r.cls).replace(/\d+班.*$/, '') === String(ME.className).replace(/\d+班.*$/, '')) : out).sort((a, b) => (b.me ? 1 : 0) - (a.me ? 1 : 0) || b.t - a.t);
   }
   const writeRoom = (data, merge) => C.online()
     ? C.withTimeout(C.fb.set(C.db, roomPath(), data, merge ? { merge: true } : undefined), 4000, 'nw-room').catch(e => console.warn('房間寫入失敗', e)) : Promise.resolve();
-  const closeRoom = () => (C.online() ? C.withTimeout(C.fb.del(C.db, roomPath()), 4000, 'nw-room-del').catch(() => {}) : Promise.resolve());
+  const closeRoom = () => (X.partyLeave && X.partyLeave(), C.online() ? C.withTimeout(C.fb.del(C.db, roomPath()), 4000, 'nw-room-del').catch(() => {}) : Promise.resolve());
 
   /* ── 委託板一次 4 張（BOARD_ROT，docs/SPEC-BOARD-ROTATION.md）──
      旗標關著：viewBoard 跟以前一樣全部列出，完全不讀寫 NW.board。 */
@@ -85,7 +85,7 @@ export function installGuild(X) {
   function viewBoard(noSync) {
     if (!boardRotOn()) {
       X.setView('board', `${X.topbar('📜 冒險者公會', 'hub')}<div id="board"></div>`, el => {
-        X.village = mountBoard(el.querySelector('#board'), { PX, NW: X.nw, today: twDay(X.now()), classLeft, goal: goalOf(X.nw), selected: boardSel, loadRooms, loadRecords: () => loadRecords(C, ME), onSelect: id => { boardSel = id; }, onHunt: q => openRoom(q), ...eliteEnv() });
+        X.village = mountBoard(el.querySelector('#board'), { PX, NW: X.nw, today: twDay(X.now()), classLeft, goal: goalOf(X.nw), selected: boardSel, loadRooms, loadRecords: () => loadRecords(C, ME), onSelect: id => { boardSel = id; }, onHunt: q => openRoom(q), onJoin: X.partyOn && X.partyOn() ? r => X.joinRoom(r) : null, ...eliteEnv() });
       });
       return;
     }
@@ -98,7 +98,7 @@ export function installGuild(X) {
     const bv = boardView(X.nw, X.nw.board, evs.list, T, twDay(X.now()));
     const keyOf = id => (bv.cards.find(c => c.id === id) || {}).key;
     X.setView('board', `${X.topbar('📜 冒險者公會', 'hub')}<div id="board"></div>`, el => {
-      X.village = mountBoard(el.querySelector('#board'), { PX, NW: X.nw, today: twDay(X.now()), classLeft, goal: goalOf(X.nw), selected: boardSel, loadRooms, loadRecords: () => loadRecords(C, ME), onSelect: id => { boardSel = id; }, onHunt: q => openRoom(q), ...eliteEnv(),
+      X.village = mountBoard(el.querySelector('#board'), { PX, NW: X.nw, today: twDay(X.now()), classLeft, goal: goalOf(X.nw), selected: boardSel, loadRooms, loadRecords: () => loadRecords(C, ME), onSelect: id => { boardSel = id; }, onHunt: q => openRoom(q), onJoin: X.partyOn && X.partyOn() ? r => X.joinRoom(r) : null, ...eliteEnv(),
         cards: bv.cards, locks: bv.locks, notes: bv.notes, cleared: bv.cleared, evAny: evs.any, changed,
         left: bv.left,
         swapInfo: () => { const st = swapState(X.nw, X.nw.board, X.now(), evs.list, T); return Object.assign({ coins: X.nw.coins }, st); },
@@ -125,12 +125,12 @@ export function installGuild(X) {
 
   async function openRoom(q) {
     X.cur.q = q;
-    await writeRoom({ host: ME.name, cls: ME.className, mk: q.mk, rk: q.rk, star: q.star, state: 'open', members: [ME.docId], t: Date.now() });
+    await writeRoom({ host: ME.name, cls: ME.className, mk: q.mk, rk: q.rk, star: q.star, state: 'open', lv: q.lv, n: 1, members: [ME.docId], t: Date.now() });
     viewRoom(q);
   }
 
   function viewRoom(q) {
-    const m = MONSTERS[q.mk], r = REGIONS[q.rk];
+    if (!q.elite && X.partyOn && X.partyOn()) { X.viewParty(q); return; } const m = MONSTERS[q.mk], r = REGIONS[q.rk];
     X.setView('room', `
       ${X.topbar('🚪 你的房間', 'leaveroom', '← 離開房間')}
       <div class="px-panel">
@@ -173,7 +173,7 @@ export function installGuild(X) {
       elite = { hm: X.nw.elite.hm, am: X.nw.elite.am, s: X.nw.elite.s, name: eliteName(q.mk) };
     }
     X.stopAnims();
-    writeRoom({ state: 'fighting', t: Date.now() }, true);
+    if (!q.guest) writeRoom({ state: 'fighting', t: Date.now() }, true);
     show('nw-root', false);
     const t0 = X.now();
     startBattle(X.env(), { rk: q.rk, mk: q.mk, star: q.star, flow: flowOf(X.nw), elite }, res => {

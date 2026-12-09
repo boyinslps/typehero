@@ -1,0 +1,134 @@
+/* 組隊酒館 3a 第一塊：加入房間、等待室、軟上限、同年級、房主開始倒數（GDD §17、§23.3）。假隊友直接寫進假 Firestore，不靠第二個瀏覽器。 */
+const { chromium } = require('playwright'); const fs = require('fs');
+const path = require('path'); const M = path.join(__dirname, 'mock') + '/'; const OUT = process.argv[2] || require('os').tmpdir();
+const css = require('./tw.js')(OUT);
+const NOTICE_ID = /export const NOTICES = \[\s*\{ id: '([^']+)'/.exec(fs.readFileSync(path.join(__dirname, '../../data/notices.js'), 'utf8'))[1];
+let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
+const ID = '五年級3班_5號', CLS = '五年級3班';
+
+async function open(browser, o = {}) {
+  const p = await browser.newPage({ viewport: o.vp || { width: 1200, height: 900 } });
+  const errs = []; p.on('dialog', d => d.accept());
+  p.on('pageerror', e => errs.push('pageerror: ' + e.message));
+  p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push('console: ' + m.text()); });
+  const { sha256Hex } = await import('../../nw-access.js');
+  const hash = await sha256Hex('Test-Pass_9!x');
+  const seed = { ['mg_scores/' + ID]: { className: CLS, seat: 5, name: '小明', bestLevel: 10, bestScore: 20, scoreVer: 2, plays: 9, tutorialDone: true, talentIntroDone: true, tier: o.tier || 'B', balanceVer: 3, punctDone: true,
+    nw: Object.assign({ v: 1, questV: 1, savedAt: 5, look: { style: 1, hair: 2, skin: 1 }, starter: 'dagger', hunts: 5, quest: { done: ['1-0', '1-0a'] }, zone: { grass: 5 }, dex: { coo: 1, frog: 1, shroom: 1 }, tm: { m_dodge: 1, m_defend: 1, m_attack: 1 }, intro: { hub: 1, notice: 1 }, seenNotice: NOTICE_ID, nameSet: 1, nameNote: 1 }, o.nw || {}) } };
+  await p.addInitScript(a => {
+    window.__FS = a.s; window.__NW_SIDE__ = false; window.__RULES = true; window.__NW_LVGATE__ = false; localStorage.clear(); localStorage.setItem('mg_nw_fast', '1');
+    window.__NW_CODE_HASH__ = a.hash; localStorage.setItem('mg_nw_code', a.hash); window.__NW_NOGIFT__ = true; window.__NW_NOINTRO__ = true;
+    window.confetti = () => {}; window.html2canvas = async () => document.createElement('canvas');
+    window.__NW_STAGES__ = a.stages; window.__NW_ELITE__ = false; if (typeof a.v2 === 'boolean') window.__NW_V2__ = a.v2; window.__BOARD_ROT__ = a.rot;
+    if (a.pattern) window.__NW_PATTERN__ = a.pattern;
+    window.__NW_ATTACKS__ = []; window.__tOff = 0; const _n = performance.now.bind(performance); performance.now = () => _n() + window.__tOff;
+  }, { s: Object.assign(seed, o.docs || {}), hash, v2: o.v2, pattern: o.pattern || null, stages: o.stages || ['1', '2b'], rot: !!o.rot });
+  await p.route('**/*', r => {
+    const u = r.request().url();
+    if (u.startsWith('http://localhost')) return r.continue();
+    if (u.includes('cdn.tailwindcss.com')) return r.fulfill({ contentType: 'application/javascript', body: `const s=document.createElement('style');s.textContent=${JSON.stringify(css)};document.head.appendChild(s);` });
+    const m = u.includes('firebase-app') ? 'app.js' : u.includes('firebase-auth') ? 'auth.js' : u.includes('firebase-firestore') ? 'fs.js' : null;
+    if (m) return r.fulfill({ contentType: 'application/javascript', body: fs.readFileSync(M + m, 'utf8') });
+    return r.abort();
+  });
+  await p.goto((process.env.TH_BASE || 'http://localhost:8765') + '/index.html'); await p.waitForFunction(() => window.__NWG, null, { timeout: 15000 }); await p.waitForTimeout(500);
+  await p.selectOption('#in-grade', '五年級'); await p.selectOption('#in-class', '3班'); await p.fill('#in-seat', '5'); await p.waitForTimeout(900);
+  await p.click('#btn-enter'); await p.waitForTimeout(1000);
+  p.errs = errs;
+  await p.click('#nw-door'); await p.waitForFunction(() => window.__NWV, null, { timeout: 12000 }); await p.waitForTimeout(500);
+  return p;
+}
+const toBoard = async p => {
+  if (await p.$('#nwbd-board')) await p.click('[data-act="hub"]');
+  await p.waitForSelector('.vb[data-bld="board"]'); await p.click('.vb[data-bld="board"]'); await p.waitForSelector('#nwbd-board'); await p.waitForTimeout(150);
+};
+
+const NOW = () => Date.now();
+const room = (host, cls, o = {}) => Object.assign({ host, cls, mk: 'coo', rk: 'grass', star: 1, lv: 1, state: 'open', n: 1, t: NOW() }, o);
+const mem = (name, cls, j) => ({ name, cls, chibi: { style: 1, hair: 2, skin: 1 }, ready: true, dmg: 0, j, t: NOW() });
+const NW = { hr: 9, unl: { rooms: 2 }, zone: { grass: 5 }, quest: { done: ['1-0', '1-0a', '1-1', '1-1u', '1-2', '1-2u', '1-3', '1-4', '1-5', '1-6', '1-7', '2-1'] } };
+const fsKeys = (p, pre) => p.evaluate(x => Object.keys(window.__FS).filter(k => k.startsWith(x)), pre);
+/* 假的「房主」：用假 Firestore 模組真的寫一次，監聽才會被叫醒（直接改 __FS 不會通知） */
+const hostWrite = (p, path, data) => p.evaluate(async a => { const m = await import('https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js'); await m.setDoc(m.doc({ db: null }, a.path), a.data, { merge: true }); }, { path, data });
+const rowOf = async (p, who) => { for (const r of await p.$$('.nwbd-room')) if ((await r.textContent()).includes(who)) return r; return null; };
+const SEED = () => ({
+  'mg_rooms/五年級3班_9號': room('小華', '五年級3班', { n: 1 }),
+  'mg_rooms/五年級3班_9號/members/五年級3班_9號': mem('小華', '五年級3班', 1),
+  'mg_rooms/五年級2班_3號': room('小美', '五年級2班', { n: 4 }),
+  'mg_rooms/六年級1班_1號': room('學長', '六年級1班', { n: 1 }),
+  'mg_rooms/五年級1班_7號': room('小強', '五年級1班', { n: 2, state: 'fighting' })
+});
+const S3A = ['1', '2b', '3a'];
+
+(async () => {
+  const b = await chromium.launch();
+  {
+    const p = await open(b, { nw: NW, rot: true, stages: ['1', '2b'], docs: SEED() });
+    await toBoard(p); await p.click('[data-tab="rooms"]'); await p.waitForTimeout(500);
+    ok(await p.$('[data-join]') === null, '3a 沒開：沒有加入鈕（維持「組隊施工中」）');
+    ok(/組隊施工中/.test(await p.textContent('#nwbd-list')), '3a 沒開：照舊寫「組隊施工中」');
+    await p.close();
+  }
+  {
+    const p = await open(b, { nw: NW, rot: true, stages: S3A, docs: SEED() });
+    await toBoard(p); await p.click('[data-tab="rooms"]'); await p.waitForTimeout(600);
+    const txt = await p.textContent('#nwbd-list');
+    ok(!/學長/.test(txt), '不同年級的房間：看不到');
+    const dis = async who => { const r = await rowOf(p, who); return r ? !!(await r.$eval('[data-join]', e => e.disabled)) : null; };
+    ok(await dis('小美') === true, '滿 4 人：加入鈕灰的');
+    ok(await dis('小強') === true, '狩獵中：加入鈕灰的');
+    ok(await dis('小華') === false, '等待中且有位子：可以加入');
+    await (await (await rowOf(p, '小華')).$('[data-join]')).click(); await p.waitForTimeout(900);
+    ok(await p.$('[data-slots]') !== null, '加入後進等待室');
+    ok(await p.$('[data-pstart]') === null, '隊友沒有「開始討伐」鈕');
+    ok((await fsKeys(p, 'mg_rooms/五年級3班_9號/members/')).length === 2, '自己的 member 文件寫進房間');
+    ok((await p.textContent('[data-cnt]')) === '2', '等待室看到 2 人');
+    ok(/房主/.test(await p.textContent('[data-slots]')), '房主標出來');
+    await hostWrite(p, 'mg_rooms/五年級3班_9號', { state: 'fighting', go: NOW() + 1500 }); await p.waitForTimeout(300);
+    ok(/開打/.test(await p.textContent('[data-hint]')), '房主按開始：隊友看到倒數');
+    await p.waitForTimeout(2800);
+    ok(await p.evaluate(() => document.getElementById('nw-root').classList.contains('hidden')), '倒數完新世界介面收起來、進戰鬥');
+    ok(!p.errs.length, '沒有錯誤：' + p.errs.join('|'));
+    await p.close();
+  }
+  {
+    /* 軟上限：member 文件已經 4 個，房間文件 n 還寫 3（剛好有人同時加入）；第 5 個進來要被擋並自己退出 */
+    const s2 = Object.assign(SEED(), { 'mg_rooms/五年級3班_9號': room('小華', '五年級3班', { n: 3 }) });
+    for (let i = 2; i <= 4; i++) s2['mg_rooms/五年級3班_9號/members/五年級3班_' + (20 + i) + '號'] = mem('同學' + i, '五年級3班', i);
+    const p = await open(b, { nw: NW, rot: true, stages: S3A, docs: s2 });
+    await toBoard(p); await p.click('[data-tab="rooms"]'); await p.waitForTimeout(600);
+    await (await (await rowOf(p, '小華')).$('[data-join]')).click(); await p.waitForTimeout(1000);
+    ok(await p.$('[data-slots]') === null, '房間其實滿了：被擋回委託板');
+    ok((await fsKeys(p, 'mg_rooms/五年級3班_9號/members/')).length === 4, '被擋的人自己的 member 文件已刪掉');
+    await p.close();
+  }
+  {
+    /* 房主關房：隊友被請回委託板 */
+    const p = await open(b, { nw: NW, rot: true, stages: S3A, docs: SEED() });
+    await toBoard(p); await p.click('[data-tab="rooms"]'); await p.waitForTimeout(600);
+    await (await (await rowOf(p, '小華')).$('[data-join]')).click(); await p.waitForTimeout(900);
+    await p.evaluate(async () => { const m = await import('https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js'); await m.deleteDoc(m.doc({ db: null }, 'mg_rooms/五年級3班_9號')); });
+    await p.waitForTimeout(500);
+    ok(await p.$('[data-slots]') === null && await p.$('#nwbd-board') !== null, '房主關房：隊友回到委託板');
+    ok((await fsKeys(p, 'mg_rooms/五年級3班_9號/members/' + '五年級3班_5號')).length === 0, '隊友自己的 member 文件也清掉');
+    await p.close();
+  }
+  {
+    /* 自己開房：房主有開始鈕、自己在隊伍裡、離開後清乾淨 */
+    const p = await open(b, { nw: NW, rot: true, stages: S3A, docs: {} });
+    await toBoard(p);
+    await (await p.$('.qs[data-q]:not(.lock)')).click(); await p.waitForTimeout(200);
+    await p.click('[data-go]'); await p.waitForTimeout(1000);
+    const mine = await fsKeys(p, 'mg_rooms/');
+    ok(mine.includes('mg_rooms/五年級3班_5號') && mine.includes('mg_rooms/五年級3班_5號/members/五年級3班_5號'), '開房間：房間文件與自己的 member 文件都寫了');
+    ok(await p.$('[data-pstart]') !== null, '房主有「開始討伐」鈕');
+    ok((await p.textContent('[data-cnt]')) === '1', '隊伍 1 人');
+    await p.click('[data-act="leaveroom"]'); await p.waitForTimeout(700);
+    ok((await fsKeys(p, 'mg_rooms/')).length === 0, '離開房間：房間與 member 文件都清掉');
+    ok(!p.errs.length, '沒有錯誤：' + p.errs.join('|'));
+    await p.close();
+  }
+  await b.close();
+  console.log(fails ? `\n${fails} 項失敗` : '\n全部通過');
+  process.exit(fails ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(2); });

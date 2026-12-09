@@ -1,0 +1,135 @@
+/* 組隊酒館（第 3a 段，GDD §17、§23.3）：加入房間、等待室、房主按開始。
+   為什麼獨立一檔：guild.js／board.js 有行數上限（baseline 只准降），組隊的新邏輯不能塞回去；兩邊只留幾個掛鉤。
+   每個人只寫自己的 mg_rooms/{房號}/members/{docId}，房主才改房間文件的 n／state，所以不用交易也不會互蓋。
+   人數上限 4 是「軟上限」：同時按加入可能多進來，進來後按加入時間排序，排在 4 名以外的自己退出。
+   這一版只到等待室；多人同步的戰鬥（每 3 秒寫傷害）是下一塊，開打時先各自單人出發。 */
+import { stageOpen } from '../core/util/flags.js';
+import { lvOk } from '../core/progress/unlocks.js';
+import { newStarLocked } from '../core/progress/zones.js';
+import { twDay } from '../core/util/time.js';
+import { VILLAGE } from '../data/village.js';
+import { REGIONS } from '../data/regions.js';
+import { MONSTERS } from '../data/monsters.js';
+import { PX } from '../art/px.js';
+import * as P from '../svc/paths.js';
+
+const MAX = 4, GO_MS = 3000;
+/** 同年級（GDD §17.3 預設）：「五年級3班」→「五年級」 */
+const gradeOf = cls => String(cls || '').replace(/\d+班.*$/, '');
+
+/** @param {import('../app/ctx.js').NwContext} X */
+export function installParty(X) {
+  const { C, toast, escHtml, ME } = X;
+  /** @type {{ id: string, host: boolean, q: any, unM: Function|null, unR: Function|null, members: any[], go: boolean, tm: any } | null} */
+  let S = null;
+  const membersPath = id => P.roomDoc(id) + '/members';
+  const memberPath = id => membersPath(id) + '/' + ME.docId;
+
+  /* 組隊酒館有沒有開：段開了、連著網路、獵人等級夠（或已解鎖）。不用 buildingOpen：酒館在村莊裡還沒有 act（可以點進去），等入口做好再接 */
+  const partyOn = () => stageOpen('3a') && C.online() && lvOk(X.nw, 'rooms', (VILLAGE.buildings.find(b => b.id === 'rooms') || {}).lv);
+
+  const myMember = () => JSON.parse(JSON.stringify({ name: ME.name, cls: ME.className, chibi: X.myChibi(), ready: true, dmg: 0, j: Date.now(), t: Date.now() }));
+  const writeMine = () => C.withTimeout(C.fb.set(C.db, memberPath(S.id), myMember()), 4000, 'nw-member');
+
+  function stopWatch() {
+    if (!S) return;
+    if (S.unM) S.unM(); if (S.unR) S.unR();
+    clearTimeout(S.tm); S.unM = S.unR = null;
+  }
+  /* 離開：只刪自己那份。房主走的話房間文件由 guild.closeRoom 刪；其他人看到房間消失會自己退出 */
+  function partyLeave() {
+    if (!S) return;
+    const id = S.id; stopWatch(); S = null;
+    if (C.online()) C.withTimeout(C.fb.del(C.db, P.roomDoc(id) + '/members/' + ME.docId), 4000, 'nw-member-del').catch(() => {});
+  }
+
+  /* 加入：先重讀房間，狀態、人數、今天能不能開新的一星都要再確認一次（列表是 7 秒前的） */
+  async function joinRoom(r) {
+    if (!partyOn()) { toast('組隊酒館還沒開。', 2200); return; }
+    if (r.me || r.id === ME.docId) return;
+    try {
+      const snap = await C.withTimeout(C.fb.get(C.db, P.roomDoc(r.id)), 5000, 'nw-room-get');
+      const d = snap.exists() ? snap.data() : null;
+      if (!d || d.state !== 'open') { toast('這間房間已經開打或關掉了。', 2600); X.viewBoard(); return; }
+      if (gradeOf(d.cls) !== gradeOf(ME.className)) { toast('只能加入同年級的房間。', 2600); return; }
+      if (newStarLocked(X.nw, d.rk, d.star, twDay(X.now()))) { toast('今天已經開了新的一星，明天再來挑戰吧！', 3000); return; }
+      if ((d.n || 1) >= MAX) { toast('房間滿了，換一間吧！', 2400); X.viewBoard(); return; }
+      S = { id: r.id, host: false, q: null, unM: null, unR: null, members: [], go: false, tm: 0 };
+      const q = { id: 'party:' + r.id, rk: d.rk, mk: d.mk, star: d.star, lv: d.lv || 1, guest: true };
+      S.q = X.cur.q = q;
+      await writeMine();
+      /* 軟上限檢查：同時加入多人時，按加入時間排在第 4 名之後的退出 */
+      const all = await C.withTimeout(C.fb.list(C.db, membersPath(r.id)), 5000, 'nw-members');
+      const order = []; all.forEach(m => order.push({ id: m.id, j: (m.data() || {}).j || 0 }));
+      order.sort((a, b) => a.j - b.j || (a.id < b.id ? -1 : 1));
+      if (order.findIndex(m => m.id === ME.docId) >= MAX) { partyLeave(); toast('房間剛好滿了，換一間吧！', 2600); X.viewBoard(); return; }
+      viewParty(q);
+    } catch (e) { console.warn('加入房間失敗', e); partyLeave(); toast('加入失敗，等一下再試。', 2400); }
+  }
+
+  /* 等待室：房主與隊友同一個畫面，差在房主有「出發」鈕 */
+  function viewParty(q) {
+    const host = !q.guest;
+    if (!S) S = { id: ME.docId, host, q, unM: null, unR: null, members: [], go: false, tm: 0 };
+    else { stopWatch(); S.q = q; S.host = host; S.go = false; }
+    const m = MONSTERS[q.mk], r = REGIONS[q.rk];
+    X.setView('room', `
+      ${X.topbar('🍻 組隊房間', 'leaveroom', '← 離開房間')}
+      <div class="px-panel"><div class="flex gap-5 flex-wrap">
+        <div class="px-panel in text-center" style="background:#e8d8b0!important;color:#3a2814;min-width:170px">
+          <div style="color:#9a2a1a;font-weight:900">${'★'.repeat(q.star)}<span style="color:#b8a888">${'☆'.repeat(5 - q.star)}</span></div>
+          <div class="px-img" data-ink style="display:inline-block;margin:4px 0"></div>
+          <div style="font-weight:900;font-size:1.15em">討伐 ${m.name}</div><div style="font-size:.85em">Lv ${q.lv}・${r.name}</div></div>
+        <div class="flex-1" style="min-width:260px">
+          <div class="label mb-2">隊伍（<span data-cnt>1</span>/${MAX} 人）</div>
+          <div class="grid gap-2" data-slots style="grid-template-columns:repeat(auto-fill,minmax(120px,1fr))"></div>
+          <p class="text-sm mt-3 px-text" data-hint></p>
+          <div class="mt-4 flex gap-3 flex-wrap">${host ? '<button class="px-btn gold" style="padding:12px 28px;font-size:1.15em" data-pstart>⚔ 開始討伐</button>' : ''}
+            <button class="px-btn" data-act="leaveroom">離開房間</button></div>
+        </div></div></div>`, el => {
+      el.querySelector('[data-ink]').replaceChildren(PX.ink('monster', q.mk, 4));
+      const draw = () => paint(el);
+      if (host) writeMine().catch(e => console.warn('房主登記失敗', e));
+      S.unM = C.fb.onSnap(C.db, C.fb.col(C.db, membersPath(S.id)), snap => {
+        const a = []; snap.forEach(d => a.push(Object.assign({ id: d.id }, d.data())));
+        S.members = a.sort((x, y) => (x.j || 0) - (y.j || 0) || (x.id < y.id ? -1 : 1)).slice(0, MAX); draw();
+        /* 房主負責把人數寫回房間文件，列表上才看得到幾個人 */
+        if (S.host) C.withTimeout(C.fb.set(C.db, P.roomDoc(S.id), { n: S.members.length, t: Date.now() }, { merge: true }), 4000, 'nw-room-n').catch(() => {});
+      }, e => console.warn('隊員監聽失敗', e));
+      S.unR = C.fb.onSnap(C.db, P.roomDoc(S.id), snap => {
+        const d = snap.exists() ? snap.data() : null;
+        if (!d) { if (!S.host) { toast('房主離開了，房間關掉了。', 2800); X.closeRoom(); X.viewBoard(); } return; }
+        if (d.state === 'fighting' && !S.go && S.id !== ME.docId) begin(d.go);
+      }, e => console.warn('房間監聽失敗', e));
+      const sb = el.querySelector('[data-pstart]');
+      if (sb) sb.onclick = () => { sb.disabled = true; C.withTimeout(C.fb.set(C.db, P.roomDoc(S.id), { state: 'fighting', go: X.now() + GO_MS, t: Date.now() }, { merge: true }), 4000, 'nw-room-go').then(() => begin(X.now() + GO_MS)).catch(() => { sb.disabled = false; toast('出發失敗，再按一次。', 2200); }); };
+      draw();
+    });
+  }
+  /* 全員同一個時間點開打：房主寫下 go（毫秒），大家倒數到那個時間再進戰鬥 */
+  function begin(go) {
+    if (!S || S.go) return; S.go = true;
+    const left = Math.max(0, Math.min(GO_MS + 1000, (go || 0) - X.now())), q = S.q;
+    const hint = document.querySelector('[data-hint]');
+    let n = Math.ceil(left / 1000); const tick = () => { if (!S) return; if (hint) hint.textContent = n > 0 ? `${n}…準備開打！` : '開打！'; if (n-- <= 0) { stopWatch(); X.launch(q); } else S.tm = setTimeout(tick, 1000); };
+    tick();
+  }
+  function paint(el) {
+    const slots = el.querySelector('[data-slots]'); if (!slots || !S) return;
+    slots.replaceChildren();
+    for (let i = 0; i < MAX; i++) {
+      const mem = S.members[i], d = document.createElement('div');
+      d.className = 'px-panel in text-center'; d.style.cssText = mem ? '' : 'opacity:.5;display:grid;place-items:center;min-height:110px';
+      if (mem) {
+        d.innerHTML = `<div class="px-img" data-c style="display:inline-block"></div><div class="font-bold">${escHtml(mem.name)}</div>${i === 0 ? '<div class="px-chip" style="color:#ffd98a">房主</div>' : ''}`;
+        try { d.querySelector('[data-c]').replaceChildren(PX.chibi(mem.chibi, 'down', 0, 5)); } catch (e) { /* 對方的造型資料壞掉就只顯示名字 */ }
+      } else d.textContent = '等待隊友';
+      slots.appendChild(d);
+    }
+    el.querySelector('[data-cnt]').textContent = S.members.length;
+    const h = el.querySelector('[data-hint]');
+    if (h && !S.go) h.innerHTML = S.host ? '你是房主，人到齊就按「開始討伐」。' : '等房主按「開始討伐」。<span style="color:#ffd98a">不能踢人，大家都是好夥伴！</span>';
+  }
+
+  Object.assign(X, { partyOn, joinRoom, viewParty, partyLeave });
+}
