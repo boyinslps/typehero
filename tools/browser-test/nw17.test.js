@@ -387,9 +387,9 @@ async function browserPart() {
     await q.close();
   }
 
-  /* ── 9. 沒開放（預設 OPEN_STAGES＝['1']）：入口跟以前一樣，灰、鎖、施工中，不讀榜單 ── */
+  /* ── 9. 沒開放（用 __NW_STAGES__ 固定成沒有 2a；預設已含 2a）：入口跟以前一樣，灰、鎖、施工中，不讀榜單 ── */
   {
-    const p = await open({ stages: null, boards: { '5': board5() } });
+    const p = await open({ stages: ['1', '2b', '3s'], boards: { '5': board5() } });
     const bt = await T(p, '.vb[data-bld="rank"]');
     ok(bt.includes('🔒') && bt.includes('施工中'), '沒開放 2a：榮譽碑建築是灰的、🔒、「施工中」（' + bt + '）');
     await p.evaluate(() => { window.__READS = []; });

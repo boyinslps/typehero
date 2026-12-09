@@ -245,7 +245,8 @@ test('rank-calc：吸收、出榜、增量一致、先不上榜、檢查文件',
   assert.ok(JSON.stringify(after.boards['5']).length < JSON.stringify(full.boards['5']).length);
   G.check('setBlocked', RC.setBlocked(null, id5, { until: 5, why: '理由' }, NOW)['5'].blocked);
   /* 老師判決 */
-  const hold = mkRun({ seat: 5, ts: at(5, 1), sus: ['keys'] });
+  assert.equal(RC.updateBoards(null, [mkRun({ seat: 6, ts: at(6, 1), sus: ['keys', 'jump'] })], { now: NOW }).stats.held, 0);   // keys／jump 只記錄不擋榜
+  const hold = mkRun({ seat: 5, ts: at(5, 1), sus: ['sum'] });
   const held = RC.updateBoards(null, [hold], { now: NOW });
   assert.equal(held.stats.held, 1);
   const rid = `${hold.id}_${hold.t}`;

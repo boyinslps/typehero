@@ -2,7 +2,7 @@
    只在 localhost 才讀覆寫，正式站（GitHub Pages）永遠用預設值。 */
 /* 段號是字串，開了哪幾段用清單表示，可以跳著開（2b 鐵匠鋪先開，2a 榮譽碑 4 週後再開；SPEC-STAGE2 §1）。
    收回：從清單拿掉、重新發版，學生資料不刪。測試在 localhost 用 window.__NW_STAGES__ 覆寫 */
-export const OPEN_STAGES = ['1', '2b', '3s'];
+export const OPEN_STAGES = ['1', '2a', '2b', '3s'];
 /* ── 解鎖路線（docs/SPEC-UNLOCK-ROUTE.md）：段開了（老師允許）還要獵人等級夠才打得開 ──
    開關：測試與開發時 localhost 可用 window.__NW_LVGATE__ = true／false 強制；關掉＝跟沒有等級限制時一模一樣。
    購買改名卡、委託板刷新不綁等級（老師 2026-11-27 決定），只看商店有沒有開與老師的階段。 */

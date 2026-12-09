@@ -33,7 +33,7 @@ export function installRuns(X) {
         react: (Array.isArray(res.react) ? res.react : []).slice(0, 40).map(x => Math.max(-1, Math.min(60000, Math.round(+x || 0)))), t0: Math.max(0, Math.round(+res.t0 || 0))
       });
     }
-    const flag = (sum.sus || []).length ? { type: 'run', status: 'pending', docId: ME.docId, cls: ME.className, seat: ME.seat, name: ME.name, runId: rid, why: sum.sus, mk: res.mk, star: res.star, t } : null;
+    const flag = (sum.sus || []).some(c => c === 'fast' || c === 'sum') ? { type: 'run', status: 'pending', docId: ME.docId, cls: ME.className, seat: ME.seat, name: ME.name, runId: rid, why: sum.sus, mk: res.mk, star: res.star, t } : null;
     X.nw.runQ.push({ rid, run, flag });
     while (X.nw.runQ.length > 5) X.nw.runQ.shift();
   }

@@ -201,7 +201,7 @@ export function ingest(priv, rawRuns, opts = {}) {
     if (vd === -1) { if (at >= 0) { stu.runs.splice(at, 1); stats.dropped++; } continue; }
     const hist = stu.runs.filter(e => e.b === n.qb && e.t !== n.t && !e.h && e.c > 0 && entryCmp(e, { u: n.ts, t: n.t }) < 0).slice(-SUS.jumpNeed).map(e => e.c);
     const sus = [...new Set([...n.sus, ...susCheck({ cor: n.cor, keys: n.keys, ans: n.ans, secs: n.secs, cpm: n.cpm, q: n.qs }, hist)])];
-    const held = sus.length > 0 && vd !== 1;
+    const held = sus.some(c => c === 'fast' || c === 'sum') && vd !== 1;   // keys（輸入法聯想）、jump（真進步）誤判多，只記錄不擋榜；runs.js、hunt.js 有同名單（R6 不共用 export）
     const e = { t: n.t, u: n.ts, b: n.qb, c: n.cpm, a: n.acc, l: n.lv, w: n.win ? 1 : 0, s: n.secs, m: n.mk, r: n.star, k: n.w, p: n.pw };
     if (held) { e.h = 1; e.y = sus; }
     if (at >= 0) {

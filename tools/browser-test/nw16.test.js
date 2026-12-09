@@ -172,12 +172,12 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
   /* ═══ 6. 排除：待審、判決、先不上榜、正確率 ═══ */
   const clean = () => series({}, [50, 50, 50], [60, 60, 60]);
-  const bk = (o = {}) => mk({ cpm: 120, keys: 10, ts: at(5, 1), ...o });        // 打對 24 字、只按 10 個鍵 → keys
+  const bk = (o = {}) => mk({ cpm: 120, sus: ['sum'], ts: at(5, 1), ...o });        // run 自己標 sum（keys／jump 現在只記錄不擋榜）
   /* 6a. 被標記的場次進待審，不計入 */
   let base = clean(), flagged = bk(), plus = [...base, flagged];
   res = go(plus);
-  ok(res.boards['5'].improve[0].v === 20, '可疑（keys：按鍵太少）的場次不計入進步（就算它很快）');
-  ok(res.review['5'].held.length === 1 && res.review['5'].held[0].rid === rid(flagged) && same(res.review['5'].held[0].why, ['keys']) && res.review['5'].held[0].id === ID5 && res.stats.held === 1, '待審清單有這一場：runId、原因代碼 keys、學生文件 ID（教師頁用，不會寫進榜單）');
+  ok(res.boards['5'].improve[0].v === 20, '可疑（sum）的場次不計入進步（就算它很快）');
+  ok(res.review['5'].held.length === 1 && res.review['5'].held[0].rid === rid(flagged) && same(res.review['5'].held[0].why, ['sum']) && res.review['5'].held[0].id === ID5 && res.stats.held === 1, '待審清單有這一場：runId、原因代碼 sum、學生文件 ID（教師頁用，不會寫進榜單）');
   ok(!JSON.stringify(res.boards).includes(rid(flagged)), '待審的 runId 不在學生讀得到的榜單裡');
   /* 6b. 老師放行（verdicts）→ 計入；不採計 → 移除 */
   let r2 = R.updateBoards(res.states, [], { now: NOW, verdicts: { [rid(flagged)]: 1 } });
@@ -199,8 +199,8 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   /* 6c. run 自己寫的 sus、老師重算 */
   res = go([...base, mk({ cpm: 120, ts: at(5, 1), sus: ['fast'] })]);
   ok(res.review['5'].held.length === 1 && same(res.review['5'].held[0].why, ['fast']) && res.boards['5'].improve[0].v === 20, 'run 自己寫 sus: [fast] → 待審（就算 q 看起來沒事）');
-  res = go([...base, mk({ cpm: 120, ts: at(5, 1), sus: ['亂寫', 'keys', 5, null] })]);
-  ok(same(res.review['5'].held[0].why, ['keys']), 'sus 裡不認得的代碼（亂寫、數字、null）被濾掉');
+  res = go([...base, mk({ cpm: 120, ts: at(5, 1), sus: ['亂寫', 'sum', 5, null] })]);
+  ok(same(res.review['5'].held[0].why, ['sum']), 'sus 裡不認得的代碼（亂寫、數字、null）被濾掉');
   res = go([...base, mk({ q: Array.from({ length: 12 }, () => [2, 5, 300, 2]), storedCpm: 50, ts: at(5, 1) })]);
   ok(res.review['5'].held.length === 1 && res.review['5'].held[0].why.includes('fast'), '老師端重算：run 寫 cpm 50 騙人，但 q 顯示每題 0.3 秒 → fast 待審');
   res = go([...base, { ...mk({ ts: at(5, 1) }), cor: 99 }]);
@@ -208,7 +208,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   /* 6d. jump：自己同題目等級前 5 場的 3 倍 */
   const hist5 = [30, 30, 30, 30, 30].map((c, i) => mk({ cpm: c, ts: at(1, i) }));
   res = go([...hist5, mk({ cpm: 100, ts: at(2, 0) })]);
-  ok(res.review['5'].held.length === 1 && same(res.review['5'].held[0].why, ['jump']), '進步太跳：前 5 場中位數 30、這場 100（> 3 倍）→ jump 待審');
+  ok(res.review['5'].held.length === 0, '進步太跳：前 5 場中位數 30、這場 100（> 3 倍）→ jump 只記錄、不擋榜（誤判多）');
   res = go([...hist5.slice(0, 4), mk({ cpm: 100, ts: at(2, 0) })]);
   ok(res.review['5'].held.length === 0, '前面只有 4 場 → 不判斷 jump');
   res = go([...hist5, mk({ cpm: 80, ts: at(2, 0) })]);
@@ -254,7 +254,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   ok(same(go([F(1, 400, { res: 'escape' }), F(2, 60)]).boards['5'].fast['coo:3'].map(x => x.s), [2]), 'V2：逃走的人不在最快榜上，旁邊打贏的人照常上榜');
   ok(go([F(1, 50, { acc: 0.88 }), F(2, 60)]).boards['5'].fast['coo:3'].length === 1 && go([F(1, 50, { acc: 0.88 }), F(2, 60)]).boards['5'].fast['coo:3'][0].s === 2, '正確率不到 90% 的最快紀錄不算');
   ok(go([F(1, 0)]).boards['5'].fast['coo:3'] === undefined, '0 秒的打贏不算（不然會永遠第一）');
-  ok(go([F(1, 50), F(2, 40, { sus: ['keys'] })]).boards['5'].fast['coo:3'].length === 1 && go([F(1, 50), F(2, 40, { sus: ['keys'] })]).boards['5'].fast['coo:3'][0].s === 1, '待審的最快紀錄不上榜');
+  ok(go([F(1, 50), F(2, 40, { sus: ['sum'] })]).boards['5'].fast['coo:3'].length === 1 && go([F(1, 50), F(2, 40, { sus: ['sum'] })]).boards['5'].fast['coo:3'][0].s === 1, '待審的最快紀錄不上榜');
   res = go([F(1, 50), F(2, 50)]);
   ok(same(res.boards['5'].fast['coo:3'].map(x => x.r), [1, 1]), '同分：名次一樣（1、1）');
   res = go([F(1, 50, { ts: at(5, 1) }), F(2, 50, { ts: at(5, 0) }), F(3, 50, { ts: at(5, 2) }), F(4, 30)]);
@@ -285,7 +285,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   ok(res.boards['5'].acc.list.length === 1, '最近 10 場才算：11 場裡前面慢慢變準也行');
   ok(go([...acc10(1, Array(10).fill(1)), mk({ seat: 1, acc: 0.85, lv: 12, cpm: 60, ts: at(5, 0) })]).boards['5'].acc.list.length === 1, '不合格（< 90%）的場次不進「最近 10 場」，不會把人踢出名單');
   ok(go([...acc10(1, Array(10).fill(1)), mk({ seat: 1, acc: 0.9, lv: 12, cpm: 60, ts: at(5, 0) })]).boards['5'].acc.list.length === 1 && go([...acc10(1, Array(10).fill(0.97)), mk({ seat: 1, acc: 0.9, lv: 12, cpm: 60, ts: at(5, 0) })]).boards['5'].acc.list.length === 0, '最近 10 場往前滑：新打一場 90%，平均從 97% 掉到 96%，就掉出名單');
-  ok(go([...acc10(1, Array(10).fill(1)), mk({ seat: 1, acc: 1, lv: 12, cpm: 120, keys: 10, ts: at(5, 0) })]).boards['5'].acc.list.length === 1, '待審的場次不計入神準（也不拉低）');
+  ok(go([...acc10(1, Array(10).fill(1)), mk({ seat: 1, acc: 1, lv: 12, cpm: 120, sus: ['sum'], ts: at(5, 0) })]).boards['5'].acc.list.length === 1, '待審的場次不計入神準（也不拉低）');
   /* at＝這一段連續達標從哪一場開始 */
   const sA = acc10(1, Array(11).fill(1)), sorted = sA.slice().sort((a, b) => a.ts - b.ts);
   res = go(sA);
@@ -441,10 +441,10 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
         star: main ? 2 : 1 + Math.floor(rnd() * 5), lv: hi ? pick([12, 14, 22]) : main ? pick([3, 6, 9]) : pick([3, 6, 9, 10, 14, 22]),
         res: rnd() < 0.8 ? 'win' : 'fail', secs: undefined, w: pick(['dagger', 'bow', 'staff']), pw: Math.floor(rnd() * 60), n: 4 + Math.floor(rnd() * 12) });
       const x = rnd();
-      if (x < 0.06) { r.keys = 10; }                              // keys
+      if (x < 0.06) { r.sus = ['sum']; }                            // 自己標 sum
       else if (x < 0.1) { r.sus = ['fast']; }                      // 自己標的
       else if (x < 0.13) { r.ok = -1; }
-      else if (x < 0.16) { r.ok = 1; r.keys = 10; }                // 放行
+      else if (x < 0.16) { r.ok = 1; r.sus = ['sum']; }                // 放行
       else if (x < 0.19) { r.q = [1, 2, 3]; }                      // 壞的
       else if (x < 0.21) { r.ts = undefined; }
       else if (x < 0.23) { r.cor = r.cor + 3; }                    // sum
@@ -557,14 +557,14 @@ async function browserHalf(R, D) {
     const runs = [...series('a', 40, 60), ...series('b', 40, 100), ...series('c', 50, 70), ...series('i', 50, 90),
       runDoc('d', { n: 3, q: [[2, 5, 1500, 2], [2, 5, 1500, 2], [2, 5, 1500, 2]], secs: 6, star: 1, ts: NOW - 3 * H }),
       ...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => runDoc('g', { lv: 12, star: 5, ts: NOW - (1 + i) * 2 * H })),
-      runDoc('e', { keys: 10, ts: NOW - 2 * H }), runDoc('f', { keys: 10, ts: NOW - 2 * H }), runDoc('h', { sus: ['fast'], ts: NOW - 2 * H })];
+      runDoc('e', { sus: ['sum'], ts: NOW - 2 * H }), runDoc('f', { sus: ['sum'], ts: NOW - 2 * H }), runDoc('h', { sus: ['fast'], ts: NOW - 2 * H })];
     runs.forEach(r => { seed[`mg_nw_runs/${r.rid}`] = r.d; });
     seed['mg_nw_runs/壞資料_1'] = { id: 'x', ts: { __ts: NOW - H }, q: [1, 2, 3] };
     const byK = k => runs.filter(r => r.d.id === idOf(k));
     seed.__rid = { e: byK('e')[0].rid, f: byK('f')[0].rid, h: byK('h')[0].rid };
     seed.__total = runs.length + 1;
     const fl = (k, why) => { const r = byK(k)[0]; seed[`mg_nw_flags/run_${r.rid}`] = { type: 'run', status: 'pending', docId: idOf(k), cls: P[k][0], seat: P[k][1], name: FLAGNAME[k], runId: r.rid, why, mk: 'coo', star: 3, t: r.d.t }; };
-    fl('e', ['keys']); fl('h', ['fast']);
+    fl('e', ['sum']); fl('h', ['fast']);
     return seed;
   };
   const stripMeta = seed => { const s = Object.assign({}, seed), meta = { rid: s.__rid, total: s.__total }; delete s.__rid; delete s.__total; return { seed: s, meta }; };
@@ -658,7 +658,7 @@ async function browserHalf(R, D) {
   await tab(p, 'rank');
   ok(Number(await T(p, '[data-rk-pendn]')) === 2, 'B 還沒更新前：待審核 2 場（來自 mg_nw_flags 的 run 標記）');
   const e0 = await T(p, `[data-rk-item="${meta.rid.e}"]`);
-  ok(e0.includes('五年級') && e0.includes('咕咕鳥') && e0.includes('★3') && e0.includes('60 字／分') && e0.includes('100%') && e0.includes('按鍵太少'), 'B 待審卡片：年級、魔物星級、打字速度、正確率、原因（白話）');
+  ok(e0.includes('五年級') && e0.includes('咕咕鳥') && e0.includes('★3') && e0.includes('60 字／分') && e0.includes('100%') && e0.includes('數字對不起來'), 'B 待審卡片：年級、魔物星級、打字速度、正確率、原因（白話）');
   ok(e0.includes('503・5號') && e0.includes('旗標真名戊'), 'B 待審卡片：顯示班級座號與名字（榜單還沒有這個人時，用標記裡的名字，給老師認人用）');
   const eb = await p.$$eval(`[data-rk-item="${meta.rid.e}"] button`, bs => bs.map(x => x.textContent.trim()));
   ok(eb.includes('放行') && eb.some(x => x.startsWith('不採用')) && eb.some(x => x.startsWith('先不上榜')), 'B 待審卡片三個按鈕：放行、不採用（不上榜）、先不上榜');
@@ -906,7 +906,7 @@ async function browserHalf(R, D) {
   const boardWrites = p => p.evaluate(() => window.__WRITES.filter(w => w.path.startsWith('mg_nw_board')).length);
   const sdG = stripMeta(mkSeed()).seed;
   {
-    const g = await oldConsole({ seed: sdG });
+    const g = await oldConsole({ seed: sdG, stages: ['1', '2b', '3s'] });
     await gate(g);
     ok(await g.isVisible('#teacher-modal'), 'G 舊控制台照常開啟');
     ok((await loaded(g)) === 0 && (await g.evaluate(() => (window.__READS || []).filter(r => /^mg_nw_(runs|board)/.test(r.path)).length)) === 0 && (await keysOf(g, 'mg_nw_board/')).length === 0, 'G 2a 沒開放：一行都不執行（沒載入 rank-io／rank-calc、沒讀紀錄與榜單、沒寫榜單）');

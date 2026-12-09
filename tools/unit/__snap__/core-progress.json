@@ -61,7 +61,7 @@
   [
    "rank",
    false,
-   false
+   true
   ],
   [
    "academy",
@@ -100,11 +100,13 @@
   ]
  ],
  "syncUnlocks": [
+  "rank",
   "shop",
   "forge",
   "storage"
  ],
  "grantUnlock": [
+  "rank",
   "shop",
   "forge",
   "storage"
@@ -116,6 +118,7 @@
  "unlockedNames": [
   [],
   [
+   "榮譽碑",
    "商店",
    "鐵匠鋪",
    "倉庫"

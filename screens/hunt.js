@@ -119,7 +119,7 @@ export function installHunt(X) {
       if (Array.isArray(res.q) && stageOpen('2b')) {
         const hist = X.nw.cpmHist[res.qb] || (X.nw.cpmHist[res.qb] = []);
         sum.sus = susCheck(res, hist);
-        if (!sum.sus.length && res.cpm > 0) { hist.push(res.cpm); while (hist.length > SUS.jumpNeed) hist.shift(); }
+        if (!sum.sus.some(c => c === 'fast' || c === 'sum') && res.cpm > 0) { hist.push(res.cpm); while (hist.length > SUS.jumpNeed) hist.shift(); }
         X.queueRun(res, sum);
       }
     }

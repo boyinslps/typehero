@@ -2,6 +2,11 @@
 
 > **在別的雲端（只讀得到 GitHub）接手的 Claude，先讀 [HANDOFF-CLOUD.md](HANDOFF-CLOUD.md)，提示詞在 [PROMPT-CLOUD.md](PROMPT-CLOUD.md)。**
 
+## 2026-12-09（晚）開 2a 榮譽碑、可疑標記縮小（分支 `claude/upbeat-dirac-pc6apu`，沒發版、沒上 main）
+- **老師決定**：階段順序調整——防具店 3b 作廢（鐵匠鋪已能做五格裝備），防具改成「附魔、刷詞條」放第 5 段；星圖台改放第 4 段（畫面與邏輯還沒做，GDD §19）；區域探索度解鎖不做。這些**只是決定，程式與 `RELEASE-STAGES` 的 3b／5 列還沒改**。
+- **程式**：`OPEN_STAGES` 加 `'2a'`（`config/flags.js`）。可疑偵測 `keys`（輸入法聯想會誤判）、`jump`（真進步會誤判）改成只記錄、不擋榜；只有 `fast`／`sum` 進待審（`core/ranking/rank-calc.js`、`screens/runs.js` 寫待審旗標、`screens/hunt.js` 進步歷史）。名單各檔一份本地複本（R6）。測試 `nw16`、`nw17`、`nw18`、`nw28`、單元 `core-ranking`／`core-util`／`core-progress` 快照已跟著改。
+- **發版時還沒做**：`APP_VERSION`、`VERSION_LOG`、`NOTICES`（榮譽碑開張）、`CHANGELOG`、pcclass `TYPEHERO_UPDATES`；★ 老師確認 Firestore 規則（`mg_nw_runs`／`mg_nw_flags`／`mg_nw_board`／`mg_nw_board_private`）已貼。
+
 ## 2026-12-09 掃 bug、題庫加題、冒險者圖鑑（分支 `claude/upbeat-dirac-pc6apu`，沒發版、沒上 main）
 - **修**：`MODULE-INDEX` 過期（`npm run check` 原本不過）；每週任務抽到已刪的 w7 那週全勤獎拿不到（`core/progress/side.js`，單元 `core-progress`）；`rot-goal.js` 型別註記（typecheck 0 錯）。
 - **題庫**：`assets/banks/common_*` 各加 30 題（普通 133、精良 120、史詩 170、傳奇 107，共 624）；字數分布照原比例。**內建後備 `oldworld/banks.js` 不更新**（老師決定；舊世界單檔 600 行上限），仍是 504 題。黃金輸出因模擬器讀真實題長而更新；elite n=150 新舊比對差 ±1～4%、無一致方向（見提交說明）。

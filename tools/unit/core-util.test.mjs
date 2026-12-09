@@ -45,7 +45,7 @@ test('clsShort：班級短碼', () => {
 });
 
 test('旗標函式：預設值＝config/flags.js；localhost 的 window.__NW_*__ 可覆寫', () => {
-  assert.deepEqual(openStages(), ['1', '2b', '3s']);
+  assert.deepEqual(openStages(), ['1', '2a', '2b', '3s']);
   assert.equal(stageOpen('2b'), true);
   assert.equal(stageOpen(3), false);
   assert.equal(v2On(), true);
