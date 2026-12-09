@@ -39,6 +39,7 @@ const MARKUP = `
   <div class="lg-alt">
     <button id="btn-enter" type="button" class="px-btn lg-small">舊世界</button>
     <button id="btn-nw" type="button" class="px-btn lg-small">新世界預告・投票</button>
+    <a href="wiki.html" target="_blank" rel="noopener" class="px-btn lg-small" style="text-decoration:none">📖 冒險者圖鑑</a>
   </div>
   <p id="login-err" class="lg-err hidden" role="alert"></p>
   <details id="login-history" class="lg-old hidden">
