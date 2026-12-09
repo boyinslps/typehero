@@ -117,8 +117,7 @@ export function band(nw, q, F = frontier(nw)) {
  * @returns {any[]}
  */
 export function goalCards(nw, events, ctx) {
-  /** @type {any[]} */ const out = [];
-  const cs = cands(nw), F = ctx.F, open = id => cs.some(q => q.id === id);
+  const out = /** @type {any[]} */ ([]), cs = cands(nw), F = ctx.F, open = id => cs.some(q => q.id === id);
   /* 主線只說「草原 ★3」時挑哪一隻：打得贏的（預估勝率 ≥ 挑戰門檻；都不到就最好打的）裡，先留板上已經有的（不跳來跳去），
      再避開剛打贏的那隻、圖鑑次數少的優先。不用亂數：同一份進度一定挑同一隻 */
   const B = ctx.board || {}, onB = id => Object.values(B.slots || {}).some(x => x && x.id === id), lastMk = B.last ? parseId(B.last).mk : '';
