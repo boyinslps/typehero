@@ -403,8 +403,8 @@ export function initNwPreview(C) {
     if (e.target.closest('#nw-clear')) { clearVotes(); return; }
     if (e.target.closest('#nw-admin-ok')) adminOk();
   });
-  function adminOk() {
-    if ($('nw-admin-pw').value !== C.adminPw) { toast('密碼錯誤'); return; }
+  async function adminOk() {
+    if (!(await C.adminPwOk($('nw-admin-pw').value))) { toast('密碼錯誤'); return; }
     $('nw-admin-pw').value = ''; S.adminBox = false; show('nw-admin-box', false);
     S.admin = true; render();
   }

@@ -9,6 +9,6 @@ export const db = dbOf(studentApp());
 export const adminAuth = authOf(adminApp());
 export const adminDb = dbOf(adminApp());
 
-export const ADMIN_PASSWORD = 'teacher';
+export const ADMIN_PASSWORD = '';   // 密碼改存雜湊（oldworld/admin-pw.js）；名字留給舊分頁 import（R6），值清空不再當密碼
 
 export { browserLocalPersistence, browserSessionPersistence, onAuthStateChanged, setPersistence, signInAnonymously, signInWithEmailAndPassword, signOut };

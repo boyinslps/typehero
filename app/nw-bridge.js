@@ -2,7 +2,7 @@
 import { initNwPreview } from '../nw-preview.js';
 import { initNewWorld } from '../newworld.js';
 import { ensureAdmin } from '../oldworld/admin.js';
-import { db, ADMIN_PASSWORD, auth } from '../oldworld/fb.js';
+import { db, auth } from '../oldworld/fb.js'; import { adminPwOk } from '../oldworld/admin-pw.js';
 import { readLocalHist, writeLocalHist } from '../oldworld/hist.js';
 import { gotoLobby } from '../oldworld/lobby.js';
 import { paintWho, myBestLevel, setNwTitle } from '../oldworld/profile.js';
@@ -25,7 +25,7 @@ export function initNw() {
   initNwPreview({
     $, show, toast, escHtml, setTxt, db, fb, withTimeout,
     adminDb: ensureAdmin,
-    online: () => S.ONLINE, who: nwWho, adminPw: ADMIN_PASSWORD
+    online: () => S.ONLINE, who: nwWho, adminPw: '', adminPwOk
   });
 }
 /* 把舊世界的功能與狀態交給新世界的「合約物件」（C）。獨立成一個函式，是因為原本藏在 wireEvents 開頭，

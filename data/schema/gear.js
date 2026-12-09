@@ -11,9 +11,7 @@ export function validate(D, bad) {
   for (const [tn, t] of Object.entries(WEAPON_TABLES)) for (const [k, w] of Object.entries(t)) {
     checkFields(tn, k, w, { name: 'str', kind: 'str', desc: 'str', fam: 'str', elem: { enum: ELEMS, opt: true }, base: 'str?' }, bad);
     if (seen.has(k)) bad(tn, k, `鍵跟 ${seen.get(k)} 重複`); seen.set(k, tn);
-    if (w.base && !has(D.STARTERS, w.base)) bad(tn, k, `base=${w.base} 不是初心武器`);
-    /* 每把武器都屬於一種武器類型（初心武器的鍵）：圖鑑照類型分組、戰鬥照 base 決定打法。老師 2026-12-09：以後做武器都要歸類 */
-    if (tn !== 'STARTERS' && !w.base) bad(tn, k, '要有 base（屬於哪一種武器類型：' + Object.keys(D.STARTERS).join('／') + '）');
+    if (w.base ? !has(D.STARTERS, w.base) : tn !== 'STARTERS') bad(tn, k, w.base ? `base=${w.base} 不是初心武器` : '要有 base（屬於哪種武器類型：' + Object.keys(D.STARTERS).join('／') + '）');   // 老師 2026-12-09：每把武器都要歸類，圖鑑照類型分組
     if (tn === 'GIFT_WEAPONS' && !(isNum(w.dmgMul) && w.dmgMul > 0)) bad(tn, k, 'dmgMul 要是正數');
   }
   for (const [k, w] of Object.entries(D.EXTRA_WEAPONS)) if (!Object.values(D.GEAR_DEFS).some(g => g.wk === k)) bad('EXTRA_WEAPONS', k, '沒有任何 GEAR_DEFS 指向它（打造不出來）', 'warn');

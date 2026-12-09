@@ -4,7 +4,7 @@ import { loadAssets, loadBanks } from './assets.js';
 import { paintLoginNw, scheduleHistoryLookup } from './auth.js';
 import { buildQualityRack, paintLoadout, startBattle } from './battleui.js';
 import { endBattle } from './endbattle.js';
-import { signInAnonymously, auth, db, onAuthStateChanged, ADMIN_PASSWORD } from './fb.js';
+import { signInAnonymously, auth, db, onAuthStateChanged } from './fb.js'; import { adminPwOk } from './admin-pw.js';
 import { fb } from '../svc/fb.js';
 import * as P from '../svc/paths.js';
 import { hydrateIcons } from './icons.js';
@@ -124,7 +124,7 @@ function fillClassSelects() {
 }
 
 export async function tryAuth() {
-  if ($('auth-pw').value !== ADMIN_PASSWORD) { toast('密碼錯誤'); return; }
+  if (!(await adminPwOk($('auth-pw').value))) { toast('密碼錯誤'); return; }
   $('auth-pw').value = '';
   show('auth-modal', false);
   /* 先登入再開控制台；取消的話控制台照開，只是按下會寫入的按鈕時會再問一次 */
