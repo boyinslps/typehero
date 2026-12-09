@@ -118,7 +118,7 @@ export function initNewWorld(C) {
     C.gotoLobby();
   }
 
-  function openRank() { openNwRank(C, ME, { fastMk: () => X.nw.fastMk }); }
+  function openRank() { openNwRank(C, ME, { nw: X.nw }); }
 
   function env() {
     return {

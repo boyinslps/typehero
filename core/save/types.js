@@ -22,7 +22,6 @@
  * 一天的帳（dayStep）。
  * @typedef {{ d: number, n: number, work: number, st: number, ws: number }} DayLedger
  */
-
 /**
  * 委託板（normalizeBoard）。
  * @typedef {{ id: string, k: string, at: number, m: number }} BoardSlot
@@ -83,6 +82,7 @@
  * @property {number} starterPack
  * @property {Record<string, any>} ev
  * @property {Record<string, number>} fastMk
+ * @property {Record<string, number>} rec
  * @property {Record<string, any>} cpmHist
  * @property {any[]} runQ
  * @property {number} gearV

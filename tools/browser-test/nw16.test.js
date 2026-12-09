@@ -104,7 +104,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   ok(res.boards['5'].improve[0].v === r1((avg(n1) / avg(o1) - 1) * 100), '進步：比的是平均，數字取到 0.1％');
   const oldBest = [50, 50, 50, 100, 30].map((c, i) => mk({ cpm: c, ts: at(1 + (i >> 1), i % 2) })), newBest = [60, 60, 60, 120, 20].map((c, i) => mk({ cpm: c, ts: at(4 + (i >> 2), i % 4) }));
   res = go([...oldBest, ...newBest]);
-  ok(res.boards['5'].improve[0] && res.boards['5'].improve[0].v === r1((avg([120, 60, 60]) / avg([100, 50, 50]) - 1) * 100), '進步：兩邊都只取「最好 3 場」的平均（慢的幾場不拉低）');
+  ok(res.boards['5'].improve[0] && res.boards['5'].improve[0].v === r1((avg([120, 100, 60]) / avg([50, 50, 50]) - 1) * 100), '進步：基準＝最早 3 場；之後只取最好 3 場的平均（慢的幾場不拉低）');
 
   /* 兩邊各 3 場才有分數 */
   ok(go(series({}, [50, 50], [60, 60, 60])).boards['5'].improve.length === 0, '只有 2 場舊的 → 沒有進步分數');
@@ -147,27 +147,15 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   /* 用 ts 不用 t */
   const tsTest = [...series({}, [50, 50, 50], []), ...[60, 60, 60].map((c, i) => mk({ cpm: c, ts: at(5, i), t: at(0, i) }))];   // t 是很久以前、ts 是這週
   ok(go(tsTest).boards['5'].improve[0].v === 20, '分週用伺服器 ts：本機時間 t 寫成很久以前也沒有用（算在最近兩週）');
-  const tsTest2 = [...series({}, [], [60, 60, 60]), ...[50, 50, 50].map((c, i) => mk({ cpm: c, ts: at(5, i), t: at(0, i) }))];
-  ok(go(tsTest2).boards['5'].improve.length === 0, '本機時間 t 寫成很久以前、ts 是這週：不會被算進「兩週以前」');
+  const tsTest2 = [...[60, 60, 60].map((c, i) => mk({ cpm: c, ts: at(1, i), t: at(9, i) })), ...[50, 50, 50].map((c, i) => mk({ cpm: c, ts: at(5, i), t: at(0, i) }))];
+  ok(go(tsTest2).boards['5'].improve.length === 0, '先後用伺服器 ts 排：本機時間 t 反過來也沒有用（ts 早的是基準、慢了就沒進步）');
 
-  /* ═══ 5. 週切換邊界（最近兩週＝這週＋上週，週一 00:00 台灣時間切換）═══ */
-  const edge = (zTs) => [
-    ...[0, 1].map(i => mk({ cpm: 50, ts: at(1, i) })), mk({ cpm: 50, ts: zTs }),
-    ...[0, 1, 2].map(i => mk({ cpm: 60, ts: at(5, i) }))
-  ];
-  /* 週 3 的最後一刻（週日 23:59:59.999）是兩週以前；週 4 的第一刻（週一 00:00）是最近兩週 */
-  res = go(edge(at(4, 0, 0) - 1));
-  ok(res.boards['5'].improve.length === 1 && res.boards['5'].improve[0].v === 20, '邊界：週日 23:59:59.999 算兩週以前 → 舊的剛好 3 場，有分數');
-  res = go(edge(at(4, 0, 0)));
-  ok(res.boards['5'].improve.length === 0, '邊界：隔週一 00:00:00 算最近兩週（差 1 毫秒）→ 舊的只剩 2 場，沒有分數');
-  const oldTwo = [0, 1].map(i => mk({ cpm: 50, ts: at(1, i) })), oldZ = mk({ cpm: 50, ts: at(3, 6) }), newTwo = [0, 1].map(i => mk({ cpm: 60, ts: at(5, i) }));
-  res = go([...oldTwo, oldZ, ...newTwo, mk({ cpm: 60, ts: at(4, 0, 0) })]);
-  ok(res.boards['5'].improve.length === 1, '邊界：週一 00:00:00 的場次算最近兩週 → 新的剛好 3 場，有分數');
-  res = go([...oldTwo, oldZ, ...newTwo, mk({ cpm: 60, ts: at(4, 0, 0) - 1 })]);
-  ok(res.boards['5'].improve.length === 0, '邊界：週日 23:59:59.999 的場次不算最近兩週 → 新的只有 2 場，沒有分數');
-  /* 時間往後走：同一批紀錄，再過一週，「最近兩週」滑動，週 4 的場次變成兩週以前 */
-  const slide = [...series({}, [50, 50, 50], []), ...[60, 60, 60].map((c, i) => mk({ cpm: c, ts: at(5, i) }))];
-  ok(R.publish(go(slide).states, at(5, 4)).boards['5'].improve.length === 1 && R.publish(go(slide).states, at(6, 4)).boards['5'].improve.length === 1 && R.publish(go(slide).states, at(7, 0)).boards['5'].improve.length === 0, '沒有新紀錄、時間過了也會重算：週 5 的場次在週 6 還是「最近」，到週 7 就變成「兩週以前」（新的那邊沒場次了）');
+  /* ═══ 5. 進步榜不看日曆：時間再久、場次再集中在同一天，都只看「最早 3 場 vs 之後最好 3 場」═══ */
+  const sameDay = [...[50, 50, 50].map((c, i) => mk({ cpm: c, ts: at(5, i) })), ...[60, 60, 60].map((c, i) => mk({ cpm: c, ts: at(5, 3 + i) }))];
+  ok(go(sameDay).boards['5'].improve.length === 1 && go(sameDay).boards['5'].improve[0].v === 20, '同一天打滿 6 場也有分數（不用等兩週）');
+  ok(go(sameDay.slice(0, 5)).boards['5'].improve.length === 0, '只有 5 場：不夠');
+  const slide = sameDay;
+  ok(R.publish(go(slide).states, at(5, 4)).boards['5'].improve.length === 1 && R.publish(go(slide).states, at(9, 0)).boards['5'].improve.length === 1, '時間過了結果不變：進步榜不再隨週數滑動');
   ok(R.publish(go(slide).states, at(5, 4)).boards['5'].week === R.twWeek(at(5, 4)) && go(slide).boards['5'].t === NOW, '榜單記錄更新時間 t 與第幾週 week');
 
   /* ═══ 6. 排除：待審、判決、先不上榜、正確率 ═══ */

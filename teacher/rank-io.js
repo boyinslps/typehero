@@ -10,6 +10,7 @@
    now 用老師電腦的時間：只拿來切「這週／上週」與「先不上榜」的期限；紀錄本身的 ts 是伺服器時間。 */
 import { fb, where, orderBy, limit } from '../svc/fb.js';
 import * as P from '../svc/paths.js';
+import { normalizeNw, gearPower } from './nw.js';
 import { updateBoards, cursorOf, tsMs, checkDoc, gradeOf, normalizeRun, GRADES } from './rank-calc.js';
 
 export const READ_PAGE = 300;             // 一頁讀幾筆
@@ -18,7 +19,6 @@ export const BG_GAP_MS = 30 * 60 * 1000;  // 舊控制台背景更新：距離�
 export const STALE_DAYS = 7;              // 總覽提醒：幾天沒更新
 
 const isObj = o => !!o && typeof o === 'object' && !Array.isArray(o);
-
 async function readGrades(env, docOf) {
   const { db } = env, out = {};
   await Promise.all(GRADES.map(async g => {
@@ -67,7 +67,7 @@ export async function readPeople(env) {
   const [sc, bb] = await Promise.all([fb.list(db, P.scoresCol()), fb.list(db, P.bugboardCol())]);
   const hide = {}, people = {};
   bb.forEach(d => { const x = d.data() || {}; if (x.hideNick) hide[d.id] = true; });
-  sc.forEach(d => { const x = d.data() || {}; people[d.id] = { name: typeof x.name === 'string' ? x.name : '', hide: !!hide[d.id] }; });
+  sc.forEach(d => { const x = d.data() || {}, nw = x.nw && typeof x.nw === 'object' ? normalizeNw(x.nw) : null; people[d.id] = { name: typeof x.name === 'string' ? x.name : '', hide: !!hide[d.id], cls: x.className, seat: Number(x.seat), hr: nw ? nw.hr : 0, pw: nw ? gearPower(nw) : 0 }; });   // hr、pw 給 HR／戰力榜；本來就讀了整份 mg_scores
   return people;
 }
 

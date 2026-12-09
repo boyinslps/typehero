@@ -4,6 +4,7 @@ import { COLOR_HEX, COLOR_NAME } from '../data/mats.js';
 import { BIGMAP } from '../data/bigmap.js';
 import { BOARD } from '../data/board.js';
 import { boardQuests } from '../core/board/quests.js';
+import { fillRecords } from './board-rec.js';
 /* R6：nw-data.js 新增的 export 這版先不跨檔 import（Pages 快取讓新舊檔混搭），以下是 nw-data.js 同名函式的本地複本；下一版改回 import 並刪掉 */
 const plainRegion = rk => !!(REGIONS[rk] && REGIONS[rk].plain);
 const statusOf = (atk, rk, elite) => (plainRegion(rk) && !elite ? undefined : atk && atk.status);
@@ -256,8 +257,8 @@ export function mountBoard(host, env) {
       <div>📍 ${REGIONS[q.rk].name}・${sp ? sp[2] : ''}　打：<b>${m.ask === 'zhuyin' ? '注音' : '詞語'}</b></div>
       <div>${m.lean}　打中你會：${hits.length ? hits.join('、') : '沒有特別的'}</div>
       <div style="color:#ffd98a">${monSp(q.mk, q.rk)}</div>
-      <div style="font-size:.88em">會掉：${drops}</div>`;
-    go.disabled = !!q.wait;
+      <div style="font-size:.88em">會掉：${drops}</div><div data-rec style="font-size:.88em;margin-top:4px"></div>`;
+    go.disabled = !!q.wait; fillRecords(info, q, env, () => qOf(sel) === q);
     /* 這節剩不到 3 分鐘：只提醒，不擋（SPEC-BALANCE-V2 §6.3）。沒有下課時間的資料就不顯示 */
     const left = env.classLeft ? env.classLeft() : null;
     host.querySelector('#nwbd-bell').style.display = left != null && left < 180 && left > -600 ? 'block' : 'none';

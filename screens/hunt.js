@@ -14,10 +14,10 @@ import { susCheck } from '../core/ranking/sus.js';
 import { SUS } from '../data/rank.js';
 import { sideEvent } from '../core/progress/side.js';
 import { checkWords } from '../core/progress/words.js';
+import { recordReward } from './hunt-rec.js';
 
 /* 第一次打贏這三隻（新手最先遇到的）會問一次測試回饋；之前靠名字的「測試」標籤認，標籤拿掉後改成直接列出 */
 const FEEDBACK_MONS = ['coo', 'frog', 'shroom'];
-
 /** @param {import('../app/ctx.js').NwContext} X */
 export function installHunt(X) {
   const { toast } = X;
@@ -27,7 +27,7 @@ export function installHunt(X) {
     X.showResult(res, sum, async () => {
       for (const g of sum.evGifts || []) await X.showGift(g);
       if (sum.quests.length) toast(`任務完成：${sum.quests[0].t}　獎勵：${sum.quests[0].rewardText}`, 3600);
-      X.sideNotify(sum.side);
+      X.sideNotify(sum.side); await recordReward(X, res, sum);
       if (sum.win && FEEDBACK_MONS.includes(res.mk) && !X.nw.fb[res.mk]) await X.askFeedback(res);
       await X.awardMissions();
       X.viewBoard();

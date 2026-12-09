@@ -80,6 +80,7 @@
    "nw.nameSet",
    "nw.quest",
    "nw.questV",
+   "nw.rec",
    "nw.runQ",
    "nw.savedAt",
    "nw.seenBug",

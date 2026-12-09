@@ -40,10 +40,8 @@
    合格場次：通過 normalizeRun；打贏或答 ≥ 3 題；正確率 ≥ RANK_MIN_ACC（0.9）；不在待審；沒被判不採計；這個人沒被先不上榜。
    待審（hold）：run 自己寫的 sus 非空，或老師這邊用 nw-data.js 的 susCheck 重算後非空，而且老師還沒放行（ok／verdicts 的 1）。
      重算用的 cpm 是從每題的 q 算出來的（打對字數 ÷ 各題毫秒加總 × 60），不信 run 寫的 cpm；jump 的歷史＝這個人同題目等級、時間更早、沒待審的最近 5 場。
-   🌱 進步：同一個題目等級（qBand，用 nw-data.js 的 qBand(star, lv) 重算，不信 run 的 qb）內，
-     「最近兩週」＝這週與上週（台灣時間週一～週日，用 ts）；「兩週以前」＝更早。兩邊各取 cpm 最好 3 場的平均，兩邊都至少 3 場才有分數。
-     分數＝(近／舊 − 1) × 100，取到小數 1 位；要 ≥ 1 才上榜（下降、持平不顯示）。多個等級都有分數取最高的那個，榜上寫 qb。
-     > 100%：先不上榜（review.improveHold）；> IMPROVE_SANE_MAX（60）：照樣上榜，標在 review.improveWarn。
+   🌱 進步：同一個題目等級（用 qBand(star, lv) 重算）內，「最早 3 場」對「之後最好 3 場」的 cpm 平均；至少 6 場才有分數（不看日曆）。
+     分數＝(後／前 − 1) × 100，小數 1 位；要 ≥ 1 才上榜。多個等級取最高。> 100%：先不上榜（review.improveHold）；> IMPROVE_SANE_MAX（60）：上榜但標 review.improveWarn。
    ⚡ 最快討伐：每個「魔物:星級」每人取最快的一場打贏（secs > 0），秒數小的在前。比 FASTEST_FLOOR 還快的標在 review.fastWarn（不擋）。
    🎯 神準名單：Lv ≥ 10 的合格場次，最近 10 場平均正確率 ≥ 97% 就在名單上，不排名次。at＝這一段連續達標是從哪一場開始（新的在前）。
    ▲／🆕：名次跟「上週最後一次更新」比。up > 0＝上升幾名、0＝不顯示（沒變、下降、第一次沒有上週資料）、-1＝新上榜（上週不在前 10）。下降永遠不顯示。
@@ -96,6 +94,7 @@ import { RANK_MIN_ACC, SUS } from '../../data/rank.js';
 import { FASTEST_FLOOR } from '../../data/std-secs.js';
 import { NICK_EMPTY, displayName } from '../util/name.js';
 import { susCheck } from './sus.js';
+import { levelLists } from './rank-lv.js';
 import { GRADES, RANK, STATE_V, BOARD_V, SCAN_MAX, isNum, isInt, clone, round, cmpStr, isObj, gradeOf, normalizeRun, splitQ, tsMs, twWeek } from './rank-run.js';
 
 /* ── 狀態 ── */
@@ -239,20 +238,19 @@ function rankList(list, key) {
 const best = (arr, n, dir) => arr.slice().sort((a, b) => dir * (a.c - b.c) || a.u - b.u || a.t - b.t).slice(0, n);
 
 function lists(st, now) {
-  const W = twWeek(now), recentFrom = W - (RANK.recentWeeks - 1);
   const improve = [], improveHold = [], accList = [], fast = {};
   for (const id of Object.keys(st.students).sort()) {
     const stu = st.students[id];
     if (isBlocked(st, id, now)) continue;
     const ok = stu.runs.filter(e => !e.h && e.a >= RANK_MIN_ACC);
-    /* 進步 */
+    /* 進步：同題目等級裡，「最早 3 場」對「之後最好 3 場」。不看日曆（一週一節課，等兩週切割永遠湊不到） */
     const bands = {};
     ok.filter(e => e.c > 0).forEach(e => (bands[e.b] || (bands[e.b] = [])).push(e));
     let pick = null;
     for (const qb of Object.keys(bands).sort()) {
-      const old = bands[qb].filter(e => twWeek(e.u) < recentFrom), rec = bands[qb].filter(e => twWeek(e.u) >= recentFrom);
-      if (old.length < RANK.improveNeed || rec.length < RANK.improveNeed) continue;
-      const o = best(old, RANK.improveNeed, -1), r = best(rec, RANK.improveNeed, -1);
+      const all = bands[qb].slice().sort(entryCmp);
+      if (all.length < RANK.improveNeed * 2) continue;
+      const o = all.slice(0, RANK.improveNeed), r = best(all.slice(RANK.improveNeed), RANK.improveNeed, -1);
       const avg = a => a.reduce((s, e) => s + e.c, 0) / a.length;
       const pct = (avg(r) / avg(o) - 1) * 100, v = round(pct, 1);
       if (!(v >= RANK.improveMin)) continue;
@@ -292,14 +290,15 @@ const upOf = (prevMap, id, r) => (!prevMap ? 0 : prevMap[id] === undefined ? -1 
 /**
  * @param {any} states
  * @param {number} now
+ * @param {any} [people]
  * @returns {any}
  */
-export function publish(states, now) {
+export function publish(states, now, people) {
   if (!isNum(now)) throw new Error('rank-calc: publish 需要 now（毫秒）');
   const W = twWeek(now), out = { states: {}, boards: {}, view: {}, review: {} };
   for (const g of GRADES) {
     const st = normalizeState(states && states[g], g);
-    const L = lists(st, now), N = RANK.listMax;
+    const L = lists(st, now), N = RANK.listMax, lv = levelLists(people, g, gradeOf, id => isBlocked(st, id, now), N);
     const prev = st.week !== null && W > st.week ? st.cur : st.prev;   // 跨週後第一次更新，才把上週最後的名次搬到 prev
     const person = id => { const s = st.students[id]; return { c: s.c, s: s.s, n: pubName(s) }; };
     const cur = { imp: {}, fast: {} };
@@ -318,7 +317,7 @@ export function publish(states, now) {
     const accRows = L.acc.map(x => Object.assign({ id: x.id }, person(x.id), { at: x.at }));
     const board = {
       v: BOARD_V, g, t: now, week: W,
-      improve: strip(imp, ['id', 'rids']), fast: fastB,
+      improve: strip(imp, ['id', 'rids']), fast: fastB, hr: lv.hr, pw: lv.pw,
       acc: { list: accRows.slice(0, RANK.accListMax).map(({ id, ...o }) => o), more: Math.max(0, accRows.length - RANK.accListMax) },
       cut
     };
@@ -350,7 +349,7 @@ export function publish(states, now) {
 export function updateBoards(priv, rawRuns, opts = {}, clock = Date.now()) {
   const now = isNum(opts.now) ? opts.now : clock;
   const a = ingest(priv, rawRuns, opts);
-  const p = publish(a.states, now);
+  const p = publish(a.states, now, opts.people);
   for (const g of GRADES) {
     a.stats.bytes[g] = JSON.stringify(p.states[g]).length;
     if (a.stats.bytes[g] > RANK.bytesWarn) a.stats.warn.push(`mg_nw_board_private/${g} 已經 ${Math.round(a.stats.bytes[g] / 1000)} KB，快到 Firestore 單文件 1 MB 的上限`);

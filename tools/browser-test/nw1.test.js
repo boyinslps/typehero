@@ -129,9 +129,9 @@ const seed = {
   await p.click('.vb[data-bld="rank"]'); await p.waitForSelector('#nw-rank', { timeout: 4000 }); await p.waitForTimeout(500);
   const rk1 = await p.textContent('#nw-rank');
   ok(rk1.indexOf('小華') > -1 && rk1.indexOf('小華') < rk1.indexOf('小美') && rk1.includes('打字變快 31.2%'), '榮譽碑：預設是「進步」榜，依分數排序');
-  await p.click('[data-rk-tab="fast"]'); await p.waitForTimeout(200);
+  await p.click('[data-rk-tab="hr"]'); await p.waitForTimeout(200);
   const rk2 = await p.textContent('#nw-rank');
-  ok(rk2.includes('小美') && rk2.includes('30.2 秒'), '最快討伐榜：看得到秒數');
+  ok(rk2.includes('獵人等級'), '榮譽碑：有「獵人等級」榜（魔物最快紀錄搬到委託板）');
   await p.click('[data-rk-tab="acc"]'); await p.waitForTimeout(200);
   const rk3 = await p.textContent('#nw-rank');
   ok(rk3.includes('小華') && !rk3.includes('小美'), '神準名單：只有達標的人');

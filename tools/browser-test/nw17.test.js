@@ -30,6 +30,8 @@ function board5(o = {}) {
   if (o.noMeFast) coo.splice(1, 1);
   return { v: 1, g: '5', t: T0, week: 7, improve: improve10(!!o.me),
     fast: { 'coo:1': coo, 'frog:2': fastRows(10, 50) },
+    hr: [r('504', 1, '測試甲', 20, 1, 0), r('503', 5, BOARD_NAME, 12, 2, 0), r('507', 12, '神秘獵人', 8, 3, 0)].map(x => { const y = Object.assign({}, x); y.up = undefined; return JSON.parse(JSON.stringify(y)); }),
+    pw: [r('504', 1, '測試甲', 150, 1, 0)].map(x => { const y = Object.assign({}, x); y.up = undefined; return JSON.parse(JSON.stringify(y)); }),
     acc: { list: [r('504', 1, '測試甲', 0, 1, 0, { at: T0 - 3 * DAY }), r('507', 12, '神秘獵人', 0, 2, 0, { at: T0 - 5 * DAY })].map(x => { delete x.v; delete x.r; delete x.up; return x; }).concat(o.me ? [{ c: '503', s: 5, n: BOARD_NAME, at: T0 - 9 * DAY }] : []), more: 37 },
     cut: { improve: 10.2, 'fast:coo:1': 52, 'fast:frog:2': 63 } };
 }
@@ -205,7 +207,7 @@ async function browserPart() {
     ok(!rd.some(x => /mg_scores|mg_nw_runs|mg_nw_board_private/.test(x)), '完全不碰 mg_scores、mg_nw_runs、mg_nw_board_private（舊版每次開榜讀整個 mg_scores）');
     ok((await T(p, '[data-rk-head]')).includes('榮譽碑・五年級'), '標題：榮譽碑・五年級（取自己的年級）');
     const tabs = await p.$$eval('#nw-rank [data-rk-tab]', els => els.map(e => [e.dataset.rkTab, e.textContent.trim(), e.getAttribute('aria-selected'), e.className.includes('gold')]));
-    ok(same(tabs.map(x => x[0]), ['improve', 'fast', 'acc']) && tabs[0][1] === '🌱 進步' && tabs[1][1] === '⚡ 最快討伐' && tabs[2][1] === '🎯 神準名單', '三個分頁：🌱 進步、⚡ 最快討伐、🎯 神準名單');
+    ok(same(tabs.map(x => x[0]), ['improve', 'hr', 'pw', 'acc']) && tabs[0][1] === '🌱 進步' && tabs[1][1] === '⭐ 獵人等級' && tabs[2][1] === '⚒ 戰力' && tabs[3][1] === '🎯 神準名單', '四個分頁：🌱 進步、⭐ 獵人等級、⚒ 戰力、🎯 神準名單（最快討伐搬到委託板）');
     ok(tabs[0][2] === 'true' && tabs[0][3] && tabs[1][2] === 'false' && !tabs[1][3], '預設打開「進步」');
     ok((await sheetT(p)).includes('榜單由老師更新'), '說明：榜單由老師更新，剛打完的紀錄要等下次更新（不是即時的）');
 
@@ -224,23 +226,15 @@ async function browserPart() {
     await p.screenshot({ path: SHOT('desktop-improve') });
     await p.locator('#nw-rank [data-rb-out]').scrollIntoViewIfNeeded(); await p.screenshot({ path: SHOT('out-of-board') });
 
-    /* 最快討伐 */
-    await tab(p, 'fast');
-    ok((await p.getAttribute('#nw-rank [data-rk-tab="fast"]', 'aria-selected')) === 'true' && (await rowsOf(p)).length === 10, '最快討伐：切過去，預設是自己最近才第一次打贏的那組（泡泡蛙 ★2，10 列）');
-    ok((await p.$eval('#nw-rank [data-rk-mk]', e => e.selectedOptions[0].textContent)) === FROG && (await p.$eval('#nw-rank [data-rk-star]', e => e.selectedOptions[0].textContent)) === '★2', '最快討伐：兩個下拉（魔物、星級）預設泡泡蛙、★2');
-    ok(same(await p.$$eval('#nw-rank [data-rk-mk] option', e => e.map(x => x.textContent)), [COO, FROG]), '最快討伐：魔物下拉只列有紀錄的（咕咕鳥、泡泡蛙）');
-    ok((await T(p, '#nw-rank [data-rb-out]')) === '再快 7.1 秒就上榜！' && !(await p.$('#nw-rank [data-rbmine]')), '最快討伐：榜外，本機最快 70.0 秒、第 10 名 63.0 秒 → 「再快 7.1 秒就上榜！」，沒有名次');
-    ok((await sheetT(p)).includes('50.0 秒') && (await sheetT(p)).includes('戰力 40') && (await p.$eval('#nw-rank [data-rbrow] canvas', e => e.getAttribute('aria-label') + '|' + e.title)) === '鐵製小刀|鐵製小刀', '最快討伐：秒數、戰力；武器圖有名字（給讀屏與滑鼠停留用）');
-    ok((await p.$$('#nw-rank [data-rbrow] canvas')).length === 10, '最快討伐：每列有小武器圖');
-    await p.screenshot({ path: SHOT('desktop-fast-out') });
-    await p.selectOption('#nw-rank [data-rk-mk]', 'coo'); await p.waitForTimeout(200);
+    /* 獵人等級、戰力（老師端讀存檔彙總） */
+    await tab(p, 'hr');
     rows = await rowsOf(p);
-    ok(rows.length === 4 && (await T(p, '#nw-rank [data-rk-star]')).includes('★1') && (await sheetT(p)).includes(`${COO} ★1`), '最快討伐：換成咕咕鳥 → ★1 只有一個選項、4 列');
-    ok((await p.$$('#nw-rank [data-rbmine]')).length === 1 && (await T(p, '#nw-rank [data-rbmine]')).includes('← 你') && (await T(p, '#nw-rank [data-rbmine]')).includes(BOARD_NAME) && (await T(p, '#nw-rank [data-rbmine]')).includes('44.0 秒') && (await T(p, '#nw-rank [data-rbmine]')).includes('戰力 90'), '最快討伐：我在榜上 → 那一列有金框與「← 你」，名字是榜單裡的登入名字（勇者小明，不是本機名字）');
-    ok(!(await sheetT(p)).includes(ME_NAME) && !(await p.$('#nw-rank [data-rb-out]')), '最快討伐：本機名字沒出現在畫面、我在榜上沒有榜外文字');
-    ok((await sheetT(p)).includes('神秘獵人') && (await sheetT(p)).includes('▲1') && (await sheetT(p)).includes('🆕 新上榜') && !/▼/.test(await sheetT(p)), '最快討伐：▲、🆕、神秘獵人');
-    await p.screenshot({ path: SHOT('desktop-fast') });
-    ok(!REAL.test(await sheetT(p)), '最快討伐：畫面沒有真名／docId／uid');
+    ok(rows.length === 3 && (await sheetT(p)).includes('獵人等級 前 10 名') && (await sheetT(p)).includes('HR 20') && (await sheetT(p)).includes('504・1號'), '獵人等級：前 10 名列出班級短碼・座號與 HR');
+    ok((await p.$$('#nw-rank [data-rbmine]')).length === 1 && (await T(p, '#nw-rank [data-rbmine]')).includes('← 你') && !(await p.$('#nw-rank [data-rb-out]')), '獵人等級：我在榜上 → 標「← 你」、沒有榜外文字');
+    await tab(p, 'pw');
+    ok((await rowsOf(p)).length === 1 && !(await p.$('#nw-rank [data-rbmine]')) && (await T(p, '#nw-rank [data-rb-out]')).includes('你現在是 戰力'), '戰力：我不在榜上 → 寫出自己現在的戰力與怎麼上榜');
+    ok(!REAL.test(await sheetT(p)), '獵人等級、戰力：畫面沒有真名／docId／uid');
+    ok(!(await p.$('#nw-rank [data-rk-tab="fast"]')) && !(await p.$('#nw-rank [data-rk-mk]')), '榮譽碑沒有「最快討伐」分頁與魔物下拉（搬到委託板）');
 
     /* 神準名單 */
     await tab(p, 'acc');
@@ -282,8 +276,6 @@ async function browserPart() {
     ok((await T(p, '#nw-rank [data-rbmine]')).includes('🆕 新上榜'), '進步：我自己的「新上榜」也只顯示往上的標記');
     await tab(p, 'acc');
     ok((await p.$$('#nw-rank [data-rbmine]')).length === 1 && !(await p.$('#nw-rank [data-rb-out]')) && (await rowsOf(p)).length === 3, '神準名單：我在名單上 → 那一列有「← 你」、沒有榜外文字');
-    await tab(p, 'fast');
-    ok((await p.$eval('#nw-rank [data-rk-mk]', e => e.value)) === 'coo' && (await p.$$('#nw-rank [data-rbmine]')).length === 1 && (await T(p, '#nw-rank [data-rb-out]')).includes('你最近有更快的紀錄（40.2 秒），老師下次更新就會算進去'), '最快討伐：預設選到我打過的咕咕鳥；榜上 44.0 秒、我本機 40.2 秒 → 「老師下次更新就會算進去」');
     await p.close();
   }
 
@@ -295,8 +287,6 @@ async function browserPart() {
     const t4 = await sheetT(p);
     ok(t4.includes('四年級測試甲') && t4.includes('打字變快 12.5%') && !t4.includes('測試丙') && !t4.includes('六年級測試甲'), '四年級：只看到四年級的榜（沒有五、六年級的人）');
     ok((await T(p, '#nw-rank [data-rb-out]')).includes('多打幾場') && !(await p.$('#nw-rank [data-rbmine]')), '四年級：只有 1 人上榜（沒有 cut）→ 榜外文字說怎麼拿');
-    await tab(p, 'fast');
-    ok((await p.$$('#nw-rank [data-rk-mk]')).length === 0 && (await sheetT(p)).includes('還沒有人打出最快紀錄'), '四年級最快討伐：沒有任何組合 → 不放下拉、說怎麼上榜');
     noErr(p, '四年級沒有 JS 錯誤'); await p.close();
     const q = await open({ grade: '六年級', cls: '1班', seat: 1, boards: { '5': board5(), '4': board4(), '6': board6() } });
     await openRank(q);
@@ -322,14 +312,14 @@ async function browserPart() {
     ok(txt.includes('榮譽碑剛蓋好，老師更新後就會有名字喔！') && (await rowsOf(p)).length === 0 && !/更新時間 \d/.test(txt) && await p.isVisible('#nw-rank [data-rb-refresh]'), '還沒更新過（沒有 mg_nw_board 文件）：「榮譽碑剛蓋好，老師更新後就會有名字喔！」、沒有更新時間、有重新整理');
     ok(!(await p.$('#nw-rank [data-rb-out]')) && !(await p.$('#nw-rank [data-rb-error]')), '還沒更新過：不是錯誤、沒有榜外文字');
     await p.screenshot({ path: SHOT('empty') });
-    await tab(p, 'fast'); ok((await sheetT(p)).includes('榮譽碑剛蓋好'), '還沒更新過：最快討伐也一樣');
+    await tab(p, 'hr'); ok((await sheetT(p)).includes('榮譽碑剛蓋好'), '還沒更新過：獵人等級也一樣');
     await tab(p, 'acc'); ok((await sheetT(p)).includes('榮譽碑剛蓋好'), '還沒更新過：神準名單也一樣');
     await p.evaluate(g => { window.__FS['mg_nw_board/5'] = g; }, emptyBoard('5'));
     await p.click('#nw-rank [data-rb-refresh]'); await p.waitForTimeout(500);
     txt = await sheetT(p);
     ok(txt.includes('還沒有人達標') && /更新時間 \d+ 月 \d+ 日/.test(txt), '老師更新了但還沒人達標：神準名單「還沒有人達標，你可以當第一個」＋更新時間');
     await tab(p, 'improve'); ok((await sheetT(p)).includes('還沒有人上榜。同一種星級多打幾場'), '更新過但沒人：進步榜「還沒有人上榜。同一種星級多打幾場，正確率 90% 以上，就會有進步紀錄喔！」');
-    await tab(p, 'fast'); ok((await sheetT(p)).includes('還沒有人打出最快紀錄'), '更新過但沒人：最快討伐說怎麼上榜');
+    await tab(p, 'hr'); ok((await sheetT(p)).includes('還沒有人上榜'), '更新過但沒人：獵人等級也說還沒有人');
     noErr(p, '空榜沒有 JS 錯誤'); await p.close();
   }
 
@@ -375,8 +365,6 @@ async function browserPart() {
     const html = await p.evaluate(() => document.querySelector('#nw-rank').innerHTML);
     ok(!/<img src=x|<script>window|<b>粗|<i>|<u>底線/.test(html) && (await p.evaluate(() => window.__XSS)) === undefined && (await sheetT(p)).includes('<b>粗</b>'), '壞資料：名字、班級裡的 HTML 一律當文字顯示，不會變成標籤、不執行');
     ok((await rowsOf(p)).length === 2, '壞資料：分數不是數字、null 的列丟掉，其他照畫');
-    await tab(p, 'fast');
-    ok((await p.$$eval('#nw-rank [data-rk-mk] option', e => e.map(x => x.value))).join() === 'coo' && (await rowsOf(p)).length === 2 && (await p.$$('#nw-rank [data-rbrow] canvas')).length === 1, '壞資料：只收已知魔物的 key（dragon、__proto__ 不出現）；不認得的武器不畫圖，認得的畫');
     await tab(p, 'acc');
     ok((await rowsOf(p)).length === 1 && !(await sheetT(p)).includes('還有') , '壞資料：神準名單 more 不是數字 → 當 0');
     noErr(p, '壞資料沒有 JS 錯誤');
@@ -412,7 +400,7 @@ async function browserPart() {
     ok(!bt.includes('🔒') && !bt.includes('施工中') && bt.includes('榮譽碑'), '開放 2a（__NW_STAGES__）：榮譽碑不再灰、不再鎖');
     await rankBtn(p); await p.waitForSelector('#nw-intro', { timeout: 3000 });
     const it = await T(p, '#nw-intro');
-    ok(it.includes('榮譽碑') && it.includes('🌱 進步：跟以前的自己比') && it.includes('⚡ 最快討伐：配裝也算') && it.includes('🎯 神準：夠準就上名單') && it.includes('正確率要 90% 以上才會算喔'), '第一次進榮譽碑：先看介紹（INTROS.rank）');
+    ok(it.includes('榮譽碑') && it.includes('🌱 進步：跟以前的自己比') && it.includes('⭐ 獵人等級') && it.includes('🎯 神準：夠準就上名單') && it.includes('正確率要 90% 以上才會算喔'), '第一次進榮譽碑：先看介紹（INTROS.rank）');
     await p.click('#nw-intro [data-next]'); await p.waitForSelector('#nw-rank', { timeout: 3000 }); await p.waitForTimeout(500);
     ok((await rowsOf(p)).length === 10, '看完介紹才打開榮譽碑');
     noErr(p, '介紹與開啟沒有 JS 錯誤'); await p.close();
@@ -444,8 +432,8 @@ async function browserPart() {
     let h = await hscroll(p);
     ok(h.page <= 1 && h.sheet <= 1 && h.panel <= 1 && h.cut === 0, `手機 390 寬：進步分頁不橫向捲動、按鈕沒被切到（頁 ${h.page}、視窗 ${h.sheet}、面板 ${h.panel}、被切 ${h.cut}）`);
     await p.screenshot({ path: SHOT('mobile-improve') });
-    await tab(p, 'fast'); h = await hscroll(p);
-    ok(h.page <= 1 && h.sheet <= 1 && h.panel <= 1 && h.cut === 0, `手機 390 寬：最快討伐（兩個下拉＋武器圖）不橫向捲動（頁 ${h.page}、視窗 ${h.sheet}、面板 ${h.panel}、被切 ${h.cut}）`);
+    await tab(p, 'hr'); h = await hscroll(p);
+    ok(h.page <= 1 && h.sheet <= 1 && h.panel <= 1 && h.cut === 0, `手機 390 寬：獵人等級不橫向捲動（頁 ${h.page}、視窗 ${h.sheet}、面板 ${h.panel}、被切 ${h.cut}）`);
     await p.screenshot({ path: SHOT('mobile-fast') });
     await tab(p, 'acc'); h = await hscroll(p);
     ok(h.page <= 1 && h.sheet <= 1 && h.panel <= 1 && h.cut === 0, `手機 390 寬：神準名單不橫向捲動（頁 ${h.page}、視窗 ${h.sheet}、面板 ${h.panel}、被切 ${h.cut}）`);
@@ -457,6 +445,20 @@ async function browserPart() {
     await openRank(q); h = await hscroll(q);
     ok(h.page <= 1 && h.sheet <= 1 && h.cut === 0, '手機 390 寬：空榜也不橫向捲動');
     await q.screenshot({ path: SHOT('mobile-empty') });
+    await q.close();
+  }
+  /* ── 13. 委託板的魔物資訊：同年級最快前三名（紀錄保持人）＋ 沒開 2a 不顯示 ── */
+  {
+    const p = await open({ boards: { '5': board5(), '4': board4(), '6': board6() } });
+    await p.click('.vb[data-bld="board"]'); await p.waitForSelector('#nwbd-info', { timeout: 6000 }); await p.waitForTimeout(1500);
+    const info = await T(p, '#nwbd-info');
+    ok(info.includes('🏆 紀錄保持人') && /🥇|還沒有人，你可以當第一個/.test(info) && info.includes('打贏擠進前三名，有字元獎勵'), '委託板：魔物資訊有「紀錄保持人」與獎勵提示（' + info.slice(-80) + '）');
+    ok((await p.$$eval('#nwbd-info [data-rec] span', e => e.length)) <= 3 && !REAL.test(info), '委託板：最多 3 位，沒有真名／docId／uid');
+    ok(same(await boardReads(p), ['get mg_nw_board/5']), '委託板讀榜只讀 1 份 mg_nw_board/5，不碰私有資料');
+    noErr(p, '委託板紀錄保持人沒有 JS 錯誤'); await p.close();
+    const q = await open({ stages: ['1', '2b', '3s'], boards: { '5': board5() } });
+    await q.click('.vb[data-bld="board"]'); await q.waitForSelector('#nwbd-info', { timeout: 6000 }); await q.waitForTimeout(1200);
+    ok(!(await T(q, '#nwbd-info')).includes('紀錄保持人') && (await boardReads(q)).length === 0, '沒開 2a：委託板不顯示紀錄保持人、也不讀榜單');
     await q.close();
   }
   await browser.close();

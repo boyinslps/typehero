@@ -19,7 +19,7 @@ export const defaultNw = () => ({
   stat: { dodgeOk: 0, dodgeAll: 0, defOk: 0, defAll: 0, accN: 0, accSum: 0, wins: 0, fails: 0, flowWin: 0 },
   flags: 0, fb: {}, gw: [], equip: '', gifts: [], giftedEarly: false, tm: {}, bugLog: {}, bugs: 0, bugsSent: 0, tut: {}, intro: {}, awards: {}, seenNotice: '', seenNews: 0, seenEv: {}, seenBug: 0,
   name0: '', bugScore: 0, evDone: [], nameFlagged: {},
-  mail: {}, nameLog: [], nameSet: 0, nameNote: 0, starterPack: 0, ev: {}, fastMk: {}, cpmHist: {}, runQ: [],
+  mail: {}, nameLog: [], nameSet: 0, nameNote: 0, starterPack: 0, ev: {}, fastMk: {}, rec: {}, cpmHist: {}, runQ: [],
   gearV: 0, gear: [], eq: { weapon: null, helm: null, armor: null, gloves: null, boots: null }, bpDry: {}, forge: { made: 0, ups: 0, top: 0, gift: 0 },
   board: null,   // 委託板（BOARD_ROT 開著才用，格式見 normalizeBoard）
   shop: { day: 0, buy: {}, spent: 0, n: 0 },   // 商店（格式見 normalizeShop）
@@ -90,6 +90,8 @@ export function normalizeNw(d) {
      NW.fastest 的鍵是「區域:星級」，沒有魔物，進步獎用不了 */
   o.ev = (d.ev && typeof d.ev === 'object' && !Array.isArray(d.ev)) ? d.ev : {};
   o.fastMk = (d.fastMk && typeof d.fastMk === 'object' && !Array.isArray(d.fastMk)) ? d.fastMk : {};
+  o.rec = {};   // 每個「魔物:星級」領過的紀錄名次獎勵（1～3）；只准變小，洗不出無限字元
+  if (d.rec && typeof d.rec === 'object') Object.keys(d.rec).forEach(k => { if (/^[a-z_]+:[1-5]$/.test(k) && [1, 2, 3].includes(d.rec[k])) o.rec[k] = d.rec[k]; });
   /* 村莊座標：posV 不是 2 的是舊地圖（22×15）的座標，在新地圖上可能站在牆裡，一律丟掉回出生點 */
   fixPos(o, d);
   cleanGear(o, d);
@@ -127,7 +129,6 @@ export function legacyUnlock(o) {
   const used = { storage: !!it.storage || forgeUsed, forge: forgeUsed, shop: !!(it.shop || sh.n > 0 || sh.spent > 0) };
   for (const b of lvBuildings()) if (!o.unl[b.id] && (used[b.id] || !!it[b.id] || (o.hr || 1) >= b.lv)) o.unl[b.id] = 2;
 }
-
 /* NW.shop：day＝上次買東西的 twDay；buy＝這天每種買了幾個（換日把每個鍵歸 0，不刪鍵：存檔是 merge 寫入，本機刪的鍵雲端刪不掉）。
    只留認得的 id、整數 0～99，沒有 undefined、沒有陣列 */
 /**
@@ -143,7 +144,6 @@ export function normalizeShop(d) {
     for (const [id, v] of Object.entries(d.buy)) if (id === 'renameCard' || (Object.prototype.hasOwnProperty.call(MAT_INFO, id) && !id.startsWith('bp_'))) o.buy[id] = int(v, 99);
   return o;
 }
-
 const BOARD_ID_RE = /^[a-z]+:[a-z]+:[1-5]$/;
 /* 格式不對就丟掉（下次打開看板重排）；五個鍵一定都在：存檔是 merge 寫入，本機刪掉的鍵雲端刪不掉；重複的第二張清空 */
 /**

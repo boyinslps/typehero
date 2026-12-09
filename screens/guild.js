@@ -15,6 +15,7 @@ import { newStarLocked } from '../core/progress/zones.js';
 import { startBattle } from './battle.js';
 import { flowOf } from '../core/combat/monsters.js';
 import * as P from '../svc/paths.js';
+import { loadRecords } from './board-rec.js';
 
 /** @param {import('../app/ctx.js').NwContext} X */
 export function installGuild(X) {
@@ -24,7 +25,6 @@ export function installGuild(X) {
   /* 房間搬出 mg_config：正式規則 mg_config 只有老師能寫，學生開不了房 */
   const roomId = () => ME.docId;
   const roomPath = () => P.roomDoc(roomId());
-
   async function loadRooms() {
     if (!C.online()) return [];
     /* 只讀 20 分鐘內的：當機沒關的舊房間不用每次都載進來 */
@@ -85,7 +85,7 @@ export function installGuild(X) {
   function viewBoard(noSync) {
     if (!boardRotOn()) {
       X.setView('board', `${X.topbar('📜 冒險者公會', 'hub')}<div id="board"></div>`, el => {
-        X.village = mountBoard(el.querySelector('#board'), { PX, NW: X.nw, today: twDay(X.now()), classLeft, goal: goalOf(X.nw), selected: boardSel, loadRooms, onSelect: id => { boardSel = id; }, onHunt: q => openRoom(q), ...eliteEnv() });
+        X.village = mountBoard(el.querySelector('#board'), { PX, NW: X.nw, today: twDay(X.now()), classLeft, goal: goalOf(X.nw), selected: boardSel, loadRooms, loadRecords: () => loadRecords(C, ME), onSelect: id => { boardSel = id; }, onHunt: q => openRoom(q), ...eliteEnv() });
       });
       return;
     }
@@ -98,7 +98,7 @@ export function installGuild(X) {
     const bv = boardView(X.nw, X.nw.board, evs.list, T, twDay(X.now()));
     const keyOf = id => (bv.cards.find(c => c.id === id) || {}).key;
     X.setView('board', `${X.topbar('📜 冒險者公會', 'hub')}<div id="board"></div>`, el => {
-      X.village = mountBoard(el.querySelector('#board'), { PX, NW: X.nw, today: twDay(X.now()), classLeft, goal: goalOf(X.nw), selected: boardSel, loadRooms, onSelect: id => { boardSel = id; }, onHunt: q => openRoom(q), ...eliteEnv(),
+      X.village = mountBoard(el.querySelector('#board'), { PX, NW: X.nw, today: twDay(X.now()), classLeft, goal: goalOf(X.nw), selected: boardSel, loadRooms, loadRecords: () => loadRecords(C, ME), onSelect: id => { boardSel = id; }, onHunt: q => openRoom(q), ...eliteEnv(),
         cards: bv.cards, locks: bv.locks, notes: bv.notes, cleared: bv.cleared, evAny: evs.any, changed,
         left: bv.left,
         swapInfo: () => { const st = swapState(X.nw, X.nw.board, X.now(), evs.list, T); return Object.assign({ coins: X.nw.coins }, st); },

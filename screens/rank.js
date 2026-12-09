@@ -16,6 +16,7 @@ import { MONSTERS } from '../data/monsters.js';
 import { TW_OFFSET_MS } from '../config/time.js';
 import { displayName, clsShort, normName } from '../core/util/name.js';
 import { weaponInfo } from '../core/gear/weapons.js';
+import { gearPower } from '../core/gear/forge.js';
 import { stageOpen } from '../core/util/flags.js';
 import { rankBoardHtml, mountRankBoard } from '../art/rankboard.js';
 import { PX } from '../art/px.js';
@@ -59,7 +60,7 @@ function cleanRow(x, i, withV) {
   return row;
 }
 export function cleanBoard(raw) {
-  const out = { t: 0, week: 0, improve: [], fast: {}, acc: { list: [], more: 0 }, cut: {} };
+  const out = { t: 0, week: 0, improve: [], fast: {}, hr: [], pw: [], acc: { list: [], more: 0 }, cut: {} };
   if (!isObj(raw)) return out;
   if (raw.v !== undefined && raw.v !== 1) throw new Error('榜單版本不認得');
   if (isNum(raw.t) && raw.t > 0) out.t = raw.t;
@@ -67,6 +68,7 @@ export function cleanBoard(raw) {
   if (Array.isArray(raw.improve)) {
     raw.improve.slice(0, 10).forEach((x, i) => { const r = cleanRow(x, i, true); if (r) { r.qb = typeof x.qb === 'string' ? x.qb.slice(0, 8) : ''; out.improve.push(r); } });
   }
+  ['hr', 'pw'].forEach(key => { if (Array.isArray(raw[key])) raw[key].slice(0, 10).forEach((x, i) => { const r = cleanRow(x, i, true); if (r) out[key].push(r); }); });
   if (isObj(raw.fast)) {
     Object.keys(raw.fast).filter(fastKeyOk).forEach(k => {
       const a = Array.isArray(raw.fast[k]) ? raw.fast[k].slice(0, 10) : [], list = [];
@@ -173,14 +175,28 @@ export function accSpec(board, me) {
   }, common(board));
 }
 
-export const RANK_TABS = [['improve', '🌱 進步'], ['fast', '⚡ 最快討伐'], ['acc', '🎯 神準名單']];
+/* HR、戰力榜：老師端讀存檔彙總（前 10 名）。榜外的人用自己本機的數字提示 */
+function levelSpec(board, me, key, mine, o) {
+  const k = meKey(me), never = !(board.t > 0);
+  const rows = board[key].map((r, i) => ({ id: key + i, rank: r.r, label: `${r.c}・${r.s}號`, nick: r.n, score: `${o.unit}${r.v}`, mine: isMe(r, k) }));
+  const inList = rows.some(r => r.mine), cut = board[key].length >= 10 ? board[key][9].v : 0;
+  return Object.assign({
+    id: key, title: o.title, subtitle: o.sub, rows, badges: true,
+    emptyText: never ? NEVER : '還沒有人上榜。',
+    outText: (never || inList) ? '' : `你現在是 ${o.unit}${mine || 0}。${cut ? `超過 ${o.unit}${cut} 就能上榜！` : '還有空位，加油！'}`
+  }, common(board));
+}
+export const hrSpec = (board, me, mine) => levelSpec(board, me, 'hr', mine, { unit: 'HR ', title: '獵人等級 前 10 名', sub: '打魔物、做任務就會升級。' });
+export const pwSpec = (board, me, mine) => levelSpec(board, me, 'pw', mine, { unit: '戰力 ', title: '戰力 前 10 名', sub: '到鐵匠鋪打造、強化裝備，戰力就會變高。' });
 
-/* 打開榮譽碑。me＝ME（className、seat…）；opt.fastMk()＝自己各魔物各星級最快的秒數（NW.fastMk）。
+export const RANK_TABS = [['improve', '🌱 進步'], ['hr', '⭐ 獵人等級'], ['pw', '⚒ 戰力'], ['acc', '🎯 神準名單']];
+
+/* 打開榮譽碑。me＝ME（className、seat…）；opt.nw＝自己的新世界存檔（榜外提示自己的 HR、戰力用）。魔物最快紀錄搬到委託板了。
    沒開放（stageOpen('2a') 為假）什麼都不做、也不讀資料：建築本來就鎖著，這裡再擋一次，之後有人從別的入口呼叫也不會透露內容。 */
 export function openNwRank(C, me, opt) {
   if (!stageOpen('2a') || document.getElementById('nw-rank')) return null;
   opt = opt || {};
-  const k = meKey(me), myFastMk = () => (opt.fastMk && opt.fastMk()) || {};
+  const k = meKey(me);
   const sheet = document.createElement('div');
   sheet.id = 'nw-rank'; sheet.className = 'nw-sheet fixed inset-0 z-[85] grid place-items-center p-3';
   sheet.style.background = 'rgba(9,8,18,.88)';
@@ -194,71 +210,35 @@ export function openNwRank(C, me, opt) {
     sheet.innerHTML = shell(`<div class="px-title" style="font-size:1.4em">🏆 榮譽碑</div>
       <div class="px-panel in px-text mt-3" data-rk-nograde style="padding:14px;text-align:center;line-height:1.7">榮譽碑現在只有四、五、六年級的榜單喔！</div>`);
   } else {
-    let tab = 'improve', fastKey = null, data = null;
+    let tab = 'improve', data = null;
     const gradeName = { '4': '四', '5': '五', '6': '六' }[k.grade];
     sheet.innerHTML = shell(`<div class="px-title" style="font-size:1.4em" data-rk-head>🏆 榮譽碑・${gradeName}年級</div>
       <p class="px-text" style="color:#aab0d8;font-size:.88em;margin-top:4px;line-height:1.5">榜單由老師更新，剛打完的紀錄要等下次更新才會算進去。</p>
       <div role="tablist" data-rk-tabs style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div>
-      <div data-rk-ctl></div>
       <div data-rk-board style="min-width:0"></div>`);
-    const tabsEl = sheet.querySelector('[data-rk-tabs]'), ctl = sheet.querySelector('[data-rk-ctl]'), boardEl = sheet.querySelector('[data-rk-board]');
+    const tabsEl = sheet.querySelector('[data-rk-tabs]'), boardEl = sheet.querySelector('[data-rk-board]');
 
     const drawTabs = () => {
       tabsEl.innerHTML = RANK_TABS.map(([id, name]) => `<button class="px-btn ${id === tab ? 'gold' : ''}" role="tab" aria-selected="${id === tab}" data-rk-tab="${id}" style="padding:8px 10px;min-width:0;flex:1 1 auto">${name}</button>`).join('');
     };
-    const options = () => (data ? fastOptions(data, myFastMk()) : []);
-    const drawCtl = () => {
-      if (tab !== 'fast' || !data) { ctl.innerHTML = ''; return; }
-      const opts = options();
-      if (!opts.length) { ctl.innerHTML = ''; return; }
-      const [mk, st] = fastKey.split(':');
-      const cur = opts.find(o => o.mk === mk) || opts[0];
-      ctl.innerHTML = `<div style="display:flex;gap:8px;margin-top:8px;min-width:0">
-        <select data-rk-mk class="px-btn" aria-label="魔物" style="flex:1 1 0;min-width:0">${opts.map(o => `<option value="${esc(o.mk)}" ${o.mk === cur.mk ? 'selected' : ''}>${esc(MONSTERS[o.mk].name)}</option>`).join('')}</select>
-        <select data-rk-star class="px-btn" aria-label="星級" style="flex:1 1 0;min-width:0">${cur.stars.map(s => `<option value="${s}" ${s === +st ? 'selected' : ''}>★${s}</option>`).join('')}</select></div>`;
-    };
     const specFor = () => {
       if (tab === 'improve') return improveSpec(data, me);
-      if (tab === 'acc') return accSpec(data, me);
-      const mf = myFastMk();
-      return fastSpec(data, me, fastKey, mf[fastKey]);
+      if (tab === 'hr') return hrSpec(data, me, opt.nw && opt.nw.hr);
+      if (tab === 'pw') return pwSpec(data, me, opt.nw && gearPower(opt.nw));
+      return accSpec(data, me);
     };
-    const ensureKey = () => {
-      const opts = options();
-      const okNow = fastKey && opts.some(o => o.mk === fastKey.split(':')[0] && o.stars.includes(+fastKey.split(':')[1]));
-      if (!okNow) fastKey = fastDefault(opts, myFastMk());
-    };
-    /* 小武器圖：榜上的武器字是別人寫的，weaponInfo 認得才畫，畫不出來（新武器還沒有圖）就不放，不要弄壞整個榜 */
-    const decorate = () => {
-      if (tab !== 'fast' || !data) return;
-      (data.fast[fastKey] || []).forEach((r, i) => {
-        const row = boardEl.querySelector(`[data-rbid="f${i}"]`);
-        if (!row || !r.w || row.querySelector('canvas')) return;
-        try {
-          const c = PX.canvas('weapon', r.w, 1, false);
-          c.setAttribute('role', 'img'); c.setAttribute('aria-label', knownWeapon(r.w).name); c.title = knownWeapon(r.w).name;
-          c.style.cssText = 'flex:none;width:28px;height:28px;image-rendering:pixelated';
-          row.insertBefore(c, row.children[1]);
-        } catch (e) { /* 沒有圖就只留文字 */ }
-      });
-    };
-    const paint = () => { if (!data) return; if (tab === 'fast') ensureKey(); drawTabs(); drawCtl(); boardEl.innerHTML = rankBoardHtml(specFor()); decorate(); };
+    const paint = () => { if (!data) return; drawTabs(); boardEl.innerHTML = rankBoardHtml(specFor()); };
 
     const rb = mountRankBoard(boardEl, {
       alive: () => sheet.isConnected,
       load: async force => { const d = await loadBoard(C, k.grade, !!force); return d; },
       shell: () => ({ id: 'rank', title: '榮譽碑', refresh: false, updatedAt: null, errorText: C.online() ? '榮譽碑現在讀不到，等一下再試試看。' : '現在連不上網路，榮譽碑讀不到。' }),
-      toSpec: d => { data = d; if (tab === 'fast') ensureKey(); drawCtl(); return specFor(); },
-      onData: d => { if (d) decorate(); }
+      toSpec: d => { data = d; return specFor(); }
     });
 
     sheet.addEventListener('click', e => {
       const t = e.target.closest('[data-rk-tab]');
       if (t) { tab = t.dataset.rkTab; if (data) paint(); else drawTabs(); }
-    });
-    sheet.addEventListener('change', e => {
-      if (e.target.matches('[data-rk-mk]')) { const o = options().find(x => x.mk === e.target.value); if (o) { const [, st] = fastKey.split(':'); fastKey = `${o.mk}:${o.stars.includes(+st) ? st : o.stars[0]}`; paint(); } }
-      if (e.target.matches('[data-rk-star]')) { fastKey = `${fastKey.split(':')[0]}:${e.target.value}`; paint(); }
     });
     drawTabs();
     rb.run(false);

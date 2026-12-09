@@ -335,3 +335,12 @@ test('ev-calc：活動排行榜資料、名次、快照、發獎信', () => {
   assert.equal(EC.snapshotSummary(snap, mails), `共 ${mails.length} 封信：第 1 名 1 人、第 2～3 名 2 人、參加獎 ${snap.parts.length} 人`);
   assert.equal(EC.snapshotSummary({ rows: [], prizes: {}, part: [] }, []), '共 0 封信：沒有人要發');
 });
+
+test('進步榜（2026-12-09 新規則）：同題目等級「最早 3 場 vs 之後最好 3 場」，不看日曆，至少 6 場', () => {
+  const six = series({}, [30, 30, 30], [36, 36, 36]);
+  const r = RC.updateBoards(null, six, { now: NOW });
+  assert.equal(r.boards['5'].improve.length, 1);
+  assert.equal(r.boards['5'].improve[0].v, 20, '36／30 − 1 ＝ 20%');
+  assert.equal(RC.updateBoards(null, six.slice(0, 5), { now: NOW }).boards['5'].improve.length, 0, '5 場不夠');
+  assert.equal(RC.updateBoards(null, series({}, [30, 30, 30], [30, 30, 30]), { now: NOW }).boards['5'].improve.length, 0, '沒進步不上榜');
+});
