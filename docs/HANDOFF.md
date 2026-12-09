@@ -2,6 +2,12 @@
 
 > **在別的雲端（只讀得到 GitHub）接手的 Claude，先讀 [HANDOFF-CLOUD.md](HANDOFF-CLOUD.md)，提示詞在 [PROMPT-CLOUD.md](PROMPT-CLOUD.md)。**
 
+## 2026-12-09 掃 bug、題庫加題、冒險者圖鑑（分支 `claude/upbeat-dirac-pc6apu`，沒發版、沒上 main）
+- **修**：`MODULE-INDEX` 過期（`npm run check` 原本不過）；每週任務抽到已刪的 w7 那週全勤獎拿不到（`core/progress/side.js`，單元 `core-progress`）；`rot-goal.js` 型別註記（typecheck 0 錯）。
+- **題庫**：`assets/banks/common_*` 各加 30 題（普通 133、精良 120、史詩 170、傳奇 107，共 624）；字數分布照原比例。**內建後備 `oldworld/banks.js` 不更新**（老師決定；舊世界單檔 600 行上限），仍是 504 題。黃金輸出因模擬器讀真實題長而更新；elite n=150 新舊比對差 ±1～4%、無一致方向（見提交說明）。
+- **冒險者圖鑑** `wiki.html`（`app/wiki.js`＋`screens/wiki-*.js`）：學生看的獨立頁，物品有 uid、像素圖、數值、取得管道，資料全由 `buildItemIndex`、`attacksFor`、`core/gear` 即時算；沒開放的只顯示 🔒 名稱。登入畫面有連結。魔物／區域／建築的 `mon:`／`region:`／`bld:` 只是顯示用，不能拿來送禮。讀不到老師的 `nwMode`，新世界關閉時圖鑑仍看得到。
+- 發版時：`VERSION_LOG`、`NOTICES`、`CHANGELOG`、pcclass `TYPEHERO_UPDATES` 都還沒寫。
+
 ## 2026-12-07 v3.18.3 發版：Ctrl 換線按一下跳到底（老師同意上 main）
 - 學生回報按一下 Ctrl 就到最左／最右、停不到中間（12/3 也回報過，當時模擬按鍵重現不出）。改成「手指按一次只移一格」：`core/combat/lane-keys.js`（戰鬥與教學大樓共用）；擋掉同一次按壓多出來的 keydown（輸入法重送、長按沒標 repeat）與 50 毫秒內的彈跳。單元 `core-lane-keys`、`nw37`。
 - **原因已確認（12/8 老師實測）**：注音組字中按一下 Ctrl 收到 2 個 keydown（`Process`、`Control`，隔 1 毫秒）和 2 個 keyup；沒在組字時只有 1 個。3.18.3 擋得住，實際順序已寫進單元 `core-lane-keys`。之後凡是用 Ctrl／Alt 這類鍵觸發動作，都要照「一次按壓只算一次」處理。
