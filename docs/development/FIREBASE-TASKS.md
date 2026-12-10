@@ -118,3 +118,36 @@
 | 委託板紀錄保持人／破紀錄獎勵 | `svc/fast-records.js`、`screens/board-rec.js`、`screens/hunt-rec.js`（查 `nw.fastMk`，先取全校最快 30 人再留同年級） |
 | 已刪除 | `teacher/rank-io.js`、`teacher/rank-calc.js`、`core/ranking/rank-calc.js`、`core/ranking/rank-run.js` |
 | 座號是字串 | 存檔的 `seat` 是登入時輸入的字串，查詢端一律 `Number(x.seat)` |
+
+---
+
+## E. 用憑證（指令列）建索引，不用在主控台一個一個點
+
+可以。repo 已放 `firestore.indexes.json`（上面 8 個索引）、`firebase.json`（**只**指向索引檔，沒有 rules，所以 deploy 不會動到規則）、`.firebaserc`（專案 `school-4c9bf`）。
+**憑證檔絕對不要進 repo**（`.gitignore` 已擋 `service-account*.json`、`credentials.json`、`token*.json`；金鑰檔放 repo 外面，例如 `~/secrets/`）。
+
+兩種登入方式擇一：
+1. **個人登入（最簡單）**：`npx firebase-tools login`（瀏覽器登入有權限的 Google 帳號）→ `npx firebase-tools deploy --only firestore:indexes --project school-4c9bf`
+2. **服務帳戶金鑰（無人值守）**：主控台 → 專案設定 → 服務帳戶 → 產生新的私密金鑰（JSON）。服務帳戶要有「Cloud Datastore 索引管理員」（roles/datastore.indexAdmin）或「Firebase Admin」。
+   `export GOOGLE_APPLICATION_CREDENTIALS=/絕對路徑/不在repo裡/key.json` → `npx firebase-tools deploy --only firestore:indexes --project school-4c9bf`
+   用完把金鑰刪掉或在主控台停用。
+
+另一條路（gcloud，等價）：`gcloud firestore indexes composite create --project=school-4c9bf --collection-group=mg_scores --query-scope=COLLECTION --field-config=field-path=nwGrade,order=ascending --field-config=field-path=nwHr,order=descending`（8 個各跑一次）。
+
+注意：`deploy --only firestore:indexes` 若主控台已有別的索引、但檔案裡沒有，會問你要不要刪掉（預設不刪，不要加 `--force`）。
+
+### 給本地 AI 的提示詞（建索引）
+```text
+在 boyinslps/typehero 倉庫，分支 ccr-4dd3b17d-a3bzuf。任務：把 Firestore 複合索引部署到專案 school-4c9bf。
+規則：絕對不要把任何憑證／金鑰／token 放進 repo、commit 或貼到對話；金鑰路徑只用環境變數 GOOGLE_APPLICATION_CREDENTIALS（檔案在 repo 外面）。
+不要加 --force、不要刪主控台上現有的索引；不要 deploy rules（只 deploy firestore:indexes）；不要推 main。
+步驟：
+1. 讀 docs/development/FIREBASE-TASKS.md 的 A1 與 E，確認 firestore.indexes.json 的 8 個索引與 svc/level-board.js 的查詢條件一致
+   （where nwGrade|nwCls ==、where 欄位 >0 與 <=上限、orderBy 欄位 desc）。不一致就先停下來回報。
+2. 問老師用哪種登入（個人登入或服務帳戶金鑰路徑）。拿到後執行：
+   npx firebase-tools deploy --only firestore:indexes --project school-4c9bf
+   若出現「要不要刪除未列在檔案裡的索引」一律回答 No。
+3. 用 npx firebase-tools firestore:indexes --project school-4c9bf 列出線上索引，確認 8 個都在、狀態是 READY（建置中就等，每分鐘看一次，最多 15 分鐘）。
+4. 驗證：打開教師頁榮譽碑（teacher.html）切年級榜，或學生端榮譽碑切班級／年級，不再出現「讀不到／需要索引」。
+5. 完成後提醒老師：刪除或停用服務帳戶金鑰；回報 8 個索引的最終狀態（原樣貼輸出）。
+```

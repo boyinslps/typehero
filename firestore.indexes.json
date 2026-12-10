@@ -1,0 +1,117 @@
+{
+  "indexes": [
+    {
+      "collectionGroup": "mg_scores",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "nwGrade",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "nwHr",
+          "order": "DESCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "mg_scores",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "nwGrade",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "nwPw",
+          "order": "DESCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "mg_scores",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "nwGrade",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "nwMain",
+          "order": "DESCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "mg_scores",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "nwGrade",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "nwExp",
+          "order": "DESCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "mg_scores",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "nwCls",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "nwHr",
+          "order": "DESCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "mg_scores",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "nwCls",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "nwPw",
+          "order": "DESCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "mg_scores",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "nwCls",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "nwMain",
+          "order": "DESCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "mg_scores",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "nwCls",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "nwExp",
+          "order": "DESCENDING"
+        }
+      ]
+    }
+  ],
+  "fieldOverrides": []
+}
