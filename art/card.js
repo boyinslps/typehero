@@ -2,6 +2,7 @@
    所以裝備格、稱號徽章、經驗條算法都放在這裡，不要兩邊各抄一份（一邊改了另一邊會悄悄走樣）。
    這支只放「純函式＋CSS 字串」，不碰 DOM 狀態，教師頁 import 它不會把學生端的流程帶進來。 */
 import { heroLook, curWeapon, GIFT_WEAPONS, hrNeed, HR_MAX, gearLook, equippedItem, gearDef, itemName, itemText, COLOR_HEX, GEAR_SLOTS, FLOW_INFO, flowOf } from '../nw-data.js';
+import { titleFxHtml, TITLE_FX_CSS } from './title-fx.js';
 
 /* 稱號徽章的等級：詞條 1 個＝銅、2 個＝銀、3 個以上＝金 */
 export const tierOf = n => Math.min(3, Math.max(1, n));
@@ -30,7 +31,7 @@ export function hrProgress(nw) {
 }
 
 /* 稱號（有稱號時）：徽章＋稱號字。字要先 escape 才能放進 HTML，所以由呼叫端傳 esc */
-export const titleBadgeHtml = (PX, nw, esc, px = 2) => `${PX.badge(tierOf((nw.titleParts || []).length), px)} <b>${esc(nw.title)}</b>`;
+export const titleBadgeHtml = (PX, nw, esc, px = 2) => `${PX.badge(tierOf((nw.titleParts || []).length), px)} ${titleFxHtml(nw.titleParts, `<b>${esc(nw.title)}</b>`, nw.title)}`;
 
 /* 黑暗武器（測試者之刃）周圍飄的黑色粒子 */
 export const darkDots = () => Array.from({ length: 7 }, (_, i) => `<i class="dkp" style="left:${8 + i * 7}px;bottom:${6 + (i * 5) % 18}px;animation-delay:${(i * .23).toFixed(2)}s;--dx:${(i % 2 ? 6 : -6)}px"></i>`).join('');
@@ -61,4 +62,5 @@ export const CARD_CSS = `
       .bp-slot i{position:absolute;left:0;right:0;bottom:-18px;text-align:center;font-style:normal;font-size:11px;font-weight:900;color:#aab0d8}
       .bp-slot.dark{overflow:visible}
       .dkp{position:absolute;width:3px;height:3px;background:#12081e;box-shadow:0 0 0 1px #9a5ae8;opacity:0;animation:dkp 1.6s infinite;pointer-events:none}
-      @keyframes dkp{0%{opacity:0;transform:translateY(0)}20%{opacity:1}100%{opacity:0;transform:translateY(-30px) translateX(var(--dx,0))}}`;
+      @keyframes dkp{0%{opacity:0;transform:translateY(0)}20%{opacity:1}100%{opacity:0;transform:translateY(-30px) translateX(var(--dx,0))}}
+      ${TITLE_FX_CSS}`;

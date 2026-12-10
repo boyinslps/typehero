@@ -3,7 +3,8 @@ import { PX } from '../pixel.js';
 import { ME, S } from './state.js';
 import { BALANCE } from './tuning.js';
 import { escHtml, $ } from './ui.js';
-
+import { titleFxWrap } from '../art/title-fx.js';
+import { titleFxOfText } from '../core/progress/title-fx.js';
 export const WEAPON_ORDER = ['staff','bow','dagger'];
 
 /* ── 品質 ─────────────────────────────────────────────── */
@@ -38,7 +39,7 @@ export const QUALITY_ORDER = ['normal','fine','epic','legend'];
 export const NW_TITLE_BY_ID = {};
 export const NW_TITLEN_BY_ID = {};
 export function nwTitleChip(t, n) {
-  return t ? ` <span style="display:inline-block;font-size:12px;font-weight:900;padding:1px 7px 1px 4px;border:2px solid var(--gold);color:var(--gold);border-radius:4px;vertical-align:middle">${PX.badge(Math.min(3, Math.max(1, n || 1)), 1)} ${escHtml(t)}</span>` : '';
+  return t ? ` <span style="display:inline-block;font-size:12px;font-weight:900;padding:1px 7px 1px 4px;border:2px solid var(--gold);color:var(--gold);border-radius:4px;vertical-align:middle">${PX.badge(Math.min(3, Math.max(1, n || 1)), 1)} ${titleFxWrap(titleFxOfText(t, n), escHtml(t), t)}</span>` : '';
 }
 export function paintWho() {
   if (!ME.name) return;
@@ -49,7 +50,6 @@ export function setNwTitle(t, n) { if (!ME.docId) return; NW_TITLE_BY_ID[ME.docI
    不然老學生會在改版那天突然什麼都解鎖不了 */
 export const myBestLevel = () =>
   (S.MY_HIST && S.MY_HIST.bestLevel) || ((S.MY_HIST && S.MY_HIST.bestKills) || 0) * 2;
-
 export const qualityUnlocked = (key, level = myBestLevel()) =>
   level >= (BALANCE.unlockLevel[key] || 0);
 
