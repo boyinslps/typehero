@@ -33,7 +33,7 @@ export function installGuild(X) {
     snap.forEach(d => {
       const r = d.data();
       if (!r || !r.mk || r.state === 'closed' || now - (r.t || 0) > 20 * 60 * 1000) return;
-      out.push({ id: d.id, host: r.host, cls: r.cls, mk: r.mk, rk: r.rk, star: r.star, lv: r.lv, n: r.n || (r.members || []).length || 1, state: r.state, me: d.id === roomId(), t: r.t || 0 });
+      out.push({ id: d.id, host: r.host, cls: r.cls, mk: r.mk, rk: r.rk, star: r.star, lv: r.lv, title: r.title || '', tn: r.tn || 0, n: r.n || (r.members || []).length || 1, state: r.state, me: d.id === roomId(), t: r.t || 0 });
     });
     return (X.partyOn && X.partyOn() ? X.partyRooms(out) : out).sort((a, b) => (b.me ? 1 : 0) - (a.me ? 1 : 0) || b.t - a.t);
   }
@@ -125,7 +125,7 @@ export function installGuild(X) {
 
   async function openRoom(q) {
     X.cur.q = q;
-    await writeRoom({ host: ME.name, cls: ME.className, mk: q.mk, rk: q.rk, star: q.star, state: 'open', lv: q.lv, n: 1, elite: q.elite ? { hm: X.nw.elite.hm, am: X.nw.elite.am, s: X.nw.elite.s, name: eliteName(q.mk) } : null, members: [ME.docId], t: Date.now() });
+    await writeRoom({ host: ME.name, cls: ME.className, mk: q.mk, rk: q.rk, star: q.star, state: 'open', lv: q.lv, n: 1, title: X.nw.title || '', tn: (X.nw.titleParts || []).length, elite: q.elite ? { hm: X.nw.elite.hm, am: X.nw.elite.am, s: X.nw.elite.s, name: eliteName(q.mk) } : null, members: [ME.docId], t: Date.now() });
     viewRoom(q);
   }
 

@@ -46,14 +46,14 @@ const toBoard = async p => {
 const NOW = () => Date.now();
 const room = (host, cls, o = {}) => Object.assign({ host, cls, mk: 'coo', rk: 'grass', star: 1, lv: 1, state: 'open', n: 1, t: NOW() }, o);
 const mem = (name, cls, j) => ({ name, cls, chibi: { style: 1, hair: 2, skin: 1 }, ready: true, dmg: 0, j, t: NOW() });
-const NW = { hr: 9, unl: { rooms: 2 }, zone: { grass: 5 }, quest: { done: ['1-0', '1-0a', '1-1', '1-1u', '1-2', '1-2u', '1-3', '1-4', '1-5', '1-6', '1-7', '2-1'] } };
+const NW = { title: '新手獵人', titleParts: ['w1', 'w2'], hr: 9, unl: { rooms: 2 }, zone: { grass: 5 }, quest: { done: ['1-0', '1-0a', '1-1', '1-1u', '1-2', '1-2u', '1-3', '1-4', '1-5', '1-6', '1-7', '2-1'] } };
 const fsKeys = (p, pre) => p.evaluate(x => Object.keys(window.__FS).filter(k => k.startsWith(x)), pre);
 /* 假的「房主」：用假 Firestore 模組真的寫一次，監聽才會被叫醒（直接改 __FS 不會通知） */
 const hostWrite = (p, path, data) => p.evaluate(async a => { const m = await import('https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js'); await m.setDoc(m.doc({ db: null }, a.path), a.data, { merge: true }); }, { path, data });
 const rowOf = async (p, who) => { for (const r of await p.$$('.nwbd-room')) if ((await r.textContent()).includes(who)) return r; return null; };
 const SEED = () => ({
-  'mg_rooms/五年級3班_9號': room('小華', '五年級3班', { n: 1 }),
-  'mg_rooms/五年級3班_9號/members/五年級3班_9號': mem('小華', '五年級3班', 1),
+  'mg_rooms/五年級3班_9號': room('小華', '五年級3班', { n: 1, title: '好夥伴', tn: 3 }),
+  'mg_rooms/五年級3班_9號/members/五年級3班_9號': Object.assign(mem('小華', '五年級3班', 1), { title: '好夥伴', tn: 3 }),
   'mg_rooms/五年級2班_3號': room('小美', '五年級2班', { n: 4 }),
   'mg_rooms/六年級1班_1號': room('學長', '六年級1班', { n: 1 }),
   'mg_rooms/五年級1班_7號': room('小強', '五年級1班', { n: 2, state: 'fighting' })
@@ -78,11 +78,14 @@ const S3A = ['1', '2b', '3a'];
     ok(await dis('小美') === true, '滿 4 人：加入鈕灰的');
     ok(await dis('小強') === true, '狩獵中：加入鈕灰的');
     ok(await dis('小華') === false, '等待中且有位子：可以加入');
+    ok(/好夥伴/.test(await (await rowOf(p, '小華')).textContent()) && await (await rowOf(p, '小華')).$('svg') !== null, '房間列表：房主的稱號與徽章');
     await (await (await rowOf(p, '小華')).$('[data-join]')).click(); await p.waitForTimeout(900);
     ok(await p.$('[data-slots]') !== null, '加入後進等待室');
     ok(await p.$('[data-pstart]') === null, '隊友沒有「開始討伐」鈕');
     ok((await fsKeys(p, 'mg_rooms/五年級3班_9號/members/')).length === 2, '自己的 member 文件寫進房間');
     ok((await p.textContent('[data-cnt]')) === '2', '等待室看到 2 人');
+    ok(/好夥伴/.test(await p.textContent('[data-slots]')) && /新手獵人/.test(await p.textContent('[data-slots]')), '等待室：自己和隊友的稱號都在');
+    ok(await p.evaluate(() => { const d = window.__FS['mg_rooms/五年級3班_9號/members/五年級3班_5號']; return d.title === '新手獵人' && d.tn === 2; }), '稱號與詞條數寫進自己的 member 文件');
     ok(/房主/.test(await p.textContent('[data-slots]')), '房主標出來');
     await hostWrite(p, 'mg_rooms/五年級3班_9號', { state: 'fighting', go: NOW() + 1500 }); await p.waitForTimeout(300);
     ok(/開打/.test(await p.textContent('[data-hint]')), '房主按開始：隊友看到倒數');
@@ -145,6 +148,7 @@ const S3A = ['1', '2b', '3a'];
     ok(await p.evaluate(() => window.__NWB.S.over === true), '隊友把魔物打倒：自己也一起結束');
     await p.waitForTimeout(2500);
     ok((await fsKeys(p, 'mg_nw_runs/')).length === 0, '組隊的場次不寫 mg_nw_runs');
+    ok(/好夥伴/.test(await p.textContent('#nw-result [data-team]')), '結算的貢獻長條：隊友的稱號');
     ok(await p.$('#nw-result [data-team]') !== null && /最多傷害/.test(await p.textContent('#nw-result [data-badges]')), '結算有隊伍貢獻長條與獎章');
     ok(!p.errs.length, '沒有錯誤：' + p.errs.join('|'));
     await p.close();
@@ -222,6 +226,7 @@ const S3A = ['1', '2b', '3a'];
     ok(await p.evaluate(() => !document.querySelector('[data-heal]')), '隊友站著：沒有「點我治療」');
     await hostWrite(p, HM, { down: 1, hp: 0 }); await p.waitForTimeout(900);
     ok(await p.$('[data-heal]') !== null, '隊友倒下：名條出現「點我治療」');
+    ok(/好夥伴/.test(await p.textContent('#nwb-root')), '戰鬥名條：隊友的稱號');
     await p.screenshot({ path: path.join(OUT, 'nw44-battle.png') });   // 看隊友站位、倒下、名條
     await p.click('[data-heal]'); await p.waitForTimeout(200);
     const dmg0 = await p.evaluate(() => window.__NWB.S.dmgType);

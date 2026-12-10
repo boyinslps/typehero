@@ -42,7 +42,7 @@ export function partyHooks(S, cfg, api) {
       let em = emoSeen.get(m.id); if (m.emo && (!em || em.n !== m.emo.n)) emoSeen.set(m.id, em = { n: m.emo.n, t0: T });
       const bubble = em && m.emo && T - em.t0 < EMO_SHOW_S ? ` <b style="color:#ffd98a">${EMOTES[m.emo.k] || ''}</b>` : '';
       const pct = m.max ? Math.max(0, Math.min(100, m.hp / m.max * 100)) : 0, sel = healId === m.id;
-      return `<div ${m.down ? `data-heal="${esc(m.id)}" style="cursor:pointer;pointer-events:auto;` : 'style="'}margin:2px 0;${m.down ? 'opacity:.9' : ''}${sel ? ';outline:2px solid #8ec96b' : ''}"><div class="px-text">${m.down ? '💤' : '🛡'} ${esc(m.name)}${bubble}${m.down ? ` <span style="color:#8ec96b">${sel ? '打字中…' : '點我治療'}</span>` : ''}</div><div class="px-bar"><i style="width:${pct}%"></i></div></div>`;
+      return `<div ${m.down ? `data-heal="${esc(m.id)}" style="cursor:pointer;pointer-events:auto;` : 'style="'}margin:2px 0;${m.down ? 'opacity:.9' : ''}${sel ? ';outline:2px solid #8ec96b' : ''}"><div class="px-text">${m.down ? '💤' : '🛡'} ${esc(m.name)}${bubble}${m.title ? `<div style="font-size:.85em;color:#ffd98a">${api.PX.badge(Math.min(3, Math.max(1, +m.tn || 1)), 1)} ${esc(m.title)}</div>` : ''}${m.down ? ` <span style="color:#8ec96b">${sel ? '打字中…' : '點我治療'}</span>` : ''}</div><div class="px-bar"><i style="width:${pct}%"></i></div></div>`;
     }).join('') + `<div style="display:flex;gap:3px;margin-top:4px;flex-wrap:wrap">${EMOTES.map((t, i) => `<button class="px-btn" data-emo="${i}" style="font-size:.85em;padding:1px 5px">${t}</button>`).join('')}</div>`;
     if (html !== lastHtml) { lastHtml = html; hud.innerHTML = html; }
   }

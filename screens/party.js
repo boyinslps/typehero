@@ -33,7 +33,7 @@ export function installParty(X) {
   /* 組隊酒館有沒有開：段開了、連著網路、獵人等級夠（或已解鎖）。不用 buildingOpen：酒館在村莊裡還沒有 act（可以點進去），等入口做好再接 */
   const partyOn = () => stageOpen('3a') && C.online() && lvOk(X.nw, 'rooms', (VILLAGE.buildings.find(b => b.id === 'rooms') || {}).lv);
 
-  const myMember = () => JSON.parse(JSON.stringify({ name: ME.name, cls: ME.className, chibi: X.myChibi(), wk: curWeapon(X.nw), ready: true, dmg: 0, j: Date.now(), t: Date.now() }));
+  const myMember = () => JSON.parse(JSON.stringify({ name: ME.name, cls: ME.className, chibi: X.myChibi(), wk: curWeapon(X.nw), title: X.nw.title || '', tn: (X.nw.titleParts || []).length, ready: true, dmg: 0, j: Date.now(), t: Date.now() }));
   const writeMine = () => C.withTimeout(C.fb.set(C.db, memberPath(S.id), myMember()), 4000, 'nw-member');
 
   function stopWatch() {
@@ -130,7 +130,7 @@ export function installParty(X) {
       d.className = 'px-panel in text-center'; d.style.cssText = mem ? '' : 'opacity:.5;display:grid;place-items:center;min-height:110px';
       if (mem) {
         const eb = emoBubble(mem);
-        d.innerHTML = `<div class="px-img" data-c style="display:inline-block"></div><div class="font-bold">${escHtml(mem.name)}</div>${i === 0 ? '<div class="px-chip" style="color:#ffd98a">房主</div>' : ''}${eb ? `<div class="px-chip" data-emo-show style="color:#ffd98a">${eb}</div>` : ''}`;
+        d.innerHTML = `<div class="px-img" data-c style="display:inline-block"></div><div class="font-bold">${escHtml(mem.name)}</div>${titleHtml(mem.title, mem.tn)}${i === 0 ? '<div class="px-chip" style="color:#ffd98a">房主</div>' : ''}${eb ? `<div class="px-chip" data-emo-show style="color:#ffd98a">${eb}</div>` : ''}`;
         try { d.querySelector('[data-c]').replaceChildren(PX.chibi(mem.chibi, 'down', 0, 5)); } catch (e) { /* 對方的造型資料壞掉就只顯示名字 */ }
       } else d.textContent = '等待隊友';
       slots.appendChild(d);
@@ -140,6 +140,8 @@ export function installParty(X) {
     if (h && !S.go) h.innerHTML = S.host ? '你是房主，人到齊就按「開始討伐」。' : '等房主按「開始討伐」。<span style="color:#ffd98a">不能踢人，大家都是好夥伴！</span>';
   }
 
+  /* 稱號：徽章（1～3 階，看詞條數）加稱號字。徽章是別的地方也在用的那一個，所以房間裡看起來跟背包一樣 */
+  const titleHtml = (t, n) => (t ? `<div style="font-size:.8em;margin:2px 0">${PX.badge(Math.min(3, Math.max(1, +n || 1)), 1)} <b>${escHtml(t)}</b></div>` : '');
   /* 四個固定表情（GDD §17.1、§24：沒有聊天）。寫進自己的文件，每 2 秒最多一次；看的人用「第一次看到這個編號」起算 4 秒，不比對電腦時鐘 */
   let lastEmo = 0; const emoSeen = {};
   function emote(k) {
@@ -174,18 +176,18 @@ export function installParty(X) {
     S.members.forEach(m => { if (m.id === ME.docId) return; o.dmg += +m.dmg || 0; o.downs += +m.downs || 0; if (m.over === 'win' || m.over === 'fail') o.over = o.over === 'win' ? 'win' : m.over; });
     return o;
   };
-  const peers = () => (S ? S.members : []).filter(m => m.id !== ME.docId).map(m => ({ id: m.id, name: m.name, hp: +m.hp || 0, max: +m.max || 0, down: !!m.down, out: m.over === 'out', hero: m.chibi, wk: m.wk, act: m.act, emo: m.emo }));
+  const peers = () => (S ? S.members : []).filter(m => m.id !== ME.docId).map(m => ({ id: m.id, name: m.name, hp: +m.hp || 0, max: +m.max || 0, down: !!m.down, out: m.over === 'out', hero: m.chibi, wk: m.wk, act: m.act, emo: m.emo, title: m.title, tn: m.tn }));
   const report = snap => { if (S && C.online()) C.withTimeout(C.fb.set(C.db, memberPath(S.id), Object.assign({ t: Date.now() }, snap), { merge: true }), 4000, 'nw-member-sync').catch(() => {}); };
   const partyCfg = () => (S && (S.n || 0) > 1 ? { players: S.n, party: { n: S.n, guest: !S.host, others, peers, report, heal: healMember, selfRv, emote } } : {});
 
   /* 結算用：結束那一刻的隊員成績。要在 partyLeave 之前拿（guild 的 launch 回呼先拿再關房）；一個人開打就沒有隊伍面板 */
-  const partyTeam = () => (S && (S.n || 0) > 1 ? S.members.map(m => ({ name: m.name, me: m.id === ME.docId, dmg: +m.dmg || 0, acc: +m.acc || 0, ok: +m.ok || 0 })) : null);
+  const partyTeam = () => (S && (S.n || 0) > 1 ? S.members.map(m => ({ name: m.name, me: m.id === ME.docId, dmg: +m.dmg || 0, acc: +m.acc || 0, ok: +m.ok || 0, title: m.title, tn: m.tn })) : null);
   /* 組隊結算（GDD §17.4）：貢獻長條＋獎章。💥 控場高手要記「讓魔物讀條停多久」，現在沒有這個數字，先不給 */
   function teamPanel(res) {
     const t = res.team, tot = t.reduce((a, m) => a + m.dmg, 0) || 1;
     const top = (key, min) => { const best = Math.max(...t.map(m => m[key])); return best > min ? t.filter(m => m[key] === best).map(m => m.name) : []; };
     const badges = [['⚔ 最多傷害', top('dmg', 0)], ['🎯 最準', top('acc', 0)], ['🛡 最佳隊友', top('ok', 0)]].filter(b => b[1].length);
-    return `<div class="label mt-4 mb-2">隊伍貢獻</div><div data-team>${t.map(m => `<div class="flex items-center gap-2 mt-1 px-text"><span style="min-width:84px;${m.me ? 'color:#ffd98a;font-weight:900' : ''}">${escHtml(m.name)}</span><div class="px-bar flex-1"><i style="width:${Math.round(m.dmg / tot * 100)}%"></i></div><b>${m.dmg}</b></div>`).join('')}</div>
+    return `<div class="label mt-4 mb-2">隊伍貢獻</div><div data-team>${t.map(m => `<div class="flex items-center gap-2 mt-1 px-text"><span style="min-width:84px;${m.me ? 'color:#ffd98a;font-weight:900' : ''}">${escHtml(m.name)}${m.title ? `<br>${PX.badge(Math.min(3, Math.max(1, +m.tn || 1)), 1)} <small>${escHtml(m.title)}</small>` : ''}</span><div class="px-bar flex-1"><i style="width:${Math.round(m.dmg / tot * 100)}%"></i></div><b>${m.dmg}</b></div>`).join('')}</div>
       <div class="flex gap-2 flex-wrap mt-2" data-badges>${badges.map(b => `<span class="px-chip">${b[0]}：${b[1].map(escHtml).join('、')}</span>`).join('')}</div>`;
   }
   /* 酒館的入口：開委託板直接停在「房間」分頁 */

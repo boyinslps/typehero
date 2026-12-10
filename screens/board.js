@@ -214,7 +214,7 @@ export function mountBoard(host, env) {
       const m = MONSTERS[r.mk], row = document.createElement('div');
       row.className = 'nwbd-room' + (r.me ? ' me' : ''); row.style.cssText = `transform:rotate(${((rnd(hash(r.id), 1) - .5) * 2).toFixed(1)}deg)`;
       row.innerHTML = `<canvas width="60" height="48" style="width:60px;height:48px;image-rendering:pixelated;flex:none"></canvas>
-        <div style="flex:1;min-width:0"><div>討伐 ${m.name} ${'★'.repeat(r.star)}</div><div style="font-size:.82em;color:#5a4128">房主：${r.host}（${r.cls}）・${r.n}/4 人・${r.state === 'fighting' ? '狩獵中' : '等待中'}${r.me ? '・你的房間' : ''}${r.rec ? `・建議戰力 ${r.rec}${r.low ? '（你的戰力不夠）' : ''}` : ''}</div></div>
+        <div style="flex:1;min-width:0"><div>討伐 ${m.name} ${'★'.repeat(r.star)}</div><div style="font-size:.82em;color:#5a4128">房主：${r.host}${r.title ? ` ${PX.badge(Math.min(3, Math.max(1, +r.tn || 1)), 1)}<b>${String(r.title).replace(/[<>&"]/g, '')}</b>` : ''}（${r.cls}）・${r.n}/4 人・${r.state === 'fighting' ? '狩獵中' : '等待中'}${r.me ? '・你的房間' : ''}${r.rec ? `・建議戰力 ${r.rec}${r.low ? '（你的戰力不夠）' : ''}` : ''}</div></div>
         ${r.me ? '<span class="px-chip" style="color:#5a4128;border-color:#5a4128;background:transparent">你</span>' : env.onJoin ? `<button class="px-btn gold" data-join ${r.n >= 4 || r.state !== 'open' || r.low ? 'disabled' : ''}>加入</button>` : '<span class="px-chip" style="color:#5a4128;border-color:#5a4128;background:transparent">組隊施工中</span>'}`;
       const c = row.querySelector('canvas'), x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(ink(r.mk, 1), 10, 8, 40, 32); const jb = row.querySelector('[data-join]'); if (jb) jb.onclick = () => env.onJoin(r);
       list.appendChild(row);
