@@ -60,6 +60,9 @@ const student = (b, w, h = 900) => page(b, { width: w, height: h }, a => { windo
     await freeze(p, 160); await p.screenshot({ path: OUT + '/nw44-rank.png', clip: await p.$eval('#rank-list', e => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: Math.min(r.height, 420) }; }) });
     await p.emulateMedia({ reducedMotion: 'reduce' }); await p.waitForTimeout(100);
     ok((await fx(p, '#rank-list')).every(x => x.anim.length === 0), '減少動態：排行榜上的動畫全關');
+    const st = await p.$$eval('#rank-list .tfx', els => els.map(e => ({ r: +e.dataset.fx, sh: getComputedStyle(e.querySelector('.tfx-t')).textShadow, bg: getComputedStyle(e).backgroundColor })));
+    ok(st.filter(x => x.r >= 1 && x.r <= 3).every(x => x.sh !== 'none') && st.filter(x => x.r === 4).every(x => x.bg !== 'rgba(0, 0, 0, 0)'), '減少動態：階級 1～3 仍有色差、階級 4 仍是黑底（只留靜態樣式） ' + JSON.stringify(st));
+    await p.screenshot({ path: OUT + '/nw44-rank-reduced.png', clip: await p.$eval('#rank-list', e => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: Math.min(r.height, 420) }; }) });
     ok(p.errs.length === 0, '舊世界：沒有 JS 錯誤 ' + p.errs.join(' | ')); await p.close();
   }
 

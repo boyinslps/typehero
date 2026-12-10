@@ -34,7 +34,7 @@ export const TITLE_FX_CSS = `
 .tfx3::before,.tfx3::after{content:attr(data-t);position:absolute;left:3px;top:0;z-index:0;pointer-events:none;font:inherit;opacity:.9}
 .tfx3::before{color:#ff3b6b;animation:tfx-sliceA 1.5s steps(1) infinite}
 .tfx3::after{color:#3be8ff;animation:tfx-sliceB 1.5s steps(1) infinite}
-.tfx3 .tfx-t{text-shadow:none;animation:tfx-shake 1.5s steps(1) infinite}
+.tfx3 .tfx-t{animation:tfx-shake 1.5s steps(1) infinite}
 @keyframes tfx-sliceA{0%{clip-path:inset(0 0 70% 0);transform:translateX(-2px)}12%{clip-path:inset(35% 0 35% 0);transform:translateX(3px)}24%{clip-path:inset(70% 0 0 0);transform:translateX(-3px)}36%{clip-path:inset(10% 0 55% 0);transform:translateX(2px)}48%,100%{clip-path:inset(0 0 100% 0);transform:none}}
 @keyframes tfx-sliceB{0%{clip-path:inset(60% 0 10% 0);transform:translateX(3px)}14%{clip-path:inset(0 0 80% 0);transform:translateX(-3px)}28%{clip-path:inset(45% 0 25% 0);transform:translateX(2px)}40%{clip-path:inset(80% 0 0 0);transform:translateX(-2px)}52%,100%{clip-path:inset(0 0 100% 0);transform:none}}
 @keyframes tfx-shake{0%,50%,100%{transform:none}8%{transform:translateX(-1px)}20%{transform:translateX(2px)}32%{transform:translateX(-2px)}}
