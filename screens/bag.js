@@ -6,6 +6,7 @@ import { stageOpen } from '../core/util/flags.js';
 import { ITEM_DEFS } from '../data/shop.js';
 import { MONSTERS, ELEM } from '../data/monsters.js';
 import { STARTERS, LOCKED_WEAPONS } from '../data/weapons.js';
+import { titleFxHtml, ensureTitleFxCss } from '../art/title-fx.js';
 import { titleBadgeHtml, tierOf, CARD_CSS, equipSlotHtml, flowText, EQUIP_LEFT, EQUIP_RIGHT } from '../art/card.js';
 import { PX } from '../art/px.js';
 import { wordById, WORDS, wordOpen, setTitleParts } from '../core/progress/words.js';
@@ -77,7 +78,7 @@ export function installBag(X) {
   const titleLine = () => X.nw.title ? titleBadgeHtml(PX, X.nw, escHtml, 2) : `${PX.badge(1, 2)} <span style="color:#aab0d8">還沒有稱號・點我拚一個</span>`;
 
   function openTitleEditor(after) {
-    X.introOnce('title');
+    X.introOnce('title'); ensureTitleFxCss();
     const ed = document.createElement('div');
     ed.id = 'nw-title'; ed.className = 'fixed inset-0 z-[88] grid place-items-center p-4'; ed.style.background = 'rgba(9,8,18,.88)';
     let parts = X.nw.titleParts.filter(id => X.nw.words.includes(id));
@@ -93,7 +94,7 @@ export function installBag(X) {
       ed.querySelector('[data-box]').innerHTML = `
         <div class="px-title" style="font-size:1.4em">自己拚稱號</div>
         <p class="text-xs mb-2" style="color:#aab0d8">選 1～3 個詞條，順序就是你點的順序。解鎖的才能用，灰色的看條件。</p>
-        <div class="px-panel in text-center" style="padding:12px;font-size:1.5em">${PX.badge(tierOf(parts.length), 3)} <b class="px-title" style="display:inline">${names.length ? escHtml(names.join('')) : '（還沒選）'}</b></div>
+        <div class="px-panel in text-center" style="padding:12px;font-size:1.5em">${PX.badge(tierOf(parts.length), 3)} ${titleFxHtml(parts, `<b class="px-title" style="display:inline">${names.length ? escHtml(names.join('')) : '（還沒選）'}</b>`, names.join(''))}</div>
         <div class="flex gap-2 flex-wrap items-center mt-2">${slots}<button class="px-btn" data-clear style="margin-left:auto">清空</button></div>
         ${groups}
         <div class="text-right mt-4"><button class="px-btn gold" data-ok>完成</button></div>`;
