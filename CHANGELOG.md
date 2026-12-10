@@ -5,6 +5,19 @@
 
 ---
 
+## v3.18.5 — 2026-12-10 — 榮譽碑即時更新
+
+> 與 `VERSION_LOG` 同步。`OPEN_STAGES` 不變（組隊 3a 仍未開）。
+
+- 改：榮譽碑改學生端存檔時直接寫 `mg_scores` 頂層欄位（`nwGrade`／`nwCls`／`nwHr`／`nwPw`／`nwMain`／`nwExp`），教師頁與學生榜單都即時查（`svc/level-board.js`），不用老師按「更新榜單」。
+- 新增：主線完成、地圖探索兩個榜；每榜班級／年級／全校三種範圍。需 8 個 `mg_scores` 複合索引（`firestore.indexes.json`，已部署）。
+- 拿掉：進步、最快、神準榜；待審核流程；「更新榜單」按鈕；舊控制台背景更新（`rankBgUpdate`）；`teacher/rank-io.js`、`rank-calc.js`、`core/ranking/rank-calc.js`、`rank-run.js`。
+- 改：魔物紀錄保持人改查 `mg_scores` 的 `nw.fastMk`（`svc/fast-records.js`）。
+- 改：`mg_nw_runs` 只在破紀錄發獎時寫一筆；不再每場寫，也不再寫 `mg_nw_flags` 的 run。
+- 新增：稱號詞條視覺特效（抓蟲系 glitch、職業除錯師代碼雨）。
+
+---
+
 ## v3.18.4 — 2026-12-09 — 榮譽碑開張（2a）、魔物紀錄保持人
 
 > 與 `VERSION_LOG` 同步。`OPEN_STAGES` 加 `'2a'`（老師 2026-12-09 決定，2b 才開約 2 週，放寬原訂 4 週）。
