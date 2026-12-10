@@ -64,7 +64,8 @@ const MID = [...OLD, '2-1', '2-2', '2-3', '2-5', '2-8', '3-1', '3-2', '3-3', '3-
 const BASE = { hr: 12, hrExp: 0, starter: 'dagger', hunts: 20, dex: { coo: 3, frog: 3, shroom: 3, wolf: 4 }, zone: { grass: 5, forest: 5 }, wwin: { dagger: 3 }, quest: { done: MID }, questV: 1,
   fastMk: { 'wolf:5': 200, 'coo:5': 150, 'frog:5': 170, 'shroom:5': 180, 'coo:3': 90 }, fastest: { 'forest:5': 200, 'grass:5': 150 }, side: { done: {}, p: {}, wk: 0, wq: '', wp: {}, wd: 0, wb: 0 } };
 const WEEK = Math.floor((TODAY + 3) / 7);
-const hunt = (p, res) => p.evaluate(r => { r.t0 = r.t0 || Date.now(); const s = window.__NWG.finishHunt(r); return JSON.parse(JSON.stringify(s)); }, res);
+/* 破紀錄的一場才寫 mg_nw_runs：結算後照 recordReward 的做法排隊並補寫 */
+const hunt = (p, res) => p.evaluate(async r => { await new Promise(f => setTimeout(f, 5)); r.t0 = r.t0 || Date.now(); const s = window.__NWG.finishHunt(r); if (r.valid && Array.isArray(r.q)) window.__NWG.queueRun(r, s); await window.__NWG.flushRuns(); return JSON.parse(JSON.stringify(s)); }, res);
 const setElite = (p, o) => p.evaluate(x => Object.assign(window.__NWG.nw.elite, x), o);
 const el = p => nwOf(p, 'elite');
 const E5 = { d: TODAY, wk: WEEK, on: 1, b: 'forest:wolf:5', hm: 1.2, am: 2.5, s: 3, sm: 1, n: 0, ent: 1, wn: 0, won: 0 };

@@ -18,6 +18,9 @@ export async function recordReward(X, res, sum) {
   const rank = recordRank(list.filter(r => !(r.c === me.c && r.s === me.s)), res.secs, res.mk);   // 自己舊的那筆不算「別人比我快」
   const pay = recPayout(X.nw.rec[key] || 0, rank, huntCoins(regionLv(res.rk, res.star), true));
   if (!pay) return;
-  X.nw.rec[key] = rank; X.nw.coins += pay; X.saveNw();
+  X.nw.rec[key] = rank; X.nw.coins += pay;
+  /* 破紀錄的證據：只有這一場才寫 mg_nw_runs；res／sum 要跟 finishHunt 算的同一份。測試用的假結果沒有每題摘要（q）就略過 */
+  if (Array.isArray(res.q) && stageOpen('2b')) X.queueRun(res, sum);
+  X.saveNw(); X.flushRuns();
   X.toast(`🏆 破紀錄！${MONSTERS[res.mk].name} ★${res.star} 現在是第 ${rank} 名，字元 +${pay}`, 4200);
 }

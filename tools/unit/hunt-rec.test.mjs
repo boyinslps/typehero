@@ -9,9 +9,9 @@ import { regionLv } from '../../core/combat/monsters.js';
 const board = fast => ({ v: 1, g: '5', t: 1, week: 1, improve: [], fast, acc: { list: [], more: 0 }, cut: {} });
 const row = (c, s, v) => ({ c, s, n: 'x', v, r: 1, up: 0 });
 const mkX = (b, nw = {}) => {
-  const log = { toast: [], saved: 0 };
+  const log = { toast: [], saved: 0, queued: 0, flushed: 0 };
   const X = {
-    ME: { className: '五年級3班', seat: 5 }, nw: { coins: 10, rec: {}, ...nw }, toast: t => log.toast.push(t), saveNw: () => { log.saved++; },
+    ME: { className: '五年級3班', seat: 5 }, nw: { coins: 10, rec: {}, ...nw }, toast: t => log.toast.push(t), saveNw: () => { log.saved++; }, queueRun: () => { log.queued++; }, flushRuns: () => { log.flushed++; },
     C: { online: () => true, withTimeout: p => p, db: {}, fb: {
       where: () => 0, orderBy: () => 0, limit: () => 0, documentId: () => 0,
       list: async (db, col) => {
@@ -49,11 +49,26 @@ test('不發的情況：沒贏、菁英、正確率不夠、待審、人做不�
     await recordReward(X, r, { sus: [], ...s });
     assert.equal(X.nw.coins, 10, JSON.stringify([r, s]));
     assert.equal(log.saved, 0);
+    assert.equal(log.queued, 0, '沒發獎的場次不寫 mg_nw_runs');
   }
   clearRankCache();
   const { X } = mkX(b);   // 自己（503・5）舊紀錄 20 秒在榜上，這場 25 秒：排除自己後比 30 快 → 第 1 名
   await recordReward(X, res({ secs: 25 }), { win: true, sus: [] });
   assert.equal(X.nw.rec['coo:2'], 1);
+});
+
+test('mg_nw_runs 只在真的發獎的那一場寫：有每題摘要才排隊、補寫一次', async () => {
+  const b = board({ 'coo:2': [row('501', 1, 30), row('501', 2, 45), row('501', 3, 50)] });
+  clearRankCache();
+  const a = mkX(b);
+  await recordReward(a.X, res({ secs: 40, q: [1, 2, 3, 4] }), { win: true, sus: [] });
+  assert.equal(a.log.queued, 1); assert.equal(a.log.flushed, 1);
+  await recordReward(a.X, res({ secs: 40, q: [1, 2, 3, 4] }), { win: true, sus: [] });   // 同名次不重領 → 不再寫
+  assert.equal(a.log.queued, 1);
+  clearRankCache();
+  const n = mkX(b);   // 測試用的假結果沒有 q：發獎但不排隊
+  await recordReward(n.X, res({ secs: 40 }), { win: true, sus: [] });
+  assert.equal(n.X.nw.rec['coo:2'], 2); assert.equal(n.log.queued, 0);
 });
 
 test('讀不到榜單：不發、不丟錯', async () => {

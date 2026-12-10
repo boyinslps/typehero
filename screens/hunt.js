@@ -108,7 +108,7 @@ export function installHunt(X) {
         sum.rare = [];
         if (er.bp) { X.nw.bp.push(er.bp.id); sum.rare.push({ id: er.bp.id, name: er.bp.name, color: er.bp.color }); }
       } else if (sum.win && !EL) sum.rare = rollBlueprints(X.nw, res.mk);
-      /* 每場紀錄（2b-9）：算「可疑」、記進步用的速度、排進寫入佇列。2b 開放才開始寫（規則要先貼好，OPEN_STAGES 加 '2b' 就是那個時刻）；
+      /* 每場紀錄（2b-9）：算「可疑」、記進步用的速度。只有破紀錄那一場才寫 mg_nw_runs（見 hunt-rec.js）；
          測試用的假結果沒有每題摘要（q），就略過 */
       if (EL) {
         const u = Math.min(1, (+res.live || 0) / Math.max(+res.secs || 0, 300));
@@ -120,7 +120,6 @@ export function installHunt(X) {
         const hist = X.nw.cpmHist[res.qb] || (X.nw.cpmHist[res.qb] = []);
         sum.sus = susCheck(res, hist);
         if (!sum.sus.some(c => c === 'fast' || c === 'sum') && res.cpm > 0) { hist.push(res.cpm); while (hist.length > SUS.jumpNeed) hist.shift(); }
-        X.queueRun(res, sum);
       }
     }
     /* 支線、每週任務、主線 2-4：只算有效場、而且有在打字（u＝有在打字的秒數 ÷ max(秒數, 60) ≥ 0.6，站著不動沒用）。
@@ -141,6 +140,7 @@ export function installHunt(X) {
     }
     X.saveNw();
     X.flushRuns();
+    if (location.hostname === 'localhost') window.__LAST_HUNT = { res, sum };   // 瀏覽器測試用：mg_nw_runs 只在破紀錄時寫，測試要自己補寫這一場
     return sum;
   }
 

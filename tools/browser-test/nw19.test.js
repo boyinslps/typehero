@@ -48,7 +48,10 @@ const fakeRes = (o = {}) => {
     live: 70, idle: 10, frac: 1, fEff: 1, flow: 'normal', guards: 0, vines: 0, dodgeReal: 0, react: [] }, o.over || {});
 };
 const runsOf = p => p.evaluate(() => Object.entries(window.__FS).filter(([k]) => k.startsWith('mg_nw_runs/')).map(([k, v]) => ({ k, v })));
-const hunt = (p, res) => p.evaluate(r => { r.t0 = r.t0 || Date.now(); return window.__NWG.finishHunt(r) && true; }, res);
+/* 真打的場次：mg_nw_runs 只在破紀錄時寫，把剛打完的這一場當成破紀錄補寫 */
+const realRunsOf = async p => { await p.evaluate(async () => { const h = window.__LAST_HUNT; if (h && !h.logged && h.res.valid && Array.isArray(h.res.q)) { h.logged = 1; window.__NWG.queueRun(h.res, h.sum); await window.__NWG.flushRuns(); } }); return runsOf(p); };
+/* 破紀錄的一場才寫 mg_nw_runs：結算後照 recordReward 的做法排隊並補寫 */
+const hunt = (p, res) => p.evaluate(async r => { await new Promise(f => setTimeout(f, 5)); r.t0 = r.t0 || Date.now(); const s = window.__NWG.finishHunt(r); if (r.valid && Array.isArray(r.q)) window.__NWG.queueRun(r, s); await window.__NWG.flushRuns(); return true; }, res);
 const noNested = v => !Object.values(v).some(x => Array.isArray(x) && x.some(Array.isArray));
 const FIELDS = ['frac', 'flow', 'guards', 'vines', 'dodgeReal', 'idle', 'react', 't0'];
 
@@ -118,7 +121,7 @@ const goHunt = async (p, region, mon, star) => {
     await q.waitForFunction(() => document.getElementById('nwb-cast').style.display === 'none', null, { timeout: 20000, polling: 50 });
     await q.waitForTimeout(300);
     await q.click('#nwb-quit'); await q.waitForSelector('#nw-result', { timeout: 8000 }); await q.waitForTimeout(800);
-    const r = await runsOf(q), v = r[0] && r[0].v;
+    const r = await realRunsOf(q), v = r[0] && r[0].v;
     ok(r.length === 1 && v.res === 'retreat' && v.dodgeReal === 1 && v.guards === 0 && v.vines === 0, `真打：撤退寫一筆、真的躲開 1 次（${v && v.dodgeReal}）`);
     ok(v && v.react.length === 1 && v.react[0] >= 500 && v.react[0] <= 4000, `真打：react 記到預警後第一次按鍵（${v && v.react} 毫秒）`);
     ok(v && v.frac > 0.1 && v.frac < 0.5 && v.flow === 'normal', `真打：撤退的 frac 是打掉的血比例（3 題 ≈ ${v && v.frac}）`);
@@ -133,7 +136,7 @@ const goHunt = async (p, region, mon, star) => {
     await goHunt(q, 'grass', 'coo', 1);
     for (let i = 0; i < 40 && !(await q.$eval('#nwb-in', e => e.disabled).catch(() => true)); i++) await answer(q);
     await q.waitForSelector('#nw-result', { timeout: 8000 }); await q.waitForTimeout(800);
-    const r = await runsOf(q), v = r[0] && r[0].v;
+    const r = await realRunsOf(q), v = r[0] && r[0].v;
     ok(r.length === 1 && v.res === 'win' && v.frac === 1 && v.dodgeReal === 0, `真打：打贏寫 res＝win、frac＝1`);
     ok(v && v.idle >= 0 && v.idle <= 5, `真打：一直在打字，idle 很小（${v && v.idle}）`);
     await q.close();

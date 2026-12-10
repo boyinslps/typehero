@@ -7,8 +7,9 @@ export function installRuns(X) {
   const { C, ME } = X;
   let runBusy = false;
 
-  /* ── 每場紀錄 mg_nw_runs（2b-9，docs/SPEC-STAGE2.md §2.6）──
-     2b 上線就開始寫，學生看不到差別；2a 榮譽碑開放前沒人讀。文件 ID＝文件ID_毫秒，同一場重送不會變兩筆。
+  /* ── 破紀錄那一場的紀錄 mg_nw_runs（2b-9，docs/SPEC-STAGE2.md §2.6）──
+     只有 recordReward 真的發出破紀錄獎勵的那一場才排進來（當作破紀錄的證據），其他場次不寫，省寫入與流量；
+     舊存檔殘留的 runQ 照舊補寫（它們可能帶 flag 欄位，現在不再寫 mg_nw_flags 的 run）。文件 ID＝文件ID_毫秒，同一場重送不會變兩筆。
      寫不進去（離線、逾時）就留在 NW.runQ（最多 5 筆，多的丟最舊的），下次進村或下一場結束時補寫；
      補寫的 ts 是補寫當下的伺服器時間，所以那場算進「補寫的那一週」，這是故意的（改電腦時間塞不了舊紀錄）。
      學生不能 update：同一個 ID 再寫會被規則擋（permission-denied），當成已經寫進去了。 */
@@ -33,8 +34,7 @@ export function installRuns(X) {
         react: (Array.isArray(res.react) ? res.react : []).slice(0, 40).map(x => Math.max(-1, Math.min(60000, Math.round(+x || 0)))), t0: Math.max(0, Math.round(+res.t0 || 0))
       });
     }
-    const flag = (sum.sus || []).some(c => c === 'fast' || c === 'sum') ? { type: 'run', status: 'pending', docId: ME.docId, cls: ME.className, seat: ME.seat, name: ME.name, runId: rid, why: sum.sus, mk: res.mk, star: res.star, t } : null;
-    X.nw.runQ.push({ rid, run, flag });
+    X.nw.runQ.push({ rid, run });
     while (X.nw.runQ.length > 5) X.nw.runQ.shift();
   }
   async function flushRuns() {
@@ -46,12 +46,7 @@ export function installRuns(X) {
           try { await C.withTimeout(C.fb.set(C.db, P.nwRun(it.rid), Object.assign({}, it.run, { ts: C.fb.serverTs() })), 6000, 'nw-run'); it.ran = 1; }
           catch (e) { if (e && e.code === 'permission-denied') it.ran = 1; else { console.warn('寫場次紀錄失敗，之後再補', e); break; } }
         }
-        let flagOk = !it.flag;
-        if (it.ran && it.flag) {
-          try { await C.withTimeout(C.fb.set(C.db, P.nwFlag('run_' + it.rid), it.flag), 6000, 'nw-runflag'); flagOk = true; }
-          catch (e) { if (e && e.code === 'permission-denied') flagOk = true; else { console.warn('寫可疑標記失敗，之後再補', e); break; } }
-        }
-        if (it.ran && flagOk) X.nw.runQ = X.nw.runQ.filter(x => x.rid !== it.rid);
+        if (it.ran) X.nw.runQ = X.nw.runQ.filter(x => x.rid !== it.rid);
         X.saveNw();
       }
     } finally { runBusy = false; }

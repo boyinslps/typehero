@@ -47,7 +47,10 @@ const fakeRes = (o = {}) => {
 };
 const runsOf = p => p.evaluate(() => Object.entries(window.__FS).filter(([k]) => k.startsWith('mg_nw_runs/')).map(([k, v]) => ({ k, v })));
 const flagsOf = p => p.evaluate(() => Object.entries(window.__FS).filter(([k]) => k.startsWith('mg_nw_flags/run_')).map(([k, v]) => ({ k, v })));
-const hunt = (p, res) => p.evaluate(r => { r.t0 = Date.now(); return window.__NWG.finishHunt(r) && true; }, res);
+/* 一般的一場：只結算，不寫 mg_nw_runs（現在只有破紀錄那一場才寫） */
+const hunt0 = (p, res) => p.evaluate(r => { r.t0 = Date.now(); return window.__NWG.finishHunt(r) && true; }, res);
+/* 破紀錄的一場：結算後照 hunt-rec.js recordReward 發獎的做法排進 mg_nw_runs 佇列並補寫 */
+const hunt = (p, res) => p.evaluate(async r => { await new Promise(f => setTimeout(f, 5)); r.t0 = Date.now(); const sum = window.__NWG.finishHunt(r); if (r.valid && Array.isArray(r.q)) window.__NWG.queueRun(r, sum); await window.__NWG.flushRuns(); return true; }, res);
 
 (async () => {
   const D = await import('../../nw-data.js');
@@ -71,7 +74,7 @@ const hunt = (p, res) => p.evaluate(r => { r.t0 = Date.now(); return window.__NW
   /* 2b 沒開放時不寫紀錄（規則要先貼好；開放 2b 才開始寫） */
   {
     const c = await open(b, { stages: ['1'] });
-    await hunt(c, fakeRes()); await c.waitForTimeout(500);
+    await hunt0(c, fakeRes()); await c.waitForTimeout(500);
     ok((await runsOf(c)).length === 0 && (await c.evaluate(() => window.__NWG.nw.runQ.length)) === 0 && Object.keys(await c.evaluate(() => window.__NWG.nw.cpmHist)).length === 0, '2b 沒開放（預設）：不寫 mg_nw_runs、不排佇列、不記 cpmHist');
     await c.close();
   }
@@ -79,6 +82,11 @@ const hunt = (p, res) => p.evaluate(r => { r.t0 = Date.now(); return window.__NW
 
   /* ── 一場結束寫一筆 ── */
   ok((await runsOf(p)).length === 0, '還沒打：沒有任何紀錄');
+  await hunt0(p, fakeRes()); await hunt0(p, fakeRes({ over: { result: 'fail' } })); await p.waitForTimeout(400);
+  ok((await runsOf(p)).length === 0 && (await p.evaluate(() => window.__NWG.nw.runQ.length)) === 0, '沒破紀錄的場次：mg_nw_runs 0 筆、佇列是空的');
+  const dm = await p.evaluate(() => window.__NWG.nw.cpmHist['6:0'].length);
+  ok(dm === 2, '沒破紀錄的場次照樣記 cpmHist（' + dm + ' 筆）');
+  await p.evaluate(() => { window.__NWG.nw.cpmHist = {}; });
   await hunt(p, fakeRes());
   await p.waitForTimeout(500);
   let runs = await runsOf(p);
@@ -99,13 +107,14 @@ const hunt = (p, res) => p.evaluate(r => { r.t0 = Date.now(); return window.__NW
   runs = await runsOf(p);
   ok(runs.length === 2 && runs.some(r => r.v.res === 'fail') === true, '輸掉的場也寫；整場不算數（valid=false）的不寫');
 
-  /* ── 被標記：寫 flag，不扣獎勵 ── */
+  /* ── 被標記：不再寫 mg_nw_flags，也不扣獎勵 ── */
   const coins0 = await p.evaluate(() => window.__NWG.nw.coins);
   const sus = fakeRes({ q: [[4, 8, 600, 4], ...Array.from({ length: 11 }, () => [2, 5, 2400, 2])] });
   await hunt(p, sus);
   await p.waitForTimeout(500);
   const fl = await flagsOf(p);
-  ok(fl.length === 1 && fl[0].v.type === 'run' && fl[0].v.status === 'pending' && fl[0].v.docId === ID && fl[0].v.name === '小明' && fl[0].v.why.includes('fast') && fl[0].v.runId.startsWith(ID + '_') && fl[0].k === 'mg_nw_flags/run_' + fl[0].v.runId, `被標記：寫 mg_nw_flags/run_…（原因 ${fl[0] && fl[0].v.why}）`);
+  const lastRun = (await runsOf(p)).sort((a, z) => z.v.t - a.v.t)[0];
+  ok(fl.length === 0 && lastRun && lastRun.v.sus.includes('fast'), `被標記的破紀錄場：run 裡留 sus（${lastRun && lastRun.v.sus}），但不寫 mg_nw_flags/run_…`);
   ok((await p.evaluate(() => window.__NWG.nw.coins)) > coins0, '被標記的場照樣拿字元（不扣、不罰）');
   const hist = await p.evaluate(() => window.__NWG.nw.cpmHist['6:0'].length);
   ok(hist === 2, `被標記的場不記進 cpmHist，免得污染「自己的速度」（現在 ${hist} 筆：前兩場正常的）`);
@@ -123,13 +132,15 @@ const hunt = (p, res) => p.evaluate(r => { r.t0 = Date.now(); return window.__NW
   await p.evaluate(() => { window.__FAIL_WRITES = ''; });
   await hunt(p, fakeRes());
   await p.waitForTimeout(900);
-  ok((await p.evaluate(() => window.__NWG.nw.runQ.length)) === 0 && (await runsOf(p)).length === n0 + 5, '網路回來：下一場結束時一起補寫（佇列清空，多 5 筆）');
+  await p.evaluate(() => window.__NWG.flushRuns()); await p.waitForTimeout(300);   // 前一輪補寫還沒結束時這一輪會被略過，下次進村再補（這裡直接叫一次）
+  ok((await p.evaluate(() => window.__NWG.nw.runQ.length)) === 0 && (await runsOf(p)).length >= n0 + 5, '網路回來：下一場結束時一起補寫（佇列清空，至少多 5 筆；finishHunt 自己的補寫會先開始，所以最舊那筆可能也寫進去）');
 
   /* ── 重送遇到 permission-denied 當成已經寫進去 ── */
   const rid = (await runsOf(p))[0].k.split('/')[1];
   await p.evaluate(({ rid, run }) => { window.__NWG.nw.runQ.push({ rid, run }); }, { rid, run: (await runsOf(p))[0].v });
   await hunt(p, fakeRes());
   await p.waitForTimeout(700);
+  await p.evaluate(() => window.__NWG.flushRuns()); await p.waitForTimeout(300);
   ok((await p.evaluate(() => window.__NWG.nw.runQ.length)) === 0, '同一個 ID 再寫：規則擋（不能 update），程式當成已經寫進去，從佇列拿掉');
 
   /* 規則本身的驗證在 tools/rules-test（需要 Java 的 Firebase 模擬器）；這裡的假資料庫只有簡化版規則，確認寫進去的資料是對的 */

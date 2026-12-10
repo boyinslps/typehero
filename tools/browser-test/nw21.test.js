@@ -50,7 +50,7 @@ const goHunt = async (p, region, mon, star) => {
 const qText = p => p.$$eval('#nwb-q .zy-han', els => els.map(e => e.textContent).join(''));
 async function answer(p, n = 1) { for (let i = 0; i < n; i++) { await p.fill('#nwb-in', await qText(p)); await p.waitForTimeout(480); await p.press('#nwb-in', 'Enter'); await p.waitForTimeout(80); } }
 const jump = (p, sec) => p.evaluate(s => { window.__tOff = s * 1000; }, sec);
-const runsOf = p => p.evaluate(() => Object.entries(window.__FS).filter(([k]) => k.startsWith('mg_nw_runs/')).map(([k, v]) => v));
+const runsOf = p => p.evaluate(async () => { const h = window.__LAST_HUNT; if (h && !h.logged && h.res.valid && Array.isArray(h.res.q)) { h.logged = 1; window.__NWG.queueRun(h.res, h.sum); await window.__NWG.flushRuns(); } return Object.entries(window.__FS).filter(([k]) => k.startsWith('mg_nw_runs/')).map(([k, v]) => v); });   // mg_nw_runs 只在破紀錄時寫：把剛打完的這一場當成破紀錄補寫
 const coins = p => p.evaluate(() => window.__NWG.nw.coins);
 const exp = p => p.evaluate(() => window.__NWG.nw.hrExp + (window.__NWG.nw.hr - 1) * 1000);
 const fails0 = p => p.evaluate(() => window.__NWG.nw.stat.fails);
