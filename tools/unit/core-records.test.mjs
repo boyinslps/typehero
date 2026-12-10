@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { recordRank, recPayout, recCoins, REC_WINS } from '../../core/ranking/records.js';
-import { levelLists } from '../../core/ranking/rank-lv.js';
+import { levelLists, levelStats } from '../../core/ranking/rank-lv.js';
 import { updateBoards } from '../../core/ranking/rank-calc.js';
 import { gradeOf } from '../../core/ranking/rank-run.js';
 
@@ -56,4 +56,9 @@ test('publish：板子帶 hr／pw 前 10 名（老師端 people 給）', () => {
   assert.equal(r.boards['5'].hr[0].v, 7);
   assert.equal(r.boards['5'].pw[0].v, 60);
   assert.deepEqual(r.boards['4'].hr, []);
+});
+
+test('levelStats：主線只算認得的任務、探索＝各區最高星數加總（每區最多 5）', () => {
+  assert.deepEqual(levelStats({ hr: 7, quest: { done: ['1-0', '1-1', 'zzz'] }, zone: { grass: 5, forest: 9, coast: 2 } }), { nwHr: 7, nwMain: 2, nwExp: 12 });
+  assert.deepEqual(levelStats({}), { nwHr: 0, nwMain: 0, nwExp: 0 });
 });

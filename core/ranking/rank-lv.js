@@ -2,6 +2,15 @@
    資料來自老師端讀 mg_scores 的存檔（people 的 hr、pw、cls、seat、name、hide）。學生可以改自己的存檔，所以只放前 10 名、
    由老師端看得到名字；擋不住的作弊靠老師看榜。先不上榜的人（blocked）不列。 */
 import { NICK_EMPTY, displayName, clsShort } from '../util/name.js';
+import { MAIN_QUEST_ROWS } from '../../data/quests.js';
+
+const MAIN_IDS = new Set(MAIN_QUEST_ROWS.map(q => q.id));
+/* 榮譽碑即時榜的排序欄位（存檔時跟著寫進 mg_scores）：HR、完成的主線數、探索（各區打過的最高星數加總＝草原到深淵最多 35） */
+export const levelStats = nw => ({
+  nwHr: nw.hr || 0,
+  nwMain: ((nw.quest && nw.quest.done) || []).filter(id => MAIN_IDS.has(id)).length,
+  nwExp: Object.values(nw.zone || {}).reduce((a, v) => a + (Number.isFinite(v) ? Math.min(5, Math.max(0, v)) : 0), 0)
+});
 
 const isNum = v => typeof v === 'number' && Number.isFinite(v);
 const cmpStr = (a, b) => (a < b ? -1 : a > b ? 1 : 0);

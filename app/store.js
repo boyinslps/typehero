@@ -4,7 +4,7 @@
 import { normalizeNw } from '../core/save/normalize.js';
 import { saveDelKeysOn } from '../core/util/flags.js';
 import { createSave } from '../svc/save.js';
-import { gearPower } from '../core/gear/forge.js'; import { gradeOf } from '../core/ranking/rank-run.js';
+import { gearPower } from '../core/gear/forge.js'; import { gradeOf } from '../core/ranking/rank-run.js'; import { levelStats } from '../core/ranking/rank-lv.js';
 import * as P from '../svc/paths.js';
 import { checkWords } from '../core/progress/words.js';
 import { createEvents } from '../svc/events-io.js';
@@ -17,7 +17,7 @@ export function installStore(X) {
   let boardAt = 0;
   /* 刪鍵 diff 的旗標每次存檔才讀（測試會在頁面載入後才改 window.__NW_DELKEYS__） */
   const save = createSave({ fb: C.fb, db: C.db, me: () => ME, online: C.online, withTimeout: C.withTimeout,
-    storage: localStorage, normalize: normalizeNw, delKeys: saveDelKeysOn, extra: (nw, m) => ({ nwGrade: gradeOf(m.className) || '', nwHr: nw.hr || 0, nwPw: gearPower(nw) }) });
+    storage: localStorage, normalize: normalizeNw, delKeys: saveDelKeysOn, extra: (nw, m) => Object.assign({ nwGrade: gradeOf(m.className) || '', nwPw: gearPower(nw) }, levelStats(nw)) });
 
   async function loadNw() {
     X.nw = await save.load();

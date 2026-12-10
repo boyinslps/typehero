@@ -13,7 +13,6 @@
    進步與神準沒有本機的紀錄可比（NW 沒存「兩週前／最近兩週」的速度，也沒存 Lv10 以上最近 10 場的正確率），
    所以榜外只能說「要變快多少％」與「怎麼拿」，說不出「你差 3%」。 */
 import { MONSTERS } from '../data/monsters.js';
-import { TW_OFFSET_MS } from '../config/time.js';
 import { displayName, clsShort, normName } from '../core/util/name.js';
 import { weaponInfo } from '../core/gear/weapons.js';
 import { gearPower } from '../core/gear/forge.js';
@@ -22,6 +21,7 @@ import { rankBoardHtml, mountRankBoard } from '../art/rankboard.js';
 import { PX } from '../art/px.js';
 import * as P from '../svc/paths.js';
 import { readLevelBoard } from '../svc/level-board.js';
+import { levelStats } from '../core/ranking/rank-lv.js';
 
 export const RANK_CACHE_MS = 10 * 60 * 1000;
 const NAME_MAX = 20;
@@ -102,22 +102,7 @@ export async function loadBoard(C, grade, force) {
 /* ── 資料 → 模板的 spec（純函式，不碰畫面；nw17.test.js 直接測） ── */
 const NEVER = '榮譽碑剛蓋好，老師更新後就會有名字喔！';
 const withMark = (name, up) => `${name}${up > 0 ? `　▲${up}` : up === -1 ? '　🆕 新上榜' : ''}`;
-const dateText = ms => { const d = new Date(ms + TW_OFFSET_MS); return `${d.getUTCMonth() + 1} 月 ${d.getUTCDate()} 日`; };
-const pctText = v => `${+v.toFixed(1)}%`;
 const common = board => ({ updatedAt: board.t > 0 ? board.t : null, updatedWithDate: true });
-
-export function improveSpec(board, me) {
-  const k = meKey(me), never = !(board.t > 0);
-  const rows = board.improve.map((r, i) => ({ id: 'i' + i, rank: r.r, label: `${r.c}・${r.s}號`, nick: withMark(r.n, r.up), score: `打字變快 ${pctText(r.v)}`, extra: qbText(r.qb), mine: isMe(r, k) }));
-  const inList = rows.some(r => r.mine);
-  const cut = board.cut.improve;
-  return Object.assign({
-    id: 'improve', title: '前 10 名', subtitle: '跟以前的自己比：同一種題目，最好 3 場的平均。',
-    rows, badges: true,
-    emptyText: never ? NEVER : '還沒有人上榜。同一種星級多打幾場，正確率 90% 以上，就會有進步紀錄喔！',
-    outText: (never || inList) ? '' : (isNum(cut) ? `打字變快超過 ${pctText(cut)} 就能上榜，加油！` : '同一種星級多打幾場，正確率 90% 以上，就會有進步紀錄！')
-  }, common(board));
-}
 
 /* 最快討伐可以選的組合：榜單上有人的，加上自己打贏過的。回 [{ mk, stars:[1..5] }]，魔物照 MONSTERS 的順序 */
 export function fastOptions(board, myFast) {
@@ -162,20 +147,6 @@ export function fastSpec(board, me, key, myBest) {
   }, common(board));
 }
 
-export function accSpec(board, me) {
-  const k = meKey(me), never = !(board.t > 0), { list, more } = board.acc;
-  const rows = list.map((r, i) => ({ id: 'a' + i, rank: '★', label: `${r.c}・${r.s}號`, nick: r.n, score: r.at > 0 ? `${dateText(r.at)}起` : '', mine: isMe(r, k) }));
-  const inList = rows.some(r => r.mine);
-  const how = 'Lv10 以上的魔物，最近 10 場平均正確率 97% 以上，就會上名單。';
-  return Object.assign({
-    id: 'acc', title: '這些人都打得又穩又準！', subtitle: `${how}不排名次。`,
-    rows, badges: false, mineMark: '← 你',
-    footText: more > 0 ? `還有 ${more} 人也很準！` : '',
-    emptyText: never ? NEVER : `還沒有人達標，你可以當第一個！${how}`,
-    outText: (never || inList) ? '' : more > 0 ? `你說不定也在「還有 ${more} 人」裡面！${how}` : how
-  }, common(board));
-}
-
 /* HR、戰力榜：老師端讀存檔彙總（前 10 名）。榜外的人用自己本機的數字提示 */
 function levelSpec(board, me, key, mine, o) {
   const k = meKey(me), never = !(board.t > 0);
@@ -187,20 +158,29 @@ function levelSpec(board, me, key, mine, o) {
     outText: (never || inList) ? '' : `你現在是 ${o.unit}${mine || 0}。${cut ? `超過 ${o.unit}${cut} 就能上榜！` : '還有空位，加油！'}`
   }, common(board));
 }
-export const hrSpec = (board, me, mine) => levelSpec(board, me, 'hr', mine, { unit: 'HR ', title: '獵人等級 前 10 名', sub: '打魔物、做任務就會升級。' });
-export const pwSpec = (board, me, mine) => levelSpec(board, me, 'pw', mine, { unit: '戰力 ', title: '戰力 前 10 名', sub: '到鐵匠鋪打造、強化裝備，戰力就會變高。' });
+export const SCOPE_TABS = [['class', '班級'], ['grade', '年級'], ['school', '全校']];
+const LEVEL_INFO = {
+  hr: { unit: 'HR ', name: '獵人等級', sub: '打魔物、做任務就會升級。' },
+  pw: { unit: '戰力 ', name: '戰力', sub: '到鐵匠鋪打造、強化裝備，戰力就會變高。' },
+  main: { unit: '主線 ', name: '主線完成', sub: '一步一步完成主線任務。' },
+  exp: { unit: '探索 ', name: '地圖探索', sub: '每個區域打贏越高的星，探索就越多（草原到深淵，最多 35）。' }
+};
+export const levelSpecOf = (key, board, me, mine, scope) => levelSpec(board, me, key, mine, { unit: LEVEL_INFO[key].unit, title: `${{ class: '班級', grade: '年級', school: '全校' }[scope] || ''}${LEVEL_INFO[key].name} 前 10 名`, sub: LEVEL_INFO[key].sub });
+export const hrSpec = (board, me, mine) => levelSpecOf('hr', board, me, mine, 'grade');
+export const pwSpec = (board, me, mine) => levelSpecOf('pw', board, me, mine, 'grade');
 
-export const RANK_TABS = [['hr', '⭐ 獵人等級'], ['pw', '⚒ 戰力']];
+export const RANK_TABS = [['hr', '⭐ 獵人等級'], ['pw', '⚒ 戰力'], ['main', '📌 主線'], ['exp', '🗺 探索']];
 
 /* HR、戰力榜是即時查 mg_scores（svc/level-board.js），快取 1 分鐘，不用老師更新 */
 const levelCache = {};
-export async function loadLevels(C, grade, force) {
-  const hit = levelCache[grade];
+export async function loadLevels(C, me, scopeKind, force) {
+  const scope = { kind: scopeKind, cls: me.className, grade: gradeOfClass(me.className) }, ck = scopeKind + '|' + (scopeKind === 'class' ? scope.cls : scope.grade);
+  const hit = levelCache[ck];
   if (!force && hit && Date.now() - hit.at < 60 * 1000) return hit.v;
   if (!C.online()) throw new Error('offline');
-  const v = await readLevelBoard(C, grade);
+  const v = await readLevelBoard(C, scope);
   v.at = Date.now();
-  levelCache[grade] = { at: v.at, v };
+  levelCache[ck] = { at: v.at, v };
   return v;
 }
 
@@ -223,33 +203,36 @@ export function openNwRank(C, me, opt) {
     sheet.innerHTML = shell(`<div class="px-title" style="font-size:1.4em">🏆 榮譽碑</div>
       <div class="px-panel in px-text mt-3" data-rk-nograde style="padding:14px;text-align:center;line-height:1.7">榮譽碑現在只有四、五、六年級的榜單喔！</div>`);
   } else {
-    let tab = 'hr', data = null;
+    let tab = 'hr', scope = 'grade', data = null;
     const gradeName = { '4': '四', '5': '五', '6': '六' }[k.grade];
     sheet.innerHTML = shell(`<div class="px-title" style="font-size:1.4em" data-rk-head>🏆 榮譽碑・${gradeName}年級</div>
       <p class="px-text" style="color:#aab0d8;font-size:.88em;margin-top:4px;line-height:1.5">打魔物、做任務、打造裝備，榜單會跟著變！</p>
-      <div role="tablist" data-rk-tabs style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div>
+      <div data-rk-scopes style="display:flex;gap:6px;margin-top:8px"></div>
+      <div role="tablist" data-rk-tabs style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px"></div>
       <div data-rk-board style="min-width:0"></div>`);
-    const tabsEl = sheet.querySelector('[data-rk-tabs]'), boardEl = sheet.querySelector('[data-rk-board]');
+    const scopesEl = sheet.querySelector('[data-rk-scopes]'), tabsEl = sheet.querySelector('[data-rk-tabs]'), boardEl = sheet.querySelector('[data-rk-board]');
 
     const drawTabs = () => {
+      scopesEl.innerHTML = SCOPE_TABS.map(([id, name]) => `<button class="px-btn ${id === scope ? 'gold' : ''}" data-rk-scope="${id}" style="padding:6px 10px;min-width:0;flex:1 1 0">${name}</button>`).join('');
       tabsEl.innerHTML = RANK_TABS.map(([id, name]) => `<button class="px-btn ${id === tab ? 'gold' : ''}" role="tab" aria-selected="${id === tab}" data-rk-tab="${id}" style="padding:8px 10px;min-width:0;flex:1 1 auto">${name}</button>`).join('');
     };
     const specFor = () => {
-      if (tab === 'hr') return hrSpec(data, me, opt.nw && opt.nw.hr);
-      return pwSpec(data, me, opt.nw && gearPower(opt.nw));
+      const st = opt.nw ? Object.assign({ nwPw: gearPower(opt.nw) }, levelStats(opt.nw)) : {};
+      return levelSpecOf(tab, data, me, st[{ hr: 'nwHr', pw: 'nwPw', main: 'nwMain', exp: 'nwExp' }[tab]], scope);
     };
     const paint = () => { if (!data) return; drawTabs(); boardEl.innerHTML = rankBoardHtml(specFor()); };
 
     const rb = mountRankBoard(boardEl, {
       alive: () => sheet.isConnected,
-      load: async force => { return loadLevels(C, k.grade, !!force); },
+      load: async force => { return loadLevels(C, me, scope, !!force); },
       shell: () => ({ id: 'rank', title: '榮譽碑', refresh: false, updatedAt: null, errorText: C.online() ? '榮譽碑現在讀不到，等一下再試試看。' : '現在連不上網路，榮譽碑讀不到。' }),
       toSpec: d => { data = d; return specFor(); }
     });
 
     sheet.addEventListener('click', e => {
-      const t = e.target.closest('[data-rk-tab]');
+      const t = e.target.closest('[data-rk-tab]'), sc = e.target.closest('[data-rk-scope]');
       if (t) { tab = t.dataset.rkTab; if (data) paint(); else drawTabs(); }
+      if (sc && sc.dataset.rkScope !== scope) { scope = sc.dataset.rkScope; data = null; drawTabs(); rb.run(false); }
     });
     drawTabs();
     rb.run(false);

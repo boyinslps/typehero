@@ -19,7 +19,7 @@ import { $, esc, fmtT, fmtD, relT, log, ask, modal, toast, errText, helpBox } fr
 const DAY = 24 * 3600 * 1000;
 const GRADE_NAME = { 4: '四', 5: '五', 6: '六' };
 const ZONES = [['pending', '待審核'], ['approved', '已放行'], ['rejected', '不採用']];
-const SUBS = [['hr', '⭐ 獵人等級'], ['pw', '⚒ 戰力'], ['improve', '🌱 進步'], ['fast', '⚡ 最快討伐'], ['acc', '🎯 神準名單']];
+const SUBS = [['hr', '⭐ 獵人等級'], ['pw', '⚒ 戰力'], ['main', '📌 主線'], ['exp', '🗺 探索'], ['improve', '🌱 進步'], ['fast', '⚡ 最快討伐'], ['acc', '🎯 神準名單']];
 const WHY_HINT = {
   keys: '打對的字比按下的鍵多很多（像是貼上或外掛輸入）',
   fast: '有一題比手能打的速度快，或整場速度比全校最快的人還快很多',
@@ -164,7 +164,7 @@ export default async function mount(el, ctx, params = {}) {
   const rowBtn = r => `<button class="px-btn sm" data-rk-act="block" data-id="${esc(r.id)}">先不上榜…</button>`;
   const rowBox = (r, mid, warn) => `<div class="rk-row" data-rk-row="${esc(r.id)}" style="display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;padding:6px 4px;border-bottom:1px solid var(--line)">
       <b style="min-width:2.2em">${medal(r.r)}</b><span style="flex:1 1 11em;min-width:0;overflow-wrap:anywhere">${rowWho(r)}</span>${mid}${warn ? `<span class="warn" data-rk-warn>⚠ ${warn}</span>` : ''}${rowBtn(r)}</div>`;
-  const levels = createLevels(() => paint()), isLv = () => tsel === 'hr' || tsel === 'pw';
+  const levels = createLevels(() => paint()), isLv = () => ['hr', 'pw', 'main', 'exp'].includes(tsel);
   function rowsHtml(g) {
     if (isLv()) return levels.html(g, tsel);
     const V = pub.view[g], R = pub.review[g], N = RANK.listMax;
