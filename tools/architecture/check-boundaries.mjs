@@ -23,7 +23,7 @@ const SHIMS = new Set(['nw-data.js', 'nw-board-rot.js', 'nw-elite.js', 'nw-side.
    學生端 index.html 與 teacher/nw.js 照舊從這些舊檔名 import（R6） */
 const SCREEN_SHIMS = new Set(['newworld.js', 'nw-village.js', 'nw-board.js', 'nw-battle.js', 'nw-forge.js', 'nw-shop.js', 'nw-rank.js', 'nw-academy.js', 'nw-notice.js', 'nw-preview.js']);
 /* teacher/ 底下的舊檔名轉接檔：直接 re-export core/，不算「教師頁繞過 teacher/nw.js」 */
-const TEACHER_SHIMS = new Set(['teacher/rank-calc.js', 'teacher/bug-calc.js', 'teacher/ev-calc.js']);
+const TEACHER_SHIMS = new Set(['teacher/bug-calc.js', 'teacher/ev-calc.js']);
 const LAYER = f => {
   if (f.startsWith('config/')) return { name: 'config', n: -1 };
   if (f.startsWith('data/')) return { name: 'data', n: 0 };
@@ -32,7 +32,7 @@ const LAYER = f => {
   /* 舊檔名的轉接檔（export … from core/、svc/、data/）：路徑為了 R6 保留，位置跟 svc 同層，才能 re-export 它們 */
   if (SHIMS.has(f)) return { name: 'shim', n: 2 };
   if (f === 'nw-access.js') return { name: 'core', n: 1 };
-  if (['teacher/rank-calc.js', 'teacher/ev-calc.js', 'teacher/bug-calc.js', 'teacher/ids.js', 'teacher/export-speed.js'].includes(f)) return { name: 'tcore', n: 1 };
+  if (['teacher/ev-calc.js', 'teacher/bug-calc.js', 'teacher/ids.js', 'teacher/export-speed.js'].includes(f)) return { name: 'tcore', n: 1 };
   if (['pixel.js', 'nw-ui.js'].includes(f)) return { name: 'art', n: 1 };
   if (f === 'index.html' || f === 'teacher.html' || f.startsWith('app/')) return { name: 'shell', n: 4 };
   if (f.startsWith('teacher/')) return { name: 'teacher', n: 3 };
@@ -42,7 +42,7 @@ const LAYER = f => {
   return { name: 'screens', n: 2 };
 };
 /* 這幾層是「純邏輯」候選，目標是之後搬進 core/：不該碰瀏覽器全域或 Firestore。 */
-const PURE_FILES = new Set(['nw-data.js', 'nw-board-rot.js', 'nw-elite.js', 'nw-side.js', 'teacher/rank-calc.js', 'teacher/ev-calc.js', 'teacher/bug-calc.js']);
+const PURE_FILES = new Set(['nw-data.js', 'nw-board-rot.js', 'nw-elite.js', 'nw-side.js', 'teacher/ev-calc.js', 'teacher/bug-calc.js']);
 /* data/ 全是純資料（config/flags.js 是唯一讀 window 的地方，不算）；core/ 是純邏輯 */
 const PURE = { has: f => PURE_FILES.has(f) || f.startsWith('data/') || f.startsWith('core/') };
 /* core/ 的硬規則（不走 baseline，一律要 0）：不碰瀏覽器全域、不寫 'mg_ 字串、不直接呼叫 Firestore、不呼叫 Date.now()。
@@ -50,13 +50,10 @@ const PURE = { has: f => PURE_FILES.has(f) || f.startsWith('data/') || f.startsW
    delete x.y 不在硬規則內（搬家要逐字，行為不能變），照 baseline 棘輪只准減不准增。
    例外清單：檔 → { 規則: 允許幾處 }，每一條都要寫理由。 */
 const CORE_HARD = ['envAccess', 'dateNow', 'mgStrings', 'firestoreCalls'];
-const CORE_ALLOW = {
-  /* normalizeState 與 updateBoards 兩句「顯示給老師看的警告文字」，字串裡提到文件名；不是讀寫集合 */
-  'core/ranking/rank-calc.js': { mgStrings: 2 }
-};
+const CORE_ALLOW = {};
 const DATE_NOW_DEFAULT = /[(,]\s*[A-Za-z_$][\w$]*\s*=\s*Date\.now\(\)/g;
 /* 學生端不能 import teacher/ 的例外（R8：已知，P6 解除） */
-const STUDENT_TO_TEACHER_OK = new Set(['oldworld/admin.js>teacher/rank-io.js']);
+const STUDENT_TO_TEACHER_OK = new Set([]);
 
 const strip = s => s.replace(/\/\*[\s\S]*?\*\/|(?<![:'"\w/\\])\/\/.*$/gm, m => m.replace(/[^\n]/g, ' '));   // 同一個 regex 由左到右，行註解裡的 /* 不會誤開區塊註解
 const count = (t, re) => (t.match(re) || []).length;

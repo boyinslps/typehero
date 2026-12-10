@@ -21,8 +21,8 @@
     "nw13":  { "kind": "node",    "what": "舊存檔搬移與裝備資料（gearV）", "covers": ["nw-data.js", "data/", "config/", "core/", "svc/save.js", "svc/fb.js", "svc/paths.js"] },
     "nw14":  { "kind": "browser", "what": "戰鬥吃裝備（屬性、盔甲、護手、護腳）", "covers": ["nw-battle.js", "screens/battle.js", "nw-data.js", "data/", "config/", "core/"] },
     "nw15":  { "kind": "browser", "what": "每場紀錄 mg_nw_runs 與可疑偵測", "covers": ["newworld.js", "app/nw.js", "app/ctx.js", "app/store.js", "app/reward.js", "app/css.js", "screens/access.js", "screens/quests.js", "screens/hub.js", "screens/creator.js", "screens/workshop.js", "screens/bag.js", "screens/gift.js", "screens/intro.js", "screens/notice-ui.js", "screens/events-ui.js", "screens/missions.js", "screens/feedback.js", "screens/mail.js", "screens/name.js", "screens/pack.js", "screens/guild.js", "screens/hunt.js", "screens/runs.js", "screens/result.js", "nw-data.js", "data/", "config/", "nw-battle.js", "screens/battle.js", "core/", "svc/save.js", "svc/fb.js", "svc/paths.js"] },
-    "nw16":  { "kind": "mixed",   "what": "2a 榮譽碑：教師端彙總 rank-calc（node）＋教師頁 tab-rank", "covers": ["teacher/rank-calc.js", "teacher/rank-io.js", "teacher/tab-rank.js", "teacher/tab-overview.js", "core/"] },
-    "nw17":  { "kind": "mixed",   "what": "2a 榮譽碑學生端 nw-rank.js", "covers": ["nw-rank.js", "screens/rank.js", "nw-rankboard.js", "teacher/rank-calc.js", "core/"] },
+    "nw16":  { "kind": "mixed",   "what": "2a 榮譽碑：教師頁 tab-rank（即時 HR／戰力／主線／探索榜）", "covers": ["teacher/rank-levels.js", "teacher/tab-rank.js", "teacher/tab-overview.js", "svc/level-board.js"] },
+    "nw17":  { "kind": "mixed",   "what": "2a 榮譽碑學生端 nw-rank.js", "covers": ["nw-rank.js", "screens/rank.js", "nw-rankboard.js", "svc/level-board.js", "svc/fast-records.js", "core/"] },
     "nw18":  { "kind": "node",    "what": "V2 裝備數值、strikeDamage、GEAR_V2 與模擬器同步", "covers": ["nw-data.js", "data/", "config/", "tools/nw-sim/curves.mjs", "core/"] },
     "nw19":  { "kind": "browser", "what": "V2 遙測欄位寫進 mg_nw_runs", "covers": ["nw-battle.js", "screens/battle.js", "newworld.js", "app/nw.js", "app/ctx.js", "app/store.js", "app/reward.js", "app/css.js", "screens/access.js", "screens/quests.js", "screens/hub.js", "screens/creator.js", "screens/workshop.js", "screens/bag.js", "screens/gift.js", "screens/intro.js", "screens/notice-ui.js", "screens/events-ui.js", "screens/missions.js", "screens/feedback.js", "screens/mail.js", "screens/name.js", "screens/pack.js", "screens/guild.js", "screens/hunt.js", "screens/runs.js", "screens/result.js", "nw-data.js", "data/", "config/", "core/"] },
     "nw20":  { "kind": "browser", "what": "V2 拿掉層級、攻擊表", "covers": ["nw-battle.js", "screens/battle.js", "nw-data.js", "data/", "config/", "core/"] },
@@ -114,7 +114,6 @@
     "pixel.js": ["docs/UI-ART-SPEC.md"],
     "nw-card.js": ["docs/UI-ART-SPEC.md"],
     "teacher/": ["docs/SPEC-TEACHER-ADMIN.md", "docs/LAUNCH-TEACHER.md"],
-    "teacher/rank-calc.js": ["docs/SPEC-STAGE2.md"],
     "firestore-rules.txt": ["docs/architecture/FIREBASE-DATA.md", "tools/rules-test/README.md"]
   },
   "flags": {

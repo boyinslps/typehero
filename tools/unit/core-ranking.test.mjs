@@ -1,12 +1,10 @@
-/* core/ranking：防作弊判斷、活動純函式、榮譽碑彙總（rank-calc）、抓蟲榜（bug-calc）、活動發獎（ev-calc）。
+/* core/ranking：防作弊判斷、活動純函式、抓蟲榜（bug-calc）、活動發獎（ev-calc）。
    nw16／nw17／t2／t7 另外有更大量的情境測試；這裡補「每個匯出至少一次」與黃金快照。 */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { goldenSet } from './_golden.mjs';
 import { qBand, susCheck } from '../../core/ranking/sus.js';
 import * as Ev from '../../core/ranking/events.js';
-import * as RR from '../../core/ranking/rank-run.js';
-import * as RC from '../../core/ranking/rank-calc.js';
 import * as Bg from '../../core/ranking/bug-calc.js';
 import * as EC from '../../core/ranking/ev-calc.js';
 
@@ -154,116 +152,6 @@ test('events：規則白話、名單', () => {
   assert.equal(Ev.TIER_LABEL.t23, '第 2～3 名');
 });
 
-/* ───────────── 榮譽碑（rank-run／rank-calc） ───────────── */
-let seq = 0;
-const mkRun = (o = {}) => {
-  const cls = o.cls || '五年級4班', seat = o.seat || 5, cpm = o.cpm || 60, n = o.n || 12, ms = Math.round(120000 / cpm);
-  const qq = Array.from({ length: n }, () => [2, 5, ms, 2]), cor = qq.reduce((a, x) => a + x[3], 0), act = qq.reduce((a, x) => a + x[2], 0) / 1000;
-  return {
-    id: `${cls}_${seat}號`, cls, seat, t: 1700000000000 + (++seq), ts: o.ts === undefined ? at(5, 0) : o.ts, v: 1, mk: o.mk || 'coo', rk: 'grass', star: o.star || 3, lv: o.lv || 6, qb: 'x',
-    res: o.res || 'win', secs: Math.round((act + 10) * 10) / 10, acc: o.acc === undefined ? 1 : o.acc, ans: n, cor, typ: cor, keys: n * 5, cpm: 999, sus: o.sus || [], w: 'dagger', pw: 45, q: [].concat(...qq)
-  };
-};
-const series = (o, oldC, newC) => [...oldC.map((c, i) => mkRun({ ...o, cpm: c, ts: at(1 + i, 1) })), ...newC.map((c, i) => mkRun({ ...o, cpm: c, ts: at(4 + (i > 0 ? 1 : 0), 1 + i) }))];
-
-test('rank-run：週、年級、時間戳、q 切回每題、一筆 run 的檢查', () => {
-  assert.equal(RR.twWeek(BASE), RR.twWeek(BASE + 6 * DAY));
-  assert.equal(RR.twWeek(BASE) + 1, RR.twWeek(BASE + WEEK));
-  assert.deepEqual(['五年級4班', '四年級1班', '六年級12班', '三年級1班', '亂寫', null].map(RR.gradeOf), ['5', '4', '6', null, null, null]);
-  assert.equal(RR.tsMs(5), 5);
-  assert.equal(RR.tsMs({ toMillis: () => 9 }), 9);
-  assert.equal(RR.tsMs(new Date(7)), 7);
-  assert.equal(RR.tsMs({ seconds: 2, nanoseconds: 5e6 }), 2005);
-  assert.ok(Number.isNaN(RR.tsMs('x')) && Number.isNaN(RR.tsMs(null)));
-  assert.deepEqual(RR.splitQ([2, 5, 1000, 2, 4, 9, 2000, 4]), [[2, 5, 1000, 2], [4, 9, 2000, 4]]);
-  assert.equal(RR.splitQ([1, 2, 3]), null);
-  assert.equal(RR.splitQ([2, 5, 1000, 3]), null);                                // 打對比字數多
-  assert.equal(RR.splitQ([2, -1, 1000, 1]), null);
-  assert.equal(RR.splitQ('x'), null);
-  const good = RR.normalizeRun(mkRun());
-  assert.equal(good.ok, true);
-  assert.equal(good.run.cpm, 60);                                                // cpm 不信 run 寫的，從 q 重算
-  assert.equal(good.run.qb, qBand(3, 6));
-  G.check('normalizeRun-ok', good.run);
-  const bads = [null, { ...mkRun(), ts: 'x' }, { ...mkRun(), cls: '亂寫' }, { ...mkRun(), seat: 0 }, { ...mkRun(), id: 'x' }, { ...mkRun(), t: 0 }, { ...mkRun(), mk: 'toString' }, { ...mkRun(), star: 9 }, { ...mkRun(), lv: 0 },
-    { ...mkRun(), secs: 700 }, { ...mkRun(), acc: 2 }, { ...mkRun(), ans: -1 }, { ...mkRun(), q: [1] }, { ...mkRun({ res: 'lose', n: 2 }), res: 'lose' }, { ...mkRun(), _rid: 'zz' }];
-  G.check('normalizeRun-bad', bads.map(r => RR.normalizeRun(r).why));
-});
-
-test('rank-run：小工具與常數', () => {
-  assert.deepEqual(RR.GRADES, ['4', '5', '6']);
-  assert.deepEqual([RR.STATE_V, RR.BOARD_V, RR.SCAN_MAX], [1, 1, 50]);
-  assert.ok(RR.RANK.keepRuns > 0 && RR.RANK.overlapMs > 0);
-  assert.deepEqual([1, NaN, '1', Infinity].map(RR.isNum), [true, false, false, false]);
-  assert.deepEqual([[3, 1, 5], [3.5, 1, 5], [9, 1, 5]].map(a => RR.isInt(...a)), [true, false, false]);
-  const o = { a: [1, { b: 2 }] };
-  const c = RR.clone(o);
-  assert.deepEqual(c, o);
-  assert.notEqual(c.a, o.a);
-  assert.equal(RR.round(1.2345, 2), 1.23);
-  assert.deepEqual(['b', 'a', 'a'].sort(RR.cmpStr), ['a', 'a', 'b']);
-  assert.equal(RR.cmpStr('a', 'a'), 0);
-  assert.deepEqual([{}, [], null, 5].map(RR.isObj), [true, false, false, false]);
-});
-
-test('rank-calc：吸收、出榜、增量一致、先不上榜、檢查文件', () => {
-  const runs = [
-    ...series({ seat: 5 }, [50, 50, 50], [60, 60, 60]),
-    ...series({ seat: 6 }, [60, 60, 60], [66, 66, 66]),
-    ...series({ cls: '六年級2班', seat: 9, mk: 'frog' }, [40, 40, 40], [48, 48, 48]),
-    mkRun({ seat: 7, ts: at(5, 1), acc: 0.5, cpm: 80 }), mkRun({ seat: 8, ts: at(5, 1), cpm: 9000 })
-  ];
-  const full = RC.updateBoards(null, runs, { now: NOW, people: {} });
-  assert.deepEqual(Object.keys(full).sort(), ['boards', 'review', 'states', 'stats', 'view']);
-  assert.equal(full.stats.read, runs.length);
-  assert.ok(full.boards['5'].improve.length >= 1);
-  assert.ok(full.boards['5'].improve.every(x => !('id' in x)));                  // 公開榜單沒有 docId
-  G.check('updateBoards', { boards: full.boards, stats: { ...full.stats, bytes: undefined }, review: full.review, viewKeys: Object.keys(full.view['5']) });
-  /* ingest ＋ publish ＝ updateBoards */
-  const ing = RC.ingest(null, runs, { now: NOW });
-  const pub = RC.publish(ing.states, NOW);
-  assert.deepEqual(pub.boards, full.boards);
-  /* 增量：分兩批吸收，結果與一次算完相同 */
-  const cut = at(5, 0);
-  const p1 = RC.updateBoards(null, runs.filter(r => r.ts < cut), { now: NOW });
-  assert.ok(RC.cursorOf(p1.states) > 0);
-  const p2 = RC.updateBoards(p1.states, runs.filter(r => r.ts >= cut - 5000), { now: NOW });
-  assert.deepEqual(p2.boards, full.boards);
-  assert.equal(RC.cursorOf(null), 0);
-  assert.equal(RC.cursorOf({}), 0);
-  /* clock 後備：沒給 opts.now 時用 clock（預設是 Date.now()），注入固定值就確定 */
-  assert.deepEqual(RC.updateBoards(null, runs, {}, NOW).boards, full.boards);
-  /* 先不上榜 */
-  const id5 = '五年級4班_5號';
-  const blocked = RC.setBlocked(full.states, id5, { until: 0, why: '測試' }, NOW);
-  assert.equal(RC.isBlocked(blocked['5'], id5, NOW), true);
-  assert.equal(RC.isBlocked(full.states['5'], id5, NOW), false);
-  assert.equal(RC.isBlocked(RC.setBlocked(full.states, id5, { until: NOW + 1000, why: 'x' }, NOW)['5'], id5, NOW + 2000), false);   // 期限過了
-  assert.equal(RC.isBlocked(RC.setBlocked(blocked, id5, null, NOW)['5'], id5, NOW), false);                                   // 解除
-  assert.equal(RC.isBlocked(null, id5, NOW), false);
-  const after = RC.updateBoards(blocked, [], { now: NOW });
-  assert.ok(JSON.stringify(after.boards['5']).length < JSON.stringify(full.boards['5']).length);
-  G.check('setBlocked', RC.setBlocked(null, id5, { until: 5, why: '理由' }, NOW)['5'].blocked);
-  /* 老師判決 */
-  assert.equal(RC.updateBoards(null, [mkRun({ seat: 6, ts: at(6, 1), sus: ['keys', 'jump'] })], { now: NOW }).stats.held, 0);   // keys／jump 只記錄不擋榜
-  const hold = mkRun({ seat: 5, ts: at(5, 1), sus: ['sum'] });
-  const held = RC.updateBoards(null, [hold], { now: NOW });
-  assert.equal(held.stats.held, 1);
-  const rid = `${hold.id}_${hold.t}`;
-  assert.equal(RC.updateBoards(held.states, [], { now: NOW, verdicts: { [rid]: 1 } }).stats.released, 1);
-  assert.equal(RC.updateBoards(held.states, [], { now: NOW, verdicts: { [rid]: -1 } }).stats.dropped, 1);
-  G.check('verdicts', [RC.updateBoards(held.states, [], { now: NOW, verdicts: { [rid]: 1 } }).stats, RC.updateBoards(held.states, [], { now: NOW, verdicts: { [rid]: -1 } }).stats]);
-  /* 壞資料不會弄壞狀態 */
-  const junk = RC.updateBoards({ '5': 'garbage', '4': { v: 99 } }, [null, 5, { ...mkRun(), cls: 'x' }], { now: NOW });
-  assert.equal(junk.boards['5'].improve.length, 0);
-  assert.ok(junk.stats.skipped.length >= 2);
-  /* 寫進 Firestore 之前的檢查 */
-  assert.deepEqual(RC.checkDoc({ a: [1, { b: 2 }], c: null, d: 'x' }), []);
-  G.check('checkDoc', [{ a: undefined }, { a: [[1]] }, { a: NaN }, { a: new Date() }, { '': 1 }, { __x__: 1 }, { f() {} }].map(RC.checkDoc));
-  assert.deepEqual(RC.safeDoc({ a: 1, b: [1, 2] }), { a: 1, b: [1, 2] });
-  assert.throws(() => RC.safeDoc({ a: undefined }), /Firestore/);
-});
-
 /* ───────────── 抓蟲榜、活動發獎 ───────────── */
 test('bug-calc：分數從回報重算、公開欄位白名單、批次預算', () => {
   assert.equal(Bg.SEV_NAME[3], '大');
@@ -336,11 +224,3 @@ test('ev-calc：活動排行榜資料、名次、快照、發獎信', () => {
   assert.equal(EC.snapshotSummary({ rows: [], prizes: {}, part: [] }, []), '共 0 封信：沒有人要發');
 });
 
-test('進步榜（2026-12-09 新規則）：同題目等級「最早 3 場 vs 之後最好 3 場」，不看日曆，至少 6 場', () => {
-  const six = series({}, [30, 30, 30], [36, 36, 36]);
-  const r = RC.updateBoards(null, six, { now: NOW });
-  assert.equal(r.boards['5'].improve.length, 1);
-  assert.equal(r.boards['5'].improve[0].v, 20, '36／30 − 1 ＝ 20%');
-  assert.equal(RC.updateBoards(null, six.slice(0, 5), { now: NOW }).boards['5'].improve.length, 0, '5 場不夠');
-  assert.equal(RC.updateBoards(null, series({}, [30, 30, 30], [30, 30, 30]), { now: NOW }).boards['5'].improve.length, 0, '沒進步不上榜');
-});

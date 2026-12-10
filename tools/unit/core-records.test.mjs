@@ -2,9 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { recordRank, recPayout, recCoins, REC_WINS } from '../../core/ranking/records.js';
-import { levelLists, levelStats } from '../../core/ranking/rank-lv.js';
-import { updateBoards } from '../../core/ranking/rank-calc.js';
-import { gradeOf } from '../../core/ranking/rank-run.js';
+import { levelStats, gradeOf } from '../../core/ranking/rank-lv.js';
 
 const L = [{ v: 40 }, { v: 45 }, { v: 50 }, { v: 60 }];
 
@@ -34,31 +32,14 @@ test('recCoins／recPayout：第 1／2／3 名＝贏 3／2／1 場；只在名�
   assert.equal(recPayout(0, 1, 50) + recPayout(1, 1, 50), 150, '同一格再打破也不會多領');
 });
 
-test('levelLists：HR、戰力各前 N 名；同分同名次；先不上榜與別年級不列；神秘獵人', () => {
-  const people = {
-    '五年級4班_1號': { name: '甲', hide: false, cls: '五年級4班', seat: 1, hr: 12, pw: 90 },
-    '五年級4班_2號': { name: '乙', hide: true, cls: '五年級4班', seat: 2, hr: 12, pw: 120 },
-    '五年級4班_3號': { name: '丙', hide: false, cls: '五年級4班', seat: 3, hr: 8, pw: 0 },
-    '五年級4班_4號': { name: '丁', hide: false, cls: '五年級4班', seat: 4, hr: 20, pw: 200 },
-    '六年級1班_1號': { name: '戊', hide: false, cls: '六年級1班', seat: 1, hr: 30, pw: 300 },
-    '五年級4班_5號': { name: '己', hide: false, cls: '五年級4班', seat: 5, hr: 1, pw: 5 }
-  };
-  const r = levelLists(people, '5', gradeOf, id => id.endsWith('_4號'), 3);
-  assert.deepEqual(r.hr.map(x => [x.s, x.v, x.r]), [[1, 12, 1], [2, 12, 1], [3, 8, 3]], '丁被先不上榜、戊是別年級；12 同分同名次');
-  assert.equal(r.hr[1].n.includes('乙'), false, 'hide 的人不顯示名字');
-  assert.deepEqual(r.pw.map(x => [x.s, x.v]), [[2, 120], [1, 90], [5, 5]], '戰力 0 不列');
-  assert.deepEqual(levelLists(null, '5', gradeOf, () => false, 3), { hr: [], pw: [] });
-});
-
-test('publish：板子帶 hr／pw 前 10 名（老師端 people 給）', () => {
-  const people = { '五年級4班_5號': { name: '甲', hide: false, cls: '五年級4班', seat: 5, hr: 7, pw: 60 } };
-  const r = updateBoards(null, [], { now: 1795579200000, people });
-  assert.equal(r.boards['5'].hr[0].v, 7);
-  assert.equal(r.boards['5'].pw[0].v, 60);
-  assert.deepEqual(r.boards['4'].hr, []);
-});
-
 test('levelStats：主線只算認得的任務、探索＝各區最高星數加總（每區最多 5）', () => {
   assert.deepEqual(levelStats({ hr: 7, quest: { done: ['1-0', '1-1', 'zzz'] }, zone: { grass: 5, forest: 9, coast: 2 } }), { nwHr: 7, nwMain: 2, nwExp: 12 });
   assert.deepEqual(levelStats({}), { nwHr: 0, nwMain: 0, nwExp: 0 });
+});
+
+test('gradeOf：四五六年級才有榜；其他回 null', () => {
+  assert.equal(gradeOf('五年級3班'), '5');
+  assert.equal(gradeOf('４年級１班'), '4');
+  assert.equal(gradeOf('三年級2班'), null);
+  assert.equal(gradeOf(undefined), null);
 });

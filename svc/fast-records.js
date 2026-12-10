@@ -4,7 +4,7 @@
    env = { fb, db, withTimeout }。快取 1 分鐘。 */
 import * as P from './paths.js';
 import { NICK_EMPTY, displayName, clsShort } from '../core/util/name.js';
-import { gradeOf } from '../core/ranking/rank-run.js';
+import { gradeOf } from '../core/ranking/rank-lv.js';
 import { FASTEST_FLOOR } from '../data/std-secs.js';
 
 const POOL = 30, CACHE_MS = 60 * 1000;

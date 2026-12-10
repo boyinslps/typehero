@@ -6,7 +6,7 @@ import fs from 'node:fs';
 /* 函式本體裡只多了 `// @ts-ignore` 註解行（讓 tsc 放行原本就有的寫法）不算差異 */
 const noTs = s => s.split('\n').filter(l => !/^\s*\/\/ @ts-ignore/.test(l)).join('\n');
 const [a, b] = process.argv.slice(2).map(f => JSON.parse(fs.readFileSync(f, 'utf8')));
-const EXPECT_DIFF = new Set(['nw-data.js:newGearId', 'nw-data.js:doCraft', 'nw-data.js:giveGear', 'nw-data.js:unlockTarget', 'teacher/rank-calc.js:updateBoards']);
+const EXPECT_DIFF = new Set(['nw-data.js:newGearId', 'nw-data.js:doCraft', 'nw-data.js:giveGear', 'nw-data.js:unlockTarget']);
 let bad = 0, total = 0, same = 0, exp = 0;
 for (const m of Object.keys(a)) {
   const ka = Object.keys(a[m]), kb = Object.keys(b[m] || {});

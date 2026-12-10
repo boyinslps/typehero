@@ -4,7 +4,7 @@
 import { normalizeNw } from '../core/save/normalize.js';
 import { saveDelKeysOn } from '../core/util/flags.js';
 import { createSave } from '../svc/save.js';
-import { gearPower } from '../core/gear/forge.js'; import { gradeOf } from '../core/ranking/rank-run.js'; import { levelStats } from '../core/ranking/rank-lv.js';
+import { gearPower } from '../core/gear/forge.js'; import { gradeOf, levelStats } from '../core/ranking/rank-lv.js';
 import * as P from '../svc/paths.js';
 import { checkWords } from '../core/progress/words.js';
 import { createEvents } from '../svc/events-io.js';

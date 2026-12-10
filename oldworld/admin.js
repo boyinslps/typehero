@@ -1,5 +1,4 @@
 /* 舊控制台：分頁切換、老師登入（admin app）、開戰／結束／回營地、序號、存設定、結算預覽。 */
-import { stageOpen } from '../nw-data.js';
 import { sha256Hex, cleanCode } from '../nw-access.js';
 import { buildProofreader } from './adminproof.js';
 import { loadScores } from './adminscores.js';
@@ -60,23 +59,8 @@ export function ensureAdmin() {
     return new Promise((resolve, reject) => { w.resolve = resolve; w.reject = reject; });
   })();
   adminLoginWait = w;
-  w.p.then(() => { adminLoginWait = null; rankBgUpdate(); }, () => { adminLoginWait = null; });
+  w.p.then(() => { adminLoginWait = null; }, () => { adminLoginWait = null; });
   return w.p;
-}
-
-/* 2a 榮譽碑：老師用 admin 身分登入後，在背景更新一次榜單（docs/SPEC-STAGE2.md §2.7）。
-   沒開放就第一行回頭，什麼都不載入、不讀；距離上次更新不到 30 分鐘不跑；失敗只記 console，不彈窗、不擋開戰。
-   計算與讀寫在 teacher/rank-io.js，跟教師頁 🏆 分頁同一份。 */
-let rankBgAt = 0;
-async function rankBgUpdate() {
-  if (!stageOpen('2a')) return;
-  if (Date.now() - rankBgAt < 30 * 60 * 1000) return;
-  rankBgAt = Date.now();
-  try {
-    const io = await import('../teacher/rank-io.js');
-    const env = { db: adminDb };
-    await io.updateIfStale(env);
-  } catch (e) { console.warn('榮譽碑背景更新失敗', e); }
 }
 
 export function closeAdminLogin(err) {
