@@ -7,6 +7,8 @@
 
 ## v3.18.6 — 2026-12-10 — 藍色裝備補齊（炎牙套、三把屬性武器、苔蘚甲）
 
+> ⛔ **暫停，不要發**（2026-12-10 晚）：照 `docs/SPEC-GEAR-LOOP.md` §11 重做後再發。
+>
 > 與 `VERSION_LOG` 同步。`OPEN_STAGES` 不變；沒有改 `GEAR_TB`／`GEAR_CAP`／存檔欄位／Firestore 規則。**準備好了，還沒推 main**（老師沒說可以）。
 
 - 新增（`data/gear-blue.js`，由 `data/gear.js`、`data/weapons.js` 攤進 `GEAR_DEFS`／`EXTRA_WEAPONS`，對外名字沒變）：武器 `tide_bow`（水弓）、`vine_crossbow`（木連弩）、`ember_staff`（火法杖）；防具 `wolf_helm`、`wolf_gloves`、`gale_boots`（藍）、`moss_armor`（綠＋藍）。
