@@ -21,7 +21,7 @@ export async function fastRecords(env, grade, key) {
   const raw = [];
   snap.forEach(d => {
     const x = d.data() || {}, v = x.nw && x.nw.fastMk && x.nw.fastMk[key];
-    if (gradeOf(x.className) === grade && Number.isInteger(x.seat) && typeof v === 'number' && v > 0) raw.push({ id: d.id, className: x.className, seat: x.seat, nick: x.nwNick || x.name || '', v });
+    if (gradeOf(x.className) === grade && Number.isInteger(Number(x.seat)) && typeof v === 'number' && v > 0) raw.push({ id: d.id, className: x.className, seat: Number(x.seat), nick: x.nwNick || x.name || '', v });
   });
   const top = raw.slice(0, 4), hidden = new Set();
   if (top.length) {

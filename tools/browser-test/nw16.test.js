@@ -620,7 +620,7 @@ async function browserHalf(R, D) {
     ok(t0.includes('榮譽碑') && t0.includes('還沒更新過'), 'A 空狀態：「還沒更新過」');
     ok(await p.isVisible('[data-rk-nodata]') && (await T(p, '[data-rk-nodata]')).includes('更新榜單'), 'A 空狀態：榜單區說明怎麼開始（按更新榜單）');
     ok((await T(p, '[data-rk-items] [data-rk-empty]')).includes('沒有待審核'), 'A 空狀態：待審核寫「沒有待審核的場次…」');
-    ok((await p.$$('[data-rk-grade]')).length === 3 && (await p.$$('[data-rk-sub]')).length === 3, 'A 三個年級頁籤、三個榜單分頁');
+    ok((await p.$$('[data-rk-grade]')).length === 3 && (await p.$$('[data-rk-sub]')).length === 7, 'A 三個年級頁籤、七個榜單分頁（HR、戰力、主線、探索＋進步、最快、神準）');
     ok(await p.isVisible('[data-help]') && (await T(p, '[data-help] summary')).includes('怎麼用'), 'A 有「？這頁怎麼用」');
     await upd(p);
     const s1 = await T(p, '[data-rk-summary]');
@@ -666,6 +666,7 @@ async function browserHalf(R, D) {
   ok(b6.acc.list.length === 1 && b6.acc.list[0].n === '測試庚' && b6.acc.more === 0, 'B 六年級神準名單 1 人');
   ok(b4.fast['coo:1'] && b4.fast['coo:1'][0].v === 6 && b4.fast['coo:1'][0].n === '測試丁', 'B 四年級最快討伐：咕咕鳥★1 6 秒');
   ok(!JSON.stringify(b5).includes('測試戊') && !JSON.stringify(b5).includes('測試辛') && !JSON.stringify(b5).includes('測試己'), 'B 待審的場次不在榜單上');
+  await p.click('[data-rk-sub="improve"]'); await p.waitForTimeout(150);   // 預設停在 HR（即時榜）
   ok((await p.$$('[data-rk-row]')).length === 3, 'B 榜單檢視（五年級進步）3 列');
   ok((await T(p, '[data-rk-row]')).includes('9號'), 'B 每列有班級座號');
   ok((await p.$$('[data-rk-row] [data-rk-warn]')).length === 1 && (await T(p, '[data-rk-row] [data-rk-warn]')).includes('進步超過 60%'), 'B ⚠：進步 80% 的標「進步超過 60%」（50%、40% 沒有）');

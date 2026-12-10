@@ -116,26 +116,22 @@ const seed = {
   await p.keyboard.press('Enter'); await p.waitForSelector('#nwbd-board', { timeout: 3000 });
   ok(true, '按 Enter 才進去');
 
-  /* 榮譽碑（2a）已重寫成只讀 mg_nw_board/{年級} 一份；完整測試在 nw17.test.js，這裡只確認從村莊走得進去 */
+  /* 榮譽碑（2a）是即時查 mg_scores（排序欄位 nwGrade／nwHr…）；完整測試在 nw17.test.js，這裡只確認從村莊走得進去 */
   await p.evaluate(() => {
-    window.__FS['mg_nw_board/5'] = { v: 1, g: '5', t: Date.now() - 3600000, week: 1,
-      improve: [{ c: '504', s: 1, n: '小華', v: 31.2, qb: '6:0', r: 1, up: 0 }, { c: '504', s: 2, n: '小美', v: 12, qb: '4:0', r: 2, up: -1 }],
-      fast: { 'coo:1': [{ c: '504', s: 2, n: '小美', v: 30.2, w: 'dagger', pw: 45, r: 1, up: 0 }] }, acc: { list: [{ c: '504', s: 1, n: '小華', at: Date.now() - 86400000 }], more: 0 }, cut: {} };
+    window.__FS['mg_scores/五年級4班_1號'] = { className: '五年級4班', seat: 1, name: '小華', nwNick: '小華', nwCls: '五年級4班', nwGrade: '5', nwHr: 20, nwPw: 50, nwMain: 3, nwExp: 2, nw: { hr: 20 } };
+    window.__FS['mg_scores/五年級4班_2號'] = { className: '五年級4班', seat: 2, name: '小美', nwNick: '小美', nwCls: '五年級4班', nwGrade: '5', nwHr: 12, nwPw: 80, nwMain: 2, nwExp: 1, nw: { hr: 12 } };
     window.__READS = [];
   });
   await p.evaluate(() => { window.__NW_STAGES__ = ['1', '2a']; });
   await p.click('[data-act="hub"]'); await p.waitForTimeout(900);
   ok(!(await p.$eval('.vb[data-bld="rank"]', e => e.textContent.includes('第 2 段'))) , '階段 2 開了以後榮譽碑不再灰');
-  await p.click('.vb[data-bld="rank"]'); await p.waitForSelector('#nw-rank', { timeout: 4000 }); await p.waitForTimeout(500);
+  await p.click('.vb[data-bld="rank"]'); await p.waitForSelector('#nw-rank', { timeout: 4000 }); await p.waitForTimeout(800);
   const rk1 = await p.textContent('#nw-rank');
-  ok(rk1.indexOf('小華') > -1 && rk1.indexOf('小華') < rk1.indexOf('小美') && rk1.includes('打字變快 31.2%'), '榮譽碑：預設是「進步」榜，依分數排序');
-  await p.click('[data-rk-tab="hr"]'); await p.waitForTimeout(200);
+  ok(rk1.indexOf('小華') > -1 && rk1.indexOf('小華') < rk1.indexOf('小美') && rk1.includes('HR 20'), '榮譽碑：預設是「獵人等級」榜，依 HR 排序');
+  await p.click('[data-rk-tab="pw"]'); await p.waitForTimeout(500);
   const rk2 = await p.textContent('#nw-rank');
-  ok(rk2.includes('獵人等級'), '榮譽碑：有「獵人等級」榜（魔物最快紀錄搬到委託板）');
-  await p.click('[data-rk-tab="acc"]'); await p.waitForTimeout(200);
-  const rk3 = await p.textContent('#nw-rank');
-  ok(rk3.includes('小華') && !rk3.includes('小美'), '神準名單：只有達標的人');
-  ok((await p.evaluate(() => window.__READS.filter(r => r.path.startsWith('mg_scores') && r.op === 'list').length)) === 0 && (await p.evaluate(() => window.__READS.filter(r => r.path === 'mg_nw_board/5').length)) === 1, '榮譽碑只讀 1 份榜單、不讀整個 mg_scores');
+  ok(rk2.indexOf('小美') < rk2.indexOf('小華') && rk2.includes('戰力 80'), '榮譽碑：「戰力」榜依戰力排序');
+  ok((await p.evaluate(() => window.__READS.filter(r => r.path === 'mg_nw_board/5').length)) === 0, '榮譽碑不再讀 mg_nw_board');
   await p.click('[data-x]'); await p.waitForTimeout(150);
   ok(await p.$('#nw-rank') === null, '榮譽碑關得掉');
 
