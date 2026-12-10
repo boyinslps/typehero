@@ -69,7 +69,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   ok(D.curWeapon(raw) === 'testblade' && D.gearStats(raw).atk === 100 && D.gearLook(raw) && typeof D.heroLook === 'function', '沒轉換過的舊資料：curWeapon 照舊規則，gearStats 不會丟錯');
 
   /* 10. 圖紙：怪物掉的、保底、已經會的換字元 */
-  ok(D.MONSTERS.coo.rare.length === 2 && D.MONSTERS.frog.rare.length === 2 && D.MONSTERS.wolf.rare.length === 2 && D.MONSTERS.shroom.rare.length === 1, '圖紙來源：咕咕鳥、泡泡蛙、炎牙狼各 2 張（新的是羽毛護手、蛙皮背心、炎狼皮甲），跳跳菇 1 張');
+  ok(D.MONSTERS.coo.rare.length === 3 && D.MONSTERS.frog.rare.length === 3 && D.MONSTERS.wolf.rare.length === 4 && D.MONSTERS.shroom.rare.length === 3, '圖紙來源：咕咕鳥、泡泡蛙、跳跳菇各 3 張、炎牙狼 4 張（2026-12 加了餘燼法杖、潮汐弓、藤蔓連弩、苔蘚甲、炎牙盔、疾風靴）');
   ok(D.CLOTH_BPS.every(id => D.isBpId(id)) && D.isBpId('bp_wolf_mail') && !D.isBpId('bp_nope'), '新圖紙都在資料表（信箱、教師頁清單從這裡來）');
   n = D.normalizeNw({ starter: 'staff' });
   ok(same(D.giveClothBps(n), D.CLOTH_BPS) && same(D.giveClothBps(n), []) && n.forge.gift === 1, '布裝圖紙只送一次');

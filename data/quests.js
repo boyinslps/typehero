@@ -47,7 +47,7 @@ export const MAIN_QUEST_ROWS = [
   { id: '2-5', ch: 2, soft: true, building: 'shop', t: '到商店買一次材料', hint: '市集的商店，用字元買材料。跟著黃色箭頭走', rewardText: '獵人經驗 +20', reward: { hrExp: 20 } },
   { id: '2-6', ch: 2, soft: true, building: 'board', t: '打倒一隻 👑 菁英魔物', hint: '菁英魔物有時候會出現在委託板上。沒看到的話，打贏幾場看看！', rewardText: '稱號詞條「菁英獵人」', reward: { word: 'elite1' } },
   { id: '2-3u', unlock: 'armor', lv: 10, stage: '3b', ch: 2 },
-  { id: '2-8', ch: 2, target: { rk: 'forest', star: 5 }, t: '打倒森林任何 ★5 的魔物', hint: '森林的星要一顆一顆往上打，每天最多開 2 顆新的星', rewardText: '獵人經驗 +60、稱號詞條「迷霧行者」', reward: { hrExp: 60, word: 'mist' } },
+  { id: '2-8', ch: 2, target: { rk: 'forest', star: 5 }, t: '打倒森林任何 ★5 的魔物', hint: '森林的星要一顆一顆往上打，每天最多開 2 顆新的星', rewardText: '獵人經驗 +60、稱號詞條「迷霧行者」、苔蘚甲圖紙', reward: { hrExp: 60, word: 'mist', bp: ['bp_moss_armor'], dupCoins: true } },
   { id: '3-1', ch: 3, soft: true, building: 'forge', t: '把一件裝備強化到 +5', hint: '鐵匠鋪的「強化」分頁，一次加 1。強化一定會成功', rewardText: '字元 ×100', reward: { coins: 100 } },
   {
     id: '3-2',
@@ -61,7 +61,7 @@ export const MAIN_QUEST_ROWS = [
   /* 規格原本是五格全綠。quest-route.mjs 重算：到第 14 節只有 0～14% 的人做得到（綠色圖紙要靠掉落，收不齊），所以改成三格 */
   { id: '3-3', ch: 3, soft: true, t: '三格穿上綠色以上的裝備', hint: '武器、頭盔、盔甲、護手、護腳裡，有三格是綠色或藍色就算', rewardText: '獵人經驗 +60', reward: { hrExp: 60 } },
   { id: '3-5', ch: 3, soft: true, t: '4 種初心武器各打贏一場', hint: '法杖、長弓、雙刀、連弩都用過。要換武器的話，到背包的裝備格點一下', rewardText: '獵人經驗 +40', reward: { hrExp: 40 } },
-  { id: '3-4', ch: 3, t: '打倒 3 隻 👑 菁英魔物', hint: '菁英魔物每週最多拿 3 次獎勵。打贏的越多，牠們會越強', rewardText: '稱號詞條「菁英剋星」、綠色材料 ×1（自己選）', reward: { word: 'elite3', pickGreen: 1 } },
+  { id: '3-4', ch: 3, t: '打倒 3 隻 👑 菁英魔物', hint: '菁英魔物每週最多拿 3 次獎勵。打贏的越多，牠們會越強', rewardText: '稱號詞條「菁英剋星」、綠色材料 ×1（自己選）、狼爪護手圖紙', reward: { word: 'elite3', pickGreen: 1, bp: ['bp_wolf_gloves'], dupCoins: true } },
   { id: '3-0u', unlock: 'star', lv: 12, stage: '5', ch: 4 }
 ];
 

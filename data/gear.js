@@ -1,5 +1,6 @@
 /* 裝備資料表：格子、顏色、每格數字、戰力、每一種裝備的配方（GEAR_DEFS）。公式（slotValue、gearStats…）與 gearDef 在 nw-data.js。
    2026-11-24 起的數值是 docs/SPEC-BALANCE-V2.md §9（下一色 +0 ＝ 上一色 +5）。 */
+import { BLUE_GEAR_DEFS } from './gear-blue.js';
 export const GEAR_SLOTS = [['weapon', '武器'], ['helm', '頭盔'], ['armor', '盔甲'], ['gloves', '護手'], ['boots', '護腳']];
 export const GEAR_MAX = 60;          // 裝備最多幾件（存檔大小的保險；分解要第 3 段才開）
 export const GEAR_MAX_P = 5;
@@ -16,7 +17,6 @@ export const GEAR_TB = {
 
 /* 綠 +0（22）要嚴格高於灰 +5（20），鐵匠鋪的「穿上」金色按鈕才有誘因去做綠的 */
 export const POWER_BASE = { gray: 10, green: 22, blue: 34 };
-
 const ANY = (c, n, coins) => ({ any: [c, n], coins });
 const MATS = (list, coins) => ({ mats: list, coins });
 /* 每一種裝備一列。ver＝各顏色版本的配方：any＝任意某顏色的材料 n 個；mats＝指定材料；coins＝字元。
@@ -36,7 +36,8 @@ export const GEAR_DEFS = {
   frog_boots: { name: '泡泡靴', slot: 'boots', bp: 'bp_frog_boots', ver: { green: MATS([['frog_skin', 3], ['frog_slime', 3]], 120) }, look: { color: '#3e9a96' } },
   frog_vest: { name: '蛙皮背心', slot: 'armor', bp: 'bp_frog_vest', ver: { green: MATS([['frog_skin', 3], ['frog_slime', 4]], 120) }, look: { color: '#3e9a96' } },
   shroom_cap: { name: '蘑菇帽', slot: 'helm', bp: 'bp_shroom_cap', ver: { green: MATS([['shroom_spore', 3], ['shroom_cap', 3]], 120) }, look: { helm: 'shroom', color: '#c0392b' } },
-  wolf_mail: { name: '炎狼皮甲', slot: 'armor', bp: 'bp_wolf_mail', ver: { blue: MATS([['wolf_fang', 3], ['wolf_fur', 4]], 250) }, look: { color: '#b8502a' } }
+  wolf_mail: { name: '炎狼皮甲', slot: 'armor', bp: 'bp_wolf_mail', ver: { blue: MATS([['wolf_fang', 3], ['wolf_fur', 4]], 250) }, look: { color: '#b8502a' } },
+  ...BLUE_GEAR_DEFS
 };
 
 /* 這件能做成哪幾種顏色。算法放在 data/ 而不在 core/gear：data/mats.js 蓋材料表要用它，而 data/ 不能 import core/ */
@@ -47,7 +48,6 @@ export const defColors = d => (d && d.fixed) ? [d.fixed.c] : GEAR_COLORS.filter(
 export const ELEM_UP = 1.05;
 export const ELEM_DOWN = 0.95;
 export const GEAR_CAP = 1.37;
-
 export const UP_COINS = [20, 35, 55, 80, 110];
 export const UP_MATS = [1, 1, 2, 2, 3];
 export const COLOR_MUL = { gray: 1, green: 2, blue: 3 };

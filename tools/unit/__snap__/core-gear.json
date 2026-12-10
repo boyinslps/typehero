@@ -682,11 +682,17 @@
     "id": "bp_coo_gloves",
     "name": "📜 羽毛護手圖紙",
     "color": "green"
+   },
+   {
+    "id": "bp_ember_staff",
+    "name": "📜 餘燼法杖圖紙",
+    "color": "blue"
    }
   ],
   "bp": [
    "bp_coo_hat",
-   "bp_coo_gloves"
+   "bp_coo_gloves",
+   "bp_ember_staff"
   ],
   "pity": [
    "bp_coo_gloves"

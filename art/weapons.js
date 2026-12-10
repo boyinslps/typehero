@@ -1,5 +1,5 @@
 // 武器圖示（28×28），PX.canvas('weapon', 名字, 倍率)
-import { mk, put, rect, line, tline, disc, tri, outline, OL } from './core.js';
+import { mk, put, get, rect, line, tline, disc, tri, outline, OL } from './core.js';
 
 const W = {};
 W.staff = () => {
@@ -119,5 +119,16 @@ W.bell = () => {
   [[24, 6], [4, 9]].forEach(([x, y]) => { put(s, x, y, '#fff'); put(s, x - 1, y, '#f6d77a'); put(s, x + 1, y, '#f6d77a'); put(s, x, y - 1, '#f6d77a'); put(s, x, y + 1, '#f6d77a'); });
   return s;
 };
+
+/* 屬性武器：拿同種類的底圖換色（木頭、寶石、箭換成屬性色），再補幾個屬性的亮點。這樣跟底圖的手感一致，不用重畫整把 */
+function recolor(base, map, dots) {
+  const s = base();
+  s.d = s.d.map(c => (c && map[c]) || c);
+  dots.forEach(([x, y, c]) => { if (!get(s, x, y)) put(s, x, y, c); });
+  return s;
+}
+W.tide_bow = () => recolor(W.bow, { '#a8763c': '#3f9be0', '#74491f': '#1f5f9e', '#e5533c': '#7fd0ff', '#c0392b': '#2f7ac0', '#c8912f': '#bfe8ff' }, [[7, 4, '#bfe8ff'], [7, 24, '#bfe8ff'], [19, 9, '#7fd0ff'], [19, 19, '#7fd0ff']]);
+W.vine_crossbow = () => recolor(W.crossbow, { '#a8763c': '#4fa04a', '#74491f': '#2f6a2a', '#8a5a2b': '#6a4a22', '#e5533c': '#9ae06a' }, [[6, 9, '#6ac04a'], [12, 9, '#4fa04a'], [8, 19, '#6ac04a'], [15, 19, '#9ae06a'], [3, 9, '#9ae06a']]);
+W.ember_staff = () => recolor(W.staff, { '#4a2bb0': '#b8401a', '#6a42e8': '#ff8a3c', '#8f6bff': '#ffd24a', '#f1e8ff': '#fff2c4', '#d9c8ff': '#ffe27a', '#5a35c9': '#c8501a', '#9d80ff': '#ffb04a', '#e6d9ff': '#ffe27a' }, []);
 
 export { W, dagger, fireBlade, darkBlade };

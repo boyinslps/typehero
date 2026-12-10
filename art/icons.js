@@ -87,4 +87,10 @@ GR.shroom_cap = () => { const s = g16(); sdisc(s, 8, 7, 6, GC.shroom); rect(s, 1
 GR.unknown = () => { const s = g16(); rect(s, 3, 3, 10, 10, '#5a5a6a'); rect(s, 3, 3, 10, 1, '#8a8a9a'); rect(s, 6, 5, 4, 1, '#e8e8f0'); rect(s, 9, 6, 1, 2, '#e8e8f0'); rect(s, 7, 8, 2, 1, '#e8e8f0'); rect(s, 7, 10, 2, 1, '#e8e8f0'); return outline(s, OL); };
 GR.wolf_mail = () => { const s = vestIcon(GC.wolf); rect(s, 4, 3, 8, 2, '#8a6a4a'); [[5, 3], [7, 4], [9, 3], [11, 4]].forEach(([x, y]) => put(s, x, y, '#c8a070')); rect(s, 7, 8, 2, 3, '#ff8a3c'); put(s, 8, 7, '#ffd24a'); put(s, 8, 8, '#ffd24a'); return outline(s, OL); };
 
+/* 藍色補齊的四件（炎牙套的頭盔／護手／靴，加苔蘚甲）：沿用同一組底圖，只加各自的記號 */
+GR.wolf_helm = () => { const s = capIcon(GC.wolf, '#ffd24a'); rect(s, 2, 2, 2, 3, '#f0eee8'); rect(s, 12, 2, 2, 3, '#f0eee8'); put(s, 2, 1, '#f0eee8'); put(s, 13, 1, '#f0eee8'); rect(s, 7, 5, 2, 3, '#ff8a3c'); put(s, 8, 4, '#ffd24a'); return outline(s, OL); };
+GR.wolf_gloves = () => { const s = glovesIcon(GC.wolf); [[2, 2], [4, 2], [9, 2], [11, 2]].forEach(([x, y]) => { put(s, x, y, '#f0eee8'); put(s, x, y + 1, '#f0eee8'); }); return outline(s, OL); };
+GR.gale_boots = () => { const s = bootsIcon('#d8b04a'); [[0, 6], [13, 6]].forEach(([x, y]) => { rect(s, x, y, 3, 1, '#f0eee8'); rect(s, x, y + 1, 2, 1, '#bfe8ff'); }); rect(s, 3, 8, 3, 1, '#ffd24a'); rect(s, 10, 8, 3, 1, '#ffd24a'); return outline(s, OL); };
+GR.moss_armor = () => { const s = vestIcon('#5a8a3a'); [[5, 6], [6, 7], [9, 6], [10, 9], [5, 10], [8, 11], [11, 7]].forEach(([x, y]) => put(s, x, y, '#9ae06a')); rect(s, 4, 12, 8, 1, '#3a5a2a'); return outline(s, OL); };
+
 export { BADGE_ROWS, BADGE_TIER, badgeSvg, IT, GR, g16, GC, capIcon, vestIcon, glovesIcon, bootsIcon };

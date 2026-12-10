@@ -12,7 +12,7 @@ export const MONSTERS = {
       { name: '拍翅狂風', type: 'defend', mul: 0.7 }
     ],
     drops: [['coo_feather', '咕咕羽毛', 'gray', 2, 4], ['coo_down', '柔軟絨毛', 'green', 1, 2]],
-    rare: [['bp_coo_hat', '📜 咕咕帽圖紙', 'green'], ['bp_coo_gloves', '📜 羽毛護手圖紙', 'green']]
+    rare: [['bp_coo_hat', '📜 咕咕帽圖紙', 'green'], ['bp_coo_gloves', '📜 羽毛護手圖紙', 'green'], ['bp_ember_staff', '📜 餘燼法杖圖紙', 'blue']]
   },
   frog: {
     name: '泡泡蛙', elem: 'water', ask: 'word', fear: 'wood', resist: 'fire', lean: '偏防禦',
@@ -22,7 +22,7 @@ export const MONSTERS = {
       { name: '舌頭彈', type: 'dodge', mul: 0.9 }
     ],
     drops: [['frog_slime', '泡泡黏液', 'gray', 2, 4], ['frog_skin', '濕潤蛙皮', 'green', 1, 2]],
-    rare: [['bp_frog_boots', '📜 泡泡靴圖紙', 'green'], ['bp_frog_vest', '📜 蛙皮背心圖紙', 'green']]
+    rare: [['bp_frog_boots', '📜 泡泡靴圖紙', 'green'], ['bp_frog_vest', '📜 蛙皮背心圖紙', 'green'], ['bp_tide_bow', '📜 潮汐弓圖紙', 'blue']]
   },
   shroom: {
     name: '跳跳菇', elem: 'wood', ask: 'word', fear: 'fire', resist: 'water', lean: '一半一半',
@@ -32,7 +32,7 @@ export const MONSTERS = {
       { name: '孢子雲', type: 'defend', mul: 0.8, status: 'poison' }
     ],
     drops: [['shroom_cap', '蘑菇傘', 'gray', 2, 4], ['shroom_spore', '閃亮孢子', 'green', 1, 2]],
-    rare: [['bp_shroom_cap', '📜 蘑菇帽圖紙', 'green']]
+    rare: [['bp_shroom_cap', '📜 蘑菇帽圖紙', 'green'], ['bp_vine_crossbow', '📜 藤蔓連弩圖紙', 'blue'], ['bp_moss_armor', '📜 苔蘚甲圖紙', 'green']]
   },
   wolf: {
     name: '炎牙狼', elem: 'fire', ask: 'word', fear: 'water', resist: 'wood', lean: '很偏閃避',
@@ -43,7 +43,7 @@ export const MONSTERS = {
       { name: '火焰衝擊', type: 'defend', mul: 0.9 }
     ],
     drops: [['wolf_fur', '狼毛', 'green', 2, 3], ['wolf_fang', '炎牙', 'blue', 1, 2]],
-    rare: [['bp_flame_dagger', '📜 炎牙刀圖紙', 'blue'], ['bp_wolf_mail', '📜 炎狼皮甲圖紙', 'blue']]
+    rare: [['bp_flame_dagger', '📜 炎牙刀圖紙', 'blue'], ['bp_wolf_mail', '📜 炎狼皮甲圖紙', 'blue'], ['bp_wolf_helm', '📜 炎牙盔圖紙', 'blue'], ['bp_gale_boots', '📜 疾風靴圖紙', 'blue']]
   }
 };
 

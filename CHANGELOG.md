@@ -5,6 +5,18 @@
 
 ---
 
+## v3.18.6 — 2026-12-10 — 藍色裝備補齊（炎牙套、三把屬性武器、苔蘚甲）
+
+> 與 `VERSION_LOG` 同步。`OPEN_STAGES` 不變；沒有改 `GEAR_TB`／`GEAR_CAP`／存檔欄位／Firestore 規則。**準備好了，還沒推 main**（老師沒說可以）。
+
+- 新增（`data/gear-blue.js`，由 `data/gear.js`、`data/weapons.js` 攤進 `GEAR_DEFS`／`EXTRA_WEAPONS`，對外名字沒變）：武器 `tide_bow`（水弓）、`vine_crossbow`（木連弩）、`ember_staff`（火法杖）；防具 `wolf_helm`、`wolf_gloves`、`gale_boots`（藍）、`moss_armor`（綠＋藍）。
+- 圖紙來源：`MONSTERS[*].rare` 各加 1～2 張（咕咕鳥 3、泡泡蛙 3、跳跳菇 3、炎牙狼 4）；主線 2-8 多送苔蘚甲圖紙、3-4 多送狼爪護手圖紙（`dupCoins`）。
+- 圖：`art/weapons.js`（`W.tide_bow`…，拿底圖換色）、`art/icons.js`（`GR.wolf_helm`…）。
+- 測試：`nw13` 的圖紙張數、`core-combat`／`core-gear` 快照（菁英掉圖紙用雜湊挑、`rollBlueprints` 每張 rare 吃一次亂數，所以固定亂數下掉的圖紙跟著變）。
+- 模擬：`tools/nw-sim/gear-blue.mjs`（新舊最強配裝對照）。
+
+---
+
 ## v3.18.5 — 2026-12-10 — 榮譽碑即時更新
 
 > 與 `VERSION_LOG` 同步。`OPEN_STAGES` 不變（組隊 3a 仍未開）。
