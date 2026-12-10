@@ -1,8 +1,8 @@
-/* 破紀錄獎勵（screens/hunt-rec.js）：假的 C 回傳榜單，驗證發獎條件與只補差額 */
+/* 破紀錄獎勵（screens/hunt-rec.js）：假的 C 回傳 mg_scores 查詢結果（nw.fastMk），驗證發獎條件與只補差額 */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { recordReward } from '../../screens/hunt-rec.js';
-import { clearRankCache } from '../../screens/rank.js';
+import { clearFastRecords as clearRankCache } from '../../svc/fast-records.js';
 import { huntCoins } from '../../core/economy/rewards.js';
 import { regionLv } from '../../core/combat/monsters.js';
 
@@ -12,7 +12,13 @@ const mkX = (b, nw = {}) => {
   const log = { toast: [], saved: 0 };
   const X = {
     ME: { className: '五年級3班', seat: 5 }, nw: { coins: 10, rec: {}, ...nw }, toast: t => log.toast.push(t), saveNw: () => { log.saved++; },
-    C: { online: () => true, withTimeout: p => p, db: {}, fb: { get: async () => ({ exists: () => true, data: () => b }) } }
+    C: { online: () => true, withTimeout: p => p, db: {}, fb: {
+      where: () => 0, orderBy: () => 0, limit: () => 0, documentId: () => 0,
+      list: async (db, col) => {
+        if (col !== 'mg_scores') return { forEach() {} };   // 暱稱隱藏（mg_bugboard）：沒人隱藏
+        const docs = Object.entries(b.fast).flatMap(([k, rows]) => rows.map(r => ({ id: r.c + '_' + r.s, data: () => ({ className: `五年級${+r.c.slice(1)}班`, seat: r.s, nwNick: r.n, nw: { fastMk: { [k]: r.v } } }) })));
+        return { forEach: f => docs.sort((a, z) => a.data().nw.fastMk['coo:2'] - z.data().nw.fastMk['coo:2']).forEach(f) };
+      } } }
   };
   return { X, log };
 };
