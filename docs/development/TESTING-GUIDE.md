@@ -83,7 +83,7 @@ cd tools/rules-test && npm test                                      # 規則測
 `bash tools/golden/check.sh` 跑 5 支確定性的模擬器（`gear.mjs --n 300 --md`、`unlock-route.mjs`、`elite.mjs --n 30 --fights 14`、`events.mjs`、`v2-afk.mjs --n 200`），輸出跟 `tools/golden/*.txt` 逐字比對；有差異就顯示 diff、exit 1。**搬 `nw-data.js` 或改數值前後都跑**：行為不變的整理必須全部相同；刻意改數值才 `check.sh --update` 並在 commit 說明原因。這些腳本沒有 `Math.random`／時間，連跑兩次相同。沒列入：`board.mjs`（最後一行是耗時、要 28 秒）、`curves.mjs`（約 80 秒）、`tiers.mjs`（現況會丟例外）。`gear.mjs`／`unlock-route.mjs` 有 `data-private/profiles.json` 時會改用它（輸出就會不同，腳本會警告）。
 
 ## 5. 寫新測試的慣例
-- 編號接在最大的後面（現在下一個是 `nw42`；教師頁是 `t8`）；開頭註解寫「測什麼、對應哪份規格」。
+- 編號接在最大的後面（現在下一個是 `nw45`；教師頁是 `t8`）；開頭註解寫「測什麼、對應哪份規格」。
 - 用假姓名；開 `window.__RULES = true`；階段與旗標用 `window.__NW_STAGES__` 等覆寫；`localStorage.clear()` 後自己設需要的 key。
 - 結尾 `process.exit(fails ? 1 : 0)`，拋例外也要非 0（`.catch(e => { …; process.exit(1) })`）。
 - 假 Firebase 沒有的函式要補在 `tools/browser-test/mock/fs.js`／`tools/browser-test/mock/auth.js`（先確認是否影響既有測試）。

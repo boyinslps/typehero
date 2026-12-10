@@ -11,7 +11,7 @@ import { huntCoins } from '../core/economy/rewards.js';
 
 /** @param {import('../app/ctx.js').NwContext} X */
 export async function recordReward(X, res, sum) {
-  if (!sum.win || res.elite || !res.valid || !stageOpen('2a') || !(+res.accuracy >= RANK_MIN_ACC) || (sum.sus || []).some(c => c === 'fast' || c === 'sum')) return;
+  if (!sum.win || res.elite || res.party || !res.valid || !stageOpen('2a') || !(+res.accuracy >= RANK_MIN_ACC) || (sum.sus || []).some(c => c === 'fast' || c === 'sum')) return;
   const me = meKey(X.ME), key = res.mk + ':' + res.star;
   if (!me.grade) return;
   let list; try { list = await fastRecords(X.C, me.grade, key); } catch (e) { return; }

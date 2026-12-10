@@ -55,7 +55,7 @@ export function installHunt(X) {
       sum.prevBest = EL ? undefined : prevBest;
       const evr = X.EV.onRun(res, prevBest, res.t0, X.now());
       sum.boost = evr.boost; sum.evGifts = evr.gifts;
-      if (sum.win && !EL && !(res.secs >= prevBest)) X.nw.fastMk[fk] = Math.round(res.secs * 10) / 10;
+      if (sum.win && !EL && !res.party && !(res.secs >= prevBest)) X.nw.fastMk[fk] = Math.round(res.secs * 10) / 10;
       if (sum.win) {
         s.wins++;
         X.nw.wwin[weaponBase(curWeapon(X.nw))] = (X.nw.wwin[weaponBase(curWeapon(X.nw))] || 0) + 1;
@@ -64,7 +64,7 @@ export function installHunt(X) {
         X.nw.dex[res.mk] = (X.nw.dex[res.mk] || 0) + 1;
         const key = res.rk + ':' + res.star;
         if (!EL && res.star > (X.nw.zone[res.rk] || 0)) X.nw.zone[res.rk] = res.star;
-        if (!EL && (!X.nw.fastest[key] || res.secs < X.nw.fastest[key])) X.nw.fastest[key] = res.secs;
+        if (!EL && !res.party && (!X.nw.fastest[key] || res.secs < X.nw.fastest[key])) X.nw.fastest[key] = res.secs;
       } else if (!(V2 && res.result === 'escape')) s.fails++;   // 逃走不記輸（§1.2）
       /* 逃走次數照舊記（存檔欄位保留）；「試試藤蔓流」提示 2026-12-03 拿掉，打法改由裝備決定，不能叫學生去選 */
       if (V2 && !EL) {
@@ -87,7 +87,7 @@ export function installHunt(X) {
       sum.hr0 = X.nw.hr; sum.exp0 = X.nw.hrExp;
       sum.ups = addHrExp(X.nw, sum.exp);
       X.nw.coins += sum.coins;
-      const rolls = ratio * (dayR && !dayR.full ? NW_V2.dayHalf : 1);
+      const rolls = ratio * (dayR && !dayR.full ? NW_V2.dayHalf : 1) * (res.party ? 1.2 : 1);   // 組隊 +20% 素材（GDD §17.3）
       m.drops.forEach(([id, name, color, lo, hi]) => {
         const n0 = Math.max(1, Math.round((lo + Math.floor(Math.random() * (hi - lo + 1))) * rolls)), n = eWin ? Math.ceil(n0 * ELITE.matMul) : n0;
         X.nw.mats[id] = (X.nw.mats[id] || 0) + n; sum.drops.push({ id, name, color, n });

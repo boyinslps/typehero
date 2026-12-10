@@ -13,7 +13,7 @@ import { SHORT_CHANTS } from '../data/words.js';
 import { strikeDamage } from '../core/combat/damage.js';
 import { laneStep, laneRelease } from '../core/combat/lane-keys.js';
 import { NW_V2, v2On } from '../core/util/flags.js';
-import { REGIONS } from '../data/regions.js';
+import { REGIONS } from '../data/regions.js'; import { partyHooks } from './battle-party.js';
 /* R6：nw-data.js 新增的 export 這版先不跨檔 import（Pages 快取讓新舊檔混搭），以下是 nw-data.js 同名函式的本地複本；下一版改回 import 並刪掉 */
 const plainRegion = rk => !!(REGIONS[rk] && REGIONS[rk].plain);
 const spKeyOf = (mk, rk, elite) => (plainRegion(rk) && !elite ? '' : (MONSTERS[mk] && MONSTERS[mk].spKey) || '');
@@ -177,7 +177,7 @@ export function startBattle(env, cfg, done) {
        dmgType／dmgFlow＝打字與流派各打掉多少血（輸／逃走時流派只算一半）；guards／vines／dodgeReal／react 給 mg_nw_runs 校準用 */
     lastCorrectAt: T0, lastSubmitAt: T0, accT: T0, vineT: T0, vineN: 0, vineAcc: 0, firstOk: false, afkHinted: false, downAt: 0, qOk: 0, live: 0, dmgType: 0, dmgFlow: 0, guards: 0, vines: 0, dodgeReal: 0, react: [],
     flags: { fast: 0, paste: 0, wrong: 0 }, fx: [], hits: [], volley: null, bubUntil: 0, sporeUntil: 0, lastUi: 0
-  };
+  }; const P = cfg.party ? partyHooks(S, cfg, { finish, banner, root, PX }) : null;   // 組隊：共用血條與倒下次數，細節在 battle-party.js
   host.dataset.mode = mode;
 
   $q('nwb-mname').textContent = `${MNAME} Lv ${lv}`;
@@ -372,7 +372,7 @@ export function startBattle(env, cfg, done) {
     if (res.correct > 0) { advance(T); S.lastCorrectAt = T; S.firstOk = true; }
     S.combo = res.perfect ? S.combo + 1 : 0;
     S.maxCombo = Math.max(S.maxCombo, S.combo);
-    if (res.perfect) S.perfect++;
+    if (res.perfect) S.perfect++; if (P && P.heal(res)) { nextQuestion(); updateUi(true); return; }   // 組隊：這題拿去拉倒下的隊友
     const uw = [...S.q.t].length / Math.max(1, S.units.length);
     let mul = 1, note = '';
     const secs = Math.max(.6, T - S.qAt);
@@ -400,7 +400,7 @@ export function startBattle(env, cfg, done) {
     }
     const comboMul = 1 + Math.min(20, S.combo) * .02;
     const dmg = Math.round(BAL.perChar * res.correct * uw * mul * comboMul * angryMul() * (FD ? FD.typeMul : 1));
-    S.me.atkAt = T;
+    S.me.atkAt = T; if (P) P.act('atk');
     hitMonster(dmg, note || (S.combo >= 3 ? `${S.combo} 連擊` : ''));
     /* 藤蔓：全對才種（打錯一個字就不算），整場都在，最多 FD.n 根 */
     if (flow === 'vine' && res.perfect && !S.over && S.vineN < FD.n) { S.vineN++; S.vines = S.vineN; floatText(`🌿 藤蔓 ${S.vineN} 根`, 80, 34, '#8ec96b', true); }
@@ -422,7 +422,7 @@ export function startBattle(env, cfg, done) {
         v.i++;
         addFx('mg', { dur: .13, jy: (Math.random() - .5) * 10 });
         addFx('muzzle', { dur: .07 });
-        S.me.atkAt = T;
+        S.me.atkAt = T; if (P) P.act('atk');
         S.hits.push({ at: T + .12, dmg: v.each + (v.i === v.n ? v.rest : 0), last: v.i === v.n, n: v.n });
         v.next += .055;
       }
@@ -462,7 +462,7 @@ export function startBattle(env, cfg, done) {
     advance(T); S.downAt = T;
     S.me.down = true; S.me.downs++; S.combo = 0; S.cast = null;
     S.st = { burn: 0, poison: [], ice: 0, lastTick: T };
-    if (S.me.downs >= BAL.downMax) { finish('fail'); return; }
+    if (S.me.downs + (P ? P.othersDowns() : 0) >= BAL.downMax) { finish('fail'); return; }
     S.me.downUntil = T + BAL.downRest;
     inp.disabled = true;
     banner('倒下了…', '#e5705f');
@@ -651,7 +651,7 @@ export function startBattle(env, cfg, done) {
         g.strokeStyle = 'rgba(159,216,255,.8)'; g.lineWidth = 1; g.beginPath(); g.arc(hx, hy - 16, 18 + Math.sin(T * 12), 0, 7); g.stroke();
       }
     }
-    if (wmod && wmod.dark) drawDark(T, hx, hy);
+    if (wmod && wmod.dark) drawDark(T, hx, hy); if (P) P.draw(g, T);   // 組隊：隊友固定站位
     S.fx = S.fx.filter(f => T - f.t0 < f.dur);
     S.fx.forEach(f => {
       const p = (T - f.t0) / f.dur, sx = hx + 20 + S.me.x, sy = hy - 24;
@@ -686,9 +686,9 @@ export function startBattle(env, cfg, done) {
   let raf = 0;
   function tick() {
     if (S.over) return;
-    const T = nowS();
-    if (S.me.down && T >= S.me.downUntil) {
-      S.me.down = false; S.me.hp = S.me.max; inp.disabled = false; inp.focus();
+    const T = nowS(); if (P && P.tick(T)) return;
+    if (S.me.down && T >= S.me.downUntil && (!P || P.mayStand(T))) {
+      S.me.down = false; S.me.hp = S.reviveHalf ? Math.round(S.me.max / 2) : S.me.max; S.reviveHalf = false; inp.disabled = false; inp.focus();
       /* 倒下休息（打不了字）的秒數算「有在打字」，不能因為被打倒就被當成掛機；倒下前期限還沒過的話，期限也往後延同樣的秒數 */
       const rest = T - S.downAt; S.live += rest; S.accT = T; S.vineT = T;   // 倒下休息不種也不扣藤蔓
       if (S.downAt <= S.lastCorrectAt + NW_V2.afkWin) S.lastCorrectAt = Math.min(T, S.lastCorrectAt + rest);
@@ -737,9 +737,9 @@ export function startBattle(env, cfg, done) {
     const alt = e.code === 'AltLeft' || e.code === 'AltRight';
     /* 預警出現後第一次按 Ctrl／Alt 花了多久（只記，校準護腳與預警秒數用） */
     if ((alt || e.code === 'ControlLeft' || e.code === 'ControlRight') && S.cast && !S.cast.firstKey && nowS() >= S.cast.w0) S.cast.firstKey = nowS();
-    if (alt) { e.preventDefault(); if (!S.me.down) S.shieldUntil = Math.max(S.shieldUntil, nowS() + 1.5 + GS.shield + (flow === 'guard' ? FD.shield : 0)); return; }
+    if (alt) { e.preventDefault(); if (!S.me.down) S.shieldUntil = Math.max(S.shieldUntil, nowS() + 1.5 + GS.shield + (flow === 'guard' ? FD.shield : 0)); if (P && !S.me.down) P.act('guard'); return; }
     const step = laneStep(held, e);   // 倒下中也要記按鍵，站起來才不會把長按當成新的一下
-    if (!S.me.down) S.lane = Math.max(0, Math.min(2, S.lane + step));
+    if (!S.me.down) S.lane = Math.max(0, Math.min(2, S.lane + step)); if (P && step && !S.me.down) P.act('dodge');
   };
   const laneKeyUp = e => { laneRelease(held, e); if (e.code === 'AltLeft' || e.code === 'AltRight') e.preventDefault(); };
   addEventListener('keydown', laneKey); addEventListener('keyup', laneKeyUp);
@@ -755,7 +755,7 @@ export function startBattle(env, cfg, done) {
 
   function finish(result) {
     if (S.over) return;
-    S.over = true; S.volley = null; S.hits = []; cancelAnimationFrame(raf);
+    S.over = true; if (P) P.final(result); S.volley = null; S.hits = []; cancelAnimationFrame(raf);
     removeEventListener('keydown', laneKey); removeEventListener('keyup', laneKeyUp);
     const tEnd = nowS(), secs = Math.min(CAP, tEnd - S.T0);
     inp.disabled = true;
@@ -779,7 +779,7 @@ export function startBattle(env, cfg, done) {
       /* 以下給 V2 的獎勵比例與 mg_nw_runs 遙測用（沒開 V2 時只是多帶著，不影響結算）。
          live＝有在打字的秒數（最後一次打對後再算 afkWin 秒）；frac＝打掉的血比例；fEff＝折過的 f（流派只算一半，贏＝1） */
       live, idle: Math.max(0, Math.round((secs - live) * 10) / 10), frac: Math.round(frac * 1000) / 1000, fEff: win ? 1 : Math.round(fEff * 1000) / 1000,
-      hits: S.hitsTaken, elite: EL ? 1 : 0, eliteS: EL ? EL.s : 0, flow, dmgType: S.dmgType, dmgFlow: S.dmgFlow, guards: S.guards, vines: S.vines, dodgeReal: S.dodgeReal, react: S.react.slice(0, 40)
+      hits: S.hitsTaken, party: P ? P.n : 0, elite: EL && !(P && cfg.party.guest) ? 1 : 0, eliteS: EL ? EL.s : 0, flow, dmgType: S.dmgType, dmgFlow: S.dmgFlow, guards: S.guards, vines: S.vines, dodgeReal: S.dodgeReal, react: S.react.slice(0, 40)
     };
     if (!res.valid) res.invalidWhy = '還沒打幾題就結束了，這場不算數。';
     setTimeout(() => { root.remove(); done(res); }, 1500);
