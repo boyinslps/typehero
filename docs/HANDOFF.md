@@ -6,7 +6,7 @@
 - **為什麼**：老師說有些同學打很快，現有裝備不夠追。盤點：藍色只有炎牙刀、炎狼皮甲；沒有藍頭盔／護手／護腳，法杖、長弓、連弩沒有屬性武器；火以外的屬性沒人用。
 - **做了什麼**：新增 7 件（`data/gear-blue.js`）：潮汐弓（水）、藤蔓連弩（木）、餘燼法杖（火）、炎牙盔、狼爪護手、疾風靴、苔蘚甲（綠＋藍）。圖紙：咕咕鳥／泡泡蛙／跳跳菇／炎牙狼的 `rare`，主線 2-8 送苔蘚甲、3-4 送狼爪護手。圖在 `art/weapons.js`、`art/icons.js`（用底圖換色）。不動 `GEAR_TB`／`GEAR_CAP`／存檔欄位。
 - **模擬**（`node tools/nw-sim/gear-blue.mjs --n 300`）：炎牙狼 ★5，中（P50）全藍 +5＋水武器贏 84%（舊最強配裝 60%），快（P90）贏的秒數 177→162；其他魔物快的人少 0～23%。藍色 +0～+5 數字與舊的藍裝一樣，武器×屬性最高 1.365，碰不到 `GEAR_CAP`。`gear.mjs`、golden 輸出完全沒變。`bal2b-term.mjs --rules v2 --flow guard` 的各組數字有 ±3pp 的小飄動（圖紙 `rare` 變多，亂數順序跟著變），沒有方向性。
-- **測試**：`npm run check` 過；`nw13.test.js` 的圖紙張數改成 3／3／3／4；`core-combat`、`core-gear` 快照更新（菁英用雜湊挑圖紙、`rollBlueprints` 每張 `rare` 吃一次亂數，固定亂數下掉的圖紙換了）。瀏覽器測試見下方「已跑」。
+- **測試**：`npm run check` 過；`nw13.test.js` 的圖紙張數改成 3／3／3／4；`core-combat`、`core-gear` 快照更新（菁英用雜湊挑圖紙、`rollBlueprints` 每張 `rare` 吃一次亂數，固定亂數下掉的圖紙換了）。瀏覽器測試 `nw13 nw18 nw24 nw26 nw28 nw32 nw34 seg0 t5` 過（`t5` 的圖紙清單改成也算 `GEAR_DEFS` 的圖紙，因為狼爪護手圖紙只從主線拿）；`nw12` 失敗，但 main 上一樣失敗（它還在檢查 `OPEN_STAGES` 預設不含 `2a`，12/9 開 2a 後測試沒跟著改），跟這次無關。
 - **老師要決定**：①要不要上紫色（需加 `GEAR_COLORS`／`GEAR_TB`／`POWER_BASE`／`COLOR_MUL`、提高 `GEAR_CAP`，GDD §12 放第 3 段）；②強化 +6～+10（SPEC-ENHANCE-10，改數字）；③商店賣裝備／圖紙、破紀錄送裝備（目前沒有現成機制，沒做）；④舊版頁面快取的風險：`cleanGear`（`core/gear/legacy.js`）遇到不認得的 `k` 會丟掉那件裝備，發版後還開著舊分頁的學生若存檔，新裝備會不見（老師可用信件補發，過去加炎牙刀時也是這樣）；⑤發版：pcclass `TYPEHERO_UPDATES` 要等推 main 後、同學玩得到才寫，例：`{ icon: '⚒', text: '鐵匠鋪多了7種藍裝備！' }`。
 
 ## 2026-12-09（深夜）教師頁加 HR、戰力榜（分支 `claude/upbeat-dirac-pc6apu`，沒推 main、沒改版號）

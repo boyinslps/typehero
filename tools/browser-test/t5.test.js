@@ -124,7 +124,7 @@ const me = ['id:' + ID5];
     const dropIds = Object.values(D.MONSTERS).flatMap(m => m.drops.map(d => d[0]));
     const matVals = await optVals(p, `[data-key="${ix('mat')}"]`);
     ok(dropIds.every(i => matVals.includes(i)) && matVals.length === dropIds.length && !matVals.some(v => v.startsWith('bp_')), '材料清單＝魔物 drops，沒有混進圖紙');
-    const bpIds = [...Object.values(D.MONSTERS).flatMap(m => m.rare.map(r => r[0])), ...Object.keys(D.STARTERS).map(k => 'bp_' + k), ...D.CLOTH_BPS];
+    const bpIds = [...Object.values(D.MONSTERS).flatMap(m => m.rare.map(r => r[0])), ...Object.keys(D.STARTERS).map(k => 'bp_' + k), ...D.CLOTH_BPS, ...Object.values(D.GEAR_DEFS).map(d => d.bp)].filter((b, i, a) => a.indexOf(b) === i);   // 狼爪護手圖紙只有主線獎勵、不在 rare，所以也算 GEAR_DEFS 的圖紙
     const bpVals = await optVals(p, `[data-key="${ix('bp')}"]`);
     ok(bpIds.every(i => bpVals.includes(i)) && bpVals.length === bpIds.length, '圖紙清單＝魔物 rare＋初心武器圖紙＋鐵匠送的布裝圖紙');
     const regs = Object.keys(D.REGIONS).filter(k => !D.REGIONS[k].wip);
