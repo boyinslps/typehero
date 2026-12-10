@@ -2,12 +2,11 @@
    學生看的榜單（mg_nw_board）不是學生端算的，是老師端彙總出來的：這一頁按「更新榜單」→ 讀新的狩獵紀錄
    → rank-calc.js 計算 → 寫回 3 份 mg_nw_board（學生讀）與 3 份 mg_nw_board_private（只有老師，放累積狀態與「先不上榜」）。
    Firestore 怎麼讀寫在 rank-io.js（舊控制台老師登入後的背景更新也用它）；這裡只管畫面與老師的審核動作。
-
    審核（mg_nw_flags，type 'run'）：「放行」「不採用」「先不上榜」「撤銷」。
    每個動作都用「同一個 batch」寫：flag 的狀態、run 文件的 ok（1／-1／刪掉）、重新彙總的 3＋3 份榜單、操作紀錄，一起成功或一起失敗。
-   不重讀新紀錄（只用已經吸收的狀態重新彙總），所以一連審十筆不會每按一下就讀一次全校。
-   撤銷要從原始紀錄重新吸收：先把那一場從私有狀態拿掉再讀回來（rank-calc 故意不讓重複讀到的場次被打回待審）。
-   學生不會收到任何通知；結算畫面與學生端不寫「作弊」「可疑」。 */
+   不重讀新紀錄，一連審十筆不會每按一下就讀一次全校。
+   撤銷要從原始紀錄重新吸收：先把那一場從私有狀態拿掉再讀回來。
+   學生不會收到任何通知。HR／戰力分頁是即時榜（rank-levels.js）。 */
 import { db, deleteField, fb } from './fb.js';
 import * as P from '../svc/paths.js';
 import { clsShort, MONSTERS, FASTEST_FLOOR, IMPROVE_SANE_MAX, SUS_WHY, NICK_EMPTY, weaponInfo, stageOpen } from './nw.js';
@@ -15,12 +14,12 @@ import { publish, updateBoards, setBlocked, normalizeRun, GRADES, RANK } from '.
 import * as IO from './rank-io.js';
 import { invalidate } from './data.js';
 import { idParts } from './ids.js';
+import { createLevels } from './rank-levels.js';
 import { $, esc, fmtT, fmtD, relT, log, ask, modal, toast, errText, helpBox } from './util.js';
-
 const DAY = 24 * 3600 * 1000;
 const GRADE_NAME = { 4: '四', 5: '五', 6: '六' };
 const ZONES = [['pending', '待審核'], ['approved', '已放行'], ['rejected', '不採用']];
-const SUBS = [['improve', '🌱 進步'], ['fast', '⚡ 最快討伐'], ['acc', '🎯 神準名單']];
+const SUBS = [['hr', '⭐ 獵人等級'], ['pw', '⚒ 戰力'], ['improve', '🌱 進步'], ['fast', '⚡ 最快討伐'], ['acc', '🎯 神準名單']];
 const WHY_HINT = {
   keys: '打對的字比按下的鍵多很多（像是貼上或外掛輸入）',
   fast: '有一題比手能打的速度快，或整場速度比全校最快的人還快很多',
@@ -34,13 +33,11 @@ const monName = mk => (MONSTERS[mk] && MONSTERS[mk].name) || '（不認得的魔
 const medal = r => (r >= 1 && r <= 3 ? ['🥇', '🥈', '🥉'][r - 1] : String(r));
 const upHtml = up => (up > 0 ? `<span class="ok" data-up>▲${up}</span>` : up === -1 ? '<span class="ok" data-up>🆕 新上榜</span>' : '');
 const pct = a => (Number.isFinite(a) ? Math.round(a * 1000) / 10 + '%' : '—');
-
 export default async function mount(el, ctx, params = {}) {
   const env = { db };
   let priv = {}, boards = {}, flags = [], pub = null, loadErr = '', dataErr = '', last = null, busy = false;
-  let gsel = '5', tsel = 'improve', fkey = '', zone = ZONES.some(z => z[0] === params.zone) ? params.zone : 'pending', showPrev = false;
+  let gsel = '5', tsel = 'hr', fkey = '', zone = ZONES.some(z => z[0] === params.zone) ? params.zone : 'pending', showPrev = false;
   const details = {};   // rid → { cpm, acc, secs, win }｜null：私有狀態裡沒有那一場時，才去讀原始紀錄
-
   el.innerHTML = `<h2>🏆 榮譽碑</h2>
     ${helpBox([
       '榮譽碑的榜單<b>不是即時的</b>：按「更新榜單」，才會把同學新打的狩獵紀錄整理成榜單。學生看到的就是你更新的那一份。',
@@ -167,7 +164,9 @@ export default async function mount(el, ctx, params = {}) {
   const rowBtn = r => `<button class="px-btn sm" data-rk-act="block" data-id="${esc(r.id)}">先不上榜…</button>`;
   const rowBox = (r, mid, warn) => `<div class="rk-row" data-rk-row="${esc(r.id)}" style="display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;padding:6px 4px;border-bottom:1px solid var(--line)">
       <b style="min-width:2.2em">${medal(r.r)}</b><span style="flex:1 1 11em;min-width:0;overflow-wrap:anywhere">${rowWho(r)}</span>${mid}${warn ? `<span class="warn" data-rk-warn>⚠ ${warn}</span>` : ''}${rowBtn(r)}</div>`;
+  const levels = createLevels(() => paint()), isLv = () => tsel === 'hr' || tsel === 'pw';
   function rowsHtml(g) {
+    if (isLv()) return levels.html(g, tsel);
     const V = pub.view[g], R = pub.review[g], N = RANK.listMax;
     if (tsel === 'improve') {
       const warn = new Set(R.improveWarn.map(x => x.id));
@@ -211,8 +210,8 @@ export default async function mount(el, ctx, params = {}) {
       <div class="row" data-rk-grades>${GRADES.map(g => `<button class="px-btn ${gsel === g ? 'gold' : ''}" data-rk-grade="${g}">${GRADE_NAME[g]}年級</button>`).join('')}</div>
       <div class="row" style="margin-top:6px" data-rk-subs>${SUBS.map(([k, n]) => `<button class="px-btn sm ${tsel === k ? 'gold' : ''}" data-rk-sub="${k}">${n}</button>`).join('')}</div>
       <div data-rk-rows style="margin-top:6px">${rowsHtml(gsel)}</div>
-      <div class="row" style="margin-top:10px"><button class="px-btn sm" data-rk-prevtoggle>${showPrev ? '收起' : '👀 看學生看到的樣子'}</button></div>
-      ${showPrev ? `<div style="margin-top:8px">${previewHtml(gsel)}</div>` : ''}`;
+      ${isLv() ? '' : `<div class="row" style="margin-top:10px"><button class="px-btn sm" data-rk-prevtoggle>${showPrev ? '收起' : '👀 看學生看到的樣子'}</button></div>`}
+      ${showPrev && !isLv() ? `<div style="margin-top:8px">${previewHtml(gsel)}</div>` : ''}`;
   }
   function blockedHtml() {
     const rows = GRADES.flatMap(g => pub.review[g].blocked.map(b => Object.assign({ g }, b)));
@@ -332,6 +331,7 @@ export default async function mount(el, ctx, params = {}) {
     if (q('[data-rk-retry]')) return start();
     if ((b = q('[data-rk-zone]'))) { zone = b.dataset.rkZone; return paint(); }
     if ((b = q('[data-rk-grade]'))) { gsel = b.dataset.rkGrade; fkey = ''; return paint(); }
+    if (q('[data-rk-levelreload]')) { levels.reset(gsel); return paint(); }
     if ((b = q('[data-rk-sub]'))) { tsel = b.dataset.rkSub; return paint(); }
     if (q('[data-rk-prevtoggle]')) { showPrev = !showPrev; return paint(); }
   });

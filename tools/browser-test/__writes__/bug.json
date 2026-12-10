@@ -107,7 +107,10 @@
    "nw.zone",
    "nwCls",
    "nwEvDone",
+   "nwGrade",
+   "nwHr",
    "nwNick",
+   "nwPw",
    "nwTitle",
    "nwTitleN",
    "seat"

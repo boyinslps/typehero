@@ -21,6 +21,7 @@ import { stageOpen } from '../core/util/flags.js';
 import { rankBoardHtml, mountRankBoard } from '../art/rankboard.js';
 import { PX } from '../art/px.js';
 import * as P from '../svc/paths.js';
+import { readLevelBoard } from '../svc/level-board.js';
 
 export const RANK_CACHE_MS = 10 * 60 * 1000;
 const NAME_MAX = 20;
@@ -182,14 +183,26 @@ function levelSpec(board, me, key, mine, o) {
   const inList = rows.some(r => r.mine), cut = board[key].length >= 10 ? board[key][9].v : 0;
   return Object.assign({
     id: key, title: o.title, subtitle: o.sub, rows, badges: true,
-    emptyText: never ? NEVER : '還沒有人上榜。',
+    emptyText: never ? NEVER : '還沒有人上榜，你可以當第一個！',
     outText: (never || inList) ? '' : `你現在是 ${o.unit}${mine || 0}。${cut ? `超過 ${o.unit}${cut} 就能上榜！` : '還有空位，加油！'}`
   }, common(board));
 }
 export const hrSpec = (board, me, mine) => levelSpec(board, me, 'hr', mine, { unit: 'HR ', title: '獵人等級 前 10 名', sub: '打魔物、做任務就會升級。' });
 export const pwSpec = (board, me, mine) => levelSpec(board, me, 'pw', mine, { unit: '戰力 ', title: '戰力 前 10 名', sub: '到鐵匠鋪打造、強化裝備，戰力就會變高。' });
 
-export const RANK_TABS = [['improve', '🌱 進步'], ['hr', '⭐ 獵人等級'], ['pw', '⚒ 戰力'], ['acc', '🎯 神準名單']];
+export const RANK_TABS = [['hr', '⭐ 獵人等級'], ['pw', '⚒ 戰力']];
+
+/* HR、戰力榜是即時查 mg_scores（svc/level-board.js），快取 1 分鐘，不用老師更新 */
+const levelCache = {};
+export async function loadLevels(C, grade, force) {
+  const hit = levelCache[grade];
+  if (!force && hit && Date.now() - hit.at < 60 * 1000) return hit.v;
+  if (!C.online()) throw new Error('offline');
+  const v = await readLevelBoard(C, grade);
+  v.at = Date.now();
+  levelCache[grade] = { at: v.at, v };
+  return v;
+}
 
 /* 打開榮譽碑。me＝ME（className、seat…）；opt.nw＝自己的新世界存檔（榜外提示自己的 HR、戰力用）。魔物最快紀錄搬到委託板了。
    沒開放（stageOpen('2a') 為假）什麼都不做、也不讀資料：建築本來就鎖著，這裡再擋一次，之後有人從別的入口呼叫也不會透露內容。 */
@@ -210,10 +223,10 @@ export function openNwRank(C, me, opt) {
     sheet.innerHTML = shell(`<div class="px-title" style="font-size:1.4em">🏆 榮譽碑</div>
       <div class="px-panel in px-text mt-3" data-rk-nograde style="padding:14px;text-align:center;line-height:1.7">榮譽碑現在只有四、五、六年級的榜單喔！</div>`);
   } else {
-    let tab = 'improve', data = null;
+    let tab = 'hr', data = null;
     const gradeName = { '4': '四', '5': '五', '6': '六' }[k.grade];
     sheet.innerHTML = shell(`<div class="px-title" style="font-size:1.4em" data-rk-head>🏆 榮譽碑・${gradeName}年級</div>
-      <p class="px-text" style="color:#aab0d8;font-size:.88em;margin-top:4px;line-height:1.5">榜單由老師更新，剛打完的紀錄要等下次更新才會算進去。</p>
+      <p class="px-text" style="color:#aab0d8;font-size:.88em;margin-top:4px;line-height:1.5">打魔物、做任務、打造裝備，榜單會跟著變！</p>
       <div role="tablist" data-rk-tabs style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div>
       <div data-rk-board style="min-width:0"></div>`);
     const tabsEl = sheet.querySelector('[data-rk-tabs]'), boardEl = sheet.querySelector('[data-rk-board]');
@@ -222,16 +235,14 @@ export function openNwRank(C, me, opt) {
       tabsEl.innerHTML = RANK_TABS.map(([id, name]) => `<button class="px-btn ${id === tab ? 'gold' : ''}" role="tab" aria-selected="${id === tab}" data-rk-tab="${id}" style="padding:8px 10px;min-width:0;flex:1 1 auto">${name}</button>`).join('');
     };
     const specFor = () => {
-      if (tab === 'improve') return improveSpec(data, me);
       if (tab === 'hr') return hrSpec(data, me, opt.nw && opt.nw.hr);
-      if (tab === 'pw') return pwSpec(data, me, opt.nw && gearPower(opt.nw));
-      return accSpec(data, me);
+      return pwSpec(data, me, opt.nw && gearPower(opt.nw));
     };
     const paint = () => { if (!data) return; drawTabs(); boardEl.innerHTML = rankBoardHtml(specFor()); };
 
     const rb = mountRankBoard(boardEl, {
       alive: () => sheet.isConnected,
-      load: async force => { const d = await loadBoard(C, k.grade, !!force); return d; },
+      load: async force => { return loadLevels(C, k.grade, !!force); },
       shell: () => ({ id: 'rank', title: '榮譽碑', refresh: false, updatedAt: null, errorText: C.online() ? '榮譽碑現在讀不到，等一下再試試看。' : '現在連不上網路，榮譽碑讀不到。' }),
       toSpec: d => { data = d; return specFor(); }
     });

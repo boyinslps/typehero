@@ -89,6 +89,7 @@ export function deletedPaths(cur, prev, base = '') {
  * @property {<T>(p: Promise<T>, ms: number, tag: string) => Promise<T>} withTimeout
  * @property {{ getItem: (k: string) => string|null, setItem: (k: string, v: string) => void }} storage
  * @property {(raw: any) => any} normalize  通常是 core/save/normalize.js 的 normalizeNw
+ * @property {(nw: any, me: any) => any} [extra]  跟著存檔一起寫的頂層欄位
  * @property {() => boolean} [delKeys]  刪鍵 diff 開不開（預設讀旗標由呼叫端傳；沒給＝開）
  * @property {() => number} [now]
  * @property {(fn: () => void, ms: number) => any} [setTimer]
@@ -96,12 +97,11 @@ export function deletedPaths(cur, prev, base = '') {
  * @property {number} [delayMs]  save() 的合併寫入延遲，預設 800（跟舊版一樣）
  * @property {(...a: any[]) => void} [warn]
  */
-
 /**
  * @param {SaveDeps} deps
  */
 export function createSave(deps) {
-  const { fb, db, me, online, withTimeout, storage, normalize } = deps;
+  const { fb, db, me, online, withTimeout, storage, normalize, extra } = deps;   // extra：榮譽碑排序欄位，算法在 app/store.js
   const now = deps.now || (() => Date.now());
   const setTimer = deps.setTimer || ((fn, ms) => setTimeout(fn, ms));
   const clearTimer = deps.clearTimer || (h => clearTimeout(h));
@@ -160,7 +160,7 @@ export function createSave(deps) {
     const sent = keyTree(NW);   // 送出當下的鍵集合（之後 NW 還會變，成功後才記下來）
     const k = known.get(id);
     const nw = (delKeysOn() && k) ? withDeletes(NW, k.tree, () => fb.deleteField()) : NW;
-    return withTimeout(fb.set(db, path(), { className: m.className, seat: m.seat, name: m.name, nwTitle: NW.title || '', nwTitleN: (NW.titleParts || []).length, nwCls: m.className, nwEvDone: NW.evDone || [], nwNick: m.name || '', nw }, { merge: true }), 6000, 'nw-save')
+    return withTimeout(fb.set(db, path(), Object.assign({ className: m.className, seat: m.seat, name: m.name, nwTitle: NW.title || '', nwTitleN: (NW.titleParts || []).length, nwCls: m.className, nwEvDone: NW.evDone || [], nwNick: m.name || '', nw }, extra ? extra(NW, m) : {}), { merge: true }), 6000, 'nw-save')
       .then(() => setKnown(id, sent, seq))
       .catch(e => warn('新世界存檔失敗', e));
   }
