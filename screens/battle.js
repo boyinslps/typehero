@@ -6,7 +6,7 @@ import {
   hpPlayersMul, MAX_CHARS, regionLv, monMaxHp, monDmg, atkInterval, castTime, nwMaxHp, nwTier, nwLaneW,
   stdSecs, attacksFor, attackMul
 } from '../core/combat/monsters.js';
-import { gearStats, gearMul } from '../core/gear/stats.js'; import { starEffects } from '../core/progress/starmap.js';
+import { gearStats, gearMul } from '../core/gear/stats.js'; import { starEffects } from '../core/progress/starmap.js'; import { starComboMul, starDmgMul } from '../core/combat/star-fx.js';
 import { RANK_MIN_ACC, SUS } from '../data/rank.js';
 import { qBand } from '../core/ranking/sus.js';
 import { SHORT_CHANTS } from '../data/words.js';
@@ -350,9 +350,9 @@ export function startBattle(env, cfg, done) {
     } else if (weapon === 'crossbow') {
       mul = BAL.arrowMul; S.mag = Math.min(BAL.magMax, S.mag + Math.round(res.correct * uw)); addFx('arrow', { dur: .25 });
     }
-    const comboMul = 1 + Math.min(20, S.combo) * .02;
+    const comboMul = starComboMul(S.combo, SE.comboPct);
     let sh = 0; if (SPK === 'shield' && S.shield > 0) { sh = 1; if (!res.perfect) { S.shield = 3; floatText('🛡 沒全對，盾又長回來了', 80, 34, '#9fd8ff', true); } else if (--S.shield) floatText(`🛡 還要 ${S.shield} 題全對`, 80, 34, '#9fd8ff', true); else { S.shieldBase = T; banner('💥 盾破了！', '#9fd8ff', true); } }   // 機械蟹護盾：連續 3 題全對才破，盾在時打不到血
-    const dmg = Math.round(BAL.perChar * res.correct * uw * mul * comboMul * angryMul() * (FD ? FD.typeMul : 1) * (SPK === 'shell' && S.shellUntil > T && !res.perfect ? 0 : 1) * (sh ? 0 : 1) * (1 + (SE.dmgPct || 0) / 100));   // 熔岩龜閉殼：沒全對打不進去
+    const dmg = Math.round(BAL.perChar * res.correct * uw * mul * comboMul * angryMul() * (FD ? FD.typeMul : 1) * (SPK === 'shell' && S.shellUntil > T && !res.perfect ? 0 : 1) * (sh ? 0 : 1) * starDmgMul(SE, S.typed ? S.correct / S.typed : 0));   // 熔岩龜閉殼：沒全對打不進去
     S.me.atkAt = T; if (P) P.act('atk');
     hitMonster(dmg, note || (S.combo >= 3 ? `${S.combo} 連擊` : ''));
     /* 藤蔓：全對才種（打錯一個字就不算），整場都在，最多 FD.n 根 */

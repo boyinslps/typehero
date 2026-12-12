@@ -1,5 +1,5 @@
 /* 打完一場之後：算獎勵與存檔（finishHunt）、依序跳出的視窗（afterHunt）。獎勵數字的公式在 core/economy/rewards.js。 */
-import { regionLv, stdSecs } from '../core/combat/monsters.js'; import { starEffects } from '../core/progress/starmap.js';
+import { regionLv, stdSecs } from '../core/combat/monsters.js'; import { starEffects } from '../core/progress/starmap.js'; import { starMatExtra } from '../core/combat/star-fx.js';
 import { MONSTERS } from '../data/monsters.js';
 import { weaponBase, curWeapon } from '../core/gear/weapons.js';
 import { v2On, boardRotOn, NW_V2, stageOpen, sideOn } from '../core/util/flags.js';
@@ -89,7 +89,7 @@ export function installHunt(X) {
       X.nw.coins += sum.coins;
       const rolls = ratio * (dayR && !dayR.full ? NW_V2.dayHalf : 1) * (res.party ? 1.2 : 1);   // 組隊 +20% 素材（GDD §17.3）
       m.drops.forEach(([id, name, color, lo, hi]) => {
-        const n0 = Math.max(1, Math.round((lo + Math.floor(Math.random() * (hi - lo + 1))) * rolls)), n = eWin ? Math.ceil(n0 * ELITE.matMul) : n0;
+        const n0 = Math.max(1, Math.round((lo + Math.floor(Math.random() * (hi - lo + 1))) * rolls)), n = (eWin ? Math.ceil(n0 * ELITE.matMul) : n0) + starMatExtra(SE.matChancePct, Math.random);
         X.nw.mats[id] = (X.nw.mats[id] || 0) + n; sum.drops.push({ id, name, color, n });
       });
       if (dayR) {
