@@ -18,6 +18,7 @@
 | `unlock-route.mjs` | **解鎖路線的時間模型**（`docs/SPEC-UNLOCK-ROUTE.md`）：每個等級（建築）要幾分鐘、第幾場。`node tools/nw-sim/unlock-route.mjs [每場外加秒=60] [開場秒=300] [--tut 0] [--lv forge=3,shop=4]`，用 `realPersonas()`＋V2 規則逐場模擬；改等級表或經驗獎勵後重跑 |
 | `bal2b-term.mjs` | 2b 分析：一學期（14 節×2 場）逐人逐場的進度預測，用 `nw-data.js` 真正的打造／強化函式。V2 選項見下 |
 | `loot-data.mjs`／`loot-agent.mjs`／`loot-term.mjs`／`loot-calib.mjs`／`loot-cli.mjs`／`loot-baseline.mjs` | **刷寶掉裝備的學期模擬**（`docs/SPEC-GEAR-LOOP.md`；報告 `docs/research/BALANCE-GEAR-LOOP.md`）：`loot-data`＝規格數字與所有「起點」；`loot-agent`＝代理人（骰品質→骰裝備→骰數值、強化、拆解、穿最好的、切區域）；`loot-term.mjs <main\|variants\|std\|caps>`＝報表；`loot-calib.mjs`＝魔物血量倍率重算（對照 `loot-baseline.mjs`，它是 `bal2b-term.mjs` 的複本、只多 `--dump`）；血量表 `loot-hp.json`。重現指令在報告附錄。不碰遊戲程式；`bal2b-term.mjs` 一字未改 |
+| `loot-formula.mjs` | **平衡公式庫**（`docs/research/FORMULAS-BALANCE.md`）：裝備強度、打贏秒數 TTK、反解血量、標準秒、逃跑率、受傷速率、掉落期望。`validate` 對模擬器與 `STD_SECS` 驗證，`table` 列各區域建議血量，`hp <裝備Lv> <魔物Lv> <星> [秒]` 單點查。設計用，最後仍用模擬驗收 |
 | `rules-v2.mjs` | **平衡 V2 規則包**（`SPEC-BALANCE-V2`）：`NW_V2`、`FLOWS`、`ATTACK_FROM`、`ATTACK_DMG`、`ATTACKS_V2`。`nw-data.js` 有就讀、沒有用同名同值的後備值；`v2Rules({ flow })` 產生給 `sim.mjs` 的 `A.rules` |
 | `v2-validate.mjs` | 逐場模擬 vs 解析模型（`curves.mjs v2`）的勝率與秒數對照；`--ablate` 拆解差異從哪來 |
 | `v2-afk.mjs` | 掛機策略的獎勵比例（防掛機 §3.4，新舊規則對照） |

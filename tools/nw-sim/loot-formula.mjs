@@ -1,0 +1,175 @@
+/* 平衡公式庫：設計新區域、魔物、武器時「算」而不是「打」。
+   TTK 的結構照 sim.mjs 的真實機制推出來（題長、錯字率、連擊、發怒、武器特技），不是黑箱擬合；
+   只留一個殘差常數 T0（開場、被打斷、閃避動作）。公式給設計用，最後仍要用模擬器驗收（變異、逃跑、倒下沒完全算進去）。
+   用法：node tools/nw-sim/loot-formula.mjs validate | table | hp <區域> <魔物> <星> <Tstd> [g] */
+import { readFileSync } from 'node:fs';
+import { BAL, MAX_CHARS, CHANT_MAX, regionLv, MONSTERS } from '../../nw-data.js';
+import { STD_SECS } from '../../data/std-secs.js';
+import { baseW, QTAB, QMUL } from './loot-data.mjs';
+
+const BANKS = (() => {
+  const d = new URL('../../assets/banks/', import.meta.url);
+  const rd = n => JSON.parse(readFileSync(new URL(n + '.json', d), 'utf8'))['題目'].map(q => [...q.t].length);
+  return [rd('common_normal'), rd('common_fine'), rd('common_epic'), rd('common_legend')];
+})();
+const CHANT = JSON.parse(readFileSync(new URL('../../assets/banks/special_staff.json', import.meta.url), 'utf8'))['題目'].map(q => [...q.t].length).filter(n => n <= CHANT_MAX);
+if (!CHANT.length) CHANT.push(6); // sim.mjs 詞庫被濾光時退回 6 字
+const mean = a => a.reduce((s, x) => s + x, 0) / a.length;
+
+export const P = { QSD: 0.3, qOverhead: 0.5, T0: 11, dual: 0.85, avgOfBest: 0.75 };
+
+/* F1：裝備強度 g 的設計值。baseW×品質倍率×(隨機＋強化)；E_PROG 是「學生實際進度打了折」的平均，由 loot 模擬校出 */
+export const E_PROG = 1.09;
+export const qbar = star => QTAB[star].reduce((s, p, i) => s + p * QMUL[i], 0);
+export const gRef = (lv, star, prog = E_PROG) => baseW(lv) / 100 * qbar(star) * prog;
+
+/* 題長：發怒前用該區域等級的詞庫，發怒後升一階；詞庫被 MAX_CHARS(star) 過濾 */
+export const tierOf = lv => lv < 10 ? 0 : lv < 20 ? 1 : 2;
+export const Lbar = (lv, star, angry) => {
+  const mc = MAX_CHARS(star);
+  for (let t = Math.min(3, tierOf(lv) + (angry ? 1 : 0)); t >= 0; t--) { const f = BANKS[t].filter(n => n <= mc); if (f.length) return mean(f); }
+  return 2;
+};
+
+/* 連擊倍率期望：每題「全對」機率 pp，連續全對 s 題後的倍率 1+.02·min(20,s)；錯題後 combo=0（那題倍率 1） */
+export const comboAvg = (pp, L = 1) => {
+  let e = 0, pr = 1 - pp; // s=0
+  e += pr * 1;
+  for (let s = 1; s < 20; s++) { pr = (1 - pp) * Math.pow(pp, s); e += pr * (1 + .02 * s); }
+  e += Math.pow(pp, 20) * 1.4;
+  return e;
+};
+
+export const errRate = acc => Math.min(.15, Math.max(.01, 1 - (Math.min(100, Math.max(80, acc)) / 100 - .02)));
+
+/* F3：一題的「傷害／耗時」分布。武器特技照 nw-battle submit()：
+   staff 每 5 題詠唱（題長 CHANT、全對 ×3）；dagger 每 5 題連擊（3 詞連出、×clamp(1.2+cpm/120, 1.2, 3.2)）、平常 ×.95；
+   bow ×(.85+.3·對字率)，8 發一輪、其中 3 發 ×2；crossbow 每發 ×.5，累積 12 字齊射（n·7·(1+.04n)）。
+   回傳 [{p, d, t}]：機率、傷害（g=1、含發怒倍率前）、耗時。d 用「全對題的連擊倍率期望」近似（連擊變異另列誤差） */
+export function qClasses({ weapon = 'staff', cpm, acc = 97, lv, star, angry }) {
+  const e = errRate(acc), mc = MAX_CHARS(star);
+  let t = Math.min(3, tierOf(lv) + (angry ? 1 : 0)), f = [];
+  for (; t >= 0; t--) { f = BANKS[t].filter(n => n <= mc); if (f.length) break; }
+  if (!f.length) f = [2];
+  const sd = Math.exp(P.QSD * P.QSD / 2), tq = L => L * 60 / cpm * sd + P.qOverhead;
+  const Lm = mean(f), C = comboAvg(Math.pow(1 - e, Lm));
+  const pc = BAL.perChar * (1 - e) * C;                       // 每個字的傷害（連擊後）
+  const out = [];
+  const normal = (w, share, Ls) => Ls.forEach(L => out.push({ p: share / Ls.length, d: pc * L * w, t: tq(L) }));
+  if (weapon === 'staff') {
+    normal(1, 4 / 5, f);
+    CHANT.forEach(L => { const pf = Math.pow(1 - e, L); out.push({ p: .2 / CHANT.length, d: BAL.perChar * (1 - e) * C * L * (pf * BAL.chantMul + (1 - pf)), t: tq(L) }); });
+  } else if (weapon === 'dagger') {
+    normal(.95, 4 / 5, f);
+    const Lf = Math.min(3 * Lm, Math.max(6, mc + 2)), fm = Math.min(3.2, Math.max(1.2, 1.2 + cpm / 120));
+    out.push({ p: .2, d: pc * Lf * .95 * fm, t: tq(Lf) });
+  } else if (weapon === 'bow') {
+    const w = .85 + .3 * (1 - e);
+    normal(w, 5 / 8, f); normal(w * BAL.sharpMul, 3 / 8, f);
+  } else if (weapon === 'crossbow') {
+    const nq = 12 / (Lm * (1 - e)), pv = 1 / nq, vol = 12 * BAL.arrowDmg * (1 + BAL.arrowBonusPer * 12);   // 一輪平均 nq 題齊射一次
+    f.forEach(L => { out.push({ p: (1 - pv) / f.length, d: pc * L * BAL.arrowMul, t: tq(L) }); out.push({ p: pv / f.length, d: pc * L * BAL.arrowMul + vol, t: tq(L) }); });
+  }
+  return out;
+}
+const mom = (cl, g) => { let ed = 0, ed2 = 0, et = 0; for (const c of cl) { ed += c.p * c.d * g; ed2 += c.p * (c.d * g) ** 2; et += c.p * c.t; } return { ed, ed2, et }; };
+
+/* F4：打贏時間（秒，沒倒下、沒逃跑）。HP 分兩段：前半血一般，後半血發怒（承傷×1.2、題目升階）。
+   最後一擊會「多打」：用更新理論，期望題數＝HP/E[D]＋E[D²]/(2E[D]²)（大一擊的詠唱、齊射在小血量時差很多） */
+export function ttk({ wpm, hp, g, weapon = 'staff', acc = 97, lv, star, T0 = P.T0 }) {
+  const cpm = Math.max(1, wpm * P.avgOfBest * P.dual);
+  const m1 = mom(qClasses({ weapon, cpm, acc, lv, star, angry: false }), g);
+  const m2 = mom(qClasses({ weapon, cpm, acc, lv, star, angry: true }), g * BAL.angryTaken);
+  return T0 + (hp / 2) / m1.ed * m1.et + (hp / 2) / m2.ed * m2.et + m2.ed2 / (2 * m2.ed ** 2) * m2.et;
+}
+
+/* F5：反推血量——想要「g_ref 裝備、wpm 標準手速」打 Tstd 秒，血量要多少 */
+export function hpFor({ Tstd, wpm = 11, g = 1, weapon = 'staff', lv, star, T0 = P.T0 }) {
+  let lo = 1, hi = 20000;   // ttk 對 hp 單調遞增（最後一擊的多打項是小量），二分法反解，比線性反推準
+  for (let i = 0; i < 50; i++) { const mid = (lo + hi) / 2; if (ttk({ wpm, hp: mid, g, weapon, lv, star, T0 }) < Tstd) lo = mid; else hi = mid; }
+  return (lo + hi) / 2;
+}
+/* 魔物血量（sim 用）：round((hpBase+hpPerLv·lv)·hpMul·0.4·A.hpMul)；0.4＝HP_PLAYERS 單人 */
+export const monHp = (lv, hpMul, k = 1) => Math.round((BAL.hpBase + BAL.hpPerLv * lv) * hpMul * 0.4 * k);
+
+/* F6：勝率／逃跑。打贏時間約呈對數常態（σ 由模擬量出，見 validate），超過 cap 秒魔物逃走 */
+export const SIGMA = 0.20;   // 同一格 ln(秒) σ 量到 0.16；加上倒下重來、慢手把尾巴拉長，取 0.20
+const erf = x => { const t = 1 / (1 + .3275911 * Math.abs(x)), y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - .284496736) * t + .254829592) * t * Math.exp(-x * x); return x >= 0 ? y : -y; };
+export const Phi = z => .5 * (1 + erf(z / Math.SQRT2));
+export const pEscape = (T, cap = 600, sigma = SIGMA) => 1 - Phi(Math.log(cap / T) / sigma);
+
+/* F7：受傷速率（血/秒）＝ 招式傷害 ÷ 出招間隔 × 打中率 c。c 由模擬量出（沒盔甲、一般反應）；
+   倒下次數 ≈ 受傷 ÷ 玩家血量（每次倒下回滿）。盔甲 cut 直接乘 (1−cut) */
+export const HIT_C = 0.45;
+export const hurtRate = (lv, cut = 0, c = HIT_C) => monDmgAvg(lv) / atkIntervalOf(lv) * c * (1 - cut);
+const atkIntervalOf = lv => 30 - 15 * (lv - 1) / 54;
+const monDmgAvg = lv => Math.max(4, Math.round((BAL.atkBase + BAL.atkPerLv * lv)));
+export const expectedDowns = (T, lv, cut = 0) => hurtRate(lv, cut) * T / BAL.playerHp;
+
+/* F8：掉落。每場掉率 p0＋連敗保底 pity；穩態每場掉落數＝1/(期望連續沒掉的場數＋…) 用更新過程算 */
+export const dropPerWin = (p0 = .35, pity = .10) => { let surv = 1, E = 0; for (let k = 0; k < 20; k++) { E += surv; surv *= 1 - Math.min(1, p0 + pity * k); } return 1 / E; };
+
+/* F5b：標準時間的設計曲線。STD_SECS 30 格對 regionLv 做線性回歸（validate 會印殘差）；
+   TTK 公式比 STD_SECS 表低一點（表含倒下重來、閃避動作，越高星越明顯），所以預測表值時乘 stdCorr */
+export const STD_FIT = { a: 0, b: 0 };
+(() => { const xs = [], ys = []; for (const [key, arr] of Object.entries(STD_SECS)) { const rk = key.split(':')[0]; arr.forEach((t, i) => { xs.push(regionLv(rk, i + 1)); ys.push(t); }); }
+  const n = xs.length, mx = mean(xs), my = mean(ys); STD_FIT.b = xs.reduce((a, x, i) => a + (x - mx) * (ys[i] - my), 0) / xs.reduce((a, x) => a + (x - mx) ** 2, 0); STD_FIT.a = my - STD_FIT.b * mx; })();
+export const stdTarget = lv => STD_FIT.a + STD_FIT.b * lv;
+export const stdCorr = star => 1 + 0.03 * (star - 1);
+
+/* F5c：「穿著預期裝備」的設計時間。STD_SECS 是沒裝備；實際打的是 g_ref 的人，時間約 (T−T0)/g。
+   現行 10 個節點（草原／森林×★1–5，魔物 hpMul=1）用 gRef 算出實際時間，對魔物 Lv 做線性回歸，
+   新區域沿同一條線外推＝「手感一致」。gearLv＝裝備區域基準＋星（草原 0、森林 5…），monLv＝魔物等級（regionLv）。 */
+export const GEAR_BASE = { grass: 0, forest: 5 };
+export const GEAR_FIT = { a: 0, b: 0 };
+(() => { const xs = [], ys = []; for (const rk of ['grass', 'forest']) for (let st = 1; st <= 5; st++) { const ml = regionLv(rk, st); xs.push(ml); ys.push(ttk({ wpm: 11, hp: monHp(ml, 1), g: gRef(GEAR_BASE[rk] + st, st), weapon: 'staff', lv: ml, star: st })); }
+  const mx = mean(xs), my = mean(ys); GEAR_FIT.b = xs.reduce((a, x, i) => a + (x - mx) * (ys[i] - my), 0) / xs.reduce((a, x) => a + (x - mx) ** 2, 0); GEAR_FIT.a = my - GEAR_FIT.b * mx; GEAR_FIT.pts = xs.map((x, i) => [x, ys[i]]); })();
+export const gearTimeFit = ml => GEAR_FIT.a + GEAR_FIT.b * ml;
+
+async function table() {
+  console.log(`現行 10 節點穿預期裝備的打贏秒（11 字/分、法杖）：${GEAR_FIT.pts.map(([l, t]) => `Lv${l}:${t.toFixed(0)}`).join(' ')}`);
+  console.log(`回歸 T_gear ≈ ${GEAR_FIT.a.toFixed(1)} + ${GEAR_FIT.b.toFixed(2)}·魔物Lv`);
+  console.log('區域(裝備基準／魔物Lv範圍) 星 | 魔物Lv | g_ref | 手感一致的目標秒 | 該給的血量(單人) | 相對 (440+20Lv)·0.4 的 hpMul');
+  const R = [['草原 0／1-12', 0, 1, 12], ['森林 5／10-22', 5, 10, 22], ['(假設)第3區 10／20-32', 10, 20, 32], ['(假設)第4區 15／30-42', 15, 30, 42]];
+  for (const [name, gb, l0, l1] of R) for (const star of [1, 3, 5]) { const ml = Math.round(l0 + (l1 - l0) * (star - 1) / 4), g = gRef(gb + star, star), T = gearTimeFit(ml); const h = hpFor({ Tstd: T, g, lv: ml, star }); console.log(`${name} ★${star} | ${ml} | ${g.toFixed(2)} | ${T.toFixed(0)} | ${Math.round(h)} | ${(h / monHp(ml, 1)).toFixed(2)}`); }
+}
+
+/* ───────────── 驗證 ───────────── */
+const q50 = a => { a = a.slice().sort((x, y) => x - y); return a[a.length >> 1]; };
+const pct = x => (x * 100).toFixed(1) + '%';
+async function validate(N = 25) {
+  const { simulate, DEFAULT_ASSUME } = await import('./sim.mjs');
+  const { v2Rules } = await import('./rules-v2.mjs');
+  const A0 = { ...DEFAULT_ASSUME, attendDodge: .11, attendDef: .73, cpmFloor: 1, sigmaB: 0 };
+  const rules = v2Rules({ flow: 'none', over: { cap: 5000, gCap: Infinity } });
+  const run = (w, wpm, rk, mk, st, g, seed, armor = 0) => simulate({ wpm, acc: 97, weapon: w }, mk, rk, st, .6, seed, { ...A0, rules }, { gear: { atk: 100 * g, elem: null, hp: 0, cut: armor, shield: 0, warn: 0 } });
+  // ① 留出格：不同種子、沒擬合過的手速與 g
+  const nodes = [['grass', 'coo', 1], ['grass', 'shroom', 3], ['forest', 'coo', 1], ['forest', 'wolf', 5], ['grass', 'frog', 4]];
+  const errs = [], sig = [], hl = [];
+  for (const w of ['staff', 'bow', 'dagger', 'crossbow']) for (const wpm of [9, 14, 22]) for (const [rk, mk, st] of nodes) for (const g of [1.2, 1.7]) {
+    const lv = regionLv(rk, st), hp = monHp(lv, MONSTERS[mk].hpMul), t = [], ln = [];
+    for (let k = 0; k < N; k++) { const r = run(w, wpm, rk, mk, st, g, 50000 + k); if (r.result === 'win') { hl.push([r.hpLost / r.secs, lv]); if (r.downs === 0) { t.push(r.secs); ln.push(Math.log(r.secs)); } } }
+    if (t.length < 12) continue;
+    errs.push(ttk({ wpm, hp, g, weapon: w, lv, star: st }) / q50(t) - 1);
+    const m = ln.reduce((a, b) => a + b) / ln.length; sig.push(Math.sqrt(ln.reduce((a, b) => a + (b - m) ** 2, 0) / ln.length));
+  }
+  const ae = errs.map(Math.abs).sort((a, b) => a - b);
+  console.log(`F4 TTK 留出格 n=${errs.length}：偏差中位 ${pct(ae[ae.length >> 1])}、P90 ${pct(ae[Math.floor(ae.length * .9)])}、最大 ${pct(ae.at(-1))}、平均偏差 ${pct(errs.reduce((a, b) => a + b) / errs.length)}`);
+  console.log(`F6 同一格內 ln(秒) 標準差 中位 ${q50(sig).toFixed(2)}（SIGMA=${SIGMA}）`);
+  const rate = hl.map(x => x[0] / (monDmgAvg(x[1]) / atkIntervalOf(x[1]))).sort((a, b) => a - b);
+  console.log(`F7 打中率 c（實際受傷速率 ÷ 招式傷害/間隔）中位 ${rate[rate.length >> 1].toFixed(2)}（HIT_C=${HIT_C}）`);
+  // ② 對照 STD_SECS：11 字/分、g=1、中位學生。四種武器各算一次，取中位
+  const rowsS = [];
+  for (const [key, arr] of Object.entries(STD_SECS)) { const [rk, mk] = key.split(':'); arr.forEach((tab, i) => { const st = i + 1, lv = regionLv(rk, st), hp = monHp(lv, MONSTERS[mk].hpMul); const ps = ['staff', 'bow', 'dagger', 'crossbow'].map(w => ttk({ wpm: 11, hp, g: 1, weapon: w, lv, star: st })); rowsS.push({ key, st, tab, pred: q50(ps) * stdCorr(st) }); }); }
+  const es = rowsS.map(r => r.pred / r.tab - 1), aes = es.map(Math.abs).sort((a, b) => a - b);
+  console.log(`STD_SECS 對照 n=${rowsS.length}：偏差中位 ${pct(aes[aes.length >> 1])}、最大 ${pct(aes.at(-1))}、平均偏差 ${pct(es.reduce((a, b) => a + b) / es.length)}`);
+  console.log(`STD_SECS 線性回歸 T≈${STD_FIT.a.toFixed(1)}+${STD_FIT.b.toFixed(2)}·魔物Lv`);
+  console.log(rowsS.map(r => `${r.key}★${r.st} 表${r.tab} 算${r.pred.toFixed(0)}(${pct(r.pred / r.tab - 1)})`).join('\n'));
+}
+if (process.argv[1] && process.argv[1].endsWith('loot-formula.mjs')) {
+  const [cmd, ...a] = process.argv.slice(2);
+  if (cmd === 'validate') await validate(+process.env.N || 25);
+  else if (cmd === 'hp') { const [gearLv, monLv, st, Tg] = a.map(Number); const g = gRef(gearLv, st), T = Tg || gearTimeFit(monLv); const h = hpFor({ Tstd: T, g, lv: monLv, star: st }); console.log({ g_ref: +g.toFixed(2), 目標秒: Math.round(T), 血量: Math.round(h), 相對預設公式hpMul: +(h / monHp(monLv, 1)).toFixed(2) }); }
+  else if (cmd === 'table') await table();
+  else console.log('用法：validate | table | hp <裝備區域Lv(base+星)> <魔物Lv> <星> [目標秒]');
+}
