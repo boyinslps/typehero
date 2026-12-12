@@ -178,6 +178,7 @@ export function installGuild(X) {
     startBattle(X.env(), { rk: q.rk, mk: q.mk, star: q.star, flow: flowOf(X.nw), elite, ...(X.partyCfg ? X.partyCfg() : {}) }, res => {
       show('nw-root', true);
       res.team = X.partyTeam && X.partyTeam(); closeRoom();
+      if (X.partyOn && X.partyOn()) X.viewBoard();   // 房間已經關了：結算與回饋視窗後面不能還是那間空的等待室（單人打完才回「你的房間」）
       res.t0 = t0;
       X.afterHunt(res);
     });

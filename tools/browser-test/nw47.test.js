@@ -142,6 +142,7 @@ const dmgNow = (p, n) => p.evaluate(x => { window.__NWB.S.dmgType += x; }, n);
       const left = await H.evaluate(() => Object.keys(window.__FS).filter(k => k.startsWith('mg_rooms/')));
       console.log('  打完 6 秒後：房主畫面', (await H.evaluate(() => !!document.querySelector('[data-slots]'))) ? '停在等待室' : '不在等待室', '／隊友', (await inRoom(G)) ? '停在等待室' : '不在等待室', '／房間文件', JSON.stringify(left), JSON.stringify(await H.evaluate(() => { const r = window.__FS['mg_rooms/五年級3班_9號']; return r ? Object.keys(r) : null; })));
       ok(left.length === 0, `第 ${round} 輪結束：房間文件清乾淨（${left.join()}）`);
+      for (const p of [H, G]) ok(await p.evaluate(() => !document.querySelector('[data-slots]') && !!document.querySelector('#nwbd-board')), `第 ${round} 輪：分頁 ${p.seat} 結算視窗後面已經是委託板，不是空的等待室`);
       for (const p of [H, G]) noErr(p, `第 ${round} 輪 分頁 ${p.seat}`);
       for (const p of [H, G]) { await p.evaluate(() => { const f = document.getElementById('nw-fb'); if (f) f.remove(); }); const lv = await p.$('[data-act="leaveroom"]'); if (lv) { await lv.click(); await p.waitForTimeout(600); } }
     }
