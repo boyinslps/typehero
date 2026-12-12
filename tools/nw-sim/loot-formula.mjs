@@ -130,11 +130,18 @@ export const GEAR_FIT = { a: 0, b: 0, c: 0 };
   [GEAR_FIT.a, GEAR_FIT.b, GEAR_FIT.c] = M.map((row, i) => row[n] / row[i]);
   GEAR_FIT.pts = X.map((x, i) => [x[1], ys[i], x[2]]); })();
 /* 起點是「現行血量」（hpMul=1，不含 loot-hp.json 建議的森林★5 ×1.10）；想從建議值起算，把森林★5 那一點換掉重擬合 */
-export const gearTimeFit = (ml, star) => GEAR_FIT.a + GEAR_FIT.b * ml + (star === 5 ? GEAR_FIT.c : 0);
+/* 老師 2026-12-12 決定：後期戰鬥時間固定，★5＝192 秒（穿預期裝備、11 字/分、法杖），之後再依學生數據微調。
+   「固定」指各區域之間不再變長；區域內 ★1→★5 的坡度沿用森林現況（比例縮放到 ★5＝192），否則 ★1 會被拉到 192 秒、血量變兩倍。
+   GEAR_FIT 的線性擬合只留作對照（選項 A，慢手逃跑率後期會爆，已排除） */
+export const GEAR_TIME = 192;
+const FOREST_T = [1, 2, 3, 4, 5].map(st => { const ml = regionLv('forest', st); return ttk({ wpm: 11, hp: monHp(ml, 1), g: gRef(5 + st, st), weapon: 'staff', lv: ml, star: st }); });
+export const TSTAR = FOREST_T.map(t => t * GEAR_TIME / FOREST_T[4]);
+export const gearTimeFit = (ml, star) => TSTAR[star - 1];
+export const gearTimeTrend = (ml, star) => GEAR_FIT.a + GEAR_FIT.b * ml + (star === 5 ? GEAR_FIT.c : 0);
 
 async function table() {
   console.log(`現行 10 節點穿預期裝備的打贏秒（11 字/分、法杖）：${GEAR_FIT.pts.map(([l, t]) => `Lv${l}:${t.toFixed(0)}`).join(' ')}`);
-  console.log(`回歸 T_gear ≈ ${GEAR_FIT.a.toFixed(1)} + ${GEAR_FIT.b.toFixed(2)}·魔物Lv + ${GEAR_FIT.c.toFixed(1)}·[★5]；殘差（擬合點，不是準確度）：${GEAR_FIT.pts.map(([l, t, f]) => (t - gearTimeFit(l, f ? 5 : 1)).toFixed(0)).join(' ')}`);
+  console.log(`回歸 T_gear ≈ ${GEAR_FIT.a.toFixed(1)} + ${GEAR_FIT.b.toFixed(2)}·魔物Lv + ${GEAR_FIT.c.toFixed(1)}·[★5]（僅供對照；已決定 ★5 固定 ${GEAR_TIME} 秒，各星目標秒＝${TSTAR.map(t => t.toFixed(0)).join('／')}）`);
   console.log('區域(裝備基準／魔物Lv範圍) 星 | 魔物Lv | g_ref | 手感一致的目標秒 | 該給的血量(單人) | 相對 (440+20Lv)·0.4 的 hpMul');
   const R = [['草原 0／1-12', 0, 1, 12], ['森林 5／10-22', 5, 10, 22], ['(假設)第3區 10／20-32', 10, 20, 32], ['(假設)第4區 15／30-42', 15, 30, 42]];
   for (const [name, gb, l0, l1] of R) for (const star of [1, 3, 5]) { const ml = Math.round(l0 + (l1 - l0) * (star - 1) / 4), g = gRef(gb + star, star), T = gearTimeFit(ml, star); const h = hpFor({ Tstd: T, g, lv: ml, star }); console.log(`${name} ★${star} | ${ml} | ${g.toFixed(2)} | ${T.toFixed(0)} | ${Math.round(h)} | ${(h / monHp(ml, 1)).toFixed(2)}`); }

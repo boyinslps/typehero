@@ -6,7 +6,8 @@ import { MONSTERS, REGIONS } from '../../nw-data.js';
 /* ── 品質（SPEC §2.2、§2.4）：灰 綠 藍 紫 橙；金不會掉 ── */
 export const Q = ['gray', 'green', 'blue', 'purple', 'orange'];
 export const QN = ['灰', '綠', '藍', '紫', '橙'];
-export const QMUL = [1.00, 1.06, 1.12, 1.19, 1.27];
+/* 橙 1.32：老師 2026-12-12 決定（規格原為 1.27），讓橙的帳面差距夠明顯；--qo 1.27 可跑回規格值對照 */
+export const QMUL = [1.00, 1.06, 1.12, 1.19, 1.32];
 export const ROLL = [[.96, 1.00], [.97, 1.02], [.98, 1.04], [.99, 1.06], [1.00, 1.08]];
 /* 各星級的品質機率（SPEC §2.2；規格叫「起點，要模擬」）。菁英那列＝規格的 👑 */
 export const QTAB = {

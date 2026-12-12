@@ -9,7 +9,7 @@ export function applySet(args, o = {}) {
   const num = (k, f) => { const v = opt(k, null); if (v !== null) f(+v); };
   if (opt('--range', null)) o.rangeMode = opt('--range');
   if (opt('--armor', null)) o.armor = opt('--armor');
-  if (opt('--qo', null)) QMUL[4] = +opt('--qo');   // 橙裝品質倍率（規格 1.27）；QMUL 是共用陣列，這個行程內全部生效
+  if (opt('--qo', null)) QMUL[4] = +opt('--qo');   // 橙裝品質倍率（現行預設 1.32，規格原 1.27）；QMUL 是共用陣列，這個行程內全部生效
   if (args.includes('--elite')) o.elite = true;
   if (args.includes('--first-green')) o.firstGreen = true;
   if (args.includes('--day4')) o.dayDropCap = 4;
