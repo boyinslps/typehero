@@ -23,7 +23,7 @@ function build(id) {
   const icons = {};
   icons.hat = () => { const s = capIcon(c.main, dk(c.main, .35)); mark(s); return outline(s, OL); };
   icons.vest = () => { const s = vestIcon(c.main); if (id === 'coo_f') { line(s, 5, 7, 10, 9, c.acc); line(s, 5, 10, 10, 12, c.trim); } else { [[5, 7], [9, 8], [6, 10], [10, 11]].forEach(([x, y]) => put(s, x, y, c.acc)); } return outline(s, OL); };
-  icons.gloves = () => { const s = glovesIcon(c.main); [[2, 12], [9, 12]].forEach(([x, y]) => { rect(s, x, y, 5, 1, c.trim); put(s, x + 1, y + 1, c.trim); put(s, x + 3, y + 1, c.trim); }); return outline(s, OL); };
+  icons.gloves = () => { const s = glovesIcon(c.main); [[2, 12], [9, 12]].forEach(([x, y]) => { rect(s, x, y, 5, 1, c.trim); rect(s, x, y - 1, 5, 1, lt(c.main, .22)); }); return outline(s, OL); };
   icons.boots = () => { const s = bootsIcon(c.main); [[3, 6], [10, 6]].forEach(([x, y]) => { put(s, x, y, c.acc); put(s, x + 1, y, c.acc); }); if (id === 'coo_f') { [[2, 13], [9, 13]].forEach(([x, y]) => { put(s, x - 1, y, c.trim); put(s, x - 2, y - 1, c.trim); }); } return outline(s, OL); };
   return icons;
 }

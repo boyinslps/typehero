@@ -177,3 +177,7 @@
 5. 名稱用白話（「背心」「皮甲」，不用「鎧」「甲冑」）。
 6. 教師頁的信箱下拉、圖紙清單從 `GEAR_DEFS`／`MAT_INFO` 自動長出來，不用另外登記。
 7. 防具說明一律多一行「對會攻擊你的魔物才有用」（`slotNote()` 從 `ATTACKS_OPEN` 自動列出，不要手寫魔物名字）。
+
+### 預覽與自動檢查（裝備圖）
+- `node tools/art/gear-preview.mjs 輸出.png gear:xxx weapon:yyy …`：不開瀏覽器，直接把點陣畫成放大 PNG，一次看一排。
+- `node tools/art/gear-lint.mjs gear:xxx …`：檢查孤點、色數、光源方向、填滿率（規則參考 pixel-art-studio skill：每個像素要屬於 ≥2～3 個像素的群、左上光源、避免中間亮外圈暗的「枕頭式」上色）。斜線武器的孤點數會偏高，只看防具即可。
