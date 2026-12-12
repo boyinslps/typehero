@@ -11,7 +11,7 @@ import { RANK_MIN_ACC, SUS } from '../data/rank.js';
 import { qBand } from '../core/ranking/sus.js';
 import { SHORT_CHANTS } from '../data/words.js';
 import { strikeDamage } from '../core/combat/damage.js';
-import { laneStep, laneRelease } from '../core/combat/lane-keys.js'; import { idiomPool } from '../core/combat/idiom.js'; import { punctPool } from '../core/combat/punct.js'; import { englishHooks } from './battle-english.js';
+import { laneStep, laneRelease } from '../core/combat/lane-keys.js'; import { idiomPool } from '../core/combat/idiom.js'; import { punctPool } from '../core/combat/punct.js'; import { englishHooks } from './battle-english.js'; import { EN_DMG } from '../core/combat/english.js';
 import { NW_V2, v2On } from '../core/util/flags.js';
 import { REGIONS } from '../data/regions.js'; import { partyHooks } from './battle-party.js'; import { CSS } from './battle-css.js'; import { greatHooks } from './battle-great.js';
 /* R6：nw-data.js 新增的 export 這版先不跨檔 import（Pages 快取讓新舊檔混搭），以下是 nw-data.js 同名函式的本地複本；下一版改回 import 並刪掉 */
@@ -352,7 +352,7 @@ export function startBattle(env, cfg, done) {
     }
     const comboMul = starComboMul(S.combo, SE.comboPct);
     let sh = 0; if (SPK === 'shield' && S.shield > 0) { sh = 1; if (!res.perfect) { S.shield = 3; floatText('🛡 沒全對，盾又長回來了', 80, 34, '#9fd8ff', true); } else if (--S.shield) floatText(`🛡 還要 ${S.shield} 題全對`, 80, 34, '#9fd8ff', true); else { S.shieldBase = T; banner('💥 盾破了！', '#9fd8ff', true); } }   // 機械蟹護盾：連續 3 題全對才破，盾在時打不到血
-    const dmg = Math.round(BAL.perChar * res.correct * uw * mul * comboMul * angryMul() * (FD ? FD.typeMul : 1) * (SPK === 'shell' && S.shellUntil > T && !res.perfect ? 0 : 1) * (sh ? 0 : 1) * starDmgMul(SE, S.typed ? S.correct / S.typed : 0));   // 熔岩龜閉殼：沒全對打不進去
+    const dmg = Math.round(BAL.perChar * res.correct * uw * mul * comboMul * angryMul() * (FD ? FD.typeMul : 1) * (SPK === 'shell' && S.shellUntil > T && !res.perfect ? 0 : 1) * (sh ? 0 : 1) * starDmgMul(SE, S.typed ? S.correct / S.typed : 0) * (mode === 'english' ? EN_DMG : 1));   // 熔岩龜閉殼：沒全對打不進去
     S.me.atkAt = T; if (P) P.act('atk');
     (G ? (d, n) => G.hit(res.perfect, d, n) : hitMonster)(dmg, note || (S.combo >= 3 ? `${S.combo} 連擊` : ''));
     /* 藤蔓：全對才種（打錯一個字就不算），整場都在，最多 FD.n 根 */

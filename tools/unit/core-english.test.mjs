@@ -105,3 +105,8 @@ test('englishPool：低階有足夠三字母單字時，不出單一字母（打
   const few = [...'abc'].map(c => mk(c, 0)).concat(['cat', 'dog'].map(t => mk(t, 0)));
   assert.ok(englishPool(few, 0, 4).some(q => q.t.length === 1), '三字母單字太少時才用單字母，不會沒題可出');
 });
+
+test('EN_DMG：英文每格傷害縮小（0～1 之間）；起點 0.4，要用模擬器校準', async () => {
+  const { EN_DMG } = await import('../../core/combat/english.js');
+  assert.ok(EN_DMG > 0 && EN_DMG < 1);
+});
