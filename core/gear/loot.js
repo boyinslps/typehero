@@ -6,7 +6,7 @@ import { GEAR_COLORS, GEAR_MAX } from '../../data/gear.js';
 import { lootOn } from './formula.js';
 import { newGearId } from './forge.js';
 import { gearFields } from './fields.js';
-import { LOOT_DEFS } from '../../data/gear-loot.js';
+import { LOOT_TABLE } from './loot-table.js';
 
 /** 每個星級的顏色機率（規格 §2.2；金色不從魔物掉）。elite＝菁英那一列 */
 export const COLOR_ODDS = {
@@ -20,19 +20,8 @@ export const COLOR_ODDS = {
 export const DROP_BASE = 0.35;      // 打贏一場掉裝備的起點機率
 export const DROP_PITY = 0.10;      // 每沒掉一場多加的機率（每隻魔物各自算）
 export const PREFER_NEW = 0.7;      // 還沒有的優先
-/* 已上線 7 件的掉落資料：套裝所在區域由 set 的字尾決定（_g 草原、_f 森林）。品質區間：草原頭盔護手 灰～藍、盔甲護腳 灰～紫；炎牙套盔甲 綠～橙；炎牙刀 藍～橙 */
-const LIVE = {
-  coo_hat: ['coo', 'coo_g', 'helm', 'gray', 'blue'], coo_gloves: ['coo', 'coo_g', 'gloves', 'gray', 'blue'],
-  shroom_cap: ['shroom', 'shroom_g', 'helm', 'gray', 'blue'], frog_vest: ['frog', 'frog_g', 'armor', 'gray', 'purple'],
-  frog_boots: ['frog', 'frog_g', 'boots', 'gray', 'purple'], wolf_mail: ['wolf', 'wolf_f', 'armor', 'green', 'orange'],
-  flame_dagger: ['wolf', null, 'weapon', 'blue', 'orange']
-};
+export { LOOT_TABLE };   // 表搬到 loot-table.js（forge.js 的強化材料也要查，而 loot.js import forge.js，放這裡會循環）
 const idx = c => GEAR_COLORS.indexOf(c);
-/** @type {Record<string, { mk: string, set: string|null, slot: string, lo: number, hi: number }>} */
-export const LOOT_TABLE = Object.assign(
-  Object.fromEntries(Object.entries(LIVE).map(([k, [mk, set, slot, lo, hi]]) => [k, { mk, set, slot, lo: idx(lo), hi: idx(hi) }])),
-  Object.fromEntries(Object.entries(LOOT_DEFS).map(([k, d]) => [k, { mk: d.mk, set: d.set, slot: d.slot, lo: idx(d.q[0]), hi: idx(d.q[1]) }]))
-);
 /** 套裝在哪一區掉（沒有套裝＝主題武器，哪一區都掉） */
 const setRegion = set => (set ? (set.endsWith('_f') ? 'forest' : 'grass') : null);
 
