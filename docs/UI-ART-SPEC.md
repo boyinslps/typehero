@@ -181,3 +181,5 @@
 ### 預覽與自動檢查（裝備圖）
 - `node tools/art/gear-preview.mjs 輸出.png gear:xxx weapon:yyy …`：不開瀏覽器，直接把點陣畫成放大 PNG，一次看一排。
 - `node tools/art/gear-lint.mjs gear:xxx …`：檢查孤點、色數、光源方向、填滿率（規則參考 pixel-art-studio skill：每個像素要屬於 ≥2～3 個像素的群、左上光源、避免中間亮外圈暗的「枕頭式」上色）。斜線武器的孤點數會偏高，只看防具即可。
+
+- **畫武器前**先讀 `docs/research/WEAPON-REF.md`，用 `node tools/art/weapon-pick.mjs <類別> <魔物id>` 抽還沒用過的外型，畫完寫回 `art/weapon-ref.js` 的 `ASSIGNED`。

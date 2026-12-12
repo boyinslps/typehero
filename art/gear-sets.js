@@ -1,9 +1,11 @@
 // 第 2 段新套裝與主題武器的圖。放獨立一檔：icons.js／weapons.js 已經很長，這裡只加新東西，載入時登記進 GR／W。
 // 防具用「半邊文字畫」：每列 8 個字元（左半邊），左右鏡射成 16 寬，再自動加輪廓；
 // 同一套用同一組顏色，但 6 套的「形狀」各照魔物特性畫（鳥＝羽毛與爪、菇＝傘蓋與孢子、蛙＝眼睛與蹼、狼＝耳朵與獠牙），不是同一個模板換色。
-import { put, rect, outline, OL } from './core.js';
+import { mk, put, rect, outline, OL } from './core.js';
 import { GR, g16 } from './icons.js';
 import { W } from './weapons.js';
+import { WEAPON_REF, drawBlade } from './weapon-ref.js';
+const REF = Object.fromEntries(WEAPON_REF.dagger.map(r => [r.id, r]));
 
 // 顏色代號：m 主色、d 暗、l 亮、t 配色、a 點綴、b 點綴二
 const PAL = {   // 顏色沿用魔物原本的主色（咕咕綠、泡泡蛙青、跳跳菇紅、炎牙狼赭），靠形狀與配色區分，不另外亂換色相
@@ -77,18 +79,18 @@ function waveBlade(s, hx, hy, tx, ty, c1, c2, hilt) {   // 蛙的水刀：刀身
 const SW = {
   /* 咕咕（木）：長弓插羽毛、雙刀像兩片羽毛 */
   coo_bow: () => { const s = recolor(W.bow(), { '#a8763c': '#c89a50', '#74491f': '#8a5a2b', '#e5533c': '#fff2c0', '#c0392b': '#f0c84a' }); feather(s, 6, 3, '#f0eee8', '#c8522c'); feather(s, 3, 26, '#f0eee8', '#c8522c'); return outline(s, OL); },
-  coo_dagger: () => { const s = W.dagger(); recolor(s, { '#e3e9ef': '#fff4d0', '#8e9aa6': '#c8a050' }); [[8, 17], [11, 14], [14, 11], [17, 8], [19, 17], [16, 14], [13, 11], [10, 8]].forEach(([x, y]) => put(s, x, y, '#6aa84f')); feather(s, 2, 26, '#f0eee8', '#c8522c'); feather(s, 24, 26, '#f0eee8', '#c8522c'); return outline(s, OL); },
+  coo_dagger: () => { const s = mk(28, 28); drawBlade(s, REF.leaf, 5, 24, 22, 5, { edge: '#fff4d0', body: '#d8f0b0', spine: '#8fc86a', guard: '#e8b64c', hilt: '#7a4a22' }); [[11, 16], [14, 12], [17, 9]].forEach(([x, y]) => put(s, x, y, '#4f8a3a')); feather(s, 2, 26, '#f0eee8', '#c8522c'); return outline(s, OL); },
   /* 跳跳菇（木）：法杖頂端是菇傘；連弩的槍托是一朵紅菇 */
   shroom_staff: () => { const s = W.staff(); clear(s, 15, 0, 13, 17); rect(s, 19, 8, 3, 4, '#e8d8b0'); cap(s, 21, 7, 6, '#d04a3a', '#f6f0e0', '#962a22'); rect(s, 16, 9, 3, 3, '#e8b64c'); [[25, 2], [16, 3]].forEach(([x, y]) => { put(s, x, y, '#ffd24a'); put(s, x + 1, y, '#ffe88a'); }); return outline(s, OL); },
   shroom_crossbow: () => { const s = W.crossbow(); recolor(s, { '#8a5a2b': '#e8d8b0', '#b0814a': '#f6ecd0', '#5a3a22': '#b8a070', '#6d4320': '#d04a3a' }); cap(s, 4, 11, 5, '#d04a3a', '#f6f0e0', '#962a22'); return outline(s, OL); },
   /* 泡泡蛙（水）：泡泡箭、水波刀、泡泡杖、蛙嘴連弩 */
   frog_bow: () => { const s = recolor(W.bow(), { '#a8763c': '#3e9a96', '#74491f': '#256a6a', '#e5533c': '#bfe8ff', '#c0392b': '#6ac8c0', '#f0f4f8': '#ffffff' }); ring(s, 25, 14, '#bfe8ff', '#ffffff'); ring(s, 21, 8, '#7fd8e8', '#ffffff'); put(s, 23, 20, '#bfe8ff'); return outline(s, OL); },
-  frog_dagger: () => { const s = W.dagger(); clear(s, 0, 0, 28, 28); waveBlade(s, 4, 24, 23, 4, '#bfe8ff', '#3e86c8', '#256a6a'); waveBlade(s, 24, 24, 5, 4, '#bfe8ff', '#3e86c8', '#256a6a'); return outline(s, OL); },
+  frog_dagger: () => { const s = mk(28, 28); drawBlade(s, REF.kris, 5, 24, 22, 5, { edge: '#bfe8ff', body: '#7fcaf0', spine: '#3e86c8', guard: '#e8b64c', hilt: '#256a6a' }); ring(s, 24, 4, '#bfe8ff', '#ffffff'); return outline(s, OL); },
   frog_staff: () => { const s = W.staff(); recolor(s, { '#6a42e8': '#3e9ad8', '#8f6bff': '#9fe0f8', '#4a2bb0': '#2a6ab0', '#a8763c': '#3e9a96', '#74491f': '#256a6a' }); clear(s, 12, 0, 16, 5); clear(s, 25, 1, 3, 15); clear(s, 13, 1, 4, 14); ring(s, 26, 3, '#bfe8ff', '#ffffff'); ring(s, 14, 4, '#bfe8ff', '#ffffff'); ring(s, 26, 15, '#bfe8ff', '#ffffff'); return outline(s, OL); },
   frog_crossbow: () => { const s = recolor(W.crossbow(), { '#8a5a2b': '#3e9a96', '#b0814a': '#6ac8c0', '#5a3a22': '#256a6a', '#6d4320': '#256a6a', '#a8763c': '#6ac8c0', '#74491f': '#256a6a' }); [[4, 9], [8, 9]].forEach(([x, y]) => { rect(s, x, y, 2, 2, '#ffffff'); put(s, x + 1, y + 1, '#1a1209'); }); return outline(s, OL); },
   /* 炎牙狼（火）：骨白獠牙弓、炎牙刀、爪握火球杖、獠牙連弩 */
   wolf_bow: () => { const s = recolor(W.bow(), { '#a8763c': '#e8dcc0', '#74491f': '#b8a888', '#e5533c': '#ff8a3c', '#c0392b': '#e8601c', '#f0f4f8': '#ffd24a', '#cfd6dc': '#ffb04a', '#8d96a0': '#b8401a' }); [[4, 1], [5, 1], [4, 2], [4, 26], [5, 26], [4, 25]].forEach(([x, y]) => put(s, x, y, '#fffbe8')); return outline(s, OL); },
-  wolf_dagger: () => { const s = W.flame_dagger(); return s; },
+  wolf_dagger: () => { const s = mk(28, 28); drawBlade(s, REF.falchion, 5, 24, 21, 6, { edge: '#ffd24a', body: '#ff8a3c', spine: '#b8401a', guard: '#e8dcc0', hilt: '#5a2a1a' }); [[19, 4], [22, 6], [23, 9]].forEach(([x, y]) => { put(s, x, y, '#ffd24a'); put(s, x, y + 1, '#ff8a3c'); }); return outline(s, OL); },
   wolf_staff: () => { const s = recolor(W.staff(), { '#6a42e8': '#e8601c', '#8f6bff': '#ffa040', '#4a2bb0': '#9a2a10', '#f1e8ff': '#fff4d8', '#d9c8ff': '#ffd890', '#e6d9ff': '#ffe8b0', '#9d80ff': '#ff9a40', '#5a35c9': '#b8401a', '#a8763c': '#6e4a3a', '#74491f': '#3a2418' }); [[17, 5], [16, 8], [17, 11], [26, 11], [27, 8]].forEach(([x, y]) => { put(s, x, y, '#e8dcc0'); put(s, x - 1, y, '#e8dcc0'); }); [[20, 1], [22, 0], [24, 1]].forEach(([x, y]) => { put(s, x, y, '#ffd24a'); put(s, x, y + 1, '#ff8a3c'); }); return outline(s, OL); },
   wolf_crossbow: () => { const s = recolor(W.crossbow(), { '#8a5a2b': '#6a5a58', '#b0814a': '#a89a94', '#5a3a22': '#3a2e2c', '#6d4320': '#3a2e2c', '#a8763c': '#e8dcc0', '#74491f': '#b8a888', '#e3e9ef': '#ffb04a', '#8e9aa6': '#b8401a' }); [[18, 18], [20, 18], [18, 19], [20, 19]].forEach(([x, y]) => put(s, x, y, '#fffbe8')); return outline(s, OL); }
 };
