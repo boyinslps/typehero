@@ -56,3 +56,12 @@ test('rollR：0～100 的整數，兩端都出得來', async () => {
   assert.equal(rollR(() => 0), 0); assert.equal(rollR(() => 0.999999), 100);
   const r = mulberry(8); for (let i = 0; i < 2000; i++) { const x = rollR(r); assert.ok(Number.isInteger(x) && x >= 0 && x <= 100); }
 });
+test('addLoot：放進背包、有 lv／r；背包滿了回 full、不放；lootOn 沒有 window 時是關的', async () => {
+  const { addLoot, lootOn } = await import('../../core/gear/loot.js');
+  const nw = { gear: [], eq: {} };
+  const it = addLoot(nw, { k: 'coo_f_hat', c: 'purple', lv: 8, r: 70 }, 5);
+  assert.deepEqual([it.k, it.c, it.lv, it.r, it.p, nw.gear.length], ['coo_f_hat', 'purple', 8, 70, 0, 1]);
+  const full = { gear: Array.from({ length: 60 }, (_, i) => ({ id: 'x' + i, k: 'cloth_hat', c: 'gray', p: 0, t: 0 })) };
+  assert.equal(addLoot(full, { k: 'coo_hat', c: 'gray', lv: 1, r: 50 }), 'full'); assert.equal(full.gear.length, 60);
+  assert.equal(lootOn(), false);
+});
