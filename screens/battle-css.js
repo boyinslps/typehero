@@ -41,6 +41,8 @@ export const CSS = `
 .nwb-stance .bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--sc) 0 6px,transparent 6px 8px)}
 .nwb-stance .bar b{position:absolute;top:-5px;width:4px;height:23px;background:#ff4a4a;border:1px solid #fff;transform:translateX(-2px);display:none}
 .nwb2-spore{transform:scale(.62)}
+.nwb2-inkL{-webkit-mask-image:linear-gradient(90deg,transparent 50%,#000 50%);mask-image:linear-gradient(90deg,transparent 50%,#000 50%)}
+.nwb2-inkR{-webkit-mask-image:linear-gradient(90deg,#000 50%,transparent 50%);mask-image:linear-gradient(90deg,#000 50%,transparent 50%)}
 .nwb2-nozy .zy-bpmf{visibility:hidden}
 .nwb2-bubbles{position:absolute;inset:0;pointer-events:none;display:none;overflow:hidden}
 .nwb2-bubbles i{position:absolute;width:2.2em;height:2.2em;border-radius:50%;border:3px solid #bfe8ff;background:rgba(191,232,255,.25)}

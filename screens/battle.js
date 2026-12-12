@@ -128,7 +128,7 @@ export function startBattle(env, cfg, done) {
        有在打字＝最近 afkWin 秒內打對過 1 個字（onInput 逐字判斷，慢手一題 40～80 秒也不會被當成掛機）而且最近 submitWin 秒內送出過 1 題（擋「每 40 秒打 1 個字、從不送出」）；
        dmgType／dmgFlow＝打字與流派各打掉多少血（輸／逃走時流派只算一半）；guards／vines／dodgeReal／react 給 mg_nw_runs 校準用 */
     lastCorrectAt: T0, lastSubmitAt: T0, accT: T0, vineT: T0, vineN: 0, vineAcc: 0, firstOk: false, afkHinted: false, downAt: 0, qOk: 0, live: 0, dmgType: 0, dmgFlow: 0, guards: 0, vines: 0, dodgeReal: 0, react: [],
-    flags: { fast: 0, paste: 0, wrong: 0 }, fx: [], hits: [], volley: null, bubUntil: 0, sporeUntil: 0, lastUi: 0
+    flags: { fast: 0, paste: 0, wrong: 0 }, fx: [], hits: [], volley: null, bubUntil: 0, sporeUntil: 0, inkUntil: 0, lastUi: 0
   }; const P = cfg.party ? partyHooks(S, cfg, { finish, banner, root, PX }) : null;   // 組隊：共用血條與倒下次數，細節在 battle-party.js
   host.dataset.mode = mode;
 
@@ -453,7 +453,7 @@ export function startBattle(env, cfg, done) {
     $q('nwb-cast-t').textContent = `⚠ ${MNAME}要用「${atk.name}」！`;
     $q('nwb-cast-h').textContent = S.cast.kind === 'slam' ? '👉 整排都會危險，按 Alt 舉盾' : '👉 紅色的線出現後，站到沒有紅色的線（左右 Ctrl 換線）';
     if (SPK === 'bubble') { S.bubUntil = T + 5; showBubbles(); host.classList.add('nwb2-nozy'); }
-    if (SPK === 'spore') { S.sporeUntil = T + 5; host.classList.add('nwb2-spore'); }
+    if (SPK === 'spore') { S.sporeUntil = T + 5; host.classList.add('nwb2-spore'); } if (SPK === 'ink') { S.inkUntil = T + 5; host.classList.add(Math.random() < .5 ? 'nwb2-inkL' : 'nwb2-inkR'); }   // 墨鱗龍噴墨：題目蓋住一半（左或右）
   }
   function showBubbles() {
     const b = $q('nwb-bub'); b.innerHTML = '';
@@ -652,7 +652,7 @@ export function startBattle(env, cfg, done) {
     if (enabled.length && !S.cast && T >= S.nextCast && !S.me.down) castStart(T);
     if (S.cast) laneResolve(T);
     if (S.bubUntil && T > S.bubUntil) { S.bubUntil = 0; $q('nwb-bub').style.display = 'none'; host.classList.remove('nwb2-nozy'); }
-    if (S.sporeUntil && T > S.sporeUntil) { S.sporeUntil = 0; host.classList.remove('nwb2-spore'); }
+    if (S.sporeUntil && T > S.sporeUntil) { S.sporeUntil = 0; host.classList.remove('nwb2-spore'); } if (S.inkUntil && T > S.inkUntil) { S.inkUntil = 0; host.classList.remove('nwb2-inkL', 'nwb2-inkR'); }
     if (T - S.st.lastTick >= 1) {
       S.st.lastTick = T;
       let d = 0;

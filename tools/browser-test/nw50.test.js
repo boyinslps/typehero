@@ -95,6 +95,17 @@ const sumB = bs => Object.fromEntries(Object.entries(bs || {}).map(([k, v]) => [
     ok(/熔岩龜/.test(await p.textContent('#nwb-root')), '戰鬥畫面寫著熔岩龜');
     await p.screenshot({ path: path.join(OUT, 'nw50-volcano.png') });
   }
+  /* 墨鱗龍噴墨：出招時題目蓋住一半（左或右），幾秒後恢復 */
+  p = await open(b, { rot: false, stages: ['1', '2b', '3s', '3b'], nw: NW });
+  await p.click('.vb[data-bld="board"]'); await p.waitForSelector('#nwbd-board');
+  await p.evaluate(() => { window.__NW_ATTACKS__ = ['single', 'slam']; });
+  const ink = await p.$('.qs[data-q="coast:ink:1"]'); ok(!!ink, '舊委託板列出墨鱗龍 ★1');
+  if (ink) {
+    await ink.click(); await p.click('[data-go]'); await p.waitForSelector('[data-view="room"]'); await p.click('[data-act="startroom"]'); await p.waitForSelector('#nwb-root');
+    let seen = false; for (let i = 0; i < 80 && !seen; i++) { seen = await p.evaluate(() => /nwb2-ink[LR]/.test((document.getElementById('nwb-q') || {}).className || '') || !!document.querySelector('.nwb2-inkL,.nwb2-inkR')); if (!seen) await p.waitForTimeout(500); }
+    ok(seen, '墨鱗龍出招後，題目被蓋住一半（nwb2-inkL／inkR）');
+    ok(await p.evaluate(() => !!(window.__NWB && window.__NWB.S)), '戰鬥還在跑（沒壞）');
+  }
   ok(p.errs.length === 0, '沒有錯誤 ' + p.errs.join('|'));
   await b.close();
   console.log(fails ? `\n${fails} 項失敗` : "\n全部通過"); process.exit(fails ? 1 : 0);
