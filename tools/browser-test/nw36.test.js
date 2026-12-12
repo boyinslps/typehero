@@ -104,7 +104,7 @@ const J = x => JSON.stringify(x, (k, v) => (v && typeof v === 'object' && !Array
     ok(loaded.unlV === 1 && loaded.gearV === 1 && loaded.questV === 1, '覆蓋檢查：unlV／gearV／questV 都是 1');
     await p.click('.vb[data-bld="board"]'); await p.waitForSelector('#nwbd-board'); await p.waitForTimeout(300);   // 委託板是打開時才排單
     if (await p.$('[data-act="hub"]')) { await p.click('[data-act="hub"]'); await p.waitForSelector('.vb[data-bld="board"]'); await p.waitForTimeout(300); }
-    ok((await nwOf(p)).board && (await nwOf(p)).board.slots, '覆蓋檢查：打開委託板後 board 排出來了（BOARD_ROT 開）');
+    ok(Object.values((await nwOf(p)).boards || {}).some(b => b && b.slots), '覆蓋檢查：打開委託板後 boards 排出來了（BOARD_ROT 開）');
     await hunt(p, fakeRes());   // 打贏一場：改 mats／coins／dex／zone／hr…，並觸發存檔
     ok(await syncWait(p), '打一場後雲端存檔追上本機（savedAt 相同）');
     const S1 = await nwOf(p), C1 = await cloudNw(p), carried = await carry(p);

@@ -54,7 +54,7 @@ const toBoard = async p => {
   await p.waitForSelector('.vb[data-bld="board"]'); await p.click('.vb[data-bld="board"]'); await p.waitForSelector('#nwbd-board'); await p.waitForTimeout(150);
 };
 const cardsOf = p => p.$$eval('.qs[data-q]:not(.lock)', els => els.map(e => ({ id: e.dataset.q, role: (e.querySelector('.qs-role') || {}).textContent || '', tag: ((e.parentElement.querySelector('.qs-goal') || {}).textContent || ''), isNew: e.parentElement.classList.contains('new'), tagNew: ((e.parentElement.querySelector('.qs-newtag') || {}).textContent || '') })));
-const board = p => p.evaluate(() => JSON.parse(JSON.stringify(window.__NWG.nw.board)));
+const board = p => p.evaluate(() => JSON.parse(JSON.stringify(window.__NWG.nw.boards.grass || null)));   // 每區一塊：這份測試只開草原
 const ids = b => ['a', 'b', 'c', 'd', 'e'].map(k => b.slots[k].id).filter(Boolean);
 const fsOk = x => x !== undefined && (Array.isArray(x) ? x.every(v => !Array.isArray(v) && fsOk(v)) : x && typeof x === 'object' ? Object.values(x).every(fsOk) : true);
 const noOverflow = p => p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
@@ -67,7 +67,7 @@ const evDoc = (o = {}) => Object.assign({ type: 'ranking', metric: 'kills', titl
 (async () => {
   const b = await chromium.launch();
 
-  /* ── 旗標關：跟現在一樣（全部列出），不讀寫 NW.board ── */
+  /* ── 旗標關：跟現在一樣（全部列出），不讀寫 NW.boards ── */
   {
     const p = await open(b, { rot: false, nw: G3 });
     await toBoard(p);
@@ -76,7 +76,7 @@ const evDoc = (o = {}) => Object.assign({ type: 'ranking', metric: 'kills', titl
     ok((await p.$$('.qs-role')).length === 0 && !(await p.$('[data-swap]')) && !(await p.$('.nwbd-sheets.rot')), '旗標關：沒有角色布條、沒有「刷新」、沒有 4 張的排版');
     ok((await p.$$('.qs.lock')).length === 1, '旗標關：鎖住的森林還是一張單子');
     await hunt(p, 'grass:coo:3');
-    ok((await board(p)) === null, '旗標關：打完一場 NW.board 還是 null（完全不讀寫）');
+    ok((await board(p)) === null, '旗標關：打完一場 NW.boards 還是空的（完全不讀寫）');
     await toBoard(p);
     ok((await board(p)) === null && (await p.$$('.qs[data-q]')).length >= n - 1, '旗標關：回到看板也不會建板子');
     ok(p.errs.length === 0, '旗標關：沒有 JS 錯誤 ' + p.errs.join(';'));
@@ -97,7 +97,7 @@ const evDoc = (o = {}) => Object.assign({ type: 'ranking', metric: 'kills', titl
     ok((await p.$$('.nwbd-lock')).length === 1 && (await p.textContent('.nwbd-lock')).includes('迷霧森林'), '鎖住的森林：下緣小紙條，不占 4 格');
     ok(cs.every(c => !c.isNew), '舊存檔第一次排板：不跳「新的」動畫');
     saved = await board(p);
-    ok(saved && saved.v === 1 && ids(saved).length === 4 && fsOk(saved) && ['a', 'b', 'c', 'd', 'e'].every(k => saved.slots[k]), '存檔 NW.board：4 張、五個鍵都在、符合 Firestore（無巢狀陣列、無 undefined）');
+    ok(saved && saved.v === 1 && ids(saved).length === 4 && fsOk(saved) && ['a', 'b', 'c', 'd', 'e'].every(k => saved.slots[k]), '存檔 NW.boards.grass：4 張、五個鍵都在、符合 Firestore（無巢狀陣列、無 undefined）');
     ok(JSON.stringify(ids(saved)) === JSON.stringify(['a', 'b', 'c', 'd', 'e'].map(k => saved.slots[k].id).filter(Boolean)) && cs.map(c => c.id).sort().join() === ids(saved).sort().join(), '畫面上的單子＝存檔裡的單子');
     ok((await p.textContent('.nwbd-goal')).length > 0, '主線橫幅還在');
     const info = await p.textContent('#nwbd-info');
@@ -108,7 +108,7 @@ const evDoc = (o = {}) => Object.assign({ type: 'ranking', metric: 'kills', titl
     await toBoard(p);
     ok(JSON.stringify(ids(await board(p))) === JSON.stringify(ids(saved)), '離開再進來：同一批');
     await p.waitForTimeout(1200);
-    const cloud = await p.evaluate(() => window.__FS['mg_scores/五年級3班_5號'].nw.board);
+    const cloud = await p.evaluate(() => window.__FS['mg_scores/五年級3班_5號'].nw.boards.grass);
     ok(cloud && JSON.stringify(ids(cloud)) === JSON.stringify(ids(saved)) && fsOk(cloud), '雲端存檔也有同一塊板子');
     ok(p.errs.length === 0, '沒有 JS 錯誤 ' + p.errs.join(';'));
     await p.close();
@@ -323,7 +323,7 @@ const evDoc = (o = {}) => Object.assign({ type: 'ranking', metric: 'kills', titl
     const p = await open(b, { rot: true, nw: G3 });
     await toBoard(p);
     await p.waitForTimeout(1300);
-    await p.evaluate(() => { const d = window.__FS['mg_scores/五年級3班_5號']; const nw = JSON.parse(JSON.stringify(d.nw)); nw.savedAt = Date.now() + 5000; nw.board.slots.c = Object.assign({}, nw.board.slots.d); d.nw = nw; });
+    await p.evaluate(() => { const d = window.__FS['mg_scores/五年級3班_5號']; const nw = JSON.parse(JSON.stringify(d.nw)); nw.savedAt = Date.now() + 5000; nw.boards.grass.slots.c = Object.assign({}, nw.boards.grass.slots.d); d.nw = nw; });
     await toBoard(p); await p.waitForTimeout(1500);
     const cs = await cardsOf(p), b1 = await board(p);
     ok(new Set(ids(b1)).size === ids(b1).length && cs.length === 3 && new Set(cs.map(c => c.id)).size === 3, '兩格同一張（雙分頁互蓋）：整理後沒有重複（重複的那格清掉不補，板子本來就會變少）');
