@@ -2,7 +2,7 @@
    這支只管畫面與按鈕；怎麼扣材料、強化成本、戰力都在 nw-data.js（純函式，node 測得到）。
    跟 newworld.js 的關係：newworld.js 傳進來 ctx（存檔、提示、同步雲端存檔、任務檢查），這裡不碰全域狀態。
    ctx：{ PX, NW(), save(), saveNow(), toast, esc, sync(), after(), fast } */
-import { stageOpen } from '../core/util/flags.js'; import { ensureGlowCss } from '../art/gear-glow.js';
+import { stageOpen } from '../core/util/flags.js'; import { ensureGlowCss } from '../art/gear-glow.js'; import { lootOn } from '../core/gear/formula.js'; import { renderSalvage } from './salvage.js';
 import { MONSTERS } from '../data/monsters.js';
 import { REGIONS } from '../data/regions.js';
 import { COLOR_NAME, COLOR_HEX, MAT_INFO } from '../data/mats.js';
@@ -109,7 +109,7 @@ export function openForge(ctx, opts = {}) {
     return `<div class="fg-top">
       <div class="px-title" style="font-size:1.6em">⚒ 鐵匠鋪</div>
       <button class="px-btn fg-tab" data-tab="make" aria-pressed="${st.tab === 'make'}">⚒ 打造</button>
-      <button class="px-btn fg-tab" data-tab="up" aria-pressed="${st.tab === 'up'}">✨ 強化</button>
+      <button class="px-btn fg-tab" data-tab="up" aria-pressed="${st.tab === 'up'}">✨ 強化</button>${lootOn() ? `<button class="px-btn fg-tab" data-tab="salvage" aria-pressed="${st.tab === 'salvage'}">♻ 拆解</button>` : ''}
       <span class="px-text" style="margin-left:auto;font-weight:900">🪙 <b data-coins>${nw.coins.toLocaleString()}</b> 字元</span>
       <button class="px-btn" data-forge-close>關閉</button></div>`;
   }
@@ -274,7 +274,7 @@ export function openForge(ctx, opts = {}) {
     } finally { st.busy = false; }
   }
 
-  const render = () => (st.tab === 'up' ? renderUp() : renderMake());
+  const render = () => (st.tab === 'up' ? renderUp() : st.tab === 'salvage' ? renderSalvage({ host, head, ctx, st, spriteOf }) : renderMake());
   sheet.addEventListener('click', e => {
     if (e.target === sheet || e.target.closest('[data-forge-close]')) { close(); return; }
     const t = e.target.closest('[data-tab]'); if (t) { st.tab = t.dataset.tab; st.result = null; st.prefer = []; st.msg = ''; render(); return; }

@@ -72,6 +72,17 @@ const hunt = (p, id, over) => { const [rk, mk, star] = id.split(':'); return p.e
   ok(atk >= 96 && atk <= 100, `旗標開：灰色初心武器（Lv1、r=50）新公式攻擊力 ${atk}（96～100）`);
   await p.keyboard.press('b'); await p.waitForTimeout(500);
   ok(await p.evaluate(() => !!document.querySelector('#nw-bag [data-equip]')), '旗標開：背包畫得出裝備格');
+  /* 拆解分頁（旗標開才有）：勾掉到的那件、拆掉、字元增加、背包少一件 */
+  await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+  for (let i = 0; i < 6 && await p.$('#nw-unlock, #nw-gift, #nw-intro'); i++) { await p.evaluate(() => { const bt = document.querySelector('#nw-unlock button, #nw-gift [data-ok], #nw-intro button'); if (bt) bt.click(); }); await p.waitForTimeout(250); }
+  await p.evaluate(() => window.__NWV.teleport('forge')); await p.waitForTimeout(300); await p.click('.vb[data-bld="forge"]'); await p.waitForTimeout(700);
+  for (let i = 0; i < 8 && !(await p.$('#nw-forge')); i++) { await p.evaluate(() => { const bt = document.querySelector('#nw-unlock button, #nw-gift [data-ok], #nw-intro button, #nw-tour button'); if (bt) bt.click(); }); await p.waitForTimeout(300); }
+  await p.waitForSelector('#nw-forge', { timeout: 8000 });
+  ok(!!(await p.$('[data-tab="salvage"]')), '旗標開：鐵匠鋪有「拆解」分頁'); await p.click('[data-tab="salvage"]'); await p.waitForTimeout(300);
+  const nBefore = (await gear(p)).gear.length, c0 = await p.evaluate(() => window.__NWG.nw.coins);
+  const cell = await p.$('[data-salv-pick]'); ok(!!cell, '有可以拆的裝備（掉到的那件）');
+  if (cell) { await cell.click(); await p.waitForTimeout(200); ok(await p.$eval('[data-do-salv]', e => !e.disabled), '勾了之後「拆掉」鈕才亮'); await p.click('[data-do-salv]'); await p.waitForTimeout(600);
+    ok((await gear(p)).gear.length === nBefore - 1 && (await p.evaluate(() => window.__NWG.nw.coins)) > c0, '拆掉 1 件：背包少一件、字元增加'); }
   ok(p.errs.length === 0, '沒有 JS 錯誤 ' + p.errs.join('|'));
   await b.close(); console.log(fails ? `\n${fails} 項失敗` : '\n全部通過'); process.exit(fails ? 1 : 0);
 })();
