@@ -28,3 +28,14 @@ test('主線獎勵：旗標關＝照舊送圖紙、不送裝備；旗標開＝�
     n = nw(); applyQuestReward(n, q('1-7')); assert.ok(n.gear.some(g => g.k === 'w_dagger' && g.c === 'green'));
   } finally { flag(false); }
 });
+
+test('旗標開：sc3（學會 3 張圖紙）隱藏、主線 1-5／2-3 hold；關著都照舊', async () => {
+  const { sideVisible } = await import('../../core/progress/side.js');
+  const { MAIN_QUESTS } = await import('../../core/progress/quests.js');
+  const sc3 = { id: 'sc3', stage: '2b' }, other = { id: 'sc1', stage: '2b' }, n = { quest: { done: [] }, zone: {}, hr: 20, unl: {}, gear: [], forge: {} };
+  const q = id => MAIN_QUESTS.find(x => x.id === id);
+  assert.equal(sideVisible(sc3), true);
+  flag(true);
+  try { assert.equal(sideVisible(sc3), false); assert.equal(sideVisible(other), true); assert.equal(q('1-5').hold(n), true); assert.equal(q('2-3').hold(n), true); } finally { flag(false); }
+  assert.equal(sideVisible(sc3), true);
+});
