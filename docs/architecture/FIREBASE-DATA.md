@@ -100,3 +100,15 @@
 ## 5. Firestore 限制（假 Firebase 不會擋）
 
 單文件 1 MB（`nw` 整包；`gear` 上限 60 件 `nw-data.js:591`、`runQ` 5 筆、`bugLog` 20 筆—但刪鍵不傳到雲端）；不能存 `undefined`；不能巢狀陣列；`in` 查詢最多 30 個值（`nw-events.js:391`、`nw-notice.js:90` 用 10 個）。
+
+## 6. 提案中的新欄位（**還沒加**，要老師決定）
+
+> 程式現在**沒有**寫、也沒有讀這些欄位；`defaultNw`／`normalizeNw` 沒動。老師同意後才加，加的那一版照 §2 的規矩（舊存檔沒有這欄也要能讀、不 `delete` 鍵、不寫 `undefined`）。
+
+| 欄位 | 型別 | 為什麼需要 | 整理規則（`normalizeNw`，同意後才加） | 大小 |
+|---|---|---|---|---|
+| `nw.starLit` | 字串陣列，例 `['power1','power2','guard1']`，最多 46 個 | 星圖台（第 5 段，GDD §19）要記「亮了哪些星」。現有的 `nw.stars` 只是「拿到幾顆」（`core/progress/hr.js` 升級 +1），沒有地方記點了哪些 | `cleanLit(d.starLit, d.stars)`（`core/progress/starmap.js`）：只留認得的 id、不重複、連得回起點、總數不超過 `nw.stars`；沒有這欄＝`[]` | 每顆約 8 位元組，滿了約 0.4 KB |
+
+- 為什麼不放「已花幾顆」：重置免費（GDD §19.2），花掉的就是 `starLit.length`，多存一個數字只會跟陣列對不上。
+- 不需要改 `firestore-rules.txt`（`mg_scores` 規則不看欄位）。
+- 兩個分頁同時改星圖：整個陣列一起寫（不是 map），後寫的蓋掉先寫的；星圖隨時免費重來，蓋掉不會讓學生損失東西，所以不做成 map。

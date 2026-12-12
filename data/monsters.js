@@ -1,6 +1,6 @@
 /* 魔物資料表：屬性、招式、掉落（drops／rare 是材料與圖紙的來源，MAT_INFO 由它導出）、招式倍率、攻擊表（V2）。
    spKeyOf／statusOf／attacksFor 等函式在 nw-data.js。 */
-export const ELEM = { wood: '🌿', water: '💧', fire: '🔥', light: '☀', dark: '🌙', none: '—' };
+import { S3B, MONSTERS_3B, ATTACKS_3B, ATTACK_DMG_3B } from './stage-3b.js'; export const ELEM = { wood: '🌿', water: '💧', fire: '🔥', light: '☀', dark: '🌙', none: '—' };
 export const STATUS = { burn: '🔥 燃燒', poison: '☠ 中毒', ice: '❄ 寒冰' };
 
 export const MONSTERS = {
@@ -59,4 +59,4 @@ export const ATTACKS_V2 = {
   wolf: ['single', 'pair', 'sweep', 'fake', 'slam']
 };
 /* 每隻魔物從第幾星開始攻擊；沒寫＝★1 就會（老師 2026-12-03：跳跳菇 ★1 也要攻擊，現在四隻都從 ★1 出招） */
-export const ATTACK_FROM = {};
+export const ATTACK_FROM = {};	/* ↓第 3b 段開了才攤進去（data/stage-3b.js） */ if (S3B) { Object.assign(MONSTERS, MONSTERS_3B); Object.assign(ATTACKS_V2, ATTACKS_3B); Object.assign(ATTACK_DMG, ATTACK_DMG_3B); }
