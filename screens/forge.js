@@ -92,7 +92,7 @@ export function openForge(ctx, opts = {}) {
   css();
   const old = document.getElementById('nw-forge'); if (old) old.remove();
   const { PX, esc } = ctx;
-  const st = { tab: opts.tab || 'make', pick: null, prefer: [], upId: null, busy: false, msg: '' };
+  const st = { tab: opts.tab || (lootOn() ? 'up' : 'make'), pick: null, prefer: [], upId: null, busy: false, msg: '' };
   const NW = () => ctx.NW();
   const sheet = document.createElement('div');
   sheet.id = 'nw-forge'; sheet.className = 'nw-sheet fixed inset-0 overflow-y-auto'; sheet.style.zIndex = 88;
@@ -108,7 +108,7 @@ export function openForge(ctx, opts = {}) {
     const nw = NW();
     return `<div class="fg-top">
       <div class="px-title" style="font-size:1.6em">⚒ 鐵匠鋪</div>
-      <button class="px-btn fg-tab" data-tab="make" aria-pressed="${st.tab === 'make'}">⚒ 打造</button>
+      ${lootOn() ? '' : `<button class="px-btn fg-tab" data-tab="make" aria-pressed="${st.tab === 'make'}">⚒ 打造</button>`}
       <button class="px-btn fg-tab" data-tab="up" aria-pressed="${st.tab === 'up'}">✨ 強化</button>${lootOn() ? `<button class="px-btn fg-tab" data-tab="salvage" aria-pressed="${st.tab === 'salvage'}">♻ 拆解</button>` : ''}
       <span class="px-text" style="margin-left:auto;font-weight:900">🪙 <b data-coins>${nw.coins.toLocaleString()}</b> 字元</span>
       <button class="px-btn" data-forge-close>關閉</button></div>`;

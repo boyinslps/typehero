@@ -1,4 +1,4 @@
-import { GEAR_MAX_P, GEAR_SLOTS } from '../../data/gear.js';
+import { GEAR_MAX_P, GEAR_SLOTS } from '../../data/gear.js'; import { lootOn } from '../gear/formula.js';
 import { MONSTERS } from '../../data/monsters.js';
 import { MAIN_QUEST_ROWS, TESTER_MISSION_ROWS } from '../../data/quests.js';
 import { REGIONS } from '../../data/regions.js';
@@ -94,7 +94,7 @@ const MAIN_FN = {
   '1-0': { test: nw => !!nw.starter },
   '1-0a': { test: nw => !!(nw.tut && nw.tut.dodge && nw.tut.defend && nw.tut.attack) },
   '1-1': { test: nw => (nw.dex.frog || 0) > 0 },
-  '1-5': { hold: nw => !buildingOpen(nw, bldOf('forge')), test: nw => ((nw.forge && nw.forge.made) || 0) >= 1 },
+  '1-5': { hold: nw => lootOn() || !buildingOpen(nw, bldOf('forge')), test: nw => ((nw.forge && nw.forge.made) || 0) >= 1 },
   '1-2': { test: nw => (nw.dex.coo || 0) > 0 },
   '1-3': { hold: () => !attacksOn(), test: nw => nw.stat.dodgeOk >= 5 && nw.stat.defOk >= 5, prog: nw => `閃避 ${Math.min(5, nw.stat.dodgeOk)}/5　防禦 ${Math.min(5, nw.stat.defOk)}/5` },
   '1-4': { test: nw => (nw.zone.grass || 0) >= 3 },
@@ -102,7 +102,7 @@ const MAIN_FN = {
   '1-7': { test: nw => (nw.zone.grass || 0) >= 5 },
   '2-1': { test: nw => (nw.zone.forest || 0) >= 1 },
   '2-2': { test: nw => [2, 3, 4, 5].some(k => (nw.fastMk || {})['wolf:' + k] > 0) },
-  '2-3': { hold: nw => !buildingOpen(nw, bldOf('forge')), test: nw => (nw.gear || []).some(g => g.c === 'blue' && !g.s) },
+  '2-3': { hold: nw => lootOn() || !buildingOpen(nw, bldOf('forge')), test: nw => (nw.gear || []).some(g => g.c === 'blue' && !g.s) },
   '2-5': { hold: nw => !buildingOpen(nw, bldOf('shop')), test: nw => ((nw.shop && nw.shop.n) || 0) >= 1 },
   '2-6': { hold: () => !eliteOn(), test: nw => ((nw.elite && nw.elite.won) || 0) >= 1 },
   '2-8': { test: nw => (nw.zone.forest || 0) >= 5 },
