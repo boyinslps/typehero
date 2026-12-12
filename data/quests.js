@@ -25,10 +25,10 @@ export const MAIN_QUEST_ROWS = [
     t: '討伐草原任何 ★3 的魔物',
     hint: '先打過 ★1、★2 才會開放 ★3',
     rewardText: '另外三把初心武器的圖紙',
-    reward: { bp: ['bp_staff', 'bp_bow', 'bp_dagger', 'bp_crossbow'] }
+    reward: { bp: ['bp_staff', 'bp_bow', 'bp_dagger', 'bp_crossbow'], gear: [{ starter: 'others', c: 'gray' }] }
   },
   { id: '1-6', ch: 1, soft: true, building: 'forge', t: '把一件裝備強化到 +1', hint: '鐵匠鋪的「強化」分頁：選一件裝備，按強化。一定會成功', rewardText: '字元 ×100', reward: { coins: 100 } },
-  { id: '1-7', ch: 1, target: { rk: 'grass', star: 5 }, t: '討伐草原任何 ★5 的魔物', hint: '打倒 ★5 就會開放迷霧森林', rewardText: '開放迷霧森林', reward: {} },
+  { id: '1-7', ch: 1, target: { rk: 'grass', star: 5 }, t: '討伐草原任何 ★5 的魔物', hint: '打倒 ★5 就會開放迷霧森林', rewardText: '開放迷霧森林', reward: { gear: [{ starter: 'self', c: 'green' }] } },
   /* 第 2、3 章（docs/SPEC-QUESTS-ELITE.md §1.2）。解鎖任務對應的段沒開就 hold；新增的任務用「森林、藍裝、強化、菁英」等已開放的內容。
    ELITE_ON 關著時，需要菁英的 2-6、3-4 也 hold（不然 3-4 是章末、會永遠擋住）。 */
   { id: '2-0u', unlock: 'rank', lv: 7, stage: '2a', ch: 2 },
@@ -40,7 +40,7 @@ export const MAIN_QUEST_ROWS = [
     t: '打倒炎牙狼（森林 ★2）',
     hint: '炎牙狼住在迷霧森林，生氣以後會變得很快。選有 📌 的那張',
     rewardText: '炎狼皮甲圖紙',
-    reward: { bp: ['bp_wolf_mail'], dupCoins: true }
+    reward: { bp: ['bp_wolf_mail'], dupCoins: true, gear: [{ k: 'wolf_mail', c: 'blue' }] }
   },
   { id: '2-1u', unlock: 'rooms', lv: 8, stage: '3a', ch: 2 },
   { id: '2-3', ch: 2, soft: true, building: 'forge', t: '做出一件藍色裝備', hint: '藍色裝備要用炎牙和狼毛，到鐵匠鋪看看哪張圖紙做得出來。跟著黃色箭頭走', rewardText: '炎牙 ×2', reward: { mats: { wolf_fang: 2 } } },
@@ -56,7 +56,7 @@ export const MAIN_QUEST_ROWS = [
     t: '打倒最強的炎牙狼（森林 ★5）',
     hint: '要先打過森林 ★4。裝備穿好、強化過再去',
     rewardText: '炎牙刀圖紙',
-    reward: { bp: ['bp_flame_dagger'], dupCoins: true }
+    reward: { bp: ['bp_flame_dagger'], dupCoins: true, gear: [{ k: 'flame_dagger', c: 'blue' }] }
   },
   /* 規格原本是五格全綠。quest-route.mjs 重算：到第 14 節只有 0～14% 的人做得到（綠色圖紙要靠掉落，收不齊），所以改成三格 */
   { id: '3-3', ch: 3, soft: true, t: '三格穿上綠色以上的裝備', hint: '武器、頭盔、盔甲、護手、護腳裡，有三格是綠色或藍色就算', rewardText: '獵人經驗 +60', reward: { hrExp: 60 } },
