@@ -109,7 +109,7 @@ export function openForge(ctx, opts = {}) {
     return `<div class="fg-top">
       <div class="px-title" style="font-size:1.6em">⚒ 鐵匠鋪</div>
       ${lootOn() ? '' : `<button class="px-btn fg-tab" data-tab="make" aria-pressed="${st.tab === 'make'}">⚒ 打造</button>`}
-      <button class="px-btn fg-tab" data-tab="up" aria-pressed="${st.tab === 'up'}">✨ 強化</button>${lootOn() ? `<button class="px-btn fg-tab" data-tab="salvage" aria-pressed="${st.tab === 'salvage'}">♻ 拆解</button>` : ''}
+      <button class="px-btn fg-tab" data-tab="up" aria-pressed="${st.tab === 'up'}">✨ 強化</button>${lootOn() ? `<button class="px-btn fg-tab" data-tab="salvage" aria-pressed="${st.tab === 'salvage'}">♻ 分解</button>` : ''}
       <span class="px-text" style="margin-left:auto;font-weight:900">🪙 <b data-coins>${nw.coins.toLocaleString()}</b> 字元</span>
       <button class="px-btn" data-forge-close>關閉</button></div>`;
   }
@@ -196,7 +196,7 @@ export function openForge(ctx, opts = {}) {
       const list = entries(), e = curEntry(list);
       if (!e) return;
       const ck = craftCheck(NW(), e.key, e.c, st.prefer);
-      if (!ck.ok) { st.msg = '材料或字元變少了（可能在別的視窗用掉了），再看一下夠不夠。'; renderMake(); return; }
+      if (!ck.ok) { st.msg = '材料或字元變少了，可能在別的視窗用掉了。再看看夠不夠。'; renderMake(); return; }
       st.msg = '';
       const big = host.querySelector('[data-big]');
       if (big && !ctx.fast) { big.classList.add('hit'); await new Promise(r => setTimeout(r, 900)); }
@@ -260,7 +260,7 @@ export function openForge(ctx, opts = {}) {
       const nw = NW(), it0 = gearItem(nw, st.upId);
       if (!it0) { renderUp(); return; }
       const ck = upCheck(nw, it0.id, st.prefer);
-      if (!ck.ok) { st.msg = '材料或字元變少了（可能在別的視窗用掉了），再看一下夠不夠。'; renderUp(); return; }
+      if (!ck.ok) { st.msg = '材料或字元變少了，可能在別的視窗用掉了。再看看夠不夠。'; renderUp(); return; }
       st.msg = '';
       const it = doUpgrade(nw, it0.id, st.prefer);
       ctx.save(); ctx.saveNow(); st.prefer = [];

@@ -61,7 +61,7 @@ export function installParty(X) {
       if (!d || d.state !== 'open') { toast('這間房間已經開打或關掉了。', 2600); X.viewBoard(); return; }
       if (gradeOf(d.cls) !== gradeOf(ME.className)) { toast('只能加入同年級的房間。', 2600); return; }
       if (newStarLocked(X.nw, d.rk, d.star, twDay(X.now()))) { toast('今天已經開了新的一星，明天再來挑戰吧！', 3000); return; }
-      if (!powerOk(gearPower(X.nw), d.lv || 1)) { toast(`戰力還不夠（要 ${Math.ceil(recPower(d.lv || 1) / 2)} 以上），先去鍛造強化吧！`, 3000); return; }
+      if (!powerOk(gearPower(X.nw), d.lv || 1)) { toast(`戰力還不夠（要 ${Math.ceil(recPower(d.lv || 1) / 2)} 以上），先去鐵匠鋪強化吧！`, 3000); return; }
       if ((d.n || 1) >= MAX) { toast('房間滿了，換一間吧！', 2400); X.viewBoard(); return; }
       S = { id: r.id, host: false, q: null, unM: null, unR: null, members: [], go: false, tm: 0, seen: {}, raw: [], myJ: 0, hb: 0, roomSeen: { t: 0, at: Date.now() } };
       const q = { id: 'party:' + r.id, rk: d.rk, mk: d.mk, star: d.star, lv: d.lv || 1, guest: true, elite: !!d.elite, eliteCfg: d.elite || null };

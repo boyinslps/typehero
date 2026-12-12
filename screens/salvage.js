@@ -19,11 +19,11 @@ export function renderSalvage(o) {
   const cells = list.map(g => `<button class="fg-cell ${pick.has(g.id) ? 'on' : ''}" data-salv-pick="${g.id}" aria-pressed="${pick.has(g.id)}" title="${esc(itemName(g))}：${esc(itemText(g))}" style="border-color:${COLOR_HEX[g.c]}"><span class="px-img" data-sprite="${spriteOf(g.k, 3)}"></span></button>`).join('');
   const sum = { mats: /** @type {Record<string, number>} */ ({}), coins: 0 };
   list.filter(g => pick.has(g.id)).forEach(g => { const r = salvageGain(g); sum.coins += r.coins; for (const [k, n] of Object.entries(r.mats)) sum.mats[k] = (sum.mats[k] || 0) + n; });
-  const gain = pick.size ? `會拿到：🪙 ${sum.coins} 字元${Object.entries(sum.mats).map(([k, n]) => `、${sq(k)}${esc((MAT_INFO[k] || [k])[0])} ×${n}`).join('')}` : '點選要拆的裝備（身上穿著的、初心武器不能拆）。';
-  host.innerHTML = head() + `<div class="fg-body"><div><div class="label mb-1 px-text">選要拆的裝備</div><div class="fg-cells" data-list>${cells || '<p class="px-text">沒有可以拆的裝備。</p>'}</div></div>
-    <div><div class="px-panel in text-center"><div class="px-title" style="font-size:1.3em">♻ 拆解</div><p class="px-text mt-2" data-salv-gain>${gain}</p>
-    <div style="margin-top:8px"><button class="px-btn gold" data-do-salv style="padding:12px 28px;font-size:1.1em" ${pick.size ? '' : 'disabled'}>${pick.size ? `♻ 拆掉 ${pick.size} 件` : '先選裝備'}</button></div>
-    <p class="text-xs mt-2" style="color:#aab0d8">拆掉就拿不回來了，要想清楚。</p>${st.msg ? `<p class="text-sm mt-2" style="color:#ffb0a0">${esc(st.msg)}</p>` : ''}</div></div></div>`;
+  const gain = pick.size ? `會拿到：🪙 ${sum.coins} 字元${Object.entries(sum.mats).map(([k, n]) => `、${sq(k)}${esc((MAT_INFO[k] || [k])[0])} ×${n}`).join('')}` : '點選要分解的裝備。身上穿著的、初心武器不能分解。';
+  host.innerHTML = head() + `<div class="fg-body"><div><div class="label mb-1 px-text">選要分解的裝備</div><div class="fg-cells" data-list>${cells || '<p class="px-text">沒有可以分解的裝備。</p>'}</div></div>
+    <div><div class="px-panel in text-center"><div class="px-title" style="font-size:1.3em">♻ 分解</div><p class="px-text mt-2" data-salv-gain>${gain}</p>
+    <div style="margin-top:8px"><button class="px-btn gold" data-do-salv style="padding:12px 28px;font-size:1.1em" ${pick.size ? '' : 'disabled'}>${pick.size ? `♻ 分解 ${pick.size} 件` : '先選裝備'}</button></div>
+    <p class="text-xs mt-2" style="color:#aab0d8">分解了就拿不回來，要想清楚。</p>${st.msg ? `<p class="text-sm mt-2" style="color:#ffb0a0">${esc(st.msg)}</p>` : ''}</div></div></div>`;
   mountSprites(ctx.PX, host);
   function sq(/** @type {string} */ k) { const c = (MAT_INFO[k] || [k, 'gray'])[1]; return `<span style="color:${COLOR_HEX[c]}" title="${COLOR_NAME[c] || ''}">■</span>`; }
   if (!host.dataset.salv) {
@@ -37,7 +37,7 @@ export function renderSalvage(o) {
       try {
         await ctx.sync();
         const r = doSalvage(ctx.NW(), st.salv); st.salv = [];
-        if (!r.done.length) { st.msg = '那些裝備已經不在了，再看一下。'; } else { st.msg = ''; ctx.save(); ctx.saveNow(); if (ctx.after) ctx.after(); ctx.toast(`拆掉 ${r.done.length} 件，拿到 ${r.coins} 字元${Object.keys(r.mats).length ? '和材料' : ''}！`, 2800); }
+        if (!r.done.length) { st.msg = '那些裝備已經不在了，再看一下。'; } else { st.msg = ''; ctx.save(); ctx.saveNow(); if (ctx.after) ctx.after(); ctx.toast(`分解了 ${r.done.length} 件，拿到 ${r.coins} 字元${Object.keys(r.mats).length ? '和材料' : ''}！`, 2800); }
         renderSalvage(o);
       } finally { st.busy = false; }
     });
