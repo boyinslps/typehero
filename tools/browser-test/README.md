@@ -127,7 +127,7 @@ node tools/nw-sim/run.mjs data-private/profiles.json     # 年級不明的人可
 - `nw26.test.js`：商店 3s
 - `nw27.test.js`：委託板改版（打贏撤下、補滿 4 張、刷新付費）
 - `nw28.test.js`：預設開放階段下學生實際看到的畫面
-- `nw29.test.js`：戰鬥反擊特效與停格（開頭註解誤抄 nw23）
+- `nw29.test.js`：戰鬥反擊特效與停格
 - `nw30.test.js`：村莊縮小後走路／碰撞／小地圖
 - `nw31.test.js`：背包 60 格
 - `nw32.test.js`：解鎖路線：建築要獵人等級
@@ -135,7 +135,6 @@ node tools/nw-sim/run.mjs data-private/profiles.json     # 年級不明的人可
 - `nw34.test.js`：主線第 2、3 章、支線、每週任務
 - `nw35.test.js`：菁英魔物
 - `nw36.test.js`：存檔往返與刪鍵特徵測試（KNOWN-ISSUE：材料刪鍵會復活）
-- `nw29.test.js` 開頭的註解是從 `nw23` 複製來的，沒改；實際測的是反擊特效與停格。
 - `nw36.test.js` 是**特徵測試**：刪鍵陷阱（材料、`NW.esc`、`NW.ev`、`NW.bugLog`）目前會復活，測試斷言「目前的行為」，名稱帶 `KNOWN-ISSUE`；修好之後那幾項會變 FAIL，要把斷言改成「不復活」。
 
 `ow1.test.js`／`ow2.test.js` 是舊世界（現在在 `oldworld/`、`app/main.js`；`index.html` 只剩殼）的特徵測試，拆檔前先寫、拆完照樣全過；改舊世界後一定跑（`seg0 nw3 nw3b nw6 nw33 ow1 ow2`）：

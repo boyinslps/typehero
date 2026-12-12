@@ -1,5 +1,5 @@
-/* 平衡 V2 第 9 步：流派（SPEC-BALANCE-V2 §3、§7 第 9 步；編號 nw23）。守護流（擋下重壓／舉盾擋下單線 → 反擊魔物最大血量 5%；真閃避不反擊）、藤蔓流（全對種藤蔓、每根每 10 秒 0.5%）、
-   §3.4 防掛機（最近 40 秒內逐字打對才有效、流派傷害 ≤ 打字傷害、逃走時流派只算一半）、出發前選打法、教學大樓第 4 堂、結算提示、人物卡。旗標關（__NW_V2__=false）一律不生效。
+/* 戰鬥「反擊！」特效與停格（編號 nw29）：守護流擋下重壓後反擊一次，畫面跳出大字「反擊！」、有斬擊特效；一般模式有停格與魔物抖動，
+   「減少動態效果」（prefers-reduced-motion）時沒有停格、抖動、白閃；停格期間輸入框照常收字、停格不超過約 0.1 秒。反擊數值照舊（數值本身在 nw23 測）。
    假時鐘：把 performance.now 加上 window.__tOff（毫秒）。戰鬥狀態用 localhost 專用的 window.__NWB。 */
 const { chromium } = require('playwright'); const fs = require('fs');
 const path = require('path'); const M = path.join(__dirname, 'mock') + '/'; const OUT = process.argv[2] || require('os').tmpdir();
