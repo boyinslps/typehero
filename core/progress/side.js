@@ -2,7 +2,7 @@
    獎勵發放（applyQuestReward）主線、支線、每週、老師補發共用，才不會四個地方各寫一份、數字不一樣。 */
 import { MONSTERS } from '../../data/monsters.js';
 import { REGIONS } from '../../data/regions.js';
-import { BP_DUP_COINS } from '../../data/rewards.js';
+import { BP_DUP_COINS } from '../../data/rewards.js'; import { giveQuestGear } from './quest-gear.js'; import { lootOn } from '../gear/formula.js';
 import { eliteOn, sideOn, stageOpen } from '../util/flags.js';
 import { hash32 } from '../util/hash.js';
 import { twWeek } from '../util/time.js';
@@ -49,7 +49,7 @@ export function applyQuestReward(nw, r) {
   if (r.hrExp) addHrExp(nw, r.hrExp);
   if (r.coins) nw.coins += r.coins;
   if (r.mats) for (const k in r.mats) if (isMatId(k)) nw.mats[k] = (nw.mats[k] || 0) + r.mats[k];
-  if (r.bp) r.bp.forEach(b => { if (!nw.bp.includes(b)) nw.bp.push(b); else if (r.dupCoins) nw.coins += BP_DUP_COINS; });
+  if (r.gear && lootOn()) giveQuestGear(nw, r.gear); if (r.bp && !(r.gear && lootOn())) r.bp.forEach(b => { if (!nw.bp.includes(b)) nw.bp.push(b); else if (r.dupCoins) nw.coins += BP_DUP_COINS; });
   if (r.word && wordById(r.word) && !nw.words.includes(r.word)) nw.words.push(r.word);
   for (let i = 0; i < (r.pickGreen || 0); i++) { const g = leastGreen(nw); if (g) { nw.mats[g] = (nw.mats[g] || 0) + 1; out.green.push(g); } }
   return out;
