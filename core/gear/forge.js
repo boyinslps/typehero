@@ -1,4 +1,4 @@
-import { BP_PITY, BP_RATE } from '../../data/rewards.js';
+import { BP_PITY, BP_RATE } from '../../data/rewards.js'; import { upMaterial } from './up-mat.js';
 import { CLOTH_BPS, COLOR_MUL, GEAR_DEFS, GEAR_MAX, GEAR_MAX_P, UP_COINS, UP_MATS } from '../../data/gear.js';
 import { COLOR_NAME, MAT_INFO } from '../../data/mats.js';
 import { MONSTERS } from '../../data/monsters.js';
@@ -96,9 +96,9 @@ export function upCheck(nw, id, prefer) {
   if (!out.cost) { out.why = '2b 先強化到 +5，+6 以上要等之後開放'; return out; }
   out.coins = out.cost.coins;
   if (nw.coins < out.coins) out.lack.push({ what: '字元', need: out.coins, have: nw.coins, short: out.coins - nw.coins });
-  const pk = pickAny(nw, it.c, out.cost.mats, { prefer });
+  const pk = upMaterial(nw, it, out.cost.mats) || pickAny(nw, it.c, out.cost.mats, { prefer });   // 旗標 __NW_LOOT__ 開了：那隻魔物的材料
   Object.assign(out.use, pk.use); out.any = pk;
-  if (!pk.ok) out.lack.push({ what: `${COLOR_NAME[it.c]}色以上的材料`, need: out.cost.mats, have: pk.have, short: pk.short });
+  if (!pk.ok) out.lack.push({ what: pk.label || `${COLOR_NAME[it.c]}色以上的材料`, need: out.cost.mats, have: pk.have, short: pk.short });
   out.ok = !out.lack.length;
   if (!out.ok) out.why = '材料或字元還不夠';
   return out;

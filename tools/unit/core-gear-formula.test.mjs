@@ -52,3 +52,17 @@ test('旗標開：森林 ★5 血量 ×1.10、標準秒數換成新表；其他�
   } finally { delete globalThis.location; delete globalThis.window; }
   assert.equal(M.stdSecs('forest', 'wolf', 5), std0); assert.equal(M.nwMaxHp('wolf', lv55, 'B', 1, true), hp0);
 });
+
+test('強化材料：旗標關＝同色以上任意；旗標開＝那隻魔物的材料（+1～+4 第 1 種、+5 第 2 種），沒有魔物的裝備照舊', async () => {
+  const { upCheck } = await import('../../core/gear/forge.js'), { upMaterial } = await import('../../core/gear/up-mat.js');
+  assert.equal(upMaterial({ mats: {} }, { k: 'coo_hat', p: 0 }, 1), null);   // 旗標關：回 null、照舊
+  const mk = (k, p) => ({ coins: 999, mats: { coo_feather: 5, coo_down: 5, frog_slime: 5 }, forge: {}, eq: {}, gear: [{ id: 'a', k, c: 'green', p, t: 0 }] });
+  assert.equal(upCheck(mk('coo_hat', 0), 'a').any.label, undefined);
+  globalThis.location = { hostname: 'localhost' }; globalThis.window = { __NW_LOOT__: true };
+  try {
+    const a = upCheck(mk('coo_hat', 0), 'a'); assert.deepEqual(Object.keys(a.use), ['coo_feather']); assert.equal(a.any.label, '咕咕羽毛'); assert.equal(a.ok, true);
+    assert.deepEqual(Object.keys(upCheck(mk('coo_hat', 4), 'a').use), ['coo_down']);   // +5 節點：稀有一點
+    const lack = upCheck({ ...mk('coo_hat', 0), mats: {} }, 'a'); assert.equal(lack.ok, false); assert.match(lack.lack[0].what, /咕咕羽毛/);
+    assert.equal(upCheck(mk('cloth_hat', 0), 'a').any.label, undefined);   // 布套沒有魔物：照舊
+  } finally { delete globalThis.location; delete globalThis.window; }
+});
