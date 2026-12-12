@@ -54,7 +54,7 @@ const heroSig = (p, sel) => p.evaluate(s => { const c = document.querySelector(s
   const D = await import('../../nw-data.js');
 
   /* ───── 純函式：配方、扣料、強化成本、戰力、上限 ───── */
-  ok(JSON.stringify(D.OPEN_STAGES) === JSON.stringify(['1', '2b', '3s']) && !D.stageOpen('2a'), 'OPEN_STAGES 預設是 [\'1\',\'2b\',\'3s\']（2b、商店開放；2a 榮譽碑沒開）');
+  ok(JSON.stringify(D.OPEN_STAGES) === JSON.stringify(['1', '2a', '2b', '3s']) && D.stageOpen('2a') && !D.stageOpen('3a'), 'OPEN_STAGES 預設是 [\'1\',\'2a\',\'2b\',\'3s\']（榮譽碑 2a、鐵匠鋪 2b、商店開放；組隊 3a 沒開，老師 2026-12-09 開 2a）');
   const t = D.normalizeNw({ starter: 'staff', coins: 1000, mats: { coo_feather: 5, shroom_cap: 2, frog_slime: 9, coo_down: 3 }, bp: [...D.CLOTH_BPS] });
   const ck = D.craftCheck(t, 'cloth_vest', 'gray');   // 任意灰 ×4 ＋ 30 字元
   ok(ck.ok && JSON.stringify(ck.use) === JSON.stringify({ frog_slime: 4 }), `任意材料先扣數量最多的（泡泡黏液 9 > 咕咕羽毛 5）：${JSON.stringify(ck.use)}`);
