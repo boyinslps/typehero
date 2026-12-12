@@ -239,7 +239,7 @@ export function openForge(ctx, opts = {}) {
         <div class="fg-big" data-big>${sprite(it.k, d.slot === 'weapon' ? 5 : 6)}</div>
         <div class="px-title" style="font-size:1.35em">${esc(d.name)} ${sq(it.c)}</div>
         <div class="px-title" style="font-size:1.6em" data-pl>${maxed ? `+${it.p}（最高）` : `+${it.p} → +${it.p + 1}`}</div>
-        <div class="px-text" style="font-weight:800">${maxed ? esc(itemText(it)) : `${esc(itemText(it))} → ${esc(valueText(d.slot, nxt).replace(/^[^\d+]*/, ''))}`}</div>
+        <div class="px-text" style="font-weight:800">${maxed ? esc(itemText(it)) : `${esc(itemText(it))} → ${esc(valueText(d.slot, nxt).replace(/^[^\d+]*/, ''))} <b style="color:#ff6b5e">▲</b>`}</div>
         ${maxed ? '<p class="px-text mt-2">已經強化到最高了！+6 以上要等之後開放。</p>' : `
         <div class="fg-mats" style="text-align:left">
           <div class="fg-mrow ${nw.coins >= cost.coins ? '' : 'bad'}"><span>🪙 字元</span><b>${nw.coins}/${cost.coins} ${nw.coins >= cost.coins ? '✅' : '❌'}</b></div>
