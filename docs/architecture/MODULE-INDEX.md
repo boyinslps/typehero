@@ -12,8 +12,8 @@
 
 | 檔 | 行 | 說明（檔頭） | 對外 export | import | 被誰用 | 測試 |
 |---|---|---|---|---|---|---|
-| `index.html` | 1083 | 樣式分兩份：app.css 是預編的 Tailwind（tools/css/build.mjs），game.css 是遊戲自己的。… | — | app/main.js | — | seg0、nw、nw3、nw3b、nw6、ow1…（共 8） |
-| `teacher.html` | 160 | 教師管理頁（docs/SPEC-TEACHER-ADMIN.md §2）。入口 teacher/main.js，每個分頁一個檔 teacher/tab-*.js。 不用 Tailwind：管理頁沒有要給學生看，少一個 CDN 依賴，雲端測試環境也不用另外編 CSS。 | — | teacher/main.js | — | — |
+| `index.html` | 1090 | 樣式分兩份：app.css 是預編的 Tailwind（tools/css/build.mjs），game.css 是遊戲自己的。… | — | app/main.js | — | seg0、nw、nw3、nw3b、nw6、ow1…（共 8） |
+| `teacher.html` | 165 | 教師管理頁（docs/SPEC-TEACHER-ADMIN.md §2）。入口 teacher/main.js，每個分頁一個檔 teacher/tab-*.js。 不用 Tailwind：管理頁沒有要給學生看，少一個 CDN 依賴，雲端測試環境也不用另外編 CSS。 | — | teacher/main.js | — | — |
 
 ## config
 
@@ -53,7 +53,7 @@
 | `data/side.js` | 41 | 支線、每週任務的資料欄位，與菁英魔物參數（docs/SPEC-QUESTS-ELITE.md）。判斷函式（test／on／prog）留在 nw-data.js 的 SIDE_FN／WEEKLY_FN。 | ELITE、SIDE_KINDS、SIDE_QUEST_ROWS、SIDE_WEEKLY_ROWS | — | core/combat/elite.js、core/progress/side-data.js、data/items.js、nw-data.js、screens/guild.js…（共 8） | nw1、nw7、nw12、nw13、nw14、nw15…（共 17）；unit:core-combat |
 | `data/std-secs.js` | 13 | 各區域、各魔物的標準時間與最快討伐下限（秒）。改血量、攻擊表、裝備數值後要用 tools/nw-sim/curves.mjs 重算。 | FASTEST_FLOOR、STD_SECS | — | core/combat/monsters.js、core/ranking/events.js、core/ranking/records.js、nw-data.js、svc/fast-records.js | nw1、nw7、nw12、nw13、nw14、nw15…（共 17） |
 | `data/title-fx.js` | 8 | 稱號詞條的特效階級（0＝沒有特效，所以抓蟲新手不在表裡）。 放在 data/ 是因為 art/（畫特效）與 core/progress/title-fx.js（判斷）都要讀，而 art 只准依賴 data。 數字越大越華麗：1～3 是 glitch 由輕到重，4（職業除錯師）是「駭客任務」代碼雨。… | TITLE_FX_MAX、TITLE_FX_RANK | — | core/progress/title-fx.js | nw1、nw7、nw12、nw13、nw14、nw15…（共 17）；unit:core-title-fx |
-| `data/versions.js` | 416 | 版本紀錄：首頁右下角那顆 v 按鈕點開看到的內容。 跟 CHANGELOG.md 是同一份資料，改一邊也要記得改另一邊。版本號本身在 config/version.js。 | VERSION_LOG | — | oldworld/verlog.js | nw1、nw7、nw12、nw13、nw14、nw15…（共 17） |
+| `data/versions.js` | 424 | 版本紀錄：首頁右下角那顆 v 按鈕點開看到的內容。 跟 CHANGELOG.md 是同一份資料，改一邊也要記得改另一邊。版本號本身在 config/version.js。 | VERSION_LOG | — | oldworld/verlog.js | nw1、nw7、nw12、nw13、nw14、nw15…（共 17） |
 | `data/village.js` | 61 | 村莊 32×22 的格子、建築、裝飾與村民。doorTile、buildingOpen 等函式在 nw-data.js。 | VILLAGE | — | app/reward.js、core/progress/quests.js、core/progress/side-data.js、core/progress/unlocks.js、data/items.js…（共 13） | nw1、nw7、nw12、nw13、nw14、nw15…（共 17）；unit:core-progress |
 | `data/weapons.js` | 23 | 武器資料表：初心武器、老師送的武器、打造才有的武器，以及還沒開放的武器預告。weaponInfo／weaponBase 在 nw-data.js。 | EXTRA_WEAPONS、GIFT_WEAPONS、LOCKED_WEAPONS、STARTERS | — | app/reward.js、core/gear/items.js、core/gear/legacy.js、core/gear/weapons.js、data/items.js…（共 14） | nw1、nw7、nw12、nw13、nw14、nw15…（共 17）；unit:core-gear-loot |
 | `data/words.js` | 74 | 稱號詞條與短咒語。條件判斷（test）留在 nw-data.js 的 WORD_FN，以 id 對上；武器稱號用 wk／n 描述，由 wword() 產生。 | SHORT_CHANTS、WORD_GROUPS、WORD_ROWS | — | core/progress/title-fx.js、core/progress/words.js、data/items.js、nw-data.js、screens/bag.js…（共 7） | nw1、nw7、nw12、nw13、nw14、nw15…（共 17）；unit:core-title-fx |
@@ -101,7 +101,7 @@
 | `core/gear/look.js` | 57 | @typedef {import('../save/types.js').NwSave} NwSave | gearLook、heroLook、shadeHex | data/look.js、data/mats.js、data/gear-loot.js、core/gear/items.js | nw-data.js、screens/creator.js | nw1、nw7、nw8、nw9、nw11、nw12…（共 26）；unit:core-gear-loot、core-gear |
 | `core/gear/materials.js` | 56 | @typedef {import('../save/types.js').NwSave} NwSave @typedef {import('../save/types.js').GearDef} GearDef | bpKnown、isBpId、isMatId、pickAny、usedText | data/mats.js、core/gear/items.js | app/reward.js、core/gear/forge.js、core/progress/side.js、nw-data.js、screens/forge.js | nw1、nw7、nw8、nw9、nw11、nw12…（共 26）；unit:core-gear |
 | `core/gear/stats.js` | 69 | @typedef {import('../save/types.js').NwSave} NwSave @typedef {import('../save/types.js').GearStats} GearStats | attackingMons、elemMulOf、gearMul、gearStats、monShortName、slotNote | config/flags.js、data/monsters.js、data/gear.js、core/util/flags.js、core/gear/items.js | core/gear/forge.js、nw-data.js、screens/battle.js、screens/forge.js | nw1、nw7、nw8、nw9、nw11、nw12…（共 26）；unit:core-gear |
-| `core/gear/weapons.js` | 28 | @typedef {import('../save/types.js').NwSave} NwSave | curWeapon、weaponBase、weaponInfo | data/weapons.js、data/gear-loot.js、core/gear/items.js | nw-data.js、screens/bag.js、screens/battle.js、screens/creator.js、screens/hunt.js…（共 8） | nw1、nw7、nw8、nw9、nw11、nw12…（共 26）；unit:core-gear-loot、core-gear |
+| `core/gear/weapons.js` | 28 | @typedef {import('../save/types.js').NwSave} NwSave | curWeapon、weaponBase、weaponInfo | data/weapons.js、data/gear-loot.js、core/gear/items.js | nw-data.js、screens/bag.js、screens/battle-party.js、screens/battle.js、screens/creator.js…（共 9） | nw1、nw7、nw8、nw9、nw11、nw12…（共 26）；unit:core-gear-loot、core-gear |
 
 ## core/progress
 
@@ -228,10 +228,10 @@
 | `screens/academy.js` | 332 | （缺說明） | openAcademy、tour | core/combat/lane-keys.js | nw-academy.js、screens/missions.js、screens/workshop.js | nw4 |
 | `screens/access.js` | 82 | 進新世界的入口判斷與搶先體驗密語：gate()、通關密語視窗、標點挑戰通關提示。 進場開關（nwMode）與密語雜湊由 index.html 透過 C 傳進來，這裡不存任何明文密語。 | installAccess | nw-access.js、svc/paths.js | app/nw.js | nw1、nw2、nw4、nw5、nw7、nw8…（共 25） |
 | `screens/bag.js` | 198 | 背包視窗：裝備、道具、材料、圖紙、圖鑑分頁，以及稱號編輯。按 B 開關背包的鍵盤監聽也在這裡。 plainRegion／monSp 是 R6 時留的本地複本（舊 Pages 快取混搭用），行為跟 core/combat/monsters.js 同名函式一樣，這裡維持原樣。 | installBag | core/gear/weapons.js、screens/forge.js、core/util/flags.js、data/shop.js、data/monsters.js、data/weapons.js…（共 10） | app/nw.js | nw1、nw2、nw4、nw5、nw7、nw8…（共 25） |
-| `screens/battle-party.js` | 111 | 組隊戰鬥接進 battle.js 的接口（GDD §17.3、§23.3）。 為什麼獨立一檔：battle.js 有行數上限、只准減不准增；… | EMOTES、partyHooks | data/balance.js | screens/battle.js、screens/party.js | — |
+| `screens/battle-party.js` | 113 | 組隊戰鬥接進 battle.js 的接口（GDD §17.3、§23.3）。 為什麼獨立一檔：battle.js 有行數上限、只准減不准增；… | EMOTES、partyHooks | data/balance.js、core/gear/weapons.js | screens/battle.js、screens/party.js | — |
 | `screens/battle.js` | 794 | R6：nw-data.js 新增的 export 這版先不跨檔 import（Pages 快取讓新舊檔混搭），以下是 nw-data.js 同名函式的本地複本；下一版改回 import 並刪掉 | startBattle | data/balance.js、data/monsters.js、data/weapons.js、core/gear/weapons.js、core/combat/monsters.js、core/gear/stats.js…（共 14） | nw-battle.js、screens/guild.js | nw2、nw14、nw15、nw19、nw20、nw21…（共 8） |
 | `screens/board-rec.js` | 25 | 委託板魔物資訊的「紀錄保持人」：同年級前三名。即時查 mg_scores 的 nw.fastMk（svc/fast-records.js），讀不到就不顯示、不擋選單。 | fillRecords、loadRecords | screens/rank.js、svc/fast-records.js、core/util/flags.js | screens/board.js、screens/guild.js | — |
-| `screens/board-tabs.js` | 26 | 委託板的區域分頁（每區一塊板，docs/SPEC-BOARD-ROTATION.md §11）。獨立一檔：guild.js 是行數只准降不准升的舊大檔。 開放兩區以上才有分頁；目標任務的單子不在這一區時，提醒在哪一區的板子上。 | bindRegionTabs、regionTabsHtml | data/regions.js | screens/guild.js | — |
+| `screens/board-tabs.js` | 26 | 委託板的區域分頁（每區一塊板，docs/SPEC-BOARD-ROTATION.md §11）。獨立一檔：guild.js 是行數只准降不准升的舊大檔。 開放兩區以上才有分頁；目標任務的單子不在這一區時，提醒在哪一區的板子上。 | bindRegionTabs、regionTabsHtml | data/regions.js | screens/guild.js | unit:screens-board-tabs |
 | `screens/board.js` | 333 | R6：nw-data.js 新增的 export 這版先不跨檔 import（Pages 快取讓新舊檔混搭），以下是 nw-data.js 同名函式的本地複本；下一版改回 import 並刪掉 | mountBoard | data/monsters.js、data/regions.js、data/mats.js、data/bigmap.js、data/board.js、core/board/quests.js…（共 7） | nw-board.js、screens/guild.js | nw25、nw27 |
 | `screens/creator.js` | 134 | 角色造型與第一把武器的選擇畫面（含選武器時的動畫預覽）。 | installCreator | data/look.js、core/gear/look.js、core/gear/weapons.js、data/weapons.js、core/gear/forge.js | app/nw.js | nw1、nw2、nw4、nw5、nw7、nw8…（共 25） |
 | `screens/events-ui.js` | 206 | 佈告欄裡的「活動」分頁與詳情頁、抓蟲大作戰頁（卡片、榜單、規則說明）。資料與領獎在 svc/events-io.js。 | installEventsUi | screens/notice.js、core/progress/words.js、core/ranking/events.js | app/nw.js | nw1、nw2、nw4、nw5、nw7、nw8…（共 25） |

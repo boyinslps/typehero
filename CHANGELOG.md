@@ -5,6 +5,17 @@
 
 ---
 
+## v3.18.6 — 2026-12-12 — 委託板每區一塊、區域分頁（整合版）
+
+> 與 `VERSION_LOG` 同步。`OPEN_STAGES` 不變。整合 `claude/integration-test`（裝備改版步驟 B、委託板每區一塊、酒館連線修正）與 `claude/integration-test-fixes`（試玩修正）；報告見 `docs/research/INTEGRATION-PLAYTEST.md`。
+
+- 新增：存檔認得紫、橙、金與 29 件只掉落的新裝備、欄位 `lv`／`r`／`af`（還沒有任何路徑會掉出來；`data/gear-loot.js`、`core/gear/fields.js`）。
+- 新增：委託板每區一塊（`nw.boards`，舊 `nw.board` 整組搬進最高區域）、區域分頁（`screens/board-tabs.js`）；刷新次數全區合算。
+- 修：組隊等待室掉線偵測、重複開分頁、同時加入超過 4 人；掉線被清掉的隊友重連不再補出空殼成員；組隊打完直接回委託板。
+- 改：金色邊框亮金、橙色調深；疾風套、森菇套人物顏色對齊圖示。
+
+---
+
 ## v3.18.5 — 2026-12-10 — 榮譽碑即時更新
 
 > 與 `VERSION_LOG` 同步。`OPEN_STAGES` 不變（組隊 3a 仍未開）。
