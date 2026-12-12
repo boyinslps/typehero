@@ -114,7 +114,7 @@ export const weeklyList = nw => {
  * @param {any} q
  * @returns {boolean}
  */
-export const sideVisible = q => stageOpen(q.stage);
+export const sideVisible = q => stageOpen(q.stage) && !(q.id === 'sc3' && lootOn());   // sc3「學會 3 張圖紙」：旗標 __NW_LOOT__ 開了圖紙不再掉，先隱藏
 /**
  * @param {NwSave} nw
  * @param {any} q
