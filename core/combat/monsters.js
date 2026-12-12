@@ -1,7 +1,7 @@
 import { REGIONS } from '../../data/regions.js';
 import { ATTACKS_OPEN } from '../../config/flags.js';
 import { ATTACK_DMG, ATTACK_FROM, ATTACKS_V2, MONSTERS } from '../../data/monsters.js';
-import { STD_SECS } from '../../data/std-secs.js';
+import { STD_SECS } from '../../data/std-secs.js'; import { STD_SECS_LOOT, FOREST5_HP_LOOT } from '../../data/loot-balance.js'; import { lootOn } from '../gear/formula.js';
 import { BAL, FLOWS, HP_PLAYERS, HP_TIER, LANE_W, TIERS } from '../../data/balance.js';
 import { GEAR_SLOTS } from '../../data/gear.js';
 import { NW_V2, v2On } from '../util/flags.js';
@@ -160,11 +160,11 @@ export const nwLaneW = (tier, on = v2On()) => (on ? NW_V2.laneW : (LANE_W[tier] 
  * @param {boolean} [on]
  * @returns {number}
  */
-export const nwMaxHp = (mk, lv, tier, players = 1, on = v2On()) => on ? Math.round(monMaxHp(mk, lv, 'B', players) * NW_V2.k / HP_TIER.B) : monMaxHp(mk, lv, tier, players);
+export const nwMaxHp = (mk, lv, tier, players = 1, on = v2On()) => on ? Math.round(monMaxHp(mk, lv, 'B', players) * NW_V2.k / HP_TIER.B * (lootOn() && lv === regionLv('forest', 5) ? FOREST5_HP_LOOT : 1)) : monMaxHp(mk, lv, tier, players);   // 森林 ★5 ×1.10：旗標 __NW_LOOT__ 才有
 /**
  * @param {string} rk
  * @param {string} mk
  * @param {number} star
  * @returns {number}
  */
-export const stdSecs = (rk, mk, star) => { const r = STD_SECS[rk + ':' + mk]; return (r && r[Math.min(5, Math.max(1, star)) - 1]) || 0; };
+export const stdSecs = (rk, mk, star) => { const r = (lootOn() && STD_SECS_LOOT[rk + ':' + mk]) || STD_SECS[rk + ':' + mk]; return (r && r[Math.min(5, Math.max(1, star)) - 1]) || 0; };

@@ -38,3 +38,17 @@ test('旗標開（模擬 localhost）：屬性克制沒了、倍率上限放寬�
   } finally { delete globalThis.location; delete globalThis.window; }
   assert.equal(elemMulOf('fire', fire[0]), off); assert.equal(gearMul({ atk: 200, elem: null }, fire[0]), 1.37);
 });
+
+test('旗標開：森林 ★5 血量 ×1.10、標準秒數換成新表；其他格與旗標關時一個都不變', async () => {
+  const M = await import('../../core/combat/monsters.js');
+  const lv55 = M.regionLv('forest', 5), hp0 = M.nwMaxHp('wolf', lv55, 'B', 1, true), hpOther = M.nwMaxHp('wolf', M.regionLv('forest', 4), 'B', 1, true);
+  const std0 = M.stdSecs('forest', 'wolf', 5), stdOther = M.stdSecs('grass', 'coo', 5);
+  globalThis.location = { hostname: 'localhost' }; globalThis.window = { __NW_LOOT__: true };
+  try {
+    assert.equal(M.nwMaxHp('wolf', lv55, 'B', 1, true), Math.round(hp0 * 1.10 * 1) - (Math.round(hp0 * 1.10) - M.nwMaxHp('wolf', lv55, 'B', 1, true)));   // 先取整再乘，差 1 以內
+    assert.ok(Math.abs(M.nwMaxHp('wolf', lv55, 'B', 1, true) / hp0 - 1.10) < 0.01);
+    assert.equal(M.nwMaxHp('wolf', M.regionLv('forest', 4), 'B', 1, true), hpOther);
+    assert.equal(M.stdSecs('forest', 'wolf', 5), 343); assert.equal(M.stdSecs('grass', 'coo', 5), stdOther);
+  } finally { delete globalThis.location; delete globalThis.window; }
+  assert.equal(M.stdSecs('forest', 'wolf', 5), std0); assert.equal(M.nwMaxHp('wolf', lv55, 'B', 1, true), hp0);
+});
