@@ -7,6 +7,7 @@
     "common_legend": "common_legend.json",
     "special_staff": "special_staff.json",
     "nw_idiom": "nw_idiom.json",
-    "nw_punct": "nw_punct.json"
+    "nw_punct": "nw_punct.json",
+    "nw_english": "nw_english.json"
   }
 }

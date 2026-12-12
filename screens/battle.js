@@ -11,7 +11,7 @@ import { RANK_MIN_ACC, SUS } from '../data/rank.js';
 import { qBand } from '../core/ranking/sus.js';
 import { SHORT_CHANTS } from '../data/words.js';
 import { strikeDamage } from '../core/combat/damage.js';
-import { laneStep, laneRelease } from '../core/combat/lane-keys.js'; import { idiomPool } from '../core/combat/idiom.js'; import { punctPool } from '../core/combat/punct.js';
+import { laneStep, laneRelease } from '../core/combat/lane-keys.js'; import { idiomPool } from '../core/combat/idiom.js'; import { punctPool } from '../core/combat/punct.js'; import { englishHooks } from './battle-english.js';
 import { NW_V2, v2On } from '../core/util/flags.js';
 import { REGIONS } from '../data/regions.js'; import { partyHooks } from './battle-party.js'; import { CSS } from './battle-css.js'; import { greatHooks } from './battle-great.js';
 /* R6：nw-data.js 新增的 export 這版先不跨檔 import（Pages 快取讓新舊檔混搭），以下是 nw-data.js 同名函式的本地複本；下一版改回 import 並刪掉 */
@@ -43,7 +43,7 @@ export function startBattle(env, cfg, done) {
   const wkey = curWeapon(NW) || 'staff', weapon = weaponBase(wkey), wmod = GIFT_WEAPONS[wkey] || null, CE = (wmod && wmod.chantEvery) || BAL.chantEvery;
   /* 裝備（2b）：攻擊力、屬性、生命、減傷、舉盾秒數、紅線預警。測試在 localhost 可以用 window.__NW_GEAR__ 直接指定（gearStats 的格式） */
   const GS = (location.hostname === 'localhost' && window.__NW_GEAR__) || gearStats(NW); const SE = starEffects(NW.starLit || [], weaponBase(wkey));   // 星圖台的效果（沒點亮＝空物件＝什麼都不變）
-  const mode = 'hanzi';
+  const mode = mon0.ask === 'english' && C.q.pool('nw_english').length ? 'english' : 'hanzi';   // 英文魔物、題庫也有載到才換（screens/battle-english.js）；載不到整場照舊打詞語
   const nowS = () => performance.now() / 1000;
 
   if (!document.getElementById('nwb-style')) {
@@ -140,8 +140,8 @@ export function startBattle(env, cfg, done) {
 
   const tierIdx = () => Math.min(3, (lv < 10 ? 0 : lv < 20 ? 1 : 2) + (S.mon.angry ? 1 : 0));
   const maxChars = MAX_CHARS(cfg.star);
-  const fits = p => p.filter(q => [...q.t].length <= maxChars);
-  function wordPool() { const idm = mon0.ask === 'idiom' ? idiomPool(C.q.pool('nw_idiom'), tierIdx(), maxChars) : mon0.ask === 'punct' && punctPool(C.q.pool('nw_punct'), tierIdx(), maxChars); if (idm) return idm;   // 成語、標點短句魔物；題庫沒載到就往下用詞語池
+  const fits = p => p.filter(q => [...q.t].length <= maxChars); const EN = mode === 'english' ? englishHooks({ C, inp, host, ov, side: $q('nwb-side'), tierIdx, maxChars }) : null, Q = EN ? EN.q : C.q;   // Q：英文魔物的比對大小寫不分
+  function wordPool() { const idm = mon0.ask === 'idiom' ? idiomPool(C.q.pool('nw_idiom'), tierIdx(), maxChars) : mon0.ask === 'punct' ? punctPool(C.q.pool('nw_punct'), tierIdx(), maxChars) : EN && EN.pool(); if (idm) return idm;   // 成語、標點短句、英文魔物；題庫沒載到就往下用詞語池
     for (let i = tierIdx(); i >= 0; i--) { const f = fits(C.q.pool('common_' + TIER_KEYS[i])); if (f.length) return f; }
     return C.q.pool('common_normal');
   }
@@ -157,12 +157,12 @@ export function startBattle(env, cfg, done) {
     S.lastT = q.t; return { t: q.t, z: q.z, sp: null };
   }
   function pickChant() {
-    const short = C.q.pool('special_staff').filter(q => [...q.t].length <= CHANT_MAX);
+    const en = EN && EN.chant(); if (en) return en; const short = C.q.pool('special_staff').filter(q => [...q.t].length <= CHANT_MAX);
     const q = rnd(short.length ? short : SHORT_CHANTS);
     return { t: q.t, z: q.z, sp: 'chant' };
   }
   function pickFlurry(n = 3, sp = 'flurry') {
-    const p = wordPool(), pick = [];
+    const p = wordPool(), pick = [], en = EN && EN.flurry(n, sp); if (en) return en;   // 英文：短單字用空白隔開
     let chars = 0;
     for (let i = 0; i < n; i++) { const q = rnd(p); const c = [...q.t].length; if (pick.length && chars + c > Math.max(6, maxChars + 2)) break; pick.push(q); chars += c; }
     return { t: pick.map(q => q.t).join(''), z: pick.map(q => q.z).join(' '), sp };
@@ -172,8 +172,8 @@ export function startBattle(env, cfg, done) {
     S.qCount++;
     const every = S.qCount % CE === 0;
     S.q = (weapon === 'staff' && every) ? pickChant() : (weapon === 'dagger' && every) ? pickFlurry() : SPK === 'octo' ? pickFlurry(2, 'octo') : pickWord();   // 海盜章魚：一次兩題短的
-    S.units = C.q.questionUnits(S.q, mode);
-    renderUnits();
+    S.units = EN ? EN.units(S.q) : C.q.questionUnits(S.q, mode);
+    renderUnits(); if (EN) EN.shown(S.q);
     S.qAt = nowS();
     inp.value = ''; S.committed = ''; S.qKeys = 0; S.qOk = 0;
     inp.style.fontSize = clamp(Math.floor(((inp.clientWidth || 600) - 40) / Math.max(1, S.units.length)), 16, 30) + 'px';
@@ -212,7 +212,7 @@ export function startBattle(env, cfg, done) {
     for (let i = 0; i < S.units.length; i++) {
       const el = nodes[i]; if (!el) continue;
       el.classList.remove('st-current', 'st-correct', 'st-wrong', 'st-pending');
-      if (i < typed.length) el.classList.add(blind ? 'st-pending' : (C.q.canon(typed[i]) === C.q.canon(S.units[i].want) ? 'st-correct' : 'st-wrong'));
+      if (i < typed.length) el.classList.add(blind ? 'st-pending' : (Q.canon(typed[i]) === Q.canon(S.units[i].want) ? 'st-correct' : 'st-wrong'));
       else el.classList.add('st-pending');
     }
     const cur = nodes[Math.min(typed.length, S.units.length - 1)];
@@ -310,7 +310,7 @@ export function startBattle(env, cfg, done) {
     }
     const T = nowS();
     if (T - S.qAt < BAL.minShow) { S.flags.fast++; inp.value = ''; paintProgress(); toast('太快了，這題不算！'); return; }
-    const res = C.q.judge(S.units, val);
+    const res = Q.judge(S.units, val);
     advance(T); S.lastSubmitAt = T;   // 送出過一題（不管對不對）才算還在玩
     S.typed += res.total; S.correct += res.correct; S.answered++;
     /* 每題摘要（SPEC §2.5）：[字數, 按鍵數, 毫秒, 打對幾字]，最多 120 題；老師端用它重算「可疑」 */
@@ -674,7 +674,7 @@ export function startBattle(env, cfg, done) {
     if (S.over || S.me.down) return;
     const typed = [...(S.composing ? S.committed : inp.value)];
     let n = 0;
-    while (n < typed.length && n < S.units.length && C.q.canon(typed[n]) === C.q.canon(S.units[n].want)) n++;
+    while (n < typed.length && n < S.units.length && Q.canon(typed[n]) === Q.canon(S.units[n].want)) n++;
     if (n > S.qOk) { S.qOk = n; const T = nowS(); advance(T); S.lastCorrectAt = T; S.firstOk = true; }
     else if (n < S.qOk && typed.length < S.qOk) S.qOk = n;   // 刪掉重打：回到現在對的長度，之後再多對才算
   }

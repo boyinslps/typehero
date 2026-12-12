@@ -9,7 +9,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const POOLS = { common_normal: 'BANK_COMMON_NORMAL', common_fine: 'BANK_COMMON_FINE', common_epic: 'BANK_COMMON_EPIC', common_legend: 'BANK_COMMON_LEGEND', special_staff: 'BANK_SPECIAL_STAFF', nw_idiom: null, nw_punct: null };   // nw_idiom、nw_punct 只給新世界 3b 用，沒有內建後備
+const POOLS = { common_normal: 'BANK_COMMON_NORMAL', common_fine: 'BANK_COMMON_FINE', common_epic: 'BANK_COMMON_EPIC', common_legend: 'BANK_COMMON_LEGEND', special_staff: 'BANK_SPECIAL_STAFF', nw_idiom: null, nw_punct: null, nw_english: null };   // nw_idiom、nw_punct、nw_english 只給新世界 3b 用，沒有內建後備
 /* 字數範圍照 assets/banks/README.txt；詠唱題長度依「階」不同，不在這裡卡 */
 const LEN = { common_normal: [2, 2], common_fine: [2, 2], common_epic: [3, 4], common_legend: [5, 14], nw_idiom: [4, 8] };   // nw_punct 的字數依階，在下面卡
 const ZHUYIN = /^˙?[ㄅ-ㄩ]+[ˊˇˋ]?$/;
@@ -23,6 +23,14 @@ for (const [pool, name] of Object.entries(POOLS)) {
   if (json.length !== back.length) errs.push(`${pool}：JSON ${json.length} 題，oldworld/banks.js ${back.length} 題（兩邊要一起加）`);
   json.forEach((q, i) => {
     const where = `${pool} 第 ${i + 1} 題「${q.t}」`, b = back[i];
+    if (pool === 'nw_english') {   // 英文：z 是中文意思不是注音；只准小寫 a～z、單字間一個空白；低＝1 或 3 字母、中＝4～7 字母單字、高＝2～4 個單字且 16 字元內
+      const g = q['階'], w = q.t.split(' ').length, n = q.t.length;
+      if (!/^[a-z]+( [a-z]+)*$/.test(q.t)) errs.push(`${where}：只能用小寫英文字母，單字之間一個空白`);
+      else if (!{ 低: w === 1 && (n === 1 || n === 3), 中: w === 1 && n >= 4 && n <= 7, 高: w >= 2 && w <= 4 && n <= 16 }[g]) errs.push(`${where}：階要填 低／中／高，而且長度要符合那一階`);
+      if (!q.z || !q.z.trim() || /[ㄅ-ㄩ]/.test(q.z)) errs.push(`${where}：z 要寫中文意思`);
+      if (seen.has(q.t)) errs.push(`${where}：跟 ${seen.get(q.t)} 重複`); else seen.set(q.t, pool);
+      return;
+    }
     if (b && (b.t !== q.t || b.z !== q.z)) errs.push(`${where}：跟 oldworld/banks.js 同一位置的「${b.t}」不同`);
     const ch = [...q.t], z = q.z.trim().split(/\s+/);
     if (ch.length !== z.length) { errs.push(`${where}：${ch.length} 個字、${z.length} 個注音`); return; }

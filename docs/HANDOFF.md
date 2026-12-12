@@ -9,7 +9,7 @@
 - 測試：`nw12` 寫死 `OPEN_STAGES` 不含 `2a` 的舊斷言已改（`2311743`）；`nw19` 同一個舊斷言在分支 `claude/swarm-3-fun` 一起改了。
 ## 2026-12-12 第 3b／5 段內容先做好不開放（分支 `claude/content-stage3b-stars`，沒推、沒發版、`OPEN_STAGES` 沒動）
 - **珊瑚海岸、熔岩火山＋4 隻新魔物**（墨鱗龍、海盜章魚、熔岩龜、機械蟹）：`data/stage-3b.js`，只在 `OPEN_STAGES`（或 localhost `__NW_STAGES__`）有 `'3b'` 時攤進各表；正式站表一個字都不差（`tools/unit/stage-3b.test.mjs`、黃金輸出相同）。數字：`node tools/nw-sim/stage-3b.mjs`。戰鬥背景 `art/bg-3b.js`。瀏覽器測試 `nw50`。
-  - **開放前還缺**：成語／英文題庫（現在先打詞語）、4 隻的特殊能力（噴墨、八爪、硬殼、護盾）還沒接戰鬥（說明文字已照 GDD 寫）、海岸／火山的主線任務、新魔物不掉圖紙也還沒有自己的掉落裝備（等掉裝備旗標）。
+  - **開放前還缺**：（成語、標點、英文題庫已做：墨鱗龍成語、熔岩龜標點、機械蟹與章魚英文 `nw_english.json`＋`screens/battle-english.js`；英文每個字母的傷害跟一個中文字一樣、可疑偵測會把英文場標成「按鍵太少／太快」，開放前要老師決定）、4 隻的特殊能力（噴墨、八爪、硬殼、護盾）還沒接戰鬥（說明文字已照 GDD 寫）、海岸／火山的主線任務、新魔物不掉圖紙也還沒有自己的掉落裝備（等掉裝備旗標）。
 - **星圖台骨架**（第 5 段）：`data/starmap.js`、`core/progress/starmap.js`、`screens/starmap.js`（沒有人 import）、規格 `docs/SPEC-STARMAP.md`。存檔欄位 `nw.starLit` **等老師同意**（`docs/architecture/FIREBASE-DATA.md` §6）。
 - **大劍骨架**：`data/weapon-great.js`、`core/combat/great.js`（力量條純函式），2026-12-12 已接進戰鬥（`screens/battle-great.js`，測試 `nw51`、`tools/unit/battle-great.test.mjs`）；人物手上的大劍畫在 `art/hero.js`。仍沒有任何管道拿得到（不在初心武器、不掉落、未列入 OPEN_STAGES、沒公告）；要試玩：存檔 `starter:'great'`。
 

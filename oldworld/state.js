@@ -23,7 +23,7 @@ export const DEFAULT_BANK = {
   common_legend: BANK_COMMON_LEGEND,
   special_staff: BANK_SPECIAL_STAFF     // 只有法杖需要自己的題庫（多標點的長句）
 };
-POOL_KEYS.forEach(k => BANK[k] = DEFAULT_BANK[k].slice()); BANK.nw_idiom = []; BANK.nw_punct = [];   // 新世界成語題、標點短句題（3b 墨鱗龍、熔岩龜用）；沒內建後備，讀不到就空的，戰鬥退回詞語池
+POOL_KEYS.forEach(k => BANK[k] = DEFAULT_BANK[k].slice()); BANK.nw_idiom = []; BANK.nw_punct = []; BANK.nw_english = [];   // 新世界成語題、標點短句題、英文題（3b 墨鱗龍、熔岩龜、機械蟹與章魚用）；沒內建後備，讀不到就空的，戰鬥退回詞語池
 
 /* 會被重新指派、又跨模組使用的變數。ES 模組的 import 是唯讀的，所以集中放在 S，一律寫 S.名稱。
    括號內是原本宣告它的模組。 */

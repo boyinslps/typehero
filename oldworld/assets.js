@@ -123,8 +123,8 @@ export async function loadBanks() {
         const z = (q.z || '').trim();
         if (!t || !z) { bad.push(`${file} 第${i + 1}題缺 t 或 z`); return; }
         // 最容易出錯的地方：注音數量要跟字數一樣
-        if ([...t].length !== z.split(/\s+/).length) {
-          bad.push(`${file} 第${i + 1}題「${t}」字數 ${[...t].length} ≠ 注音數 ${z.split(/\s+/).length}`);
+        if (key === 'nw_english' ? !/^[a-z]+( [a-z]+)*$/.test(t) : [...t].length !== z.split(/\s+/).length) {   // 英文題的 z 是中文意思、不是注音，改查「只有小寫字母與空白」
+          bad.push(key === 'nw_english' ? `${file} 第${i + 1}題「${t}」只能用小寫英文字母與空白` : `${file} 第${i + 1}題「${t}」字數 ${[...t].length} ≠ 注音數 ${z.split(/\s+/).length}`);
           return;
         }
         // 法杖詠唱題要標「階」（精良／史詩／傳奇），決定這一題出現在哪個品質。
@@ -135,7 +135,7 @@ export async function loadBanks() {
           if (q['階'] && !named) bad.push(`${file} 第${i + 1}題的「階」是「${q['階']}」，只能填 精良／史詩／傳奇，已改成自動判斷`);
           item.tier = named || chantTierOf(t);
         }
-        if (key === 'nw_idiom' || key === 'nw_punct') item.tier = { 低: 0, 中: 1, 高: 2 }[(q['階'] || '').trim()] || 0; good.push(item);   // 成語、標點池的階（core/combat/idiom.js、punct.js）
+        if (key === 'nw_idiom' || key === 'nw_punct' || key === 'nw_english') item.tier = { 低: 0, 中: 1, 高: 2 }[(q['階'] || '').trim()] || 0; good.push(item);   // 成語、標點、英文池的階（core/combat/idiom.js、punct.js、english.js）
       });
       if (good.length) { BANK[key] = good; okCount++; }
       else bad.push(`${file} 沒有任何有效題目，這一池沿用內建`);

@@ -25,6 +25,7 @@ async function open(browser, o = {}) {
   }, { s: Object.assign(seed, o.docs || {}), hash, v2: o.v2, pattern: o.pattern || null, rot: !!o.rot, stages: o.stages || ['1', '2b', '3s'] });
   await p.route('**/*', r => {
     const u = r.request().url();
+    if (o.block && u.includes(o.block)) return r.abort();   // 模擬某個檔讀不到（題庫載入失敗）
     if (u.startsWith('http://localhost')) return r.continue();
     if (u.includes('cdn.tailwindcss.com')) return r.fulfill({ contentType: 'application/javascript', body: `const s=document.createElement('style');s.textContent=${JSON.stringify(css)};document.head.appendChild(s);` });
     const m = u.includes('firebase-app') ? 'app.js' : u.includes('firebase-auth') ? 'auth.js' : u.includes('firebase-firestore') ? 'fs.js' : null;
@@ -145,32 +146,71 @@ const sumB = bs => Object.fromEntries(Object.entries(bs || {}).map(([k, v]) => [
     await p.fill('#nwb-in', bad3); await p.waitForTimeout(480); await p.press('#nwb-in', 'Enter'); await p.waitForTimeout(250);
     const h3 = await hp(); ok(h3 < h2, `殼沒閉：錯一個字還是扣血（${h2}% → ${h3}%）`);
   }
+  /* 英文魔物（機械蟹、海盜章魚）：題目出自 nw_english、一個字母一格、沒有注音；打大寫也算對 */
+  const enBank = async pg => pg.evaluate(async () => (await (await fetch('assets/banks/nw_english.json')).json())['題目'].map(x => x.t));
+  const qText = pg => pg.$$eval('#nwb-q .zy-han', els => els.map(e => e.textContent).join(''));
   /* 機械蟹護盾：盾長出來後，沒全對盾不破、連續 3 題全對才破；盾在時打不到血，破了照樣扣血 */
   p = await open(b, { rot: false, stages: ['1', '2b', '3s', '3b'], nw: NW });
   await p.click('.vb[data-bld="board"]'); await p.waitForSelector('#nwbd-board');
   const cr = await p.$('.qs[data-q="volcano:crab:1"]');
   if (cr) {
-    await cr.click(); await p.click('[data-go]'); await p.waitForSelector('[data-view="room"]'); await p.click('[data-act="startroom"]'); await p.waitForSelector('#nwb-root'); await p.waitForTimeout(500);
+    await cr.click();
+    await p.waitForTimeout(200); const inf = await p.textContent('#nwbd-info'); ok(/打：英文/.test(inf), '委託板寫著機械蟹「打：英文」：' + (inf.match(/打：\S+/) || [''])[0]);
+    await p.click('[data-go]'); await p.waitForSelector('[data-view="room"]'); await p.click('[data-act="startroom"]'); await p.waitForSelector('#nwb-root'); await p.waitForTimeout(500);
+    const words = await enBank(p);
+    ok(await p.$eval('#nwb-q', e => e.dataset.mode === 'english' && !e.querySelector('.zy-bpmf') && !!e.dataset.mean), '機械蟹：英文模式、題目沒有注音、下面有中文意思');
+    ok(await p.$('.nwb-en-warn') !== null, '一開打就大字提示「這隻要打英文！按 Shift 切換」：' + await p.$eval('.nwb-en-warn', e => e.textContent).catch(() => '沒有')); await p.screenshot({ path: path.join(OUT, 'nw50-crab-warn.png') });
+    await p.waitForTimeout(3100); await p.evaluate(() => document.getElementById('nwb-in').dispatchEvent(new CompositionEvent('compositionstart'))); await p.waitForTimeout(150);
+    ok(await p.$('.nwb-en-warn') !== null, '輸入框開始注音組字：再大字提示一次');
+    await p.evaluate(() => document.getElementById('nwb-in').dispatchEvent(new CompositionEvent('compositionend')));
+    for (let i = 0; i < 3; i++) {
+      const t = await qText(p); ok(words.includes(t) && t.length <= 3, `機械蟹 ★1 第 ${i + 1} 題「${t}」出自英文題庫（字母或三字母單字）`);
+      await p.fill('#nwb-in', t.toUpperCase()); await p.waitForTimeout(480); await p.press('#nwb-in', 'Enter'); await p.waitForTimeout(250);
+    }
     await p.evaluate(() => { window.__NWB.S.shield = 3; });
     const hp = () => p.$eval('#nwb-mhp', e => parseFloat(e.style.width)), shield = () => p.evaluate(() => window.__NWB.S.shield);
-    const answer = async bad => { const q = await p.$$eval('#nwb-q .zy-han', els => els.map(e => e.textContent)); const t = q.map((c, i) => (bad && i === q.length - 1 ? (c === '的' ? '了' : '的') : c)).join(''); await p.fill('#nwb-in', t); await p.waitForTimeout(480); await p.press('#nwb-in', 'Enter'); await p.waitForTimeout(250); };
+    const answer = async bad => { for (let k = 0; bad && k < 20 && (await qText(p)).length < 3; k++) { await p.press('#nwb-in', 'Escape'); await p.waitForTimeout(60); }   // 單一字母錯一個＝整題錯，會被當亂打（不經過護盾），所以錯的那題換到三字母以上
+      const q = [...await qText(p)]; const t = q.map((c, i) => (bad && i === q.length - 1 ? (c === 'x' ? 'y' : 'x') : c)).join(''); await p.fill('#nwb-in', t); await p.waitForTimeout(480); await p.press('#nwb-in', 'Enter'); await p.waitForTimeout(250); };
     const h0 = await hp(); await answer(false); await answer(false);
     ok((await shield()) === 1 && (await hp()) === h0, `盾在：連續 2 題全對，盾剩 1 層、沒扣血`);
-    await answer(true); ok((await shield()) === 3 && (await hp()) === h0, '第 3 題錯一個字：盾長回 3 層、沒扣血');
+    await answer(true); ok((await shield()) === 3 && (await hp()) === h0, '第 3 題錯一個字母：盾長回 3 層、沒扣血');
     await answer(false); await answer(false); await answer(false);
     ok((await shield()) === 0 && (await hp()) === h0, '再連續 3 題全對：盾破了（破盾那題不扣血）');
-    await answer(false); ok((await hp()) < h0, '盾破了以後：打對照樣扣血');
+    const t1 = await qText(p); ok(t1.split(' ').every(w => words.includes(w)), `盾破後的題目「${t1}」也出自英文題庫（匕首連環斬是三個短單字）`);
+    await p.fill('#nwb-in', t1.toUpperCase()); await p.waitForTimeout(480);
+    ok(await p.$$eval('#nwb-q .zy', els => els.length > 0 && els.every(e => e.classList.contains('st-correct'))), '打大寫：每一格都算對（大小寫不分）');
+    await p.press('#nwb-in', 'Enter'); await p.waitForTimeout(250); ok((await hp()) < h0, '盾破了以後：打大寫也扣血');
+    ok(p.errs.length === 0, '沒有錯誤 ' + p.errs.join('|')); await p.close();
   }
-  /* 海盜章魚：一次出兩題短的（q.sp 是 octo，題目比一般的長） */
+  /* 海盜章魚：一次出兩個短的英文單字（中間一個空白），兩個都打完才算一下；打大寫也算對 */
   p = await open(b, { rot: false, stages: ['1', '2b', '3s', '3b'], nw: NW });
   await p.click('.vb[data-bld="board"]'); await p.waitForSelector('#nwbd-board');
   const oc = await p.$('.qs[data-q="coast:octo:1"]');
   if (oc) {
     await oc.click(); await p.click('[data-go]'); await p.waitForSelector('[data-view="room"]'); await p.click('[data-act="startroom"]'); await p.waitForSelector('#nwb-root'); await p.waitForTimeout(500);
-    ok(await p.evaluate(() => window.__NWB.S.q.sp === 'octo'), '章魚的題目標著 octo');
-    const hp = () => p.$eval('#nwb-mhp', e => parseFloat(e.style.width)); const h0 = await hp();
-    const q = await p.$$eval('#nwb-q .zy-han', els => els.map(e => e.textContent).join('')); await p.fill('#nwb-in', q); await p.waitForTimeout(480); await p.press('#nwb-in', 'Enter'); await p.waitForTimeout(250);
-    ok((await hp()) < h0, '兩題一起打對：章魚扣血');
+    const words = await enBank(p);
+    ok(await p.evaluate(() => window.__NWB.S.q.sp === 'octo'), '章魚的題目標著 octo'); await p.waitForTimeout(2600); await p.fill('#nwb-in', 'ol'); await p.screenshot({ path: path.join(OUT, 'nw50-octo.png') }); await p.fill('#nwb-in', '');
+    const hp = () => p.$eval('#nwb-mhp', e => parseFloat(e.style.width));
+    for (let i = 0; i < 3; i++) {
+      const h0 = await hp(), q = await qText(p), ws = q.split(' ');
+      ok(ws.length === 2 && ws[0] !== ws[1] && ws.every(w => words.includes(w) && w.length >= 3 && w.length <= 5), `章魚第 ${i + 1} 題「${q}」是兩個英文短單字`);
+      await p.fill('#nwb-in', i === 1 ? q.toUpperCase() : q); await p.waitForTimeout(480); await p.press('#nwb-in', 'Enter'); await p.waitForTimeout(250);
+      ok((await hp()) < h0, `兩個一起打對${i === 1 ? '（打大寫）' : ''}：章魚扣血`);
+    }
+    ok(p.errs.length === 0, '沒有錯誤 ' + p.errs.join('|')); await p.close();
+  }
+  /* 英文題庫讀不到：機械蟹退回一般詞語（中文、有注音），不會卡住，也不會跳出切英文的提示 */
+  p = await open(b, { rot: false, stages: ['1', '2b', '3s', '3b'], nw: NW, block: 'nw_english.json' });
+  await p.click('.vb[data-bld="board"]'); await p.waitForSelector('#nwbd-board');
+  const cr2 = await p.$('.qs[data-q="volcano:crab:1"]');
+  if (cr2) {
+    await cr2.click(); await p.click('[data-go]'); await p.waitForSelector('[data-view="room"]'); await p.click('[data-act="startroom"]'); await p.waitForSelector('#nwb-root'); await p.waitForTimeout(500);
+    const t = await qText(p);
+    ok(await p.$eval('#nwb-q', e => e.dataset.mode === 'hanzi') && /[一-鿿]/.test(t) && !(await p.$('.nwb-en-warn')), `英文題庫讀不到：機械蟹改打詞語「${t}」、沒有英文提示`);
+    const h0 = await p.$eval('#nwb-mhp', e => parseFloat(e.style.width));
+    await p.fill('#nwb-in', t); await p.waitForTimeout(480); await p.press('#nwb-in', 'Enter'); await p.waitForTimeout(250);
+    ok((await p.$eval('#nwb-mhp', e => parseFloat(e.style.width))) < h0, '退回詞語也打得動');
+    await p.close();
   }
   /* 星圖台（第 5 段）：開了第 5 段、HR 夠，村莊的星圖台點得進去；點亮起點旁的星會寫進 nw.starLit；重新整理後仍在；沒開第 5 段就是施工中 */
   p = await open(b, { rot: false, stages: ['1', '2b', '3s', '5'], nw: Object.assign({}, NW, { hr: 14, stars: 3, unl: { rooms: 2, star: 2 } }) });

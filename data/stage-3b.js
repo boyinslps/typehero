@@ -3,7 +3,7 @@
    而且這些列只在「第 3b 段開了」時才攤進去（S3B），正式站沒開 3b，MONSTERS／REGIONS 等表跟以前一個字都不差，
    所以掉落材料、商店、背包圖鑑、教師頁、黃金輸出都不會多出東西。
    開放方式跟別段一樣：老師同意後在 config/flags.js 的 OPEN_STAGES 加 '3b'；測試在 localhost 用 window.__NW_STAGES__（要在載入前設）。
-   還沒做的（開放前要補，見 docs/RELEASE-STAGES.md 3b）：英文題庫（現在先打詞語）；成語已做（nw_idiom.json，墨鱗龍 ask:idiom）、四隻新魔物的特殊能力四隻新魔物的特殊能力都接到戰鬥了（screens/battle.js：噴墨、閉殼、護盾、一次兩題）。第 4 章主線（海岸與火山 5 個任務）在 data/quests-3b.js，已接好。 */
+   題型：成語（nw_idiom.json，墨鱗龍 ask:idiom）、標點短句（nw_punct.json，熔岩龜）、英文（nw_english.json，機械蟹與海盜章魚 ask:english，screens/battle-english.js）都已做；四隻新魔物的特殊能力都接到戰鬥了（screens/battle.js：噴墨、閉殼、護盾、一次兩題）。第 4 章主線（海岸與火山 5 個任務）在 data/quests-3b.js，已接好。 */
 import { OPEN_STAGES, override } from '../config/flags.js';
 
 /* 載入那一刻決定（跟 OPEN_STAGES 一樣是常數；測試的 __NW_STAGES__ 由 addInitScript 在載入前設好） */
@@ -21,7 +21,7 @@ export const MONSTERS_3B = {
     drops: [['ink_scale', '墨色鱗片', 'green', 2, 3], ['ink_pearl', '黑珍珠', 'blue', 1, 2]], rare: []
   },
   octo: {
-    name: '海盜章魚', elem: 'water', ask: 'word', fear: 'wood', resist: 'fire', lean: '很偏防禦',
+    name: '海盜章魚', elem: 'water', ask: 'english', fear: 'wood', resist: 'fire', lean: '很偏防禦',
     sp: '八隻腳一起來，一次出兩題短的，兩題都打完才算一下。', spKey: 'octo', hpMul: 1.05,
     attacks: [
       { name: '八爪亂打', type: 'defend', mul: 1 },
@@ -39,7 +39,7 @@ export const MONSTERS_3B = {
     drops: [['lava_rock', '熔岩石', 'green', 2, 3], ['lava_shell', '燒紅的龜殼', 'blue', 1, 2]], rare: []
   },
   crab: {
-    name: '機械蟹', elem: 'fire', ask: 'word', fear: 'water', resist: 'wood', lean: '一半一半',
+    name: '機械蟹', elem: 'fire', ask: 'english', fear: 'water', resist: 'wood', lean: '一半一半',
     sp: '每 30 秒長出一層盾，連續 3 題全對才打得破。', spKey: 'shield', hpMul: 1.1,
     attacks: [
       { name: '雷射掃射', type: 'defend', mul: 0.9, status: 'burn' },

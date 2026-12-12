@@ -50,6 +50,6 @@ test('沒有成語題庫（載入失敗）：回 null，戰鬥退回詞語池', 
   assert.equal(idiomPool(undefined, 1, 6), null);
 });
 
-test('只有墨鱗龍問成語，其他三隻照舊問詞語', () => {
-  assert.deepEqual(Object.entries(MONSTERS_3B).map(([k, m]) => [k, m.ask]), [['ink', 'idiom'], ['octo', 'word'], ['lava', 'punct'], ['crab', 'word']]);
+test('只有墨鱗龍問成語（熔岩龜問標點、章魚與機械蟹問英文）', () => {
+  assert.deepEqual(Object.entries(MONSTERS_3B).map(([k, m]) => [k, m.ask]), [['ink', 'idiom'], ['octo', 'english'], ['lava', 'punct'], ['crab', 'english']]);
 });
