@@ -72,21 +72,47 @@ export function qClasses({ weapon = 'staff', cpm, acc = 97, lv, star, angry }) {
   }
   return out;
 }
-const mom = (cl, g) => { let ed = 0, ed2 = 0, et = 0; for (const c of cl) { ed += c.p * c.d * g; ed2 += c.p * (c.d * g) ** 2; et += c.p * c.t; } return { ed, ed2, et }; };
+/* ── 乘區（擴充點）──────────────────────────────────────────────
+   約定：同一區內的加成相加，區與區之間相乘（常見 ARPG 慣例；乘區越多，每個來源的邊際效益越小，不會一個加成就爆掉）。
+     裝備區 g        ＝ baseW × 品質 × 隨機 × 強化（F1，已含在 g 裡）
+     爆擊區 crit     ＝ {p 機率, m 倍率}，期望 1+p(m−1)；每次出手各骰一次，所以會增加「一擊大小的變異」（最後一擊多打項）
+     增傷區 up       ＝ 一個倍率或倍率陣列（技能、料理、buff 等，陣列內先相加再當一區：up:[.1,.2] → ×1.3）
+     易傷區 vuln     ＝ 怪物身上的倍率（弱點、破甲），獨立一區
+     持續傷害 dot    ＝ {dps} 每秒固定扣血，不吃連擊，與打字傷害「並行」（加在速率上，不是乘）
+   新機制先決定它屬於哪一區，再加參數；不要直接去乘 g，否則 F2（g_ref）、F5（反解血量）都會失準。 */
+export const ZONES0 = { crit: null, up: 1, vuln: 1, dot: 0 };
+const upMul = u => Array.isArray(u) ? 1 + u.reduce((a, b) => a + b, 0) : (u ?? 1);
+export const zoneMul = z => { z = { ...ZONES0, ...z }; return (z.crit ? 1 + z.crit.p * (z.crit.m - 1) : 1) * upMul(z.up) * (z.vuln ?? 1); };
+export const applyZones = (cl, z) => {
+  z = { ...ZONES0, ...z }; const k = upMul(z.up) * (z.vuln ?? 1);
+  if (!z.crit) return cl.map(c => ({ ...c, d: c.d * k }));
+  return cl.flatMap(c => [{ p: c.p * (1 - z.crit.p), d: c.d * k, t: c.t }, { p: c.p * z.crit.p, d: c.d * k * z.crit.m, t: c.t }]);
+};
+const mom = (cl, g, dot = 0) => { let ed = 0, ed2 = 0, et = 0; for (const c of cl) { ed += c.p * c.d * g; ed2 += c.p * (c.d * g) ** 2; et += c.p * c.t; } return { ed, ed2, et, rate: ed / et + dot }; };
 
 /* F4：打贏時間（秒，沒倒下、沒逃跑）。HP 分兩段：前半血一般，後半血發怒（承傷×1.2、題目升階）。
-   最後一擊會「多打」：用更新理論，期望題數＝HP/E[D]＋E[D²]/(2E[D]²)（大一擊的詠唱、齊射在小血量時差很多） */
-export function ttk({ wpm, hp, g, weapon = 'staff', acc = 97, lv, star, T0 = P.T0 }) {
-  const cpm = Math.max(1, wpm * P.avgOfBest * P.dual);
-  const m1 = mom(qClasses({ weapon, cpm, acc, lv, star, angry: false }), g);
-  const m2 = mom(qClasses({ weapon, cpm, acc, lv, star, angry: true }), g * BAL.angryTaken);
-  return T0 + (hp / 2) / m1.ed * m1.et + (hp / 2) / m2.ed * m2.et + m2.ed2 / (2 * m2.ed ** 2) * m2.et;
+   最後一擊會「多打」：用更新理論，期望題數＝HP/E[D]＋E[D²]/(2E[D]²)（大一擊的詠唱、齊射、爆擊在小血量時差很多）。
+   zones 見上面「乘區」；dot 與打字並行，速率相加，最後一擊多打項按「打字佔總速率的比例」縮小 */
+export function ttk({ wpm, hp, g, weapon = 'staff', acc = 97, lv, star, T0 = P.T0, zones = null }) {
+  const cpm = Math.max(1, wpm * P.avgOfBest * P.dual), z = { ...ZONES0, ...zones };
+  const m1 = mom(applyZones(qClasses({ weapon, cpm, acc, lv, star, angry: false }), z), g, z.dot);
+  const m2 = mom(applyZones(qClasses({ weapon, cpm, acc, lv, star, angry: true }), z), g * BAL.angryTaken, z.dot * BAL.angryTaken);
+  const share2 = (m2.rate - z.dot * BAL.angryTaken) / m2.rate;
+  return T0 + (hp / 2) / m1.rate + (hp / 2) / m2.rate + share2 * m2.ed2 / (2 * m2.ed ** 2) * m2.et;
 }
 
+/* 兩條總帳（您說的：最後都是 DPS vs 血量、攻擊 vs 防禦）：
+   攻方  有效 DPS ＝ 血量 ÷ (TTK − T0)；平衡條件 TTK(DPS, 血量) ＝ 目標秒。任何新機制（爆擊、增傷、持續傷害、新武器）只要能換算成
+         「每秒多少傷害」就能進來，這就是上面乘區的用意。
+   守方  承受 DPS ＝ 招式傷害 ÷ 出招間隔 × 打中率 × (1 − 減傷)；撐得住幾秒 ＝ 玩家血量 ÷ 承受 DPS；平衡條件 撐住秒數 ≥ TTK × 安全係數（倒下 ≈ TTK ÷ 撐住秒數）。
+   新防禦機制（閃避率、護盾、回血）同理：換算成減傷比例或每秒回血，放進 hurtRate。 */
+export const effDps = (o) => o.hp / (ttk(o) - (o.T0 ?? P.T0));
+export const surviveSecs = ({ lv, cut = 0, hpBonus = 0, regen = 0 }) => (BAL.playerHp + hpBonus) / Math.max(1e-9, hurtRate(lv, cut) - regen);
+
 /* F5：反推血量——想要「g_ref 裝備、wpm 標準手速」打 Tstd 秒，血量要多少 */
-export function hpFor({ Tstd, wpm = 11, g = 1, weapon = 'staff', lv, star, T0 = P.T0 }) {
+export function hpFor({ Tstd, wpm = 11, g = 1, weapon = 'staff', lv, star, T0 = P.T0, zones = null }) {
   let lo = 1, hi = 20000;   // ttk 對 hp 單調遞增（最後一擊的多打項是小量），二分法反解，比線性反推準
-  for (let i = 0; i < 50; i++) { const mid = (lo + hi) / 2; if (ttk({ wpm, hp: mid, g, weapon, lv, star, T0 }) < Tstd) lo = mid; else hi = mid; }
+  for (let i = 0; i < 50; i++) { const mid = (lo + hi) / 2; if (ttk({ wpm, hp: mid, g, weapon, lv, star, T0, zones }) < Tstd) lo = mid; else hi = mid; }
   return (lo + hi) / 2;
 }
 /* 魔物血量（sim 用）：round((hpBase+hpPerLv·lv)·hpMul·0.4·A.hpMul)；0.4＝HP_PLAYERS 單人 */
@@ -171,6 +197,19 @@ async function validate(N = 25) {
   console.log(`F6 同一格內 ln(秒) 標準差 中位 ${q50(sig).toFixed(2)}（SIGMA=${SIGMA}）`);
   const rate = hl.map(x => x[0] / (monDmgAvg(x[1]) / atkIntervalOf(x[1]))).sort((a, b) => a - b);
   console.log(`F7 打中率 c（實際受傷速率 ÷ 招式傷害/間隔）中位 ${rate[rate.length >> 1].toFixed(2)}（HIT_C=${HIT_C}）`);
+  // ①b 乘區自洽：用「抽題」的簡單蒙地卡羅（跟公式同一組題目分布）檢查爆擊／增傷／易傷／持續傷害的數學。
+  //     這只驗證公式沒有算錯乘區，不是驗證遊戲手感；遊戲裡實作後要再讓 sim.mjs 支援這些機制、對一次。
+  {
+    const mcTtk = (o, z, n = 4000) => { const cpm = Math.max(1, o.wpm * P.avgOfBest * P.dual), zz = { ...ZONES0, ...z }; let seed = 7; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+      const mk = ang => { const cl = applyZones(qClasses({ weapon: o.weapon, cpm, lv: o.lv, star: o.star, angry: ang }), zz); const cum = []; let a = 0; cl.forEach(c => { a += c.p; cum.push(a); }); return () => { const u = rnd() * a; return cl[cum.findIndex(x => u <= x)]; }; };
+      const d1 = mk(false), d2 = mk(true); let tot = 0;
+      for (let i = 0; i < n; i++) { let hp = o.hp, t = 0; while (hp > 0) { const ang = hp <= o.hp / 2, c = (ang ? d2 : d1)(), k = ang ? BAL.angryTaken : 1, dur = c.t, dmg = c.d * o.g * k, dotk = zz.dot * k; if (dotk > 0 && dotk * dur >= hp) { t += hp / dotk; hp = 0; break; }   // 持續傷害在題目中途就把怪打倒（連續扣血）
+        hp -= dmg + dotk * dur; t += dur; } tot += t; }
+      return tot / n; };
+    const o = { wpm: 14, hp: 400, g: 1.4, weapon: 'staff', lv: 16, star: 3 };
+    const cases = { '無乘區': null, '爆擊 20%×2': { crit: { p: .2, m: 2 } }, '增傷 +10%+20%': { up: [.1, .2] }, '易傷 ×1.2': { vuln: 1.2 }, '爆擊＋增傷＋易傷': { crit: { p: .25, m: 1.8 }, up: [.15], vuln: 1.1 }, '持續傷害 3/秒': { dot: 3 } };
+    for (const [k, z] of Object.entries(cases)) { const a = ttk({ ...o, T0: 0, zones: z }), b = mcTtk(o, z); console.log(`F4 乘區自洽 ${k.padEnd(12)} 公式 ${a.toFixed(0)}s／抽題 ${b.toFixed(0)}s（${pct(a / b - 1)}）`); }
+  }
   // ② 對照 STD_SECS：11 字/分、g=1、中位學生。四種武器各算一次，取中位
   const rowsS = [];
   for (const [key, arr] of Object.entries(STD_SECS)) { const [rk, mk] = key.split(':'); arr.forEach((tab, i) => { const st = i + 1, lv = regionLv(rk, st), hp = monHp(lv, MONSTERS[mk].hpMul); const ps = ['staff', 'bow', 'dagger', 'crossbow'].map(w => ttk({ wpm: 11, hp, g: 1, weapon: w, lv, star: st })); rowsS.push({ key, st, tab, pred: q50(ps) * stdCorr(st) }); }); }
