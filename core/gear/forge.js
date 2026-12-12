@@ -93,7 +93,7 @@ export function upCheck(nw, id, prefer) {
   const it = gearItem(nw, id), out = { ok: false, why: '', lack: [], use: {}, coins: 0, it, cost: null };
   if (!it) { out.why = '找不到這件裝備'; return out; }
   out.cost = upCost(it);
-  if (!out.cost) { out.why = '2b 先強化到 +5，+6 以上要等之後開放'; return out; }
+  if (!out.cost) { out.why = '現在最高強化到 +5，+6 以上之後開放'; return out; }
   out.coins = out.cost.coins;
   if (nw.coins < out.coins) out.lack.push({ what: '字元', need: out.coins, have: nw.coins, short: out.coins - nw.coins });
   const pk = upMaterial(nw, it, out.cost.mats) || pickAny(nw, it.c, out.cost.mats, { prefer });   // 旗標 __NW_LOOT__ 開了：那隻魔物的材料
