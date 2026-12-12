@@ -12,7 +12,7 @@ const CLS = '五年級3班', idOf = seat => `${CLS}_${seat}號`;
 const FSM = 'https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-const NW = { title: '新手獵人', titleParts: ['w1', 'w2'], hr: 9, unl: { rooms: 2 }, zone: { grass: 5 }, quest: { done: ['1-0', '1-0a', '1-1', '1-1u', '1-2', '1-2u', '1-3', '1-4', '1-5', '1-6', '1-7', '2-1'] } };
+const NW = { title: '新手獵人', titleParts: ['w1', 'w2'], hr: 9, unl: { rooms: 2 }, zone: { grass: 1 }, quest: { done: ['1-0', '1-0a', '1-1', '1-1u', '1-2', '1-2u', '1-3', '1-4', '1-5', '1-6', '1-7', '2-1'] } };
 
 /* 中繼站：把某個分頁的 mg_rooms 寫入，延遲 delay 毫秒後套到其他分頁（也套到同一個學生的另一個分頁） */
 function makeHub() {
