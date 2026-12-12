@@ -106,8 +106,8 @@ export function installHunt(X) {
         const er = eliteWinReward(X.nw, res.mk, lv, [], null), g = er.bonus;
         if (g) { X.nw.mats[g.id] = (X.nw.mats[g.id] || 0) + g.n; (sum.bonus = sum.bonus || []).push({ kind: 'elite', id: g.id, name: g.name, color: g.color, n: g.n }); }
         sum.rare = [];
-        if (er.bp) { X.nw.bp.push(er.bp.id); sum.rare.push({ id: er.bp.id, name: er.bp.name, color: er.bp.color }); }
-      } else if (sum.win && !EL) sum.rare = rollBlueprints(X.nw, res.mk); if (lootOn() && sum.win) sum.loot = lootAfterWin(X.nw, res);   // 掉裝備：旗標預設關
+        if (er.bp && !lootOn()) { X.nw.bp.push(er.bp.id); sum.rare.push({ id: er.bp.id, name: er.bp.name, color: er.bp.color }); }
+      } else if (sum.win && !EL && !lootOn()) sum.rare = rollBlueprints(X.nw, res.mk); if (lootOn() && sum.win) sum.loot = lootAfterWin(X.nw, res);   // 掉裝備：旗標預設關
       /* 每場紀錄（2b-9）：算「可疑」、記進步用的速度。只有破紀錄那一場才寫 mg_nw_runs（見 hunt-rec.js）；
          測試用的假結果沒有每題摘要（q），就略過 */
       if (EL) {
