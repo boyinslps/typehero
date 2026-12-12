@@ -78,6 +78,7 @@ const hunt = (p, id, over) => { const [rk, mk, star] = id.split(':'); return p.e
   await p.evaluate(() => window.__NWV.teleport('forge')); await p.waitForTimeout(300); await p.click('.vb[data-bld="forge"]'); await p.waitForTimeout(700);
   for (let i = 0; i < 8 && !(await p.$('#nw-forge')); i++) { await p.evaluate(() => { const bt = document.querySelector('#nw-unlock button, #nw-gift [data-ok], #nw-intro button, #nw-tour button'); if (bt) bt.click(); }); await p.waitForTimeout(300); }
   await p.waitForSelector('#nw-forge', { timeout: 8000 });
+  ok(!(await p.$('[data-tab="make"]')) && !!(await p.$('[data-tab="up"]')), '旗標開：鐵匠鋪沒有「打造」分頁、預設在強化');
   ok(!!(await p.$('[data-tab="salvage"]')), '旗標開：鐵匠鋪有「拆解」分頁'); await p.click('[data-tab="salvage"]'); await p.waitForTimeout(300);
   const nBefore = (await gear(p)).gear.length, c0 = await p.evaluate(() => window.__NWG.nw.coins);
   const cell = await p.$('[data-salv-pick]'); ok(!!cell, '有可以拆的裝備（掉到的那件）');
