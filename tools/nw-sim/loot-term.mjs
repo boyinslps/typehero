@@ -135,27 +135,36 @@ function variants() {
   T(['情境', ...D.SETS.map(s => s.name)], rows2);
 }
 
-/* 標準秒數：定義與 curves.mjs v2McStd 相同（11 字/分、沒裝備、中位、四種武器各 N/4 場），差在套上血量倍率 h */
-function stdTable(hp, N = 400) {
-  const W = D.WEAPON_KINDS, A0 = { ...DEFAULT_ASSUME, attendDodge: 0.11, attendDef: 0.73, cpmFloor: 0.3, sigmaB: 0.2 }, out = {};
-  for (const [rk, mks] of [['grass', ['coo', 'frog', 'shroom']], ['forest', ['shroom', 'coo', 'wolf']]]) for (const mk of mks) {
-    out[rk + ':' + mk] = [1, 2, 3, 4, 5].map(st => { const t = []; for (const [wi, weapon] of W.entries()) for (let k = 0; k < N / 4; k++) {
-      const r = simulate({ wpm: 11, acc: 97, weapon }, mk, rk, st, 0.5, st * 7919 + wi * 104729 + k * 13 + 5, { ...A0, hpMul: hp ? hp(rk, mk, st) : 1, rules: v2Rules({ over: { cap: 3000, gCap: Infinity } }) }, {}); if (r.result === 'win') t.push(r.secs); }
-      t.sort((a, b) => a - b); return Math.round(t[Math.floor(t.length / 2)] || 0); });
-  }
-  return out;
-}
 function std() {
   const o = base(), hp = o.hpMul;
-  console.log('## 標準秒數（11 字/分、沒裝備、中位）：現在 vs 重算（同一個定義，血量換成新的 h）\n');
-  const old = stdTable(null), now = stdTable(hp);
-  const head = ['魔物', ...[1, 2, 3, 4, 5].map(s => `★${s} 現在（程式表）／重跑舊血量／新血量`)];
-  T(head, Object.keys(old).map(k => { const [rk, mk] = k.split(':'); return [k, ...[0, 1, 2, 3, 4].map(i => `${gameStd(rk, mk, i + 1)}／${old[k][i]}／${now[k][i]}`)]; }));
-  console.log('建議的 `STD_SECS`（取新血量那一欄，整數）：\n```js\nexport const STD_SECS = {\n' + Object.keys(now).map(k => `  '${k}': [${now[k].join(', ')}]`).join(',\n') + '\n};\n```\n');
-  const res = runAll(o), G = byGroup(res.runs);
-  console.log('⚡ 比標準快的場數（每學期、贏的場裡；新血量＋新標準秒數 vs 舊系統的 44／24.6／4.4）：\n');
-  const stdNew = (rk, mk, star) => now[rk + ':' + mk][star - 1];
-  T(GH, [row('⚡ 場數／學期（中位）', G, rs => f0(med(rs.map(r => r.log.fights.filter(f => f.win && f.secs < stdNew(f.rk, f.mk, f.star)).length)))), row('贏的場裡的 %', G, rs => pct(rs.reduce((a, r) => a + r.log.fights.filter(f => f.win && f.secs < stdNew(f.rk, f.mk, f.star)).length, 0) / rs.reduce((a, r) => a + r.log.wins, 0)))]);
+  /* 只有 h≠1 的格子會變：用同一份模擬碼、同樣本數（N 大一點壓雜訊）算「新血量 ÷ 舊血量」的比例，再乘在程式裡現在的表上。
+     不直接用新跑的絕對值：同碼用 N=200 重跑舊血量能重現程式表（差 ±3%），N=400 就會偏（±5%），是抽樣差不是規則差 */
+  const N = args.includes('--n') ? +args[args.indexOf('--n') + 1] : 1600;
+  console.log('## 標準秒數（11 字/分、沒裝備、中位）：現在的程式表 → 建議（只有血量倍率 h≠1 的格子乘上「新÷舊」的比例）\n');
+  const rec = {};
+  const rows = [];
+  for (const [rk, mks] of [['grass', ['coo', 'frog', 'shroom']], ['forest', ['shroom', 'coo', 'wolf']]]) for (const mk of mks) {
+    const k = rk + ':' + mk; rec[k] = []; const cur = [], ratios = [];
+    for (let st = 1; st <= 5; st++) {
+      const h = hp ? hp(rk, mk, st) : 1; let ratio = 1;
+      if (h !== 1) { const one = (hh) => stdOne(rk, mk, st, hh, N); ratio = one(h) / one(1); }
+      ratios.push(ratio); cur.push(gameStd(rk, mk, st)); rec[k].push(Math.round(gameStd(rk, mk, st) * ratio));
+    }
+    rows.push([k, ...cur.map((c, i) => ratios[i] === 1 ? `${c}（不變）` : `${c}→${rec[k][i]}（×${ratios[i].toFixed(3)}）`)]);
+  }
+  T(['魔物', '★1', '★2', '★3', '★4', '★5'], rows);
+  console.log('建議的 `STD_SECS`：\n```js\nexport const STD_SECS = {\n' + Object.keys(rec).map(k => `  '${k}': [${rec[k].join(', ')}]`).join(',\n') + '\n};\n```\n');
+  const stdNew = (rk, mk, star) => rec[rk + ':' + mk][star - 1];
+  const res = runAll({ ...o, stdFn: stdNew }), G = byGroup(res.runs);
+  console.log('⚡ 比標準快的場數（每學期、前 4 場內、贏）：用上面建議的表；舊系統是 `bal2b-term` 同旗標的「平均」（loot-baseline.mjs 印的 ⚡ 那一列），所以這裡也用平均\n');
+  T(GH, [row('⚡ 場數／學期（平均）', G, rs => f1(mean(rs.map(r => r.log.fast)))), row('⚡ 場數／學期（中位）', G, rs => f0(med(rs.map(r => r.log.fast))))]);
+}
+function stdOne(rk, mk, st, h, N) {
+  const W = D.WEAPON_KINDS, A0 = { ...DEFAULT_ASSUME, attendDodge: 0.11, attendDef: 0.73, cpmFloor: 0.3, sigmaB: 0.2 }, t = [];
+  for (const [wi, weapon] of W.entries()) for (let k = 0; k < N / 4; k++) {
+    const r = simulate({ wpm: 11, acc: 97, weapon }, mk, rk, st, 0.5, st * 7919 + wi * 104729 + k * 13 + 5, { ...A0, hpMul: h, rules: v2Rules({ over: { cap: 3000, gCap: Infinity } }) }, {}); if (r.result === 'win') t.push(r.secs);
+  }
+  return med(t);
 }
 
 function caps() {
