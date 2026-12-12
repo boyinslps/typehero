@@ -33,16 +33,18 @@
 
 | 機制 | 位置 | 做什麼 |
 |---|---|---|
-| `v: 1` | `nw-data.js:465` | 從未遞增，**不是真的版本號** |
-| `normalizeNw(d)` | `nw-data.js:496-548` | 以 `defaultNw()` 為底 `Object.assign`，逐欄型別修正；丟 `nick/nickAt`；子物件各有 `normalizeBoard/Shop/Side/Elite` |
-| `gearV` | `cleanGear :903` | 0→1：`equip/gw/starter` 搬成 `gear/eq`；舊欄位繼續寫（`syncLegacy`）給舊分頁與教師頁 |
-| `unlV` | `:542-555 legacyUnlock` | 一次性：用過或等級夠的建築直接解開 |
+| `v: 1` | `core/save/normalize.js` 的 `defaultNw` | 從未遞增，**不是真的版本號** |
+| `normalizeNw(d)` | `core/save/normalize.js`（一次性搬移在 `core/save/migrations.js`） | 以 `defaultNw()` 為底 `Object.assign`，逐欄型別修正；丟 `nick/nickAt`；子物件各有 `normalizeBoard/Shop/Side/Elite` |
+| `gearV` | `core/gear/legacy.js` 的 `cleanGear` | 0→1：`equip/gw/starter` 搬成 `gear/eq`；舊欄位繼續寫（`syncLegacy`）給舊分頁與教師頁 |
+| `unlV` | `core/save/migrations.js`（`legacyUnlock` 在 `core/save/normalize.js`） | 一次性：用過或等級夠的建築直接解開 |
 | `nw.boards`（委託板每區一塊，步驟 C） | `core/save/boards.js` | `{ 區域鍵: 板子 }`，板子格式同 `nw.board`（SPEC-BOARD-ROTATION §5.1）。`nw.board` 留著不再寫；`boards` 沒有任何一塊時，把 `board` 整塊搬進最高的開放區域，只做一次。見 SPEC-BOARD-ROTATION §11 |
 | `nw.gear[]` 的 `lv`、`r`、`af`（刷寶改版步驟 B，老師 2026-12-12 同意） | `core/gear/fields.js`（`cleanGear` 結尾、`doCraft`／`giveGear`／`setStarter` 都經它） | 見下方「裝備一件的欄位」；`normalizeNw` 補預設，舊頁面存回來也不會洗掉 |
-| `posV` | `:531` | 不是 2 就丟座標（地圖改大） |
-| `questV` | `:523`、`newworld.js:316` | 第 2、3 章新任務補發視窗只跑一次 |
+| `nw.bpDry` 的 `g:{魔物}` 鍵（掉裝備保底，旗標 `__NW_LOOT__` 開了才寫） | `core/gear/loot.js` 的 `lootAfterWin` | `bpDry` 原本是「圖紙保底」`{ 魔物鍵: 連續沒掉幾場 }`；掉裝備用同一個物件、鍵前面加 `g:`（例 `g:coo`），兩種計數互不影響。旗標關時不會出現 `g:` 鍵；`cleanGear` 整包保留，舊頁面不會洗掉 |
+| `nw.rec`（魔物紀錄名次獎勵，2026-12-09） | `core/save/normalize.js`、`core/ranking/records.js` | `{ "魔物:星級": 1～3 }`，領過的最好名次；`normalizeNw` 只留格式合法的鍵 |
+| `posV` | `core/save/migrations.js`、`normalize.js` 的 `fixPos` | 不是 2 就丟座標（地圖改大） |
+| `questV` | `core/save/normalize.js`、`screens/quests.js`（補發視窗） | 第 2、3 章新任務補發視窗只跑一次 |
 | `scoreVer`、`balanceVer` | `mg_scores` 頂層（舊世界） | 新舊公式分數並存、排行預設只列新公式（`seg0`） |
-| `savedAt` | `newworld.js:108` | 選雲端或本機（較新者；相等選雲端） |
+| `savedAt` | `svc/save.js`（`save` 蓋時間、`load` 比較） | 選雲端或本機（較新者；相等選雲端） |
 
 ### 裝備一件的欄位（`nw.gear[]`，每件一個物件；整包 `nw` 在 `mg_scores/{docId}` 裡）
 
