@@ -70,7 +70,7 @@
 ### C. 委託板每區一塊
 - `core/board/rot-goal.js`、`screens/board.js`、`nw.board`（每區一組；舊存檔那組放進最高區域）；`SPEC-BOARD-ROTATION.md` 一起改。測試照 `impact.mjs`。
 
-**C 的實作記錄（同一個分支）**：核心做完（`core/board/regions.js`、`core/save/boards.js`、`nw.boards`），規格寫在 `SPEC-BOARD-ROTATION.md` §11。**畫面還沒做**：`screens/guild.js` 現在只開「最高的開放區域」那塊；區域分頁、鎖住區域的提示、「任務單在迷霧森林的板子上」這類提示，要先給老師看樣稿再做（WORKFLOW §3）。待老師決定：刷新次數合算還是每區各算（預設合算）、先開哪一塊、分頁版面、`nw.boards` 新欄位。
+**C 的實作記錄（同一個分支）**：核心做完（`core/board/regions.js`、`core/save/boards.js`、`nw.boards`），規格寫在 `SPEC-BOARD-ROTATION.md` §11。**畫面 2026-12-12 做完了（v3.18.6 已上 main）**：`screens/board-tabs.js`（開兩區以上才有分頁、目標不在這區時提示），測試 `nw48`。下面是當時的待辦，已作廢：`screens/guild.js` 現在只開「最高的開放區域」那塊；區域分頁、鎖住區域的提示、「任務單在迷霧森林的板子上」這類提示，要先給老師看樣稿再做（WORKFLOW §3）。待老師決定：刷新次數合算還是每區各算（預設合算）、先開哪一塊、分頁版面、`nw.boards` 新欄位。
 
 ### D. 第二次發版：開始掉裝備
 - 掉裝備（`screens/hunt.js` 結算）、保底（`bpDry` 的 `g:魔物` 鍵）、背包滿了走郵筒（`app/reward.js`）。
@@ -101,3 +101,12 @@
 
 ## 7. 回報給老師
 做了什麼（分支、提交）、模擬或測試結果（哪幾支、通過幾項，沒跑的老實說）、老師要做或要決定的事。
+
+
+## 8. 進度更新（2026-12-12 整合試玩後，v3.18.6 已上 main）
+- **B、C 都已上線**（存檔認得新東西、委託板每區一塊＋分頁）。報告：[`research/INTEGRATION-PLAYTEST.md`](research/INTEGRATION-PLAYTEST.md)。
+- **D、E 先做掉不用等老師決定的部分**（分支 `claude/integration-test-fixes`，v3.18.6 之後的提交；沒上 main、沒發版）：
+  - 背包滑鼠移到裝備上＝完整說明＋跟身上同一格比，**紅升綠降**（`core/gear/compare.js`、`screens/gear-compare.js`）。觸控「點一下開面板」老師還沒決定，現在觸控點一下仍是直接穿上。「全遊戲統一紅升綠降」其他畫面（強化頁、結算…）還沒統一。
+  - 背包格子、人物卡裝備格依品質發光（`art/gear-glow.js`）。人物身上、結算畫面的光暈還沒做。
+- **D 還卡在 §3 的老師決定**（欄位 `r`／`af` 的用法、掉落機率與顏色表、金色管道、強化材料、主線送裝備表、套裝效果、拆解退多少、血量與 `GEAR_CAP` 重算）。沒有這些，掉裝備、拆解、拿掉打造、屬性克制都不能動。
+- 其他：`hunt` 的寫入基準（`tools/browser-test/__writes__/hunt.json`）在 v3.18.5 就過期了（`mg_nw_runs` 只在破紀錄才寫），要用 `writes-baseline.mjs --only hunt` 重錄。
