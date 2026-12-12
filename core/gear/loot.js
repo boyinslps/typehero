@@ -18,7 +18,7 @@ export const COLOR_ODDS = {
   elite: { green: 30, blue: 40, purple: 22, orange: 8 }
 };
 export const DROP_BASE = 0.35;      // 打贏一場掉裝備的起點機率
-export const DROP_PITY = 0.10;      // 每沒掉一場多加的機率（每隻魔物各自算）
+export const DROP_PITY = 0.10;      // 每沒掉一場多加的機率（每隻魔物各自算）。跟 tools/nw-sim 的 p0＋pity×連續沒掉場數 同一個算法；合起來實際每場約 45%（不是 35%）
 export const PREFER_NEW = 0.7;      // 還沒有的優先
 export { LOOT_TABLE };   // 表搬到 loot-table.js（forge.js 的強化材料也要查，而 loot.js import forge.js，放這裡會循環）
 const idx = c => GEAR_COLORS.indexOf(c);
