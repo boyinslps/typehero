@@ -23,6 +23,7 @@ export const WEAPON_REF = {
   crossbow: [ // 連弩（弩類）
     { id: 'hand', name: '手弩', note: '單手拿，弩臂短，小巧' },
     { id: 'repeat', name: '連發弩', note: '上方有箭匣，可以連續發射（遊戲的連弩就是這種）' },
+    { id: 'twin', name: '雙管弩', note: '寬寬的弩身，兩條箭槽各放一支箭' },
     { id: 'arbalest', name: '重弩', note: '大型、鋼製弩臂、很重' }
   ],
   staff: [    // 法杖（杖類）
@@ -35,7 +36,10 @@ export const WEAPON_REF = {
 
 /* 已分配（誰用了哪個樣子）：畫新武器前先看這裡，抽「還沒被同類別用過」的 */
 export const ASSIGNED = {
-  dagger: { starter: 'dirk', coo: 'leaf', frog: 'kris', wolf: 'falchion' }
+  dagger: { starter: 'dirk', coo: 'leaf', frog: 'kris', wolf: 'falchion' },
+  bow: { starter: 'long', coo: 'short', frog: 'recurve', wolf: 'composite' },
+  crossbow: { starter: 'repeat', shroom: 'hand', frog: 'twin', wolf: 'arbalest' },
+  staff: { starter: 'staff', shroom: 'scepter', frog: 'wand', wolf: 'orb' }
 };
 
 /* 畫一把單刃／雙刃刀（28×28 圖上）：從握柄 (hx,hy) 往 (tx,ty) 方向畫。
