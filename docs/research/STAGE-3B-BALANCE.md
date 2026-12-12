@@ -225,3 +225,6 @@ node tools/nw-sim/stage-3b-en.mjs real --n 20 --group 2 --en 0.3 --xbfix --shn 1
 node tools/nw-sim/stage-3b-en.mjs diag --mk crab --weapon staff --star 3 --d 0.5     # 一格的輸贏原因
 node tools/nw-sim/quest-route-3b.mjs --reps 3                                         # 第 4 章路線
 ```
+
+## 附：4-5 降成「火山任何 ★4」的試算（只改暫存，已還原）
+慢組（5～8 字/分）4-5 完成率只從約 1% 變 5%，中速 76%、快速 87%（14 節內）。慢組卡的是更前面的 4-3（25%）與 4-4（19%），不是 4-5 的星數，所以**降星數幫助很小，不建議為此改**；真要幫慢組，是整條主線偏長（3-x 也只有 50～80%）的問題，請老師決定要不要整體放寬。
