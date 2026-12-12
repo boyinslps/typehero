@@ -183,3 +183,12 @@
 - `node tools/art/gear-lint.mjs gear:xxx …`：檢查孤點、色數、光源方向、填滿率（規則參考 pixel-art-studio skill：每個像素要屬於 ≥2～3 個像素的群、左上光源、避免中間亮外圈暗的「枕頭式」上色）。斜線武器的孤點數會偏高，只看防具即可。
 
 - **畫武器前**先讀 `docs/research/WEAPON-REF.md`，用 `node tools/art/weapon-pick.mjs <類別> <魔物id>` 抽還沒用過的外型，畫完寫回 `art/weapon-ref.js` 的 `ASSIGNED`。
+
+### 畫裝備（武器與防具）的固定流程（老師 2026-12-12：之後自己照這個做，不用再問）
+**查參考 → 分類 → 抽沒用過的樣子 → 畫 → 登記 → 預覽 → 自己看圖 → lint → 對照鍵表。**
+1. **抽樣子**：武器 `node tools/art/weapon-pick.mjs <staff|bow|dagger|crossbow> <魔物id>`（庫 `art/weapon-ref.js`，說明 `docs/research/WEAPON-REF.md`）；防具 `node tools/art/armor-pick.mjs <hat|vest|gloves|boots> <套裝id>`（庫 `art/armor-ref.js`，說明 `docs/research/ARMOR-REF.md`）。同一類別不重複用同一個樣子；庫裡的樣子用完就先補庫。
+2. **照魔物特性畫**：鳥＝羽毛與爪、菇＝傘蓋與孢子、蛙＝眼睛與蹼、狼＝耳朵與獠牙。顏色沿用魔物原色，屬性只剩外觀（拿掉左上角記號、只換色）。
+3. **畫在 `art/gear-sets.js`**（防具 8 字元半邊文字畫鏡射；武器用 `drawBlade`／`xbow`／`bowFrame` 等 helper），不放圖檔。
+4. **登記**：`ASSIGNED`（`art/weapon-ref.js`／`art/armor-ref.js`）；新鍵寫進 `docs/research/GEAR-KEY-MAP.md`。**已上線的鍵（存檔裡的 `k`）不能改名**，只能讓舊鍵指向新圖。
+5. **看圖**：`gear-preview.mjs` 出 PNG 自己讀；再 `gear-lint.mjs`（斜的武器的「孤點」警告是誤報）。
+6. 驗收：一眼認得魔物、同類彼此不同、16×16／28×28 縮小仍清楚。老師回饋「像別的東西」（例：咕咕帽像青蛙、疾風羽毛像角）就改外型，不要只換色。

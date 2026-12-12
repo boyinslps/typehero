@@ -20,15 +20,15 @@ const PAL = {   // 顏色沿用魔物原本的主色（咕咕綠、泡泡蛙青�
 // 圖形（上到下，垂直置中）。字元不在 PAL 裡＝透明
 const ART = {
   coo_g: {
-    hat: ['.....f.t', '....ff.t', '....fftt', '....mmml', '...mmlll', '..mmllll', '..mmmmmm', '.mmmmmmm', '.mmbmmmm', '.mmmmmmm', '..mmmmaa', '...mmmaa'],
+    hat: ['.....f.f', '....ffff', '....ffff', '...mmmmm', '..mmlllm', '.mmlllmm', '.mmmmmmm', 'tmmmmmmm', 'ttmmmmmm', '.tmddddd', '..t.aaaa', '.....aaa'],
     vest: ['.tf.ttf.', '.tmmmmmm', 'mmmltmmm', 'mmltltmm', 'mmmltmmm', 'mmltltmm', '.mmmtmmm', '.dmltltm', '..ddmmmm', '..tf.tf.'],
     gloves: ['..mm....', '.mmmm...', '.mlmmm..', '.mmmmm..', '.dmmmd..', 'tttttt..', 'tftftf..', '.f.f.f..'],
     boots: ['tf.mm...', 'tft.mm..', '.t.mmm..', '..mmm...', '.dmmm...', '.mmmmm..', 'a.a.a...', 'aaaaaa..']
   },
   coo_f: {
-    hat: ['.t......', 'tt......', 'tbt.....', '.tbbmmm.', '..bmmmml', '..mmmlll', '.mmmllll', '.mmmmmmm', '.ddmmmmm', '..ddddd.'],
-    vest: ['t.mmmm..', 'tbmllm..', 'tbmlllmt', 'ttmmllmt', '.tmmmmmt', '..dmmmmm', '..dmmmmm', '..ddmmmm', '...dmmmm', '...ddmmm'],
-    gloves: ['..t.....', '.tbt....', '.tbmm...', '.mmmmm..', '.mlmmm..', '.mmmmm..', '.dmmmd..', '.ttttt..'],
+    hat: ['.....mmm', '...mmmml', '..mmmlll', '.mmmllll', '.mmmmmmm', 'tmmbbbbb', 'ttdbbbbb', 'tbtddmmm', '.tb..ddd', '..t.....'],
+    vest: ['.tmmmmmm', 'ttmmllmm', 'tbtmmmmm', 'tbtlllmm', '.tmmllmm', '..dmmmmm', '..dmmmmm', '..ddmmmm', '...dmmmm', '...ddmmm'],
+    gloves: ['.mmmm...', '.mlmmm..', '.mmmmm..', '.mmmmm..', '.dmmmd..', '.ttttt..', '.tbtbt..', '..t.t...'],
     boots: ['.mmmm...', '.mlmm...', '.mmmm...', 'tdmmm...', 'tbmmm...', 'tbbmmm..', '.tbmmmm.', '..ddddd.', '..tt....']
   },
   shroom_g: {
@@ -115,3 +115,8 @@ const SW = {
 };
 const KINDS = { coo: { bow: 'coo_bow', dagger: 'coo_dagger' }, shroom: { staff: 'shroom_staff', crossbow: 'shroom_crossbow' }, frog: { bow: 'frog_bow', dagger: 'frog_dagger', staff: 'frog_staff', crossbow: 'frog_crossbow' }, wolf: { bow: 'wolf_bow', dagger: 'wolf_dagger', staff: 'wolf_staff', crossbow: 'wolf_crossbow' } };
 for (const [mk, kinds] of Object.entries(KINDS)) for (const [kind, fn] of Object.entries(kinds)) W[`${mk}_${kind}`] = SW[fn];
+/* 已上線的 7 件裝備不能改鍵（存檔裡的 k；cleanGear 不認得的鍵會整件丟掉），所以讓舊鍵的圖直接用新畫的圖。
+   對照表另見 docs/research/GEAR-KEY-MAP.md。 */
+const OLD_KEYS = { coo_hat: 'coo_g_hat', coo_gloves: 'coo_g_gloves', shroom_cap: 'shroom_g_hat', frog_vest: 'frog_g_vest', frog_boots: 'frog_g_boots', wolf_mail: 'wolf_f_vest' };
+for (const [oldK, newK] of Object.entries(OLD_KEYS)) GR[oldK] = GR[newK];
+W.flame_dagger = W.wolf_dagger;
