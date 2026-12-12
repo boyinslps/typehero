@@ -1,6 +1,6 @@
 /* 結算畫面：用時、正確率、獲得的材料與經驗、升級提示。 */
 import { MONSTERS } from '../data/monsters.js';
-import { COLOR_HEX } from '../data/mats.js'; import { lootSlot } from './result-loot.js';
+import { COLOR_HEX } from '../data/mats.js'; import { lootSlot } from './result-loot.js'; import { loseTip } from './result-tips.js';
 import { hrNeed } from '../core/progress/hr.js';
 import { HR_MAX } from '../data/balance.js';
 import { PX } from '../art/px.js';
@@ -41,7 +41,7 @@ export function installResult(X) {
         </div>
         ${res.valid ? '' : `<p class="mt-3 px-panel in" style="color:#e5705f">${escHtml(res.invalidWhy || '這場不算數')}</p>`}
         ${res.valid && sum.v2 && !win ? `<p class="mt-3 px-panel in px-text" data-ratio>${res.result === 'escape' ? '魔物累得逃走了，' : ''}你打掉了牠 <b>${Math.round((res.frac || 0) * 100)}%</b> 的血，所以拿到 <b>${Math.round(sum.ratio * 100)}%</b> 的獎勵。</p>` : ''}
-        ${sum.elite === 'win' ? '<p class="mt-3 px-panel in px-text" data-elite-res style="color:#ffd98a">👑 打倒菁英了！下一次牠會再強一點。</p>' : sum.elite === 'lose' ? '<p class="mt-3 px-panel in px-text" data-elite-res style="color:#ffd98a">差一點點！下一次牠會弱一點。</p>' : ''}
+        ${sum.elite === 'win' ? '<p class="mt-3 px-panel in px-text" data-elite-res style="color:#ffd98a">👑 打倒菁英了！下一次牠會再強一點。</p>' : sum.elite === 'lose' ? '<p class="mt-3 px-panel in px-text" data-elite-res style="color:#ffd98a">差一點點！下一次牠會弱一點。</p>' : ''}${loseTip(res, sum, stageOpen('2b'))}
         ${res.valid && sum.boost && sum.boost.text ? `<div class="px-title mt-3 px-cursor" style="font-size:1.1em">${escHtml(sum.boost.text)}</div>` : ''}
         ${res.valid ? `<div class="label mt-4 mb-2">獲得</div>
           <div class="flex gap-2 flex-wrap">${drops}${rare}${lootSlot(sum, slot)}</div>

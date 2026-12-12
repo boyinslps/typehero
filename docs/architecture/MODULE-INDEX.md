@@ -1,6 +1,6 @@
 # 模組索引（自動產生，不要手改）
 
-> 由 `node tools/architecture/module-index.mjs`（`npm run docs:index`）從檔頭註解、實際 import／export、`tools/architecture/map.json` 產生；共 232 個檔。
+> 由 `node tools/architecture/module-index.mjs`（`npm run docs:index`）從檔頭註解、實際 import／export、`tools/architecture/map.json` 產生；共 233 個檔。
 > 改了檔就重跑一次；`npm run docs:index -- --check` 會在索引過期時失敗。**說明不對，請改該檔的檔頭註解，不要改這份。**
 > 用法：先在這裡找職責，只開列出的檔；大檔不要整個讀，用 `grep -n` 找函式。改完用 `node tools/architecture/impact.mjs <檔>` 查該跑的測試。
 
@@ -270,7 +270,8 @@
 | `screens/quests.js` | 89 | 任務：主線檢查（checkQuests）、支線事件入口（sideEv）、補算與自選綠材料的排隊視窗、任務面板在 quest-panel.js。 | installQuests | core/progress/quests.js、core/progress/unlocks.js、core/progress/side.js、core/util/flags.js、data/mats.js、screens/quest-panel.js | app/nw.js | nw1、nw2、nw4、nw5、nw7、nw8…（共 25） |
 | `screens/rank.js` | 119 | 榮譽碑（2a）學生端：獵人等級（HR）、戰力、主線完成、地圖探索四個榜，範圍分班級／年級／全校。 榜單是即時查 mg_scores（svc/level-board.js；存檔時 app/store.js 多寫 nwGrade／nwHr／nwPw／nwMain／nwExp）， 不再靠老師按「更新榜單」。… | RANK_TABS、SCOPE_TABS、gradeOfClass、hrSpec、levelSpecOf、loadLevels、meKey、openNwRank…（共 9） | core/util/name.js、core/gear/forge.js、core/util/flags.js、svc/level-board.js、core/ranking/rank-lv.js | app/nw.js、nw-rank.js、screens/board-rec.js、screens/hunt-rec.js | nw1、nw17 |
 | `screens/result-loot.js` | 15 | 結算畫面「掉了一件裝備」那一格（掉裝備旗標開了才有 sum.loot）。獨立一檔：result.js 是行數只准降不准升的舊大檔。 | lootSlot | data/mats.js、core/gear/items.js | screens/result.js | unit:screens-result-loot、student-text |
-| `screens/result.js` | 68 | 結算畫面：用時、正確率、獲得的材料與經驗、升級提示。 | installResult | data/monsters.js、data/mats.js、screens/result-loot.js、core/progress/hr.js、data/balance.js、core/util/flags.js…（共 7） | app/nw.js | nw1、nw2、nw4、nw5、nw7、nw8…（共 25） |
+| `screens/result-tips.js` | 18 | 結算畫面「打輸了」的下一步提示。打輸的孩子原本只看到「狩獵失敗」，不知道接下來可以做什麼，常常一直重打同一星； 給一行看得懂的建議（怎麼躲、先打低一星、去強化）。獨立一檔：result.js 是行數只准降不准升的舊大檔。純字串，不碰 DOM。 | loseTip | — | screens/result.js | unit:screens-result-tips |
+| `screens/result.js` | 68 | 結算畫面：用時、正確率、獲得的材料與經驗、升級提示。 | installResult | data/monsters.js、data/mats.js、screens/result-loot.js、screens/result-tips.js、core/progress/hr.js、data/balance.js…（共 8） | app/nw.js | nw1、nw2、nw4、nw5、nw7、nw8…（共 25） |
 | `screens/runs.js` | 57 | 每場紀錄 mg_nw_runs 的組裝、排隊與補寫。 | installRuns | core/util/flags.js、svc/paths.js | app/nw.js | nw1、nw2、nw4、nw5、nw7、nw8…（共 25） |
 | `screens/salvage.js` | 46 | 鐵匠鋪的「拆解」分頁（SPEC-GEAR-LOOP §5）：勾幾件不要的裝備，換成那隻魔物的材料加字元，騰出背包位子。 只有旗標 __NW_LOOT__ 開了才出現（forge.js 的分頁鈕）。穿著的、初心武器不能勾；不自動拆，一定要學生自己勾、再按一次確認（按鈕就是確認，不能反悔所以先列出會拿到什麼）。… | renderSalvage | core/gear/salvage.js、core/gear/items.js、data/mats.js | screens/forge.js | unit:student-text |
 | `screens/shop.js` | 195 | 商店（階段 '3s'，docs/SPEC-SHOP-BOARD2.md A）：用字元買灰、綠材料與改名卡。 前半是純函式（node 測得到）：shopList 列出能買什麼、shopBuy 試著買 1 個；後半是畫面（照 nw-forge.js 的寫法）。… | openShop、shopBuy、shopLeft、shopList | data/monsters.js、data/mats.js、data/shop.js、core/util/time.js、core/save/normalize.js、screens/forge.js | nw-shop.js、screens/workshop.js | nw26、nw28、nw32 |

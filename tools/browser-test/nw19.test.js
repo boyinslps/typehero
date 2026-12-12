@@ -142,6 +142,18 @@ const goHunt = async (p, region, mon, star) => {
     await q.close();
   }
 
+  /* ── 結算畫面打輸的下一步提示（screens/result-tips.js）：倒下教怎麼躲、魔物逃走叫你打低一星、撤退與打贏不出 ── */
+  for (const [res, want, what] of [['fail', /Ctrl 換線/, '倒下'], ['escape', /低一星/, '魔物逃走'], ['retreat', null, '撤退'], ['win', null, '打贏']]) {
+    const q = await open(b, { v2: true });
+    await q.evaluate(r => { r.t0 = Date.now(); window.__NWG.afterHunt(r); }, fakeRes({ over: { result: res, frac: res === 'win' ? 1 : 0.5, fEff: res === 'win' ? 1 : 0.5 } }));
+    await q.waitForSelector('#nw-result', { timeout: 8000 });
+    const tip = await q.$eval('#nw-result', e => { const t = e.querySelector('[data-lose-tip]'); return t ? t.textContent : null; });
+    ok(want ? !!tip && want.test(tip) : tip === null, `結算・${what}：${want ? '有下一步提示（' + tip + '）' : '沒有打輸提示'}`);
+    if (res === 'fail') await q.screenshot({ path: OUT + '/nw19-lose-tip.png' });
+    ok(q.errs.length === 0, `結算・${what}：沒有 JS 錯誤 ` + q.errs.join('|'));
+    await q.close();
+  }
+
   await b.close();
   console.log(fails ? `\n${fails} 個失敗` : '\n全部通過'); process.exit(fails ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
