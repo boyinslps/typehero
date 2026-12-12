@@ -24,6 +24,7 @@
 | `v2-validate.mjs` | 逐場模擬 vs 解析模型（`curves.mjs v2`）的勝率與秒數對照；`--ablate` 拆解差異從哪來 |
 | `v2-afk.mjs` | 掛機策略的獎勵比例（防掛機 §3.4，新舊規則對照） |
 | `quest-route.mjs` | **主線第 2、3 章的時間估計**（`docs/SPEC-QUESTS-ELITE.md` §1.5）：用 `bal2b-term.mjs --route` 的代理人「照主線做」，印每個任務到第幾節完成。`NOELITE=1` 不打菁英 |
+| `stage-3b-en.mjs`／`quest-route-3b.mjs` | **第 3b 段英文魔物校準**（`docs/research/STAGE-3B-BALANCE.md`）：`stage-3b-en.mjs <std\|real\|diag>` 讓機械蟹、海盜章魚用真實英文題庫（一字母一鍵）模擬，比較 `EN_DMG`、盾、弩連射設定；`quest-route-3b.mjs` ＝第 4 章主線路線時間（先假裝 3b 開了）。不改 `sim.mjs`（加掛鉤的暫存檔，同 `starmap-check.mjs`） |
 | `elite.mjs` | **菁英魔物階梯模擬**（`docs/SPEC-QUESTS-ELITE.md` §4.5）：`node tools/nw-sim/elite.mjs [--n 80 --fights 14]`、`--real` 用 284 人逐人；驗收 55～75%／綠全身 ≤88%／P90 ≤540 秒 |
 | `v2-real.mjs` | 真實名單逐人跑 V2 規則：各組、各魔物、各星級的勝率（一般／守護／藤蔓／最好） |
 
