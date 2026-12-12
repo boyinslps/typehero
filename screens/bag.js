@@ -11,7 +11,7 @@ import { titleBadgeHtml, tierOf, CARD_CSS, equipSlotHtml, flowText, EQUIP_LEFT, 
 import { PX } from '../art/px.js';
 import { wordById, WORDS, wordOpen, setTitleParts } from '../core/progress/words.js';
 import { WORD_GROUPS } from '../data/words.js';
-import { doEquip } from '../core/gear/forge.js'; import { mountGearTip } from './gear-compare.js';
+import { doEquip } from '../core/gear/forge.js'; import { mountGearTip } from './gear-compare.js'; import { lootOn } from '../core/gear/formula.js';
 import { REGIONS } from '../data/regions.js';
 
 /* R6：nw-data.js 新增的 export 這版先不跨檔 import（Pages 快取讓新舊檔混搭），以下是 nw-data.js 同名函式的本地複本；下一版改回 import 並刪掉 */
@@ -66,7 +66,7 @@ export function installBag(X) {
     const own = Object.entries(STARTERS).map(([k, st]) => `<div class="px-panel in text-center" style="padding:6px;${k === X.nw.starter ? 'outline:3px solid #e8b64c' : ''}"><div class="px-img" data-sprite="weapon:${k}:3"></div><div class="text-sm font-bold">${st.kind}</div></div>`).join('');
     const locked = LOCKED_WEAPONS.map(([k, n, seg]) => `<div class="px-panel in text-center" style="padding:6px"><div class="px-img" data-sprite="weapon:${k}:3" style="filter:grayscale(1) brightness(.4)"></div><div class="text-sm font-bold" style="color:#aab0b8">🔒 ${n}</div><div class="text-xs" style="color:#aab0d8">施工中</div></div>`).join('');
     const dm = bagDex && MONSTERS[bagDex] && (X.nw.dex[bagDex] || 0) ? MONSTERS[bagDex] : null;
-    const dinfo = dm ? `<div class="px-panel in mt-2" data-dexinfo><b>${dm.name}</b>　${ELEM[dm.elem]}<div class="text-sm mt-1">怕：${ELEM[dm.fear] || '—'}　不怕：${ELEM[dm.resist] || '—'}</div><div class="text-sm">${monSp(bagDex)}</div></div>` : '<p class="text-xs mt-2" style="color:#aab0d8">點一隻打倒過的魔物，看看牠怕什麼。</p>';
+    const dinfo = dm ? `<div class="px-panel in mt-2" data-dexinfo><b>${dm.name}</b>　${ELEM[dm.elem]}${lootOn() ? '' : `<div class="text-sm mt-1">怕：${ELEM[dm.fear] || '—'}　不怕：${ELEM[dm.resist] || '—'}</div>`}<div class="text-sm">${monSp(bagDex)}</div></div>` : '<p class="text-xs mt-2" style="color:#aab0d8">點一隻打倒過的魔物，看看牠怕什麼。</p>';
     return `<h3 class="text-lg mb-2">魔物圖鑑</h3><div class="grid gap-2" style="grid-template-columns:repeat(auto-fill,minmax(110px,1fr))">${mons}</div>${dinfo}
       <h3 class="text-lg mt-4 mb-2">武器圖鑑</h3><div class="grid gap-2" style="grid-template-columns:repeat(auto-fill,minmax(110px,1fr))">${own}${locked}</div>`;
   }

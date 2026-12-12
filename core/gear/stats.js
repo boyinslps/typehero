@@ -2,7 +2,7 @@ import { ATTACKS_OPEN } from '../../config/flags.js';
 import { ATTACKS_V2, MONSTERS } from '../../data/monsters.js';
 import { ELEM_DOWN, ELEM_UP, GEAR_CAP, GEAR_SLOTS } from '../../data/gear.js';
 import { v2On } from '../util/flags.js';
-import { equippedItem, gearDef, itemPower, itemValue } from './items.js';
+import { equippedItem, gearDef, itemPower, itemValue } from './items.js'; import { lootOn } from './formula.js';
 /**
  * @typedef {import('../save/types.js').NwSave} NwSave
  * @typedef {import('../save/types.js').GearStats} GearStats
@@ -57,7 +57,7 @@ export function gearStats(nw) {
  */
 export function elemMulOf(elem, mk) {
   const m = MONSTERS[mk];
-  if (!elem || !m) return 1;
+  if (!elem || !m || lootOn()) return 1;   // 屬性克制砍掉（SPEC-GEAR-LOOP §2.7，旗標 __NW_LOOT__ 預設關）
   return m.fear === elem ? ELEM_UP : m.resist === elem ? ELEM_DOWN : 1;
 }
 /**
@@ -65,4 +65,4 @@ export function elemMulOf(elem, mk) {
  * @param {string} mk
  * @returns {number}
  */
-export const gearMul = (gs, mk) => Math.min(GEAR_CAP, gs.atk / 100 * elemMulOf(gs.elem, mk));
+export const gearMul = (gs, mk) => Math.min(lootOn() ? 2.2 : GEAR_CAP, gs.atk / 100 * elemMulOf(gs.elem, mk));   // 新公式的上限是佔位（每區 1.77／2.00 要模擬後定）
