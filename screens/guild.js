@@ -1,12 +1,12 @@
 /* 冒險者公會：委託板、房間（mg_rooms）、菁英魔物詢問視窗、出發打怪。 */
 import { v2On, NW_V2, eliteOn, sideOn, boardRotOn } from '../core/util/flags.js';
 import { BAL } from '../data/balance.js';
-import { hash32 } from '../core/board/rot.js'; import { topBoardRegion, ensureRegionBoard, setRegionBoard, regionBoardView, regionSwapState, regionRefill } from '../core/board/regions.js';   // 每區一塊板
+import { hash32 } from '../core/board/rot.js'; import { boardRegions, topBoardRegion, ensureRegionBoard, setRegionBoard, regionBoardView, regionSwapState, regionRefill } from '../core/board/regions.js';   // 每區一塊板
 import { eliteRoll, eliteCard, eliteName } from '../core/combat/elite.js';
 import { currentQuest, goalOf } from '../core/progress/quests.js';
 import { weeklyList } from '../core/progress/side.js';
 import { REGIONS } from '../data/regions.js';
-import { mountBoard } from './board.js';
+import { mountBoard } from './board.js'; import { regionTabsHtml, bindRegionTabs } from './board-tabs.js';
 import { PX } from '../art/px.js';
 import { twDay } from '../core/util/time.js';
 import { MONSTERS } from '../data/monsters.js';
@@ -89,15 +89,16 @@ export function installGuild(X) {
       });
       return;
     }
-    const tok = ++boardTok, T = boardT(), evs = boardEvents();
-    const rk = boardRk || topBoardRegion(X.nw), e = ensureRegionBoard(X.nw, rk, X.now(), evs.list, T, boardSeed());   // 先只開最高的區域那一塊；分頁切換等老師看過樣稿再做
+    const tok = ++boardTok, T = boardT(), evs = boardEvents(), open = boardRegions(X.nw); if (!open.includes(boardRk)) boardRk = null;   // 記得上次看的那一區；那一區不開放了（老師改了進度）就回最高的
+    const rk = boardRk || topBoardRegion(X.nw), e = ensureRegionBoard(X.nw, rk, X.now(), evs.list, T, boardSeed());
     if (e.why !== 'same') { setRegionBoard(X.nw, rk, e.board); X.saveNw(); }
     if (e.why === 'refill') X.boardToast = '🎉 新的委託單送來了！';
     const changed = {}; Object.entries(X.boardChanged).forEach(([k, v]) => { if (k.startsWith(rk + '.')) changed[k.slice(rk.length + 1)] = v; }); X.boardChanged = Object.fromEntries(Object.entries(X.boardChanged).filter(([k]) => !k.startsWith(rk + '.')));
     if (e.why !== 'new') e.changed.forEach(k => { changed[k] = changed[k] || 'new'; });
     const bv = regionBoardView(X.nw, rk, evs.list, T, twDay(X.now()));
     const keyOf = id => (bv.cards.find(c => c.id === id) || {}).key;
-    X.setView('board', `${X.topbar('📜 冒險者公會', 'hub')}<div id="board"></div>`, el => {
+    X.setView('board', `${X.topbar('📜 冒險者公會', 'hub')}${regionTabsHtml(open, rk, goalOf(X.nw), bv.cards, escHtml)}<div id="board"></div>`, el => {
+      bindRegionTabs(el, rk, r => { boardRk = r; boardSel = null; viewBoard(true); });
       X.village = mountBoard(el.querySelector('#board'), { PX, NW: X.nw, today: twDay(X.now()), classLeft, goal: goalOf(X.nw), selected: boardSel, loadRooms, loadRecords: () => loadRecords(C, ME), onSelect: id => { boardSel = id; }, onHunt: q => openRoom(q), onJoin: X.partyOn && X.partyOn() ? r => X.joinRoom(r) : null, onQuick: r => X.quickJoin(r), ...eliteEnv(),
         cards: bv.cards, locks: bv.locks, notes: bv.notes, cleared: bv.cleared, evAny: evs.any, changed,
         left: bv.left,
@@ -177,8 +178,7 @@ export function installGuild(X) {
     const t0 = X.now();
     startBattle(X.env(), { rk: q.rk, mk: q.mk, star: q.star, flow: flowOf(X.nw), elite, ...(X.partyCfg ? X.partyCfg() : {}) }, res => {
       show('nw-root', true);
-      res.team = X.partyTeam && X.partyTeam(); closeRoom();
-      if (X.partyOn && X.partyOn()) X.viewBoard();   // 房間已經關了：結算與回饋視窗後面不能還是那間空的等待室（單人打完才回「你的房間」）
+      res.team = X.partyTeam && X.partyTeam(); closeRoom(); if (X.partyOn && X.partyOn()) X.viewBoard();   // 房間已經關了：結算與回饋視窗後面不能還是那間空的等待室（單人打完才回「你的房間」）
       res.t0 = t0;
       X.afterHunt(res);
     });

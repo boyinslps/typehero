@@ -1,6 +1,6 @@
 # 模組索引（自動產生，不要手改）
 
-> 由 `node tools/architecture/module-index.mjs`（`npm run docs:index`）從檔頭註解、實際 import／export、`tools/architecture/map.json` 產生；共 220 個檔。
+> 由 `node tools/architecture/module-index.mjs`（`npm run docs:index`）從檔頭註解、實際 import／export、`tools/architecture/map.json` 產生；共 221 個檔。
 > 改了檔就重跑一次；`npm run docs:index -- --check` 會在索引過期時失敗。**說明不對，請改該檔的檔頭註解，不要改這份。**
 > 用法：先在這裡找職責，只開列出的檔；大檔不要整個讀，用 `grep -n` 找函式。改完用 `node tools/architecture/impact.mjs <檔>` 查該跑的測試。
 
@@ -47,7 +47,7 @@
 | `data/quest-cats.js` | 9 | 任務面板左邊的分類。要加一類：這裡加一列，再到 screens/quest-panel.js 的 BODY／BADGE 各加一個同 k 的函式。 side: true＝支線功能（SIDE_ON）關著時整類不出現 | QUEST_CATS | — | screens/quest-panel.js | nw1、nw7、nw12、nw13、nw14、nw15…（共 17） |
 | `data/quests.js` | 77 | 主線任務的資料欄位（文字、獎勵、目標）。要讀存檔的判斷（test／hold／prog）留在 nw-data.js 的 MAIN_FN，以 id 對上； 解鎖任務（unlock）由 nw-data.js 的 unlockQuest 依這一列產生。 | CHAPTERS、MAIN_QUEST_ROWS、TESTER_MISSION_ROWS、TUT_LESSONS | — | app/reward.js、core/progress/quests.js、core/ranking/rank-lv.js、data/items.js、nw-data.js…（共 7） | nw1、nw7、nw12、nw13、nw14、nw15…（共 17） |
 | `data/rank.js` | 9 | 榮譽碑與可疑偵測的門檻。 | RANK_MIN_ACC、SUS、SUS_WHY | — | core/ranking/sus.js、nw-data.js、screens/battle.js、screens/hunt-rec.js、screens/hunt.js | nw1、nw7、nw12、nw13、nw14、nw15…（共 17） |
-| `data/regions.js` | 18 | 區域表：名稱、等級範圍、出現的魔物、世界地圖座標。regionLv 在 nw-data.js。 | MAP_POS、REGIONS、ZONE_STAR_MAX | — | app/reward.js、core/board/quests.js、core/board/regions.js、core/board/rot-goal.js、core/board/rot.js…（共 23） | nw1、nw7、nw12、nw13、nw14、nw15…（共 17） |
+| `data/regions.js` | 18 | 區域表：名稱、等級範圍、出現的魔物、世界地圖座標。regionLv 在 nw-data.js。 | MAP_POS、REGIONS、ZONE_STAR_MAX | — | app/reward.js、core/board/quests.js、core/board/regions.js、core/board/rot-goal.js、core/board/rot.js…（共 24） | nw1、nw7、nw12、nw13、nw14、nw15…（共 17） |
 | `data/rewards.js` | 51 | 獎勵：字元與次數上限、圖紙掉落率，以及信箱禮物的種類（GIFT_KINDS）。 GIFT_KINDS 只放文字與數量範圍；下拉選項與檢查的函式（pick／big）在 teacher/gifts.js。學生端 newworld.js 的 REWARD 表要跟它同一批 type（新增種類要兩邊一起加）。 | BP_DUP_COINS、BP_PITY、BP_RATE、BUG_COINS、BUG_REWARD_MAX、FB_COINS、FB_MINLEN、GIFT_KINDS…（共 10） | data/balance.js、data/regions.js | app/reward.js、core/economy/rewards.js、core/gear/forge.js、core/progress/side.js、nw-data.js…（共 7） | nw1、nw7、nw12、nw13、nw14、nw15…（共 17） |
 | `data/shop.js` | 12 | 道具定義與商店的價格、每日上限。normalizeShop 在 nw-data.js。 | ITEM_DEFS、SHOP | — | app/reward.js、data/items.js、nw-data.js、screens/bag.js、screens/pack.js…（共 7） | nw1、nw7、nw12、nw13、nw14、nw15…（共 17）；unit:items |
 | `data/side.js` | 41 | 支線、每週任務的資料欄位，與菁英魔物參數（docs/SPEC-QUESTS-ELITE.md）。判斷函式（test／on／prog）留在 nw-data.js 的 SIDE_FN／WEEKLY_FN。 | ELITE、SIDE_KINDS、SIDE_QUEST_ROWS、SIDE_WEEKLY_ROWS | — | core/combat/elite.js、core/progress/side-data.js、data/items.js、nw-data.js、screens/guild.js…（共 8） | nw1、nw7、nw12、nw13、nw14、nw15…（共 17）；unit:core-combat |
@@ -231,6 +231,7 @@
 | `screens/battle-party.js` | 111 | 組隊戰鬥接進 battle.js 的接口（GDD §17.3、§23.3）。 為什麼獨立一檔：battle.js 有行數上限、只准減不准增；… | EMOTES、partyHooks | data/balance.js | screens/battle.js、screens/party.js | — |
 | `screens/battle.js` | 794 | R6：nw-data.js 新增的 export 這版先不跨檔 import（Pages 快取讓新舊檔混搭），以下是 nw-data.js 同名函式的本地複本；下一版改回 import 並刪掉 | startBattle | data/balance.js、data/monsters.js、data/weapons.js、core/gear/weapons.js、core/combat/monsters.js、core/gear/stats.js…（共 14） | nw-battle.js、screens/guild.js | nw2、nw14、nw15、nw19、nw20、nw21…（共 8） |
 | `screens/board-rec.js` | 25 | 委託板魔物資訊的「紀錄保持人」：同年級前三名。即時查 mg_scores 的 nw.fastMk（svc/fast-records.js），讀不到就不顯示、不擋選單。 | fillRecords、loadRecords | screens/rank.js、svc/fast-records.js、core/util/flags.js | screens/board.js、screens/guild.js | — |
+| `screens/board-tabs.js` | 26 | 委託板的區域分頁（每區一塊板，docs/SPEC-BOARD-ROTATION.md §11）。獨立一檔：guild.js 是行數只准降不准升的舊大檔。 開放兩區以上才有分頁；目標任務的單子不在這一區時，提醒在哪一區的板子上。 | bindRegionTabs、regionTabsHtml | data/regions.js | screens/guild.js | — |
 | `screens/board.js` | 333 | R6：nw-data.js 新增的 export 這版先不跨檔 import（Pages 快取讓新舊檔混搭），以下是 nw-data.js 同名函式的本地複本；下一版改回 import 並刪掉 | mountBoard | data/monsters.js、data/regions.js、data/mats.js、data/bigmap.js、data/board.js、core/board/quests.js…（共 7） | nw-board.js、screens/guild.js | nw25、nw27 |
 | `screens/creator.js` | 134 | 角色造型與第一把武器的選擇畫面（含選武器時的動畫預覽）。 | installCreator | data/look.js、core/gear/look.js、core/gear/weapons.js、data/weapons.js、core/gear/forge.js | app/nw.js | nw1、nw2、nw4、nw5、nw7、nw8…（共 25） |
 | `screens/events-ui.js` | 206 | 佈告欄裡的「活動」分頁與詳情頁、抓蟲大作戰頁（卡片、榜單、規則說明）。資料與領獎在 svc/events-io.js。 | installEventsUi | screens/notice.js、core/progress/words.js、core/ranking/events.js | app/nw.js | nw1、nw2、nw4、nw5、nw7、nw8…（共 25） |
@@ -238,7 +239,7 @@
 | `screens/forge.js` | 390 | 鐵匠鋪（打造、強化）與背包裡的裝備／材料／圖紙分頁（docs/SPEC-STAGE2.md §3.6、§3.7、§3.11）。 這支只管畫面與按鈕；怎麼扣材料、強化成本、戰力都在 nw-data.js（純函式，node 測得到）。… | bpSources、bpTab、gearTab、matSources、matsTab、openForge、sortGear、spriteOf | core/util/flags.js、data/monsters.js、data/regions.js、data/mats.js、data/gear.js、data/weapons.js…（共 10） | nw-forge.js、screens/bag.js、screens/shop.js、screens/workshop.js | nw12、nw28、nw32、nw36、nw42 |
 | `screens/frame.js` | 38 | 全螢幕面板的共用骨架：外框、標題列、左邊分類、只捲內容區、關閉鈕與 Esc。任務面板是第一個用的； 之後的全螢幕面板（佈告欄、測試員手冊…）也用它，不要各自再寫一套。 署名由 index.html 的 #made-by 統一顯示（z-index 100 在所有畫面之上），外框下緣留 18px 讓它不壓到內容。 | openFrame | screens/layout-css.js | screens/quest-panel.js | — |
 | `screens/gift.js` | 88 | 收到禮物的彈窗、搶先體驗禮物、序號兌換視窗。序號只存雜湊，領取紀錄一人一份（mg_gift_used）。 | installGift | nw-access.js、svc/paths.js | app/nw.js | nw1、nw2、nw4、nw5、nw7、nw8…（共 25） |
-| `screens/guild.js` | 188 | 冒險者公會：委託板、房間（mg_rooms）、菁英魔物詢問視窗、出發打怪。 | installGuild | core/util/flags.js、data/balance.js、core/board/rot.js、core/board/regions.js、core/combat/elite.js、core/progress/quests.js…（共 17） | app/nw.js | nw1、nw2、nw4、nw5、nw7、nw8…（共 25） |
+| `screens/guild.js` | 189 | 冒險者公會：委託板、房間（mg_rooms）、菁英魔物詢問視窗、出發打怪。 | installGuild | core/util/flags.js、data/balance.js、core/board/rot.js、core/board/regions.js、core/combat/elite.js、core/progress/quests.js…（共 18） | app/nw.js | nw1、nw2、nw4、nw5、nw7、nw8…（共 25） |
 | `screens/hub.js` | 152 | 獵人村主畫面：頂部資訊列（hud.js）與任務條（quest-panel.js）、進建築、等級不夠的提示、解鎖慶祝、施工中提示、進村後依序跳出的視窗（hubStart）。 | installHub | core/progress/unlocks.js、core/util/flags.js、core/progress/words.js、core/progress/hr.js、screens/hud.js、core/progress/quests.js…（共 11） | app/nw.js | nw1、nw2、nw4、nw5、nw7、nw8…（共 25） |
 | `screens/hud.js` | 23 | 村莊上方的資訊列（HUD）：頭像、等級、資源、主要按鈕。主要按鈕（任務、背包、佈告欄）金色在前；次要的（序號、手冊、回報、舊世界）小一號在後。 data-act 的名字跟舊版一樣（測試與教學導覽 missions.js 都靠它們）。任務條在 quest-panel.js。 | hudHtml | core/progress/hr.js、data/balance.js | screens/hub.js | — |
 | `screens/hunt-rec.js` | 27 | 破紀錄獎勵：打贏、擠進同年級榜單前三名就發字元。榜是即時查 mg_scores（svc/fast-records.js），學生端驗不了真偽， 所以只在名次變好時補差額（core/ranking/records.js）；老師端的待審（fast／sum）一樣不給。 | recordReward | data/monsters.js、core/util/flags.js、core/ranking/records.js、data/rank.js、screens/rank.js、svc/fast-records.js…（共 8） | screens/hunt.js | unit:hunt-rec |

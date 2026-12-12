@@ -6,6 +6,7 @@
    動作（打擊、舉盾、閃避）搭每 3 秒回報的便車，另外每人最多每秒多寫 1 次（GDD §23.3），所以畫面上的隊友動作最多晚 1～3 秒，只是好看。
    拉起：倒下的人不會自己站起來（隊友都倒了、或躺超過 20 秒除外）；隊友點左邊他的名條、打對一題，就寫一個 rv 時間戳到他的文件，他收到後以半血站起來。 */
 import { BAL } from '../data/balance.js';
+import { weaponBase } from '../core/gear/weapons.js';
 
 const REPORT_S = 3, ACT_GAP_S = 1, SOLO_STAND_S = 20, EMO_SHOW_S = 4;
 /** 隊友在戰場上的固定站位（不傳座標）：最多 3 位隊友 */
@@ -95,10 +96,11 @@ export function partyHooks(S, cfg, api) {
           g.globalAlpha = .92; g.drawImage(spr, Math.round(x0 - 11 + dx), y - 30 + up + (Math.sin(T * 4 + i) > 0 ? 0 : 1));
           if (a.k === 'guard' && dt < 1.2) { g.globalAlpha = 1; g.fillStyle = '#3a6ea5'; g.fillRect(x0 - 22, y - 26, 10, 13); g.fillStyle = '#e8b64c'; g.fillRect(x0 - 22, y - 26, 10, 2); }
           if (a.k === 'atk' && dt < .25) {
+            const wb = weaponBase(m.wk);   // 掉落的新武器、炎牙刀的鍵不是 staff／dagger，要換成種類才用得到對的線
             const p = dt / .25, sx = x0, sy = y - 22, ex = sx + (80 - sx) * p, ey = sy + (34 - sy) * p;
-            g.globalAlpha = 1; g.lineWidth = m.wk === 'staff' ? 2 : 1;
-            g.strokeStyle = m.wk === 'staff' ? '#c9a6ff' : m.wk === 'dagger' ? '#ffffff' : '#dfe6ec';
-            g.beginPath(); g.moveTo(m.wk === 'dagger' ? ex - 4 : sx + (ex - sx) * .6, m.wk === 'dagger' ? ey - 4 : sy + (ey - sy) * .6); g.lineTo(ex, ey); g.stroke();
+            g.globalAlpha = 1; g.lineWidth = wb === 'staff' ? 2 : 1;
+            g.strokeStyle = wb === 'staff' ? '#c9a6ff' : wb === 'dagger' ? '#ffffff' : '#dfe6ec';
+            g.beginPath(); g.moveTo(wb === 'dagger' ? ex - 4 : sx + (ex - sx) * .6, wb === 'dagger' ? ey - 4 : sy + (ey - sy) * .6); g.lineTo(ex, ey); g.stroke();
           }
         }
         g.restore();
