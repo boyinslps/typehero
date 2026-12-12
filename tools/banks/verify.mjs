@@ -9,9 +9,9 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const POOLS = { common_normal: 'BANK_COMMON_NORMAL', common_fine: 'BANK_COMMON_FINE', common_epic: 'BANK_COMMON_EPIC', common_legend: 'BANK_COMMON_LEGEND', special_staff: 'BANK_SPECIAL_STAFF', nw_idiom: null };   // nw_idiom 只給新世界 3b 用，沒有內建後備
+const POOLS = { common_normal: 'BANK_COMMON_NORMAL', common_fine: 'BANK_COMMON_FINE', common_epic: 'BANK_COMMON_EPIC', common_legend: 'BANK_COMMON_LEGEND', special_staff: 'BANK_SPECIAL_STAFF', nw_idiom: null, nw_punct: null };   // nw_idiom、nw_punct 只給新世界 3b 用，沒有內建後備
 /* 字數範圍照 assets/banks/README.txt；詠唱題長度依「階」不同，不在這裡卡 */
-const LEN = { common_normal: [2, 2], common_fine: [2, 2], common_epic: [3, 4], common_legend: [5, 14], nw_idiom: [4, 8] };
+const LEN = { common_normal: [2, 2], common_fine: [2, 2], common_epic: [3, 4], common_legend: [5, 14], nw_idiom: [4, 8] };   // nw_punct 的字數依階，在下面卡
 const ZHUYIN = /^˙?[ㄅ-ㄩ]+[ˊˇˋ]?$/;
 const PUNCT = /[\p{P}\p{S}\s]/u;
 
@@ -38,6 +38,12 @@ for (const [pool, name] of Object.entries(POOLS)) {
       if (ch.length < LEN[pool][0] || ch.length > LEN[pool][1]) errs.push(`${where}：${ch.length} 個字，這一池要 ${LEN[pool].join('～')} 字`);
     }
     if (pool === 'nw_idiom') { const g = q['階']; if (!['低', '中', '高'].includes(g)) errs.push(`${where}：階要填 低／中／高`); else if ((g === '高') === (ch.length === 4)) errs.push(`${where}：低、中階要剛好 4 字，高階（含成語的短句）要 5～8 字`); }
+    if (pool === 'nw_punct') {   // 標點短句：階決定字數與標點數，標點只用全形 ，。！？、；：（輸入方式跟詠唱題一樣）
+      const R = { 低: [6, 9, 1, 1], 中: [9, 14, 1, 2], 高: [12, 20, 2, 3] }[q['階']], k = ch.filter(c => PUNCT.test(c)).length;
+      if (!R) errs.push(`${where}：階要填 低／中／高`);
+      else if (ch.length < R[0] || ch.length > R[1] || k < R[2] || k > R[3]) errs.push(`${where}：${q['階']}階要 ${R[0]}～${R[1]} 字、${R[2]}～${R[3]} 個標點（現在 ${ch.length} 字、${k} 個）`);
+      if (ch.some(c => PUNCT.test(c) && !'，。！？、；：'.includes(c))) errs.push(`${where}：標點只能用 ，。！？、；：`);
+    }
     if (seen.has(q.t)) errs.push(`${where}：跟 ${seen.get(q.t)} 重複`); else seen.set(q.t, pool);
   });
 }

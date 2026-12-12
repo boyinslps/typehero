@@ -6,6 +6,7 @@
     "common_epic": "common_epic.json",
     "common_legend": "common_legend.json",
     "special_staff": "special_staff.json",
-    "nw_idiom": "nw_idiom.json"
+    "nw_idiom": "nw_idiom.json",
+    "nw_punct": "nw_punct.json"
   }
 }

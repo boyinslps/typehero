@@ -88,10 +88,22 @@ const sumB = bs => Object.fromEntries(Object.entries(bs || {}).map(([k, v]) => [
     await card.click(); await p.click('[data-go]'); await p.waitForSelector('[data-view="room"]');
     await p.click('[data-act="startroom"]'); await p.waitForSelector('#nwb-root'); await p.waitForTimeout(400);
     const w0 = await p.$eval('#nwb-mhp', e => parseFloat(e.style.width));
+    /* 標點魔物：題目出自 nw_punct 題庫、每題都有標點；整句（含標點，跟詠唱題一樣直接輸入全形標點）打對才扣血 */
+    const puncts = await p.evaluate(async () => (await (await fetch('assets/banks/nw_punct.json')).json())['題目'].map(x => x.t));
     const q = await p.$$eval('#nwb-q .zy-han', els => els.map(e => e.textContent).join(''));
-    await p.fill('#nwb-in', q); await p.waitForTimeout(480); await p.press('#nwb-in', 'Enter'); await p.waitForTimeout(200);
+    ok(puncts.includes(q) && /[，。！？、；：]/.test(q), `熔岩龜題目「${q}」出自標點題庫、含標點`);
+    await p.fill('#nwb-in', q); await p.waitForTimeout(480);
+    ok(await p.$$eval('#nwb-q .zy', els => els.length > 0 && els.every(e => e.classList.contains('st-correct'))), '整句含標點打完，每一格都是對的');
+    await p.press('#nwb-in', 'Enter'); await p.waitForTimeout(200);
     const w1 = await p.$eval('#nwb-mhp', e => parseFloat(e.style.width));
     ok(w1 < w0, `打對一題，熔岩龜扣血 ${w0}% → ${w1}%`);
+    const seenQ = new Set([q]);
+    for (let i = 0; i < 4; i++) {   // 多打幾題：每題都出自標點題庫，而且不是同一句一直重複
+      const qi = await p.$$eval('#nwb-q .zy-han', els => els.map(e => e.textContent).join('')); seenQ.add(qi);
+      ok(puncts.includes(qi), `熔岩龜再一題「${qi}」出自標點題庫`);
+      await p.fill('#nwb-in', qi); await p.waitForTimeout(480); await p.press('#nwb-in', 'Enter'); await p.waitForTimeout(300);
+    }
+    ok(seenQ.size >= 4, `5 題裡至少 4 句不一樣（${seenQ.size}）`);
     ok(/熔岩龜/.test(await p.textContent('#nwb-root')), '戰鬥畫面寫著熔岩龜');
     await p.screenshot({ path: path.join(OUT, 'nw50-volcano.png') });
   }

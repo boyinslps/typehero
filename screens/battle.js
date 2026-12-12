@@ -11,7 +11,7 @@ import { RANK_MIN_ACC, SUS } from '../data/rank.js';
 import { qBand } from '../core/ranking/sus.js';
 import { SHORT_CHANTS } from '../data/words.js';
 import { strikeDamage } from '../core/combat/damage.js';
-import { laneStep, laneRelease } from '../core/combat/lane-keys.js'; import { idiomPool } from '../core/combat/idiom.js';
+import { laneStep, laneRelease } from '../core/combat/lane-keys.js'; import { idiomPool } from '../core/combat/idiom.js'; import { punctPool } from '../core/combat/punct.js';
 import { NW_V2, v2On } from '../core/util/flags.js';
 import { REGIONS } from '../data/regions.js'; import { partyHooks } from './battle-party.js'; import { CSS } from './battle-css.js'; import { greatHooks } from './battle-great.js';
 /* R6：nw-data.js 新增的 export 這版先不跨檔 import（Pages 快取讓新舊檔混搭），以下是 nw-data.js 同名函式的本地複本；下一版改回 import 並刪掉 */
@@ -141,7 +141,7 @@ export function startBattle(env, cfg, done) {
   const tierIdx = () => Math.min(3, (lv < 10 ? 0 : lv < 20 ? 1 : 2) + (S.mon.angry ? 1 : 0));
   const maxChars = MAX_CHARS(cfg.star);
   const fits = p => p.filter(q => [...q.t].length <= maxChars);
-  function wordPool() { const idm = mon0.ask === 'idiom' && idiomPool(C.q.pool('nw_idiom'), tierIdx(), maxChars); if (idm) return idm;   // 成語魔物；題庫沒載到就往下用詞語池
+  function wordPool() { const idm = mon0.ask === 'idiom' ? idiomPool(C.q.pool('nw_idiom'), tierIdx(), maxChars) : mon0.ask === 'punct' && punctPool(C.q.pool('nw_punct'), tierIdx(), maxChars); if (idm) return idm;   // 成語、標點短句魔物；題庫沒載到就往下用詞語池
     for (let i = tierIdx(); i >= 0; i--) { const f = fits(C.q.pool('common_' + TIER_KEYS[i])); if (f.length) return f; }
     return C.q.pool('common_normal');
   }

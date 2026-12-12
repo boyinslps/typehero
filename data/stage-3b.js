@@ -30,7 +30,7 @@ export const MONSTERS_3B = {
     drops: [['octo_sucker', '章魚吸盤', 'green', 2, 3], ['octo_hat', '破海盜帽', 'blue', 1, 2]], rare: []
   },
   lava: {
-    name: '熔岩龜', elem: 'fire', ask: 'word', fear: 'water', resist: 'wood', lean: '很偏防禦',
+    name: '熔岩龜', elem: 'fire', ask: 'punct', fear: 'water', resist: 'wood', lean: '很偏防禦',
     sp: '殼閉起來的時候，題目要全部打對才打得進去。', spKey: 'shell', hpMul: 1.1,
     attacks: [
       { name: '岩漿噴發', type: 'defend', mul: 1, status: 'burn' },
