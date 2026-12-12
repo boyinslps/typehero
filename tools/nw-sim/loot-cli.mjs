@@ -2,12 +2,14 @@
 import { readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { QMUL } from './loot-data.mjs';
 export const BASE_FILE = join(tmpdir(), 'typehero-loot-base.json');
 export function applySet(args, o = {}) {
   const opt = (k, d) => { const i = args.indexOf(k); return i < 0 ? d : args[i + 1]; };
   const num = (k, f) => { const v = opt(k, null); if (v !== null) f(+v); };
   if (opt('--range', null)) o.rangeMode = opt('--range');
   if (opt('--armor', null)) o.armor = opt('--armor');
+  if (opt('--qo', null)) QMUL[4] = +opt('--qo');   // 橙裝品質倍率（規格 1.27）；QMUL 是共用陣列，這個行程內全部生效
   if (args.includes('--elite')) o.elite = true;
   if (args.includes('--first-green')) o.firstGreen = true;
   if (args.includes('--day4')) o.dayDropCap = 4;
