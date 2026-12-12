@@ -161,17 +161,17 @@ export function startBattle(env, cfg, done) {
     const q = rnd(short.length ? short : SHORT_CHANTS);
     return { t: q.t, z: q.z, sp: 'chant' };
   }
-  function pickFlurry() {
+  function pickFlurry(n = 3, sp = 'flurry') {
     const p = wordPool(), pick = [];
     let chars = 0;
-    for (let i = 0; i < 3; i++) { const q = rnd(p); const n = [...q.t].length; if (pick.length && chars + n > Math.max(6, maxChars + 2)) break; pick.push(q); chars += n; }
-    return { t: pick.map(q => q.t).join(''), z: pick.map(q => q.z).join(' '), sp: 'flurry' };
+    for (let i = 0; i < n; i++) { const q = rnd(p); const c = [...q.t].length; if (pick.length && chars + c > Math.max(6, maxChars + 2)) break; pick.push(q); chars += c; }
+    return { t: pick.map(q => q.t).join(''), z: pick.map(q => q.z).join(' '), sp };
   }
   function nextQuestion() {
     if (S.over) return;
     S.qCount++;
     const every = S.qCount % CE === 0;
-    S.q = (weapon === 'staff' && every) ? pickChant() : (weapon === 'dagger' && every) ? pickFlurry() : pickWord();
+    S.q = (weapon === 'staff' && every) ? pickChant() : (weapon === 'dagger' && every) ? pickFlurry() : SPK === 'octo' ? pickFlurry(2, 'octo') : pickWord();   // 海盜章魚：一次兩題短的
     S.units = C.q.questionUnits(S.q, mode);
     renderUnits();
     S.qAt = nowS();

@@ -142,6 +142,17 @@ const sumB = bs => Object.fromEntries(Object.entries(bs || {}).map(([k, v]) => [
     ok((await shield()) === 0 && (await hp()) === h0, '再連續 3 題全對：盾破了（破盾那題不扣血）');
     await answer(false); ok((await hp()) < h0, '盾破了以後：打對照樣扣血');
   }
+  /* 海盜章魚：一次出兩題短的（q.sp 是 octo，題目比一般的長） */
+  p = await open(b, { rot: false, stages: ['1', '2b', '3s', '3b'], nw: NW });
+  await p.click('.vb[data-bld="board"]'); await p.waitForSelector('#nwbd-board');
+  const oc = await p.$('.qs[data-q="coast:octo:1"]');
+  if (oc) {
+    await oc.click(); await p.click('[data-go]'); await p.waitForSelector('[data-view="room"]'); await p.click('[data-act="startroom"]'); await p.waitForSelector('#nwb-root'); await p.waitForTimeout(500);
+    ok(await p.evaluate(() => window.__NWB.S.q.sp === 'octo'), '章魚的題目標著 octo');
+    const hp = () => p.$eval('#nwb-mhp', e => parseFloat(e.style.width)); const h0 = await hp();
+    const q = await p.$$eval('#nwb-q .zy-han', els => els.map(e => e.textContent).join('')); await p.fill('#nwb-in', q); await p.waitForTimeout(480); await p.press('#nwb-in', 'Enter'); await p.waitForTimeout(250);
+    ok((await hp()) < h0, '兩題一起打對：章魚扣血');
+  }
   ok(p.errs.length === 0, '沒有錯誤 ' + p.errs.join('|'));
   await b.close();
   console.log(fails ? `\n${fails} 項失敗` : "\n全部通過"); process.exit(fails ? 1 : 0);
