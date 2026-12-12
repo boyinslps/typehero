@@ -103,7 +103,7 @@
 做了什麼（分支、提交）、模擬或測試結果（哪幾支、通過幾項，沒跑的老實說）、老師要做或要決定的事。
 
 
-## 8. 進度更新（2026-12-12 整合試玩後，v3.18.6 已上 main）
+## 8. 進度更新（2026-12-12 整合試玩後；v3.18.6 已上 main，v3.18.7 在分支上）
 - **B、C 都已上線**（存檔認得新東西、委託板每區一塊＋分頁）。報告：[`research/INTEGRATION-PLAYTEST.md`](research/INTEGRATION-PLAYTEST.md)。
 - **D、E 先做掉不用等老師決定的部分**（分支 `claude/integration-test-fixes`，v3.18.6 之後的提交；沒上 main、沒發版）：
   - 背包滑鼠移到裝備上＝完整說明＋跟身上同一格比，**紅升綠降**（`core/gear/compare.js`、`screens/gear-compare.js`）。觸控「點一下開面板」老師還沒決定，現在觸控點一下仍是直接穿上。「全遊戲統一紅升綠降」其他畫面（強化頁、結算…）還沒統一。
@@ -113,7 +113,7 @@
   - 武器攻擊力走新公式（`core/gear/formula.js` 的 `weaponAtk`，橙 ×1.32）；**防具仍用舊表**（公式要老師選線性換算或規格字面）。
   - 屬性克制沒了（`gearMul`／`elemMulOf`）、倍率上限先放寬到 2.2（**佔位**，每區 1.77／2.00 要模擬後定）、圖鑑與背包的「怕／不怕」文字隱藏。
   - 主線送裝備（`core/progress/quest-gear.js`；1-4、1-7、2-2、3-2；原本的圖紙不再送）。
-  - 鐵匠鋪沒有「打造」分頁、多「拆解」分頁（`screens/salvage.js`、`core/gear/salvage.js`；退多少是起點數字）；主線 1-5、2-3 先隱藏。
+  - 鐵匠鋪沒有「打造」分頁、多「分解」分頁（程式裡仍叫 salvage／拆解）（`screens/salvage.js`、`core/gear/salvage.js`；退多少是起點數字）；主線 1-5、2-3 先隱藏。
   - 測試：單元 `core-gear-loot-roll`、`core-gear-formula`、`core-gear-salvage`、`core-quest-gear`；瀏覽器 `nw49`。
   - 森林 ★5 血量 ×1.10、森林 ★5 的新標準秒數（`data/loot-balance.js`，`core/combat/monsters.js` 的 `nwMaxHp`／`stdSecs`；BALANCE-GEAR-LOOP §6 的建議值）。
   - 強化用「那隻魔物的材料」：+1～+4 用牠的第 1 種材料、+5 用第 2 種（稀有一點的）（`core/gear/up-mat.js`；掉落表搬到 `core/gear/loot-table.js` 避免循環）。初心武器、布套、老師送的仍是「同色以上任意材料」。
