@@ -80,7 +80,7 @@ const CSS = `
 .nwbd-elite .ne-s{font-size:.88em;color:#d9ccff}
 .nwbd-elite .qs-goal{top:3px;left:3px;transform:none}
 .nwbd-elite[data-elite-card]{padding-top:24px}
-@media (max-width:420px){.nwbd-elite{flex-wrap:wrap}.nwbd-elite .px-btn{width:100%}}
+@media (max-width:420px){.nwbd-elite{flex-wrap:wrap}.nwbd-elite .px-btn{width:100%}}@media (max-width:520px){.nwbd-sign{left:8px;padding:5px 8px;font-size:.8em}.nwbd-tabs{right:8px;gap:3px}.nwbd-tab{padding:4px 6px;font-size:.8em}}
 `;
 
 
