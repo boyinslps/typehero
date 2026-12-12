@@ -1,7 +1,7 @@
 /* 人物卡的共用零件：學生背包左邊的人物卡（newworld.js）與教師頁的學生人物卡（teacher/pc.js）畫法必須一致，
    所以裝備格、稱號徽章、經驗條算法都放在這裡，不要兩邊各抄一份（一邊改了另一邊會悄悄走樣）。
    這支只放「純函式＋CSS 字串」，不碰 DOM 狀態，教師頁 import 它不會把學生端的流程帶進來。 */
-import { heroLook, curWeapon, GIFT_WEAPONS, hrNeed, HR_MAX, gearLook, equippedItem, gearDef, itemName, itemText, COLOR_HEX, GEAR_SLOTS, FLOW_INFO, flowOf } from '../nw-data.js';
+import { heroLook, curWeapon, GIFT_WEAPONS, hrNeed, HR_MAX, gearLook, equippedItem, gearDef, itemName, itemText, COLOR_HEX, GEAR_SLOTS, FLOW_INFO, flowOf } from '../nw-data.js'; import { ensureGlowCss } from './gear-glow.js';
 import { titleFxHtml, TITLE_FX_CSS } from './title-fx.js';
 
 /* 稱號徽章的等級：詞條 1 個＝銅、2 個＝銀、3 個以上＝金 */
@@ -38,11 +38,12 @@ export const darkDots = () => Array.from({ length: 7 }, (_, i) => `<i class="dkp
 
 /* 一個裝備格：五格都畫圖示（武器 28×28、其他 16×16），右下角 +N，顏色邊框；沒穿的暗色＋。spriteScale 預設 3 是背包原本的倍率 */
 export function equipSlotHtml(nw, k, name, spriteScale = 3) {
+  ensureGlowCss();
   const it = equippedItem(nw, k), d = it && gearDef(it.k);
   const w = k === 'weapon' && curWeapon(nw);
   const sprite = !it ? '' : k === 'weapon' ? `<div data-sprite="weapon:${w}:${spriteScale}"></div>${GIFT_WEAPONS[w] ? darkDots() : ''}` : `<div data-sprite="gear:${it.k}:${spriteScale === 3 ? 3 : spriteScale}"></div>`;
   const col = it ? (COLOR_HEX[it.c] || '#e8b64c') : '';
-  return `<div class="bp-slot ${it ? 'on' : ''} ${w && GIFT_WEAPONS[w] ? 'dark' : ''}" data-slot="${k}" ${it ? `style="border-color:${col}" title="${itemName(it)}：${itemText(it)}"` : ''}>${sprite || '<span>＋</span>'}${it && it.p ? `<em class="bp-up">+${it.p}</em>` : ''}<i>${name}</i></div>`;
+  return `<div class="bp-slot ${it ? 'on gl-' + it.c : ''} ${w && GIFT_WEAPONS[w] ? 'dark' : ''}" data-slot="${k}" ${it ? `style="border-color:${col}" title="${itemName(it)}：${itemText(it)}"` : ''}>${sprite || '<span>＋</span>'}${it && it.p ? `<em class="bp-up">+${it.p}</em>` : ''}<i>${name}</i></div>`;
 }
 
 /* 把 [data-sprite="種類:名字:倍率"] 換成像素圖 */

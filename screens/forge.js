@@ -2,7 +2,7 @@
    這支只管畫面與按鈕；怎麼扣材料、強化成本、戰力都在 nw-data.js（純函式，node 測得到）。
    跟 newworld.js 的關係：newworld.js 傳進來 ctx（存檔、提示、同步雲端存檔、任務檢查），這裡不碰全域狀態。
    ctx：{ PX, NW(), save(), saveNow(), toast, esc, sync(), after(), fast } */
-import { stageOpen } from '../core/util/flags.js';
+import { stageOpen } from '../core/util/flags.js'; import { ensureGlowCss } from '../art/gear-glow.js';
 import { MONSTERS } from '../data/monsters.js';
 import { REGIONS } from '../data/regions.js';
 import { COLOR_NAME, COLOR_HEX, MAT_INFO } from '../data/mats.js';
@@ -369,13 +369,13 @@ export function bpTab(ctx) {
 }
 /* 裝備分頁：4 欄格子（顏色邊框、右上小點、右下 +N），點一下就穿上。排序：顏色（預設）／種類／最新 */
 export function gearTab(ctx, sort, sel) {
-  css();   // 背包不一定先逛過鐵匠鋪，樣式要在這裡補上，不然格子是光禿禿的圖
+  css(); ensureGlowCss();   // 背包不一定先逛過鐵匠鋪，樣式要在這裡補上，不然格子是光禿禿的圖
   const nw = ctx.NW(), esc = ctx.esc, items = sortGear(nw, sort || 'color');
   const worn = new Set(Object.values(nw.eq || {}).filter(Boolean));
   /* 選中的格子要在算 cells 之前就決定（下面 detail 也用同一個 s） */
   const s = items.find(g => g.id === sel) || items.find(g => worn.has(g.id) && (gearDef(g.k) || {}).slot === 'weapon') || items[0];
   const cells = items.map(g => { const d = gearDef(g.k), dark = !!(d.wk && GIFT_WEAPONS[d.wk]);
-    return `<button class="fg-cell ${worn.has(g.id) ? 'on' : ''} ${s && s.id === g.id ? 'sel' : ''} ${dark ? 'dark' : ''}" data-equip="${g.id}" data-gear-k="${g.k}" title="${esc(itemName(g))}：${esc(itemText(g))}（點一下穿上）" style="border-color:${COLOR_HEX[g.c]}">${sprite(g.k, 3)}${dark ? darkDots() : ''}<i class="fg-dot" style="background:${COLOR_HEX[g.c]}"></i>${g.p ? `<i class="fg-up">+${g.p}</i>` : ''}${worn.has(g.id) ? '<span class="fg-wear">穿</span>' : ''}</button>`; }).join('');
+    return `<button class="fg-cell gl-${g.c} ${worn.has(g.id) ? 'on' : ''} ${s && s.id === g.id ? 'sel' : ''} ${dark ? 'dark' : ''}" data-equip="${g.id}" data-gear-k="${g.k}" title="${esc(itemName(g))}：${esc(itemText(g))}（點一下穿上）" style="border-color:${COLOR_HEX[g.c]}">${sprite(g.k, 3)}${dark ? darkDots() : ''}<i class="fg-dot" style="background:${COLOR_HEX[g.c]}"></i>${g.p ? `<i class="fg-up">+${g.p}</i>` : ''}${worn.has(g.id) ? '<span class="fg-wear">穿</span>' : ''}</button>`; }).join('');
   const empties = Array.from({ length: Math.max(0, GEAR_MAX - items.length) }, () => '<div class="fg-empty" aria-hidden="true"></div>').join('');
   const grid = `<div class="fg-wrap"><div class="fg-grid" data-gear-cells>${cells}${empties}</div></div>`;
   const d = s && gearDef(s.k);
