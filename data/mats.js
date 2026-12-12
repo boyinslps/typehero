@@ -4,7 +4,7 @@ import { STARTERS } from './weapons.js';
 import { GEAR_DEFS, defColors } from './gear.js';
 
 export const COLOR_NAME = { gray: '灰', green: '綠', blue: '藍', purple: '紫', orange: '橙', gold: '金' };
-export const COLOR_HEX = { gray: '#9aa3ad', green: '#6aa84f', blue: '#3f9be0', purple: '#a06ad8', orange: '#f08a2a', gold: '#f2c53d' };
+export const COLOR_HEX = { gray: '#9aa3ad', green: '#6aa84f', blue: '#3f9be0', purple: '#a06ad8', orange: '#e8701a', gold: '#ffe14d' };
 
 /* 材料與圖紙的名稱表：{ id: [名稱, 顏色] }。背包、信箱領取、教師頁「給東西」的清單都從這裡來，
    魔物的 drops／rare、初心武器圖紙一加，各處就自動多一項，不用另外登記。 */
