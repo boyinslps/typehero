@@ -63,6 +63,7 @@ const hunt = (p, id, over) => { const [rk, mk, star] = id.split(':'); return p.e
   g = await gear(p);
   ok(g.gear.length === n0 + 1, '旗標開、保底滿：打贏掉 1 件'); const it = g.gear[g.gear.length - 1];
   ok(Number.isInteger(it.lv) && it.lv >= 1 && it.lv <= 5 && Number.isInteger(it.r) && it.r >= 0 && it.r <= 100 && it.p === 0, `掉的裝備有 lv／r（${JSON.stringify(it)}）`);
+  ok(!(s.rare && s.rare.length), '旗標開：不再掉圖紙');
   ok(g.dry['g:coo'] === 0, '掉了保底歸 0'); ok(s.loot && s.loot.k === it.k, '結算摘要 sum.loot 有這件');
   const lost = await hunt(p, 'grass:coo:1', { result: 'escape' });
   g = await gear(p); ok(g.dry['g:coo'] === 0 && g.gear.length === n0 + 1, '逃走：不掉、不累進保底');
