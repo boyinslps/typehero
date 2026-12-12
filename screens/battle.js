@@ -13,7 +13,7 @@ import { SHORT_CHANTS } from '../data/words.js';
 import { strikeDamage } from '../core/combat/damage.js';
 import { laneStep, laneRelease } from '../core/combat/lane-keys.js';
 import { NW_V2, v2On } from '../core/util/flags.js';
-import { REGIONS } from '../data/regions.js'; import { partyHooks } from './battle-party.js'; import { CSS } from './battle-css.js';
+import { REGIONS } from '../data/regions.js'; import { partyHooks } from './battle-party.js'; import { CSS } from './battle-css.js'; import { greatHooks } from './battle-great.js';
 /* R6：nw-data.js 新增的 export 這版先不跨檔 import（Pages 快取讓新舊檔混搭），以下是 nw-data.js 同名函式的本地複本；下一版改回 import 並刪掉 */
 const plainRegion = rk => !!(REGIONS[rk] && REGIONS[rk].plain);
 const spKeyOf = (mk, rk, elite) => (plainRegion(rk) && !elite ? '' : (MONSTERS[mk] && MONSTERS[mk].spKey) || '');
@@ -129,14 +129,14 @@ export function startBattle(env, cfg, done) {
        dmgType／dmgFlow＝打字與流派各打掉多少血（輸／逃走時流派只算一半）；guards／vines／dodgeReal／react 給 mg_nw_runs 校準用 */
     lastCorrectAt: T0, lastSubmitAt: T0, accT: T0, vineT: T0, vineN: 0, vineAcc: 0, firstOk: false, afkHinted: false, downAt: 0, qOk: 0, live: 0, dmgType: 0, dmgFlow: 0, guards: 0, vines: 0, dodgeReal: 0, react: [],
     flags: { fast: 0, paste: 0, wrong: 0 }, fx: [], hits: [], volley: null, bubUntil: 0, sporeUntil: 0, inkUntil: 0, shellUntil: 0, shield: 0, shieldBase: T0, lastUi: 0
-  }; const P = cfg.party ? partyHooks(S, cfg, { finish, banner, root, PX }) : null;   // 組隊：共用血條與倒下次數，細節在 battle-party.js
+  }; const P = cfg.party ? partyHooks(S, cfg, { finish, banner, root, PX }) : null; const G = weapon === 'great' ? greatHooks(S, { root: stage, nowS, hit: hitMonster, banner }) : null;   // 組隊：共用血條與倒下次數，細節在 battle-party.js
   host.dataset.mode = mode;
 
   $q('nwb-mname').textContent = `${MNAME} Lv ${lv}`;
   $q('nwb-wlabel').textContent = weapon === 'staff' ? '下一次詠唱' : weapon === 'bow' ? '力量條' : weapon === 'dagger' ? '下一次連環斬' : '彈匣';
-  $q('nwb-hint').innerHTML = enabled.length ? '紅色的線出現：<b style="color:#ffd98a">左 Ctrl／右 Ctrl</b> 換線躲開、<b style="color:#ffd98a">Alt</b> 舉盾' : '這隻魔物還不會攻擊，專心打字打倒牠！';
+  $q('nwb-hint').innerHTML = enabled.length ? (G ? '大劍太重，不能換線！紅色的線出現：<b style="color:#ffd98a">Alt</b> 舉盾' : '紅色的線出現：<b style="color:#ffd98a">左 Ctrl／右 Ctrl</b> 換線躲開、<b style="color:#ffd98a">Alt</b> 舉盾') : '這隻魔物還不會攻擊，專心打字打倒牠！';
 
-  $q('nwb-side').innerHTML = '<b class="px-text">操作</b><br>Enter 送出<br>Esc 換題<br>' + (weapon === 'crossbow' ? '空白 Enter＝連射' : enabled.length ? 'Ctrl 換線／Alt 舉盾' : '');
+  $q('nwb-side').innerHTML = '<b class="px-text">操作</b><br>Enter 送出<br>Esc 換題<br>' + (weapon === 'crossbow' ? '空白 Enter＝連射' : G ? '整題打對後 Enter 停力量條' + (enabled.length ? '<br>Alt 舉盾' : '') : enabled.length ? 'Ctrl 換線／Alt 舉盾' : '');
 
   const tierIdx = () => Math.min(3, (lv < 10 ? 0 : lv < 20 ? 1 : 2) + (S.mon.angry ? 1 : 0));
   const maxChars = MAX_CHARS(cfg.star);
@@ -354,7 +354,7 @@ export function startBattle(env, cfg, done) {
     let sh = 0; if (SPK === 'shield' && S.shield > 0) { sh = 1; if (!res.perfect) { S.shield = 3; floatText('🛡 沒全對，盾又長回來了', 80, 34, '#9fd8ff', true); } else if (--S.shield) floatText(`🛡 還要 ${S.shield} 題全對`, 80, 34, '#9fd8ff', true); else { S.shieldBase = T; banner('💥 盾破了！', '#9fd8ff', true); } }   // 機械蟹護盾：連續 3 題全對才破，盾在時打不到血
     const dmg = Math.round(BAL.perChar * res.correct * uw * mul * comboMul * angryMul() * (FD ? FD.typeMul : 1) * (SPK === 'shell' && S.shellUntil > T && !res.perfect ? 0 : 1) * (sh ? 0 : 1) * starDmgMul(SE, S.typed ? S.correct / S.typed : 0));   // 熔岩龜閉殼：沒全對打不進去
     S.me.atkAt = T; if (P) P.act('atk');
-    hitMonster(dmg, note || (S.combo >= 3 ? `${S.combo} 連擊` : ''));
+    (G ? (d, n) => G.hit(res.perfect, d, n) : hitMonster)(dmg, note || (S.combo >= 3 ? `${S.combo} 連擊` : ''));
     /* 藤蔓：全對才種（打錯一個字就不算），整場都在，最多 FD.n 根 */
     if (flow === 'vine' && res.perfect && !S.over && S.vineN < FD.n) { S.vineN++; S.vines = S.vineN; floatText(`🌿 藤蔓 ${S.vineN} 根`, 80, 34, '#8ec96b', true); }
     nextQuestion(); updateUi(true);
@@ -547,7 +547,7 @@ export function startBattle(env, cfg, done) {
     if (weapon === 'staff') { const k = S.qCount % CE; wg = k / CE * 100; wl = `詠唱還要 ${CE - k} 題`; }
     else if (weapon === 'bow') { wg = S.sharp > 0 ? 100 : S.gauge; wl = S.sharp > 0 ? `神射手！還有 ${S.sharp} 題` : '力量條'; }
     else if (weapon === 'dagger') { const k = S.qCount % CE; wg = k / CE * 100; wl = `連環斬還要 ${CE - k} 題`; }
-    else { wg = S.mag / BAL.magMax * 100; wl = `彈匣 ${S.mag}/${BAL.magMax}　空白時按 Enter 射出`; }
+    else if (G) { wg = 0; wl = G.label(); } else { wg = S.mag / BAL.magMax * 100; wl = `彈匣 ${S.mag}/${BAL.magMax}　空白時按 Enter 射出`; }
     $q('nwb-wg').style.width = wg + '%'; $q('nwb-wlabel').textContent = wl;
     const stEl = $q('nwb-stance'), nm = $q('nwb-st-name'), ht = $q('nwb-st-hint'), fl = $q('nwb-st-i'), mkr = $q('nwb-st-mark');
     laneStance(T, stEl, nm, ht, fl, mkr);
@@ -648,7 +648,7 @@ export function startBattle(env, cfg, done) {
       if (S.downAt <= S.lastSubmitAt + NW_V2.submitWin) S.lastSubmitAt = Math.min(T, S.lastSubmitAt + rest);
       banner('站起來了！', '#8ec96b', true);
     }
-    runVolley(T);
+    runVolley(T); if (G) G.tick(T);
     if (!S.me.down) vineAdvance(T); else S.vineT = T;
     if (enabled.length && !S.cast && T >= S.nextCast && !S.me.down) castStart(T);
     if (S.cast) laneResolve(T);
@@ -682,7 +682,7 @@ export function startBattle(env, cfg, done) {
   const countKey = e => !e.ctrlKey && !e.altKey && !e.metaKey && (e.key.length === 1 || e.key === 'Backspace' || e.key === 'Process' || e.key === 'Unidentified' || e.keyCode === 229);
   const onKey = e => {
     if (countKey(e)) { S.keys++; S.qKeys++; }
-    if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); submit(); }
+    if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); if (!(G && !inp.value.trim() && G.stop(nowS(), e.repeat))) submit(); }
     else if (e.key === 'Escape') { e.preventDefault(); skip(); }
   };
   const held = new Map(), laneKey = e => {
@@ -691,7 +691,7 @@ export function startBattle(env, cfg, done) {
     /* 預警出現後第一次按 Ctrl／Alt 花了多久（只記，校準護腳與預警秒數用） */
     if ((alt || e.code === 'ControlLeft' || e.code === 'ControlRight') && S.cast && !S.cast.firstKey && nowS() >= S.cast.w0) S.cast.firstKey = nowS();
     if (alt) { e.preventDefault(); if (!S.me.down) S.shieldUntil = Math.max(S.shieldUntil, nowS() + 1.5 + GS.shield + (flow === 'guard' ? FD.shield : 0)); if (P && !S.me.down) P.act('guard'); return; }
-    const step = laneStep(held, e);   // 倒下中也要記按鍵，站起來才不會把長按當成新的一下
+    const step = laneStep(held, e) * (G && G.noDodge ? 0 : 1);   // 倒下中也要記按鍵，站起來才不會把長按當成新的一下
     if (!S.me.down) S.lane = Math.max(0, Math.min(2, S.lane + step)); if (P && step && !S.me.down) P.act('dodge');
   };
   const laneKeyUp = e => { laneRelease(held, e); if (e.code === 'AltLeft' || e.code === 'AltRight') e.preventDefault(); };

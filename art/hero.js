@@ -63,6 +63,7 @@ function hero(look) {
     rect(s, cx + 6, 8, 2, 14, steel); rect(s, cx + 7, 8, 1, 14, '#8e9aa6'); rect(s, cx + 5, 22, 4, 1, L.trim);
     poly(s, [[cx - 12, 16], [cx - 6, 16], [cx - 6, 22], [cx - 9, 26], [cx - 12, 22]], '#3a6ea5'); rect(s, cx - 12, 16, 7, 1, L.trim); rect(s, cx - 10, 18, 3, 1, '#f0f4f8'); rect(s, cx - 9, 17, 1, 6, '#f0f4f8');
   }
+  if (L.weapon === 'great') { rect(s, cx + 6, 3, 3, 17, steel); rect(s, cx + 8, 4, 1, 16, '#8e9aa6'); rect(s, cx + 7, 1, 1, 2, steel); rect(s, cx + 4, 20, 7, 2, '#e8b64c'); rect(s, cx + 7, 22, 1, 4, '#7a4a22'); put(s, cx + 7, 26, '#e8b64c'); }
   if (L.weapon === 'crossbow') { rect(s, cx - 6, 17, 12, 2, '#8a5a2b'); rect(s, cx - 7, 13, 2, 10, wood); rect(s, cx - 6, 14, 12, 1, '#efe6c8'); }
   outline(s, OL);
   return s;

@@ -1,4 +1,4 @@
-/* 大劍力量條（還沒接戰鬥）：來回擺動、格子倍率、逾時 ×1、期望倍率、不能換線；不動現有四種武器。 */
+/* 大劍力量條（純函式；已接戰鬥，接線的測試在 battle-great.test.mjs 與 nw51）：來回擺動、格子倍率、逾時 ×1、期望倍率、不能換線；不動現有四種武器。 */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { GREAT } from '../../data/weapon-great.js';

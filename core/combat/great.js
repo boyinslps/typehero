@@ -1,4 +1,4 @@
-/* 大劍的力量條（純函式，GDD §10.3）。還沒接戰鬥：接的時候 screens/battle.js 在「全對送出」後記下開始時間，
+/* 大劍的力量條（純函式，GDD §10.3）。已接進戰鬥（screens/battle-great.js；還沒有任何管道拿得到）：screens/battle.js 在「全對送出」後記下開始時間，
    輸入框空著按 Enter 時用 greatStop 算倍率；沒按就等 timeout 用 ×1。參數在 data/weapon-great.js。 */
 import { GREAT } from '../../data/weapon-great.js';
 
