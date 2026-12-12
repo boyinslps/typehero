@@ -11,7 +11,7 @@ import { titleBadgeHtml, tierOf, CARD_CSS, equipSlotHtml, flowText, EQUIP_LEFT, 
 import { PX } from '../art/px.js';
 import { wordById, WORDS, wordOpen, setTitleParts } from '../core/progress/words.js';
 import { WORD_GROUPS } from '../data/words.js';
-import { doEquip } from '../core/gear/forge.js';
+import { doEquip } from '../core/gear/forge.js'; import { mountGearTip } from './gear-compare.js';
 import { REGIONS } from '../data/regions.js';
 
 /* R6：nw-data.js 新增的 export 這版先不跨檔 import（Pages 快取讓新舊檔混搭），以下是 nw-data.js 同名函式的本地複本；下一版改回 import 並刪掉 */
@@ -181,7 +181,7 @@ export function installBag(X) {
       const a = e.target.closest('[data-bag-act]');
       if (a) { closeBag(); X.viewCreator(false); }
     });
-    document.body.appendChild(sheet);
+    mountGearTip(sheet, () => X.nw, escHtml); document.body.appendChild(sheet);
     renderCard();
     render(tab || 'equip');
     X.introOnce('bag');
