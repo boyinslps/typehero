@@ -153,6 +153,19 @@ const sumB = bs => Object.fromEntries(Object.entries(bs || {}).map(([k, v]) => [
     const q = await p.$$eval('#nwb-q .zy-han', els => els.map(e => e.textContent).join('')); await p.fill('#nwb-in', q); await p.waitForTimeout(480); await p.press('#nwb-in', 'Enter'); await p.waitForTimeout(250);
     ok((await hp()) < h0, '兩題一起打對：章魚扣血');
   }
+  /* 星圖台（第 5 段）：開了第 5 段、HR 夠，村莊的星圖台點得進去；點亮起點旁的星會寫進 nw.starLit；重新整理後仍在；沒開第 5 段就是施工中 */
+  p = await open(b, { rot: false, stages: ['1', '2b', '3s', '5'], nw: Object.assign({}, NW, { hr: 14, stars: 3, unl: { rooms: 2, star: 2 } }) });
+  await p.waitForSelector('.vb[data-bld="star"]');
+  ok(!(await p.$eval('.vb[data-bld="star"]', e => e.textContent.includes('施工中'))), '開了第 5 段：星圖台不是施工中');
+  await p.evaluate(() => window.__NWV.teleport('star')); await p.waitForTimeout(300);
+  for (let i = 0; i < 6 && await p.$('#nw-unlock, #nw-gift, #nw-intro'); i++) { await p.evaluate(() => { const bt = document.querySelector('#nw-unlock button, #nw-gift [data-ok], #nw-intro button'); if (bt) bt.click(); }); await p.waitForTimeout(250); }
+  await p.click('.vb[data-bld="star"]'); await p.waitForTimeout(600);
+  for (let i = 0; i < 8 && !(await p.$('#nw-star')); i++) { await p.evaluate(() => { const bt = document.querySelector('#nw-unlock button, #nw-gift [data-ok], #nw-intro button, #nw-tour button'); if (bt) bt.click(); }); await p.waitForTimeout(300); }
+  await p.waitForSelector('#nw-star', { timeout: 8000 }); ok(true, '星圖台視窗開得起來');
+  const can = await p.$('.sm-star.can'); ok(!!can, '起點旁有「可以點」的星');
+  if (can) { await can.click(); await p.waitForTimeout(400); }
+  ok(await p.evaluate(() => (window.__NWG.nw.starLit || []).length) === 1, '點亮 1 顆：nw.starLit 有 1 個 id');
+  await p.keyboard.press('Escape'); await p.waitForTimeout(300); ok(!(await p.$('#nw-star')), 'Esc 關得掉');
   ok(p.errs.length === 0, '沒有錯誤 ' + p.errs.join('|'));
   await b.close();
   console.log(fails ? `\n${fails} 項失敗` : "\n全部通過"); process.exit(fails ? 1 : 0);

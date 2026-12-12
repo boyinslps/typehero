@@ -11,7 +11,7 @@ import { installQuests } from '../screens/quests.js';
 import { installHub } from '../screens/hub.js';
 import { installCreator } from '../screens/creator.js';
 import { installWorkshop } from '../screens/workshop.js';
-import { installBag } from '../screens/bag.js';
+import { installBag } from '../screens/bag.js'; import { installStarmapUI } from '../screens/starmap-ui.js';
 import { installGift } from '../screens/gift.js';
 import { installIntro } from '../screens/intro.js';
 import { installNoticeUi } from '../screens/notice-ui.js';
@@ -67,7 +67,7 @@ export function initNewWorld(C) {
   installHub(X);
   installCreator(X);
   installWorkshop(X);
-  installBag(X);
+  installBag(X); installStarmapUI(X);
   installGift(X);
   installIntro(X);
   installNoticeUi(X);
