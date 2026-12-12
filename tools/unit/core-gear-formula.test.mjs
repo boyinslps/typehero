@@ -26,3 +26,15 @@ test('同一個品質森林一定比草原好；草原橙色比森林綠色強�
   assert.equal(weaponAtk({ c: 'gold', lv: 3, r: 0 }), weaponAtk({ c: 'gold', lv: 3, r: 100 }));
   assert.equal(ROLL_RANGE.gold[0], ROLL_RANGE.gold[1]);
 });
+
+test('旗標開（模擬 localhost）：屬性克制沒了、倍率上限放寬；關掉又回來', async () => {
+  const { elemMulOf, gearMul } = await import('../../core/gear/stats.js');
+  const fire = Object.entries((await import('../../data/monsters.js')).MONSTERS).find(([, m]) => m.fear === 'fire');
+  const off = elemMulOf('fire', fire[0]); assert.ok(off > 1);
+  globalThis.location = { hostname: 'localhost' }; globalThis.window = { __NW_LOOT__: true };
+  try {
+    assert.equal(elemMulOf('fire', fire[0]), 1);
+    assert.equal(gearMul({ atk: 200, elem: 'fire' }, fire[0]), 2);   // 舊上限 1.37 會把 200 砍到 1.37
+  } finally { delete globalThis.location; delete globalThis.window; }
+  assert.equal(elemMulOf('fire', fire[0]), off); assert.equal(gearMul({ atk: 200, elem: null }, fire[0]), 1.37);
+});

@@ -5,7 +5,7 @@ import { MONSTERS } from '../data/monsters.js';
 import { REGIONS, ZONE_STAR_MAX } from '../data/regions.js';
 import { VILLAGE } from '../data/village.js';
 import { attacksFor, regionLv } from '../core/combat/monsters.js';
-import { MAT_INFO } from '../data/mats.js';
+import { MAT_INFO } from '../data/mats.js'; import { lootOn } from '../core/gear/formula.js';
 import { card, ELEM_NAME, esc, grid, isOpen, lockedCard, matName, pxArt, rarHex, rarName, section, table } from './wiki-ui.js';
 
 /* 招式代號 → 學生看得懂的名字（代號本身是戰鬥程式用的；怎麼閃在新手指南講） */
@@ -24,7 +24,7 @@ export function monstersSection() {
     return card({
       uid: `mon:${mk}`, name: m.name, art: () => pxArt('monster', mk, 6, '👾'),
       rows: [
-        ['屬性', esc(elemName(m.elem))], ['怕', ELEM_NAME[m.fear] || '—'], ['不怕', ELEM_NAME[m.resist] || '—'],
+        ['屬性', esc(elemName(m.elem))], ...(lootOn() ? [] : [['怕', ELEM_NAME[m.fear] || '—'], ['不怕', ELEM_NAME[m.resist] || '—']]),
         ['生命', `×${m.hpMul}`], ['招式', atk.length ? table(['招式', '怎麼躲'], atk.map(a => [esc(ATTACK_NAME[a] || a), esc(ATTACK_DODGE[a] || '')])) : '不會攻擊'],
         ['出沒', regionsOf(mk).map(esc).join('、') || '—'], ['掉落', (m.drops || []).length ? table(['材料', '數量', '稀有度'], m.drops.map(d => { const c = MAT_INFO[d[0]] ? MAT_INFO[d[0]][1] : 'gray'; return [esc(d[1]), `${d[3]}～${d[4]}`, `<b style="color:${rarHex(c)}">${rarName(c)}</b>`]; })) : '—'],
         rare ? ['稀有圖紙', rare] : null
