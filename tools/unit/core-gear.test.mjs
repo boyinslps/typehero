@@ -20,7 +20,8 @@ const rich = (p) => sampleNw(Object.assign({ bp: ['bp_coo_hat', 'bp_flame_dagger
 
 test('items：數值公式與一件裝備的查詢', async () => {
   assert.equal(I.colorRank('blue'), 2);
-  assert.equal(I.colorRank('purple'), -1);
+  assert.equal(I.colorRank('purple'), 3);                           // 存檔認得紫橙金（接在藍後面），不認得的顏色才是 -1
+  assert.equal(I.colorRank('rainbow'), -1);
   assert.equal(I.slotValue('weapon', 'gray', 0), 100);
   assert.equal(I.slotValue('weapon', 'green', 5), 120);          // 下一色 +0 ＝ 上一色 +5
   assert.equal(I.slotValue('weapon', 'blue', 0, 112), 112);       // fixed 取代 base

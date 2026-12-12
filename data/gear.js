@@ -3,19 +3,19 @@
 export const GEAR_SLOTS = [['weapon', '武器'], ['helm', '頭盔'], ['armor', '盔甲'], ['gloves', '護手'], ['boots', '護腳']];
 export const GEAR_MAX = 60;          // 裝備最多幾件（存檔大小的保險；分解要第 3 段才開）
 export const GEAR_MAX_P = 5;
-export const GEAR_COLORS = ['gray', 'green', 'blue'];   // 2b 的魔物只掉灰、綠、藍；紫以上第 3 段才有
+export const GEAR_COLORS = ['gray', 'green', 'blue', 'purple', 'orange', 'gold'];   // 存檔認得的顏色。現在拿得到的只有灰綠藍（OBTAIN_COLORS，data/gear-loot.js）；紫橙金的數字是佔位，步驟 D 照新公式重算
 /* 每一格的數字：[灰, 綠, 藍]、每 +1 加多少（SPEC-BALANCE-V2 §9.1）。
    色階規則「下一色 +0 ＝ 上一色 +5」：強化到頂再換顏色不吃虧、換了還能繼續長。護腳不動（模擬看不出效果，等遙測） */
 export const GEAR_TB = {
-  weapon: { base: [100, 110, 120], per: 2 },
-  helm: { base: [10, 25, 40], per: 3 },
-  armor: { base: [.05, .10, .15], per: .01 },
-  gloves: { base: [.2, .4, .6], per: .04 },
-  boots: { base: [.10, .20, .30], per: .03 }
+  weapon: { base: [100, 110, 120, 130, 140, 150], per: 2 },
+  helm: { base: [10, 25, 40, 55, 70, 85], per: 3 },
+  armor: { base: [.05, .10, .15, .20, .25, .30], per: .01 },
+  gloves: { base: [.2, .4, .6, .8, 1, 1.2], per: .04 },
+  boots: { base: [.10, .20, .30, .40, .50, .60], per: .03 }
 };
 
 /* 綠 +0（22）要嚴格高於灰 +5（20），鐵匠鋪的「穿上」金色按鈕才有誘因去做綠的 */
-export const POWER_BASE = { gray: 10, green: 22, blue: 34 };
+export const POWER_BASE = { gray: 10, green: 22, blue: 34, purple: 46, orange: 58, gold: 70 };
 
 const ANY = (c, n, coins) => ({ any: [c, n], coins });
 const MATS = (list, coins) => ({ mats: list, coins });
@@ -50,6 +50,6 @@ export const GEAR_CAP = 1.37;
 
 export const UP_COINS = [20, 35, 55, 80, 110];
 export const UP_MATS = [1, 1, 2, 2, 3];
-export const COLOR_MUL = { gray: 1, green: 2, blue: 3 };
+export const COLOR_MUL = { gray: 1, green: 2, blue: 3, purple: 4, orange: 5, gold: 6 };
 /* 第一次進鐵匠鋪，鐵匠送的布裝圖紙 */
 export const CLOTH_BPS = ['bp_cloth_hat', 'bp_cloth_vest', 'bp_cloth_gloves', 'bp_cloth_shoes'];

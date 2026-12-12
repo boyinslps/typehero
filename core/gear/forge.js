@@ -6,10 +6,9 @@ import { defColors, equippedItem, gearDef, gearItem, itemPower } from './items.j
 import { gearStats } from './stats.js';
 import { bpKnown, pickAny } from './materials.js';
 import { syncLegacy } from './legacy.js';
-/**
- * @typedef {import('../save/types.js').NwSave} NwSave
- * @typedef {import('../save/types.js').GearItem} GearItem
- */
+import { gearFields } from './fields.js';
+/** @typedef {import('../save/types.js').NwSave} NwSave */
+/** @typedef {import('../save/types.js').GearItem} GearItem */
 /* newGearId／doCraft／giveGear 的 now 預設值＝原本函式裡直接呼叫的 Date.now()，輸出不變；
    做成參數是為了讓測試能凍結時間，也讓 core 不直接讀時鐘。 */
 
@@ -73,7 +72,7 @@ export function doCraft(nw, key, c, prefer, t, now = Date.now()) {
   if (!ck.ok) return null;
   nw.coins -= ck.coins;
   for (const [id, n] of Object.entries(ck.use)) { nw.mats[id] -= n; if (nw.mats[id] <= 0) delete nw.mats[id]; }
-  const it = { id: newGearId(nw), k: key, c, p: 0, t: t || now };
+  const it = gearFields({ id: newGearId(nw), k: key, c, p: 0, t: t || now });
   nw.gear.push(it);
   nw.forge.made = (nw.forge.made || 0) + 1;
   return it;
@@ -216,7 +215,7 @@ export function giveClothBps(nw) {
 export function setStarter(nw, wk) {
   nw.starter = wk;
   let s = (nw.gear || []).find(g => g.s);
-  if (!s) { s = { id: 'g0', k: 'w_' + wk, c: 'gray', p: 0, t: 0, s: 1 }; if ((nw.gear || []).some(g => g.id === 'g0')) s.id = newGearId(nw); nw.gear.push(s); if (!nw.eq.weapon) nw.eq.weapon = s.id; }
+  if (!s) { s = gearFields({ id: 'g0', k: 'w_' + wk, c: 'gray', p: 0, t: 0, s: 1 }); if ((nw.gear || []).some(g => g.id === 'g0')) s.id = newGearId(nw); nw.gear.push(s); if (!nw.eq.weapon) nw.eq.weapon = s.id; }
   else s.k = 'w_' + wk;
   syncLegacy(nw);
 }
@@ -234,8 +233,8 @@ export function giveGear(nw, key, c, p, t, now = Date.now()) {
   const d = Object.prototype.hasOwnProperty.call(GEAR_DEFS, key) ? GEAR_DEFS[key] : gearDef(key);
   if (!d) return null;
   if ((nw.gear || []).length >= GEAR_MAX) return 'full';
-  const cols = defColors(d), col = cols.includes(c) ? c : cols[0];
-  const it = { id: newGearId(nw), k: key, c: col, p: Math.max(0, Math.min(GEAR_MAX_P, p | 0)), t: t || now };
+  const cols = defColors(d), col = cols.includes(c) ? c : cols[0]; if (!col) return null;   // 只掉落的裝備沒有做得出來的顏色，老師送它要等步驟 D 加等級選項
+  const it = gearFields({ id: newGearId(nw), k: key, c: col, p: Math.max(0, Math.min(GEAR_MAX_P, p | 0)), t: t || now });
   nw.gear.push(it);
   return it;
 }

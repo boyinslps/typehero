@@ -1,23 +1,23 @@
 /* 存檔物件（NW，存在 mg_scores 文件的 nw 欄位）與裝備的型別，只給 JSDoc／tsc 用，沒有執行期內容。
    欄位以 normalize.js 的 defaultNw() 為準；改了 defaultNw 要同步改這裡（tools/unit/core-save.test.mjs 會比對鍵名）。
    為什麼寫成 typedef 而不是 .d.ts：學生端零建置，JSDoc 隨原始碼一起走，AI 讀 core/ 時不用另外找型別檔。 */
-
 /**
  * 一件裝備。
  * @typedef {object} GearItem
  * @property {string} id  存檔內唯一（g0、g1a2b、gw_<鍵>…）
  * @property {string} k   GEAR_DEFS 的鍵或老師送的武器鍵
- * @property {string} c   顏色 gray／green／blue
+ * @property {string} c   顏色 gray／green／blue／purple／orange／gold（存檔認得六色；現在拿得到的只有前三色）
  * @property {number} p   強化 +0～+5
  * @property {number} t   取得時間（毫秒）
  * @property {number} [s] 1＝初心武器
+ * @property {number} [lv] 裝備等級（整數 ≥1；舊裝備照顏色估：灰 1、綠 3、藍 6）
+ * @property {number} [r]  骰到的數（0～100 整數；舊裝備 50）
+ * @property {{ k: string, v: number }[]} [af] 詞條（步驟 B 只定形狀，還沒有效果；沒有就不寫）
  */
-
 /**
  * 五格裝備各指向一件的 id。
  * @typedef {{ weapon: string|null, helm: string|null, armor: string|null, gloves: string|null, boots: string|null }} GearEq
  */
-
 /**
  * 一天的帳（dayStep）。
  * @typedef {{ d: number, n: number, work: number, st: number, ws: number }} DayLedger
@@ -112,6 +112,6 @@
 
 /**
  * 一種裝備的定義（GEAR_DEFS 的一列，或 gearDef() 為老師送的武器現場組出來的）。
- * @typedef {{ name: string, slot: string, wk?: string, bp?: string|null, elem?: string, flow?: string, fixed?: { c: string, atk: number }, ver: Record<string, any>, look?: any, gift?: boolean }} GearDef
+ * @typedef {{ name: string, slot: string, wk?: string, bp?: string|null, elem?: string, flow?: string, fixed?: { c: string, atk: number }, ver: Record<string, any>, look?: any, gift?: boolean, loot?: { q: string[], set: string|null, mk: string } }} GearDef
  */
 export {};

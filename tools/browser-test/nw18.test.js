@@ -18,6 +18,9 @@ const COLORS = ['gray', 'green', 'blue'];
 
 (async () => {
   const D = await import('../../nw-data.js');
+  /* 存檔認得紫橙金後表多了 3 格（佔位，步驟 D 重算）；這份測試釘的是灰綠藍，所以只比前 3 個 */
+  const tb3 = k => ({ base: D.GEAR_TB[k].base.slice(0, 3), per: D.GEAR_TB[k].per });
+  const pb3 = () => ({ gray: D.POWER_BASE.gray, green: D.POWER_BASE.green, blue: D.POWER_BASE.blue });
   const r2 = x => Math.round(x * 100) / 100;
 
   /* ═══ 1. slotValue 對照 §9.1 ═══ */
@@ -38,12 +41,12 @@ const COLORS = ['gray', 'green', 'blue'];
     && D.slotValue('helm', 'gray', 5) === D.slotValue('helm', 'green', 0) && D.slotValue('helm', 'green', 5) === D.slotValue('helm', 'blue', 0)
     && near(D.slotValue('armor', 'gray', 5), D.slotValue('armor', 'green', 0)) && near(D.slotValue('gloves', 'green', 5), D.slotValue('gloves', 'blue', 0)),
   '色階規則：下一色 +0 ＝ 上一色 +5（武器、頭盔、盔甲、護手）');
-  ok(near(D.slotValue('boots', 'gray', 5), 0.25) && near(D.slotValue('boots', 'blue', 0), 0.30) && same(D.GEAR_TB.boots, { base: [.10, .20, .30], per: .03 }), '護腳照舊（0.10／0.20／0.30，每 +1 加 0.03），這次不動');
+  ok(near(D.slotValue('boots', 'gray', 5), 0.25) && near(D.slotValue('boots', 'blue', 0), 0.30) && same(tb3('boots'), { base: [.10, .20, .30], per: .03 }), '護腳照舊（0.10／0.20／0.30，每 +1 加 0.03），這次不動');
   ok(D.slotValue('weapon', 'green', 0, 112) === 112 && D.slotValue('weapon', 'green', 5, 112) === 122, '固定值的武器（測試者之刃 112）不受表影響：+0 112、+5 122');
-  ok(same(D.GEAR_TB.weapon, { base: [100, 110, 120], per: 2 }) && same(D.GEAR_TB.helm, { base: [10, 25, 40], per: 3 }) && same(D.GEAR_TB.armor, { base: [.05, .10, .15], per: .01 }) && same(D.GEAR_TB.gloves, { base: [.2, .4, .6], per: .04 }), 'GEAR_TB 常數就是 §9.1「可以直接貼的常數」');
+  ok(same(tb3('weapon'), { base: [100, 110, 120], per: 2 }) && same(tb3('helm'), { base: [10, 25, 40], per: 3 }) && same(tb3('armor'), { base: [.05, .10, .15], per: .01 }) && same(tb3('gloves'), { base: [.2, .4, .6], per: .04 }), 'GEAR_TB 常數就是 §9.1「可以直接貼的常數」');
 
   /* ═══ 2. 戰力 ═══ */
-  ok(same(D.POWER_BASE, { gray: 10, green: 22, blue: 34 }), 'POWER_BASE ＝ 灰 10／綠 22／藍 34');
+  ok(same(pb3(), { gray: 10, green: 22, blue: 34 }), 'POWER_BASE ＝ 灰 10／綠 22／藍 34');
   ok(D.gearPowerOf('gray', 0) === 10 && D.gearPowerOf('gray', 5) === 20 && D.gearPowerOf('green', 0) === 22 && D.gearPowerOf('green', 5) === 32 && D.gearPowerOf('blue', 0) === 34 && D.gearPowerOf('blue', 5) === 44, '戰力每件：灰 10→20、綠 22→32、藍 34→44（§9.1 每格的結果）');
   ok(D.gearPowerOf('green', 0) > D.gearPowerOf('gray', 5) && D.gearPowerOf('blue', 0) > D.gearPowerOf('green', 5), '綠 +0 的戰力高於灰 +5、藍 +0 高於綠 +5（「穿上」才會變金色）');
   {
@@ -134,7 +137,7 @@ const COLORS = ['gray', 'green', 'blue'];
     /* 已經是 gearV 1 的存檔，裝備資料照原樣讀回（數字不存、由表即時算）：存的只有 { id, k, c, p, t } */
     const forged = D.normalizeNw({ gearV: 1, starter: 'dagger', gear: [{ id: 'g0', k: 'w_dagger', c: 'gray', p: 0, t: 0, s: 1 }, { id: 'x1', k: 'coo_hat', c: 'green', p: 3, t: 5 }, { id: 'x2', k: 'wolf_mail', c: 'blue', p: 5, t: 6 }], eq: { weapon: 'g0', helm: 'x1', armor: 'x2', gloves: null, boots: null } });
     const gs = D.gearStats(forged);
-    ok(forged.gearV === 1 && forged.gear.length === 3 && gs.hp === 34 && near(gs.cut, 0.20) && gs.pw === 10 + (22 + 6) + (34 + 10) && Object.keys(forged.gear[1]).sort().join() === 'c,id,k,p,t', '真的有 2b 裝備的存檔（假設）：只存 { id, k, c, p, t }，數字隨新表變（綠頭盔 +3 ＝ 34、藍盔甲 +5 ＝ 20%），沒有舊數字要搬');
+    ok(forged.gearV === 1 && forged.gear.length === 3 && gs.hp === 34 && near(gs.cut, 0.20) && gs.pw === 10 + (22 + 6) + (34 + 10) && Object.keys(forged.gear[1]).sort().join() === 'c,id,k,lv,p,r,t', '真的有 2b 裝備的存檔（假設）：存 { id, k, c, p, t }，整理後多補 lv、r 兩欄（刷寶改版），數字隨新表變（綠頭盔 +3 ＝ 34、藍盔甲 +5 ＝ 20%），沒有舊數字要搬');
   }
 
   /* ═══ 6. 跟模擬器是同一組數字 ═══ */

@@ -1,9 +1,8 @@
 import { DEFAULT_LOOK, LOOK } from '../../data/look.js';
 import { COLOR_HEX } from '../../data/mats.js';
+import { LOOT_WEAPONS } from '../../data/gear-loot.js';
 import { equippedItem, gearDef } from './items.js';
-/**
- * @typedef {import('../save/types.js').NwSave} NwSave
- */
+/** @typedef {import('../save/types.js').NwSave} NwSave */
 
 /**
  * @param {any} look
@@ -14,7 +13,8 @@ import { equippedItem, gearDef } from './items.js';
 export function heroLook(look, weapon, gear) {
   const l = Object.assign({}, DEFAULT_LOOK, look || {});
   /* 炎牙刀畫成雙刀、刀身多一道橘紅（wfx）；其他武器種類照原樣 */
-  const w = weapon === 'flame_dagger' ? 'dagger' : (weapon || 'staff');
+  /* 掉落武器（coo_bow…）換成它的種類才畫得出手上的武器；測試者之刃有自己的畫法，所以只換 LOOT_WEAPONS 的鍵 */
+  const w = weapon === 'flame_dagger' ? 'dagger' : (weapon && Object.prototype.hasOwnProperty.call(LOOT_WEAPONS, weapon)) ? LOOT_WEAPONS[weapon].base : (weapon || 'staff');
   return Object.assign({
     style: LOOK.styles[l.style] ? LOOK.styles[l.style][0] : 'short',
     hair: LOOK.hairColors[l.hair] || LOOK.hairColors[0],

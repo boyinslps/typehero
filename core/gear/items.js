@@ -1,5 +1,6 @@
 import { GEAR_COLORS, GEAR_DEFS, GEAR_TB, POWER_BASE, defColors } from '../../data/gear.js';
 import { GIFT_WEAPONS } from '../../data/weapons.js';
+import { LOOT_GEAR } from '../../data/gear-loot.js';
 /**
  * @typedef {import('../save/types.js').NwSave} NwSave
  * @typedef {import('../save/types.js').GearItem} GearItem
@@ -7,7 +8,6 @@ import { GIFT_WEAPONS } from '../../data/weapons.js';
  */
 /* defColors 的算法放在 data/gear.js（data/mats.js 也要用，而 data/ 不能 import core/），這裡原名再出口 */
 export { defColors };
-
 /* ══ 裝備（第 2 段 2b，docs/SPEC-STAGE2.md §3）══
    一格一個數字（GDD §2.1）。全部是純函式，戰鬥（nw-battle.js）、人物卡（nw-card.js）、鐵匠鋪（nw-forge.js）、
    教師頁、tools/nw-sim 共用；存檔欄位：gearV、gear（每件 { id, k, c, p, t }）、eq（五格各指向一件的 id）、forge、bpDry。
@@ -39,8 +39,8 @@ export function slotValue(slot, c, p, fixed) {
  * @returns {number}
  */
 export const gearPowerOf = (c, p) => (POWER_BASE[c] || 10) + 2 * p;
-
-/* 老師送的武器（GIFT_WEAPONS，例：測試者之刃）也是一件裝備：綠色，攻擊力＝100 × dmgMul（測試者之刃 112），可以強化 */
+/* 只掉落的裝備（LOOT_GEAR）也是一件裝備，但不在 GEAR_DEFS：打造、圖紙、圖鑑來源都走 GEAR_DEFS，不會看到它們。
+   老師送的武器（GIFT_WEAPONS，例：測試者之刃）也是一件裝備：綠色，攻擊力＝100 × dmgMul（測試者之刃 112），可以強化 */
 /**
  * @param {any} k
  * @returns {GearDef|null}
@@ -48,6 +48,7 @@ export const gearPowerOf = (c, p) => (POWER_BASE[c] || 10) + 2 * p;
 export function gearDef(k) {
   if (typeof k !== 'string') return null;
   if (Object.prototype.hasOwnProperty.call(GEAR_DEFS, k)) return GEAR_DEFS[k];
+  if (Object.prototype.hasOwnProperty.call(LOOT_GEAR, k)) return LOOT_GEAR[k];
   const w = Object.prototype.hasOwnProperty.call(GIFT_WEAPONS, k) ? GIFT_WEAPONS[k] : null;
   return w ? { name: w.name, slot: 'weapon', wk: k, bp: null, fixed: { c: 'green', atk: Math.round(100 * (w.dmgMul || 1)) }, ver: {}, gift: true } : null;
 }
@@ -60,7 +61,6 @@ export const gearKeys = () => Object.keys(GEAR_DEFS);
  * @returns {string}
  */
 export const defTopColor = d => { const l = defColors(d); return l[l.length - 1] || 'gray'; };
-
 /* ── 一件裝備、一個存檔 ── */
 /**
  * @param {NwSave|null|undefined} nw
