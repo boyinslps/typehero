@@ -93,7 +93,7 @@ export function hpFor({ Tstd, wpm = 11, g = 1, weapon = 'staff', lv, star, T0 = 
 export const monHp = (lv, hpMul, k = 1) => Math.round((BAL.hpBase + BAL.hpPerLv * lv) * hpMul * 0.4 * k);
 
 /* F6：勝率／逃跑。打贏時間約呈對數常態（σ 由模擬量出，見 validate），超過 cap 秒魔物逃走 */
-export const SIGMA = 0.20;   // 同一格 ln(秒) σ 量到 0.16；加上倒下重來、慢手把尾巴拉長，取 0.20
+export const SIGMA = 0.20;   // 【起點】validate 在「沒倒下的勝場」量到 0.16；含倒下重來、慢手的尾巴沒量，先取 0.20
 const erf = x => { const t = 1 / (1 + .3275911 * Math.abs(x)), y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - .284496736) * t + .254829592) * t * Math.exp(-x * x); return x >= 0 ? y : -y; };
 export const Phi = z => .5 * (1 + erf(z / Math.SQRT2));
 export const pEscape = (T, cap = 600, sigma = SIGMA) => 1 - Phi(Math.log(cap / T) / sigma);
@@ -121,17 +121,23 @@ export const stdCorr = star => 1 + 0.03 * (star - 1);
    現行 10 個節點（草原／森林×★1–5，魔物 hpMul=1）用 gRef 算出實際時間，對魔物 Lv 做線性回歸，
    新區域沿同一條線外推＝「手感一致」。gearLv＝裝備區域基準＋星（草原 0、森林 5…），monLv＝魔物等級（regionLv）。 */
 export const GEAR_BASE = { grass: 0, forest: 5 };
-export const GEAR_FIT = { a: 0, b: 0 };
-(() => { const xs = [], ys = []; for (const rk of ['grass', 'forest']) for (let st = 1; st <= 5; st++) { const ml = regionLv(rk, st); xs.push(ml); ys.push(ttk({ wpm: 11, hp: monHp(ml, 1), g: gRef(GEAR_BASE[rk] + st, st), weapon: 'staff', lv: ml, star: st })); }
-  const mx = mean(xs), my = mean(ys); GEAR_FIT.b = xs.reduce((a, x, i) => a + (x - mx) * (ys[i] - my), 0) / xs.reduce((a, x) => a + (x - mx) ** 2, 0); GEAR_FIT.a = my - GEAR_FIT.b * mx; GEAR_FIT.pts = xs.map((x, i) => [x, ys[i]]); })();
-export const gearTimeFit = ml => GEAR_FIT.a + GEAR_FIT.b * ml;
+export const GEAR_FIT = { a: 0, b: 0, c: 0 };
+(() => { const X = [], ys = []; for (const rk of ['grass', 'forest']) for (let st = 1; st <= 5; st++) { const ml = regionLv(rk, st); X.push([1, ml, st === 5 ? 1 : 0]); ys.push(ttk({ wpm: 11, hp: monHp(ml, 1), g: gRef(GEAR_BASE[rk] + st, st), weapon: 'staff', lv: ml, star: st })); }
+  // 三參數最小平方（正規方程式）。★5 另給一項：STD_SECS 與實際節點在 ★4→★5 都有一個跳升，直線會把 ★5 壓低
+  const n = 3, M = Array.from({ length: n }, () => Array(n + 1).fill(0));
+  X.forEach((x, i) => { for (let r = 0; r < n; r++) { for (let c = 0; c < n; c++) M[r][c] += x[r] * x[c]; M[r][n] += x[r] * ys[i]; } });
+  for (let i = 0; i < n; i++) { let p = i; for (let r = i + 1; r < n; r++) if (Math.abs(M[r][i]) > Math.abs(M[p][i])) p = r; [M[i], M[p]] = [M[p], M[i]]; for (let r = 0; r < n; r++) if (r !== i) { const f = M[r][i] / M[i][i]; for (let c = i; c <= n; c++) M[r][c] -= f * M[i][c]; } }
+  [GEAR_FIT.a, GEAR_FIT.b, GEAR_FIT.c] = M.map((row, i) => row[n] / row[i]);
+  GEAR_FIT.pts = X.map((x, i) => [x[1], ys[i], x[2]]); })();
+/* 起點是「現行血量」（hpMul=1，不含 loot-hp.json 建議的森林★5 ×1.10）；想從建議值起算，把森林★5 那一點換掉重擬合 */
+export const gearTimeFit = (ml, star) => GEAR_FIT.a + GEAR_FIT.b * ml + (star === 5 ? GEAR_FIT.c : 0);
 
 async function table() {
   console.log(`現行 10 節點穿預期裝備的打贏秒（11 字/分、法杖）：${GEAR_FIT.pts.map(([l, t]) => `Lv${l}:${t.toFixed(0)}`).join(' ')}`);
-  console.log(`回歸 T_gear ≈ ${GEAR_FIT.a.toFixed(1)} + ${GEAR_FIT.b.toFixed(2)}·魔物Lv`);
+  console.log(`回歸 T_gear ≈ ${GEAR_FIT.a.toFixed(1)} + ${GEAR_FIT.b.toFixed(2)}·魔物Lv + ${GEAR_FIT.c.toFixed(1)}·[★5]；殘差（擬合點，不是準確度）：${GEAR_FIT.pts.map(([l, t, f]) => (t - gearTimeFit(l, f ? 5 : 1)).toFixed(0)).join(' ')}`);
   console.log('區域(裝備基準／魔物Lv範圍) 星 | 魔物Lv | g_ref | 手感一致的目標秒 | 該給的血量(單人) | 相對 (440+20Lv)·0.4 的 hpMul');
   const R = [['草原 0／1-12', 0, 1, 12], ['森林 5／10-22', 5, 10, 22], ['(假設)第3區 10／20-32', 10, 20, 32], ['(假設)第4區 15／30-42', 15, 30, 42]];
-  for (const [name, gb, l0, l1] of R) for (const star of [1, 3, 5]) { const ml = Math.round(l0 + (l1 - l0) * (star - 1) / 4), g = gRef(gb + star, star), T = gearTimeFit(ml); const h = hpFor({ Tstd: T, g, lv: ml, star }); console.log(`${name} ★${star} | ${ml} | ${g.toFixed(2)} | ${T.toFixed(0)} | ${Math.round(h)} | ${(h / monHp(ml, 1)).toFixed(2)}`); }
+  for (const [name, gb, l0, l1] of R) for (const star of [1, 3, 5]) { const ml = Math.round(l0 + (l1 - l0) * (star - 1) / 4), g = gRef(gb + star, star), T = gearTimeFit(ml, star); const h = hpFor({ Tstd: T, g, lv: ml, star }); console.log(`${name} ★${star} | ${ml} | ${g.toFixed(2)} | ${T.toFixed(0)} | ${Math.round(h)} | ${(h / monHp(ml, 1)).toFixed(2)}`); }
 }
 
 /* ───────────── 驗證 ───────────── */
@@ -163,13 +169,15 @@ async function validate(N = 25) {
   for (const [key, arr] of Object.entries(STD_SECS)) { const [rk, mk] = key.split(':'); arr.forEach((tab, i) => { const st = i + 1, lv = regionLv(rk, st), hp = monHp(lv, MONSTERS[mk].hpMul); const ps = ['staff', 'bow', 'dagger', 'crossbow'].map(w => ttk({ wpm: 11, hp, g: 1, weapon: w, lv, star: st })); rowsS.push({ key, st, tab, pred: q50(ps) * stdCorr(st) }); }); }
   const es = rowsS.map(r => r.pred / r.tab - 1), aes = es.map(Math.abs).sort((a, b) => a - b);
   console.log(`STD_SECS 對照 n=${rowsS.length}：偏差中位 ${pct(aes[aes.length >> 1])}、最大 ${pct(aes.at(-1))}、平均偏差 ${pct(es.reduce((a, b) => a + b) / es.length)}`);
+  const raw = rowsS.map(r => r.pred / stdCorr(r.st) / r.tab - 1), araw = raw.map(Math.abs).sort((a, b) => a - b);
+  console.log(`  （stdCorr 是用這 30 格調的＝樣本內；沒補之前：偏差中位 ${pct(araw[araw.length >> 1])}、平均偏差 ${pct(raw.reduce((a, b) => a + b) / raw.length)}）`);
   console.log(`STD_SECS 線性回歸 T≈${STD_FIT.a.toFixed(1)}+${STD_FIT.b.toFixed(2)}·魔物Lv`);
   console.log(rowsS.map(r => `${r.key}★${r.st} 表${r.tab} 算${r.pred.toFixed(0)}(${pct(r.pred / r.tab - 1)})`).join('\n'));
 }
 if (process.argv[1] && process.argv[1].endsWith('loot-formula.mjs')) {
   const [cmd, ...a] = process.argv.slice(2);
   if (cmd === 'validate') await validate(+process.env.N || 25);
-  else if (cmd === 'hp') { const [gearLv, monLv, st, Tg] = a.map(Number); const g = gRef(gearLv, st), T = Tg || gearTimeFit(monLv); const h = hpFor({ Tstd: T, g, lv: monLv, star: st }); console.log({ g_ref: +g.toFixed(2), 目標秒: Math.round(T), 血量: Math.round(h), 相對預設公式hpMul: +(h / monHp(monLv, 1)).toFixed(2) }); }
+  else if (cmd === 'hp') { const [gearLv, monLv, st, Tg] = a.map(Number); const g = gRef(gearLv, st), T = Tg || gearTimeFit(monLv, st); const h = hpFor({ Tstd: T, g, lv: monLv, star: st }); console.log({ g_ref: +g.toFixed(2), 目標秒: Math.round(T), 血量: Math.round(h), 相對預設公式hpMul: +(h / monHp(monLv, 1)).toFixed(2) }); }
   else if (cmd === 'table') await table();
   else console.log('用法：validate | table | hp <裝備區域Lv(base+星)> <魔物Lv> <星> [目標秒]');
 }
