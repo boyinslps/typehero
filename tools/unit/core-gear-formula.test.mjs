@@ -1,0 +1,28 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { weaponAtk, QUALITY_MUL, ROLL_RANGE, lootOn } from '../../core/gear/formula.js';
+import { itemValue } from '../../core/gear/items.js';
+
+test('旗標預設關：itemValue 跟舊公式一樣（初心武器 100、綠 110、藍 120 +強化 2）', () => {
+  assert.equal(lootOn(), false);
+  assert.equal(itemValue({ k: 'w_dagger', c: 'gray', p: 0 }), 100);
+  assert.equal(itemValue({ k: 'w_dagger', c: 'green', p: 0 }), 110);
+  assert.equal(itemValue({ k: 'flame_dagger', c: 'blue', p: 5 }), 130);
+});
+test('weaponAtk：規格 §2.4 的表（草原 ★1 Lv1、森林 ★5 Lv10；橙色倍率 1.32）', () => {
+  const at = (c, lv, r) => weaponAtk({ c, lv, r, p: 0 });
+  assert.deepEqual([at('gray', 1, 0), at('gray', 1, 100)], [96, 100]);
+  assert.deepEqual([at('green', 1, 0), at('green', 1, 100)], [103, 108]);
+  assert.deepEqual([at('blue', 1, 0), at('blue', 1, 100)], [110, 116]);
+  assert.deepEqual([at('purple', 1, 0), at('purple', 1, 100)], [118, 126]);
+  assert.deepEqual([at('orange', 1, 0), at('orange', 1, 100)], [132, 143]);
+  assert.deepEqual([at('gray', 10, 0), at('gray', 10, 100)], [122, 127]);
+  assert.deepEqual([at('blue', 10, 0), at('blue', 10, 100)], [139, 148]);
+});
+test('同一個品質森林一定比草原好；草原橙色比森林綠色強；強化 +5＝+10%；金色固定不骰', () => {
+  for (const c of Object.keys(QUALITY_MUL)) assert.ok(weaponAtk({ c, lv: 6, r: 50 }) > weaponAtk({ c, lv: 5, r: 50 }), c);   // 中位數一定比較高；骰到的數最多讓相鄰等級重疊一點點（規格 §2.4）
+  assert.ok(weaponAtk({ c: 'orange', lv: 5, r: 0 }) > weaponAtk({ c: 'green', lv: 10, r: 100 }));
+  assert.equal(weaponAtk({ c: 'gray', lv: 1, r: 100, p: 5 }), 110);
+  assert.equal(weaponAtk({ c: 'gold', lv: 3, r: 0 }), weaponAtk({ c: 'gold', lv: 3, r: 100 }));
+  assert.equal(ROLL_RANGE.gold[0], ROLL_RANGE.gold[1]);
+});

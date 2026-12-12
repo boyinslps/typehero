@@ -3,7 +3,7 @@
    魔物血量、GEAR_CAP、掉落機率要用模擬器調過、老師同意才開（HANDOFF-GEAR-LOOP §3）。
    裝備表＝新掉落的 29 件（data/gear-loot.js 的 LOOT_DEFS）＋已上線的 7 件（鍵不能改，品質區間照 docs/research/GEAR-KEY-MAP.md）。 */
 import { GEAR_COLORS, GEAR_MAX } from '../../data/gear.js';
-import { flag } from '../../config/flags.js';
+import { lootOn } from './formula.js';
 import { newGearId } from './forge.js';
 import { gearFields } from './fields.js';
 import { LOOT_DEFS } from '../../data/gear-loot.js';
@@ -101,9 +101,7 @@ export function rollLoot(nw, run, rnd) {
   return { drop: { k: picked.k, c: picked.c, lv: gearLv(run.rk, run.star), r: rollR(rnd) }, dry: 0 };
 }
 
-/* 掉裝備開不開：預設關（老師點頭、模擬調過數字才開）。旗標定義放在這個新檔，不動 config/flags.js 與 core/util/flags.js 的 export：
-   新增 export 要先上線一版才能被別的檔 import（Pages 快取 R6）。測試在 localhost 用 window.__NW_LOOT__ = true 強制 */
-export const lootOn = () => flag('__NW_LOOT__', false);
+export { lootOn };   // 旗標在 formula.js（items.js 也要讀，放這裡會循環引用）
 
 /**
  * 把掉到的裝備放進背包。背包滿了回 'full'（規格說要放郵筒，郵筒那段還沒做：滿了這件先不發，結算畫面提醒去拆解／整理）。
