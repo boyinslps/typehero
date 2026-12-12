@@ -19,6 +19,8 @@ import { PX } from '../art/px.js';
 import * as P from '../svc/paths.js';
 
 const MAX = 4, GO_MS = 3000;
+/* 掉線偵測：大家每 4 秒把自己文件的 t 更新一次；電腦時鐘不同，所以不比時間，只看「t 這個值有多久沒變」。等待室 20 秒、戰鬥中 30 秒（戰鬥每 3 秒回報一次，留比較寬） */
+const HB_MS = 4000, STALE_MS = 20000, FIGHT_STALE_MS = 30000;
 /** 同年級（GDD §17.3 預設）：「五年級3班」→「五年級」 */
 const gradeOf = cls => String(cls || '').replace(/\d+班.*$/, '');
 
@@ -33,19 +35,20 @@ export function installParty(X) {
   /* 組隊酒館有沒有開：段開了、連著網路、獵人等級夠（或已解鎖）。不用 buildingOpen：酒館在村莊裡還沒有 act（可以點進去），等入口做好再接 */
   const partyOn = () => stageOpen('3a') && C.online() && lvOk(X.nw, 'rooms', (VILLAGE.buildings.find(b => b.id === 'rooms') || {}).lv);
 
-  const myMember = () => JSON.parse(JSON.stringify({ name: ME.name, cls: ME.className, chibi: X.myChibi(), wk: curWeapon(X.nw), title: X.nw.title || '', tn: (X.nw.titleParts || []).length, ready: true, dmg: 0, j: Date.now(), t: Date.now() }));
-  const writeMine = () => C.withTimeout(C.fb.set(C.db, memberPath(S.id), myMember()), 4000, 'nw-member');
+  const myMember = () => JSON.parse(JSON.stringify({ name: ME.name, cls: ME.className, chibi: X.myChibi(), wk: curWeapon(X.nw), title: X.nw.title || '', tn: (X.nw.titleParts || []).length, ready: true, dmg: 0, j: S.myJ, t: Date.now() }));
+  /* 同一個學生開兩個分頁：後進房的分頁寫的 j 比較大，先進的那個分頁看到自己文件的 j 變了就退出（不刪文件，那份現在是新分頁的） */
+  const writeMine = () => (S.myJ = Date.now(), C.withTimeout(C.fb.set(C.db, memberPath(S.id), myMember()), 4000, 'nw-member'));
 
   function stopWatch() {
     if (!S) return;
     if (S.unM) S.unM(); if (S.unR) S.unR();
-    clearTimeout(S.tm); S.unM = S.unR = null;
+    clearTimeout(S.tm); clearInterval(S.hb); S.unM = S.unR = null;
   }
   /* 離開：只刪自己那份。房主走的話房間文件由 guild.closeRoom 刪；其他人看到房間消失會自己退出 */
-  function partyLeave() {
+  function partyLeave(keepDoc) {
     if (!S) return;
     const id = S.id; stopWatch(); S = null;
-    if (C.online()) C.withTimeout(C.fb.del(C.db, P.roomDoc(id) + '/members/' + ME.docId), 4000, 'nw-member-del').catch(() => {});
+    if (!keepDoc && C.online()) C.withTimeout(C.fb.del(C.db, P.roomDoc(id) + '/members/' + ME.docId), 4000, 'nw-member-del').catch(() => {});
   }
 
   /* 加入：先重讀房間，狀態、人數、今天能不能開新的一星都要再確認一次（列表是 7 秒前的） */
@@ -60,7 +63,7 @@ export function installParty(X) {
       if (newStarLocked(X.nw, d.rk, d.star, twDay(X.now()))) { toast('今天已經開了新的一星，明天再來挑戰吧！', 3000); return; }
       if (!powerOk(gearPower(X.nw), d.lv || 1)) { toast(`戰力還不夠（要 ${Math.ceil(recPower(d.lv || 1) / 2)} 以上），先去鍛造強化吧！`, 3000); return; }
       if ((d.n || 1) >= MAX) { toast('房間滿了，換一間吧！', 2400); X.viewBoard(); return; }
-      S = { id: r.id, host: false, q: null, unM: null, unR: null, members: [], go: false, tm: 0 };
+      S = { id: r.id, host: false, q: null, unM: null, unR: null, members: [], go: false, tm: 0, seen: {}, raw: [], myJ: 0, hb: 0, roomSeen: { t: 0, at: Date.now() } };
       const q = { id: 'party:' + r.id, rk: d.rk, mk: d.mk, star: d.star, lv: d.lv || 1, guest: true, elite: !!d.elite, eliteCfg: d.elite || null };
       S.q = X.cur.q = q;
       await writeMine();
@@ -76,8 +79,8 @@ export function installParty(X) {
   /* 等待室：房主與隊友同一個畫面，差在房主有「出發」鈕 */
   function viewParty(q) {
     const host = !q.guest;
-    if (!S) S = { id: ME.docId, host, q, unM: null, unR: null, members: [], go: false, tm: 0 };
-    else { stopWatch(); S.q = q; S.host = host; S.go = false; }
+    if (!S) S = { id: ME.docId, host, q, unM: null, unR: null, members: [], go: false, tm: 0, seen: {}, raw: [], myJ: 0, hb: 0, roomSeen: { t: 0, at: Date.now() } };
+    else { stopWatch(); S.q = q; S.host = host; S.go = false; S.roomSeen = { t: 0, at: Date.now() }; }
     const m = MONSTERS[q.mk], r = REGIONS[q.rk];
     X.setView('room', `
       ${X.topbar('🍻 組隊房間', 'leaveroom', '← 離開房間')}
@@ -99,13 +102,22 @@ export function installParty(X) {
       el.querySelector('[data-emotes]').onclick = e => { const b = e.target.closest('[data-emo]'); if (b) emote(+b.dataset.emo); };
       if (host) writeMine().catch(e => console.warn('房主登記失敗', e));
       S.unM = C.fb.onSnap(C.db, C.fb.col(C.db, membersPath(S.id)), snap => {
+        if (!S) return;   // 自己退出之後才送到的名單
         const a = []; snap.forEach(d => a.push(Object.assign({ id: d.id }, d.data())));
-        S.members = a.sort((x, y) => (x.j || 0) - (y.j || 0) || (x.id < y.id ? -1 : 1)).slice(0, MAX); draw();
-        /* 房主負責把人數寫回房間文件，列表上才看得到幾個人 */
-        if (S.host) C.withTimeout(C.fb.set(C.db, P.roomDoc(S.id), { n: S.members.length, t: Date.now() }, { merge: true }), 4000, 'nw-room-n').catch(() => {});
+        S.raw = a.sort((x, y) => (x.j || 0) - (y.j || 0) || (x.id < y.id ? -1 : 1)); applyMembers(el);
       }, e => console.warn('隊員監聽失敗', e));
+      /* 心跳：每 4 秒更新自己（房主連房間文件）的 t，順便重新檢查誰掉線了 */
+      S.hb = setInterval(() => {
+        if (!S || S.go || !C.online()) return;
+        if (S.host) C.withTimeout(C.fb.set(C.db, P.roomDoc(S.id), { n: S.members.length, t: Date.now() }, { merge: true }), 4000, 'nw-room-hb').catch(() => {});
+        C.withTimeout(C.fb.set(C.db, memberPath(S.id), { t: Date.now() }, { merge: true }), 4000, 'nw-member-hb').catch(() => {});
+        if (!S.host && Date.now() - S.roomSeen.at > STALE_MS) { toast('房主掉線了，房間關掉了。', 2800); X.closeRoom(); X.viewBoard(); return; }
+        applyMembers(el);
+      }, HB_MS);
       S.unR = C.fb.onSnap(C.db, P.roomDoc(S.id), snap => {
+        if (!S) return;
         const d = snap.exists() ? snap.data() : null;
+        if (d && d.t !== S.roomSeen.t) S.roomSeen = { t: d.t, at: Date.now() };
         if (!d) { if (!S.host) { toast('房主離開了，房間關掉了。', 2800); X.closeRoom(); X.viewBoard(); } return; }
         if (d.state === 'fighting' && !S.go && S.id !== ME.docId) begin(d.go);
       }, e => console.warn('房間監聽失敗', e));
@@ -116,11 +128,35 @@ export function installParty(X) {
   }
   /* 全員同一個時間點開打：房主寫下 go（毫秒），大家倒數到那個時間再進戰鬥 */
   function begin(go) {
-    if (!S || S.go) return; S.go = true;
+    if (!S || S.go) return; S.go = true; clearInterval(S.hb);
     const left = Math.max(0, Math.min(GO_MS + 1000, (go || 0) - X.now())), q = S.q;
     const hint = document.querySelector('[data-hint]');
     let n = Math.ceil(left / 1000); const tick = () => { if (!S) return; if (hint) hint.textContent = n > 0 ? `${n}…準備開打！` : '開打！'; if (n-- <= 0) { S.n = S.members.length; if (S.unR) S.unR(); S.unR = null; X.launch(q); } else S.tm = setTimeout(tick, 1000); };
     tick();
+  }
+  /* 這個人是不是掉線了：t 太久沒變。自己不算；第一次看到先當作還在 */
+  function staleOf(m, ms) {
+    if (m.id === ME.docId || !S) return false;
+    const r = S.seen[m.id];
+    if (!r || r.t !== m.t) { S.seen[m.id] = { t: m.t, at: Date.now() }; return false; }
+    return Date.now() - r.at > ms;
+  }
+  /* 名單整理：掉線的不算人數（房主順便把他的文件刪掉，大家的名單才一致）、排在第 5 名以後的自己退出、另一個分頁接手了自己就退出。開打後不再濾人，戰鬥中掉線的由 peers() 標成「離開」 */
+  function applyMembers(el) {
+    if (!S) return;
+    const mine = S.raw.find(m => m.id === ME.docId);
+    if (!S.go && mine && S.myJ && (+mine.j || 0) > S.myJ) { partyLeave(true); toast('你在另一個視窗進了這間房，這個視窗先退出。', 3000); X.viewBoard(); return; }
+    let live = S.raw;
+    if (!S.go) {
+      const dead = S.raw.filter(m => staleOf(m, STALE_MS));
+      live = S.raw.filter(m => !dead.includes(m));
+      if (S.host && C.online()) dead.forEach(m => C.withTimeout(C.fb.del(C.db, membersPath(S.id) + '/' + m.id), 4000, 'nw-member-kick').catch(() => {}));
+      /* 加入時只讀一次名單：同時按加入、先寫完的人讀不到後寫的人，就都以為自己進得去。所以每次名單變動都再看一次，排在第 5 名以後的自己退出 */
+      if (!S.host && live.findIndex(m => m.id === ME.docId) >= MAX) { partyLeave(); toast('房間剛好滿了，換一間吧！', 2600); X.viewBoard(); return; }
+    }
+    const n0 = S.members.length; S.members = live.slice(0, MAX); paint(el);
+    /* 房主負責把人數寫回房間文件，列表上才看得到幾個人 */
+    if (S.host && !S.go && S.members.length !== n0) C.withTimeout(C.fb.set(C.db, P.roomDoc(S.id), { n: S.members.length, t: Date.now() }, { merge: true }), 4000, 'nw-room-n').catch(() => {});
   }
   function paint(el) {
     const slots = el.querySelector('[data-slots]'); if (!slots || !S) return;
@@ -176,7 +212,7 @@ export function installParty(X) {
     S.members.forEach(m => { if (m.id === ME.docId) return; o.dmg += +m.dmg || 0; o.downs += +m.downs || 0; if (m.over === 'win' || m.over === 'fail') o.over = o.over === 'win' ? 'win' : m.over; });
     return o;
   };
-  const peers = () => (S ? S.members : []).filter(m => m.id !== ME.docId).map(m => ({ id: m.id, name: m.name, hp: +m.hp || 0, max: +m.max || 0, down: !!m.down, out: m.over === 'out', hero: m.chibi, wk: m.wk, act: m.act, emo: m.emo, title: m.title, tn: m.tn }));
+  const peers = () => (S ? S.members : []).filter(m => m.id !== ME.docId).map(m => ({ id: m.id, name: m.name, hp: +m.hp || 0, max: +m.max || 0, down: !!m.down, out: m.over === 'out' || staleOf(m, FIGHT_STALE_MS), hero: m.chibi, wk: m.wk, act: m.act, emo: m.emo, title: m.title, tn: m.tn }));
   const report = snap => { if (S && C.online()) C.withTimeout(C.fb.set(C.db, memberPath(S.id), Object.assign({ t: Date.now() }, snap), { merge: true }), 4000, 'nw-member-sync').catch(() => {}); };
   const partyCfg = () => (S && (S.n || 0) > 1 ? { players: S.n, party: { n: S.n, guest: !S.host, others, peers, report, heal: healMember, selfRv, emote } } : {});
 
@@ -192,6 +228,9 @@ export function installParty(X) {
   }
   /* 酒館的入口：開委託板直接停在「房間」分頁 */
   const openRooms = () => { X.viewBoard(); setTimeout(() => { const b = document.querySelector('[data-tab="rooms"]'); if (b) b.click(); }, 30); };
+
+  /* 關分頁、重新整理：盡量把自己從等待室帶走（送得出去才算；送不出去就靠別人的 20 秒掉線偵測）。開打後不處理，戰鬥中途離開由隊友 30 秒後標成離開 */
+  window.addEventListener('pagehide', () => { if (S && !S.go) { if (S.host) X.closeRoom(); else partyLeave(); } });
 
   Object.assign(X, { partyOn, joinRoom, quickJoin, partyRooms, viewParty, partyLeave, partyCfg, partyTeam, teamPanel, openRooms });
 }
