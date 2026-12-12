@@ -40,7 +40,7 @@ export const MONSTERS_3B = {
   },
   crab: {
     name: '機械蟹', elem: 'fire', ask: 'english', fear: 'water', resist: 'wood', lean: '一半一半',
-    sp: '每 30 秒長出一層盾，連續 3 題全對才打得破。', spKey: 'shield', hpMul: 1.1,
+    sp: '每 150 秒長出一層盾，全對 1 題就打得破。', spKey: 'shield', hpMul: 1.1,
     attacks: [
       { name: '雷射掃射', type: 'defend', mul: 0.9, status: 'burn' },
       { name: '大鉗夾', type: 'dodge', mul: 1.1 }

@@ -149,7 +149,7 @@ const sumB = bs => Object.fromEntries(Object.entries(bs || {}).map(([k, v]) => [
   /* 英文魔物（機械蟹、海盜章魚）：題目出自 nw_english、一個字母一格、沒有注音；打大寫也算對 */
   const enBank = async pg => pg.evaluate(async () => (await (await fetch('assets/banks/nw_english.json')).json())['題目'].map(x => x.t));
   const qText = pg => pg.$$eval('#nwb-q .zy-han', els => els.map(e => e.textContent).join(''));
-  /* 機械蟹護盾：盾長出來後，沒全對盾不破、連續 3 題全對才破；盾在時打不到血，破了照樣扣血 */
+  /* 機械蟹護盾：盾長出來後，沒全對盾不破、全對 1 題就破；盾在時打不到血，破了照樣扣血 */
   p = await open(b, { rot: false, stages: ['1', '2b', '3s', '3b'], nw: NW });
   await p.click('.vb[data-bld="board"]'); await p.waitForSelector('#nwbd-board');
   const cr = await p.$('.qs[data-q="volcano:crab:1"]');
@@ -167,15 +167,14 @@ const sumB = bs => Object.fromEntries(Object.entries(bs || {}).map(([k, v]) => [
       const t = await qText(p); ok(words.includes(t) && t.length <= 3, `機械蟹 ★1 第 ${i + 1} 題「${t}」出自英文題庫（字母或三字母單字）`);
       await p.fill('#nwb-in', t.toUpperCase()); await p.waitForTimeout(480); await p.press('#nwb-in', 'Enter'); await p.waitForTimeout(250);
     }
-    await p.evaluate(() => { window.__NWB.S.shield = 3; });
+    await p.evaluate(() => { window.__NWB.S.shield = 1; });
     const hp = () => p.$eval('#nwb-mhp', e => parseFloat(e.style.width)), shield = () => p.evaluate(() => window.__NWB.S.shield);
     const answer = async bad => { for (let k = 0; bad && k < 20 && (await qText(p)).length < 3; k++) { await p.press('#nwb-in', 'Escape'); await p.waitForTimeout(60); }   // 單一字母錯一個＝整題錯，會被當亂打（不經過護盾），所以錯的那題換到三字母以上
       const q = [...await qText(p)]; const t = q.map((c, i) => (bad && i === q.length - 1 ? (c === 'x' ? 'y' : 'x') : c)).join(''); await p.fill('#nwb-in', t); await p.waitForTimeout(480); await p.press('#nwb-in', 'Enter'); await p.waitForTimeout(250); };
-    const h0 = await hp(); await answer(false); await answer(false);
-    ok((await shield()) === 1 && (await hp()) === h0, `盾在：連續 2 題全對，盾剩 1 層、沒扣血`);
-    await answer(true); ok((await shield()) === 3 && (await hp()) === h0, '第 3 題錯一個字母：盾長回 3 層、沒扣血');
-    await answer(false); await answer(false); await answer(false);
-    ok((await shield()) === 0 && (await hp()) === h0, '再連續 3 題全對：盾破了（破盾那題不扣血）');
+    const h0 = await hp(); await answer(true);
+    ok((await shield()) === 1 && (await hp()) === h0, '盾在：錯一個字母，盾還在、沒扣血');
+    await answer(false);
+    ok((await shield()) === 0 && (await hp()) === h0, '全對 1 題：盾破了（破盾那題不扣血）');
     const t1 = await qText(p); ok(t1.split(' ').every(w => words.includes(w)), `盾破後的題目「${t1}」也出自英文題庫（匕首連環斬是三個短單字）`);
     await p.fill('#nwb-in', t1.toUpperCase()); await p.waitForTimeout(480);
     ok(await p.$$eval('#nwb-q .zy', els => els.length > 0 && els.every(e => e.classList.contains('st-correct'))), '打大寫：每一格都算對（大小寫不分）');

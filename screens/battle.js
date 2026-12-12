@@ -351,7 +351,7 @@ export function startBattle(env, cfg, done) {
       mul = BAL.arrowMul; S.mag = Math.min(BAL.magMax, S.mag + Math.round(res.correct * uw)); addFx('arrow', { dur: .25 });
     }
     const comboMul = starComboMul(S.combo, SE.comboPct);
-    let sh = 0; if (SPK === 'shield' && S.shield > 0) { sh = 1; if (!res.perfect) { S.shield = 3; floatText('🛡 沒全對，盾又長回來了', 80, 34, '#9fd8ff', true); } else if (--S.shield) floatText(`🛡 還要 ${S.shield} 題全對`, 80, 34, '#9fd8ff', true); else { S.shieldBase = T; banner('💥 盾破了！', '#9fd8ff', true); } }   // 機械蟹護盾：連續 3 題全對才破，盾在時打不到血
+    let sh = 0; if (SPK === 'shield' && S.shield > 0) { sh = 1; if (!res.perfect) { S.shield = 1; floatText('🛡 沒全對，盾還在', 80, 34, '#9fd8ff', true); } else if (--S.shield) floatText(`🛡 還要 ${S.shield} 題全對`, 80, 34, '#9fd8ff', true); else { S.shieldBase = T; banner('💥 盾破了！', '#9fd8ff', true); } }   // 機械蟹護盾：1 題全對就破、破了 150 秒再長，盾在時打不到血
     const dmg = Math.round(BAL.perChar * res.correct * uw * mul * comboMul * angryMul() * (FD ? FD.typeMul : 1) * (SPK === 'shell' && S.shellUntil > T && !res.perfect ? 0 : 1) * (sh ? 0 : 1) * starDmgMul(SE, S.typed ? S.correct / S.typed : 0) * (mode === 'english' ? EN_DMG : 1));   // 熔岩龜閉殼：沒全對打不進去
     S.me.atkAt = T; if (P) P.act('atk');
     (G ? (d, n) => G.hit(res.perfect, d, n) : hitMonster)(dmg, note || (S.combo >= 3 ? `${S.combo} 連擊` : ''));
@@ -362,7 +362,7 @@ export function startBattle(env, cfg, done) {
   function fire() {
     if (S.volley || S.mag <= 0) return;
     const n = S.mag; S.mag = 0;
-    const total = Math.round(n * BAL.arrowDmg * (1 + BAL.arrowBonusPer * n) * angryMul());
+    const total = Math.round(n * BAL.arrowDmg * (1 + BAL.arrowBonusPer * n) * angryMul() * (mode === 'english' ? EN_DMG : 1));
     const each = Math.floor(total / n);
     S.volley = { n, i: 0, next: nowS(), each, rest: total - each * n };
     banner(`🔫 連射 ×${n}！`, '#dfe6ec');
@@ -653,7 +653,7 @@ export function startBattle(env, cfg, done) {
     if (enabled.length && !S.cast && T >= S.nextCast && !S.me.down) castStart(T);
     if (S.cast) laneResolve(T);
     if (S.bubUntil && T > S.bubUntil) { S.bubUntil = 0; $q('nwb-bub').style.display = 'none'; host.classList.remove('nwb2-nozy'); }
-    if (S.sporeUntil && T > S.sporeUntil) { S.sporeUntil = 0; host.classList.remove('nwb2-spore'); } if (S.inkUntil && T > S.inkUntil) { S.inkUntil = 0; host.classList.remove('nwb2-inkL', 'nwb2-inkR'); } if (SPK === 'shield' && !S.shield && T - S.shieldBase > 30) { S.shield = 3; banner('🛡 機械蟹長出盾了！連續 3 題全對才打得破', '#9fd8ff', true); }
+    if (S.sporeUntil && T > S.sporeUntil) { S.sporeUntil = 0; host.classList.remove('nwb2-spore'); } if (S.inkUntil && T > S.inkUntil) { S.inkUntil = 0; host.classList.remove('nwb2-inkL', 'nwb2-inkR'); } if (SPK === 'shield' && !S.shield && T - S.shieldBase > 150) { S.shield = 1; banner('🛡 機械蟹長出盾了！全對一題就打得破', '#9fd8ff', true); }
     if (T - S.st.lastTick >= 1) {
       S.st.lastTick = T;
       let d = 0;
