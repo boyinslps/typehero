@@ -135,7 +135,7 @@ export async function loadBanks() {
           if (q['階'] && !named) bad.push(`${file} 第${i + 1}題的「階」是「${q['階']}」，只能填 精良／史詩／傳奇，已改成自動判斷`);
           item.tier = named || chantTierOf(t);
         }
-        good.push(item);
+        if (key === 'nw_idiom') item.tier = { 低: 0, 中: 1, 高: 2 }[(q['階'] || '').trim()] || 0; good.push(item);   // 成語池的階（core/combat/idiom.js）
       });
       if (good.length) { BANK[key] = good; okCount++; }
       else bad.push(`${file} 沒有任何有效題目，這一池沿用內建`);

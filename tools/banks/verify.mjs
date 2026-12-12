@@ -9,9 +9,9 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const POOLS = { common_normal: 'BANK_COMMON_NORMAL', common_fine: 'BANK_COMMON_FINE', common_epic: 'BANK_COMMON_EPIC', common_legend: 'BANK_COMMON_LEGEND', special_staff: 'BANK_SPECIAL_STAFF' };
+const POOLS = { common_normal: 'BANK_COMMON_NORMAL', common_fine: 'BANK_COMMON_FINE', common_epic: 'BANK_COMMON_EPIC', common_legend: 'BANK_COMMON_LEGEND', special_staff: 'BANK_SPECIAL_STAFF', nw_idiom: null };   // nw_idiom 只給新世界 3b 用，沒有內建後備
 /* 字數範圍照 assets/banks/README.txt；詠唱題長度依「階」不同，不在這裡卡 */
-const LEN = { common_normal: [2, 2], common_fine: [2, 2], common_epic: [3, 4], common_legend: [5, 14] };
+const LEN = { common_normal: [2, 2], common_fine: [2, 2], common_epic: [3, 4], common_legend: [5, 14], nw_idiom: [4, 8] };
 const ZHUYIN = /^˙?[ㄅ-ㄩ]+[ˊˇˋ]?$/;
 const PUNCT = /[\p{P}\p{S}\s]/u;
 
@@ -19,7 +19,7 @@ const builtin = await import(pathToFileURL(path.join(ROOT, 'oldworld/banks.js'))
 const errs = [], seen = new Map(), readings = new Map();
 for (const [pool, name] of Object.entries(POOLS)) {
   const json = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/banks', pool + '.json'), 'utf8'))['題目'];
-  const back = builtin[name];
+  const back = name ? builtin[name] : json;   // 沒有後備的池（nw_idiom）跟自己比
   if (json.length !== back.length) errs.push(`${pool}：JSON ${json.length} 題，oldworld/banks.js ${back.length} 題（兩邊要一起加）`);
   json.forEach((q, i) => {
     const where = `${pool} 第 ${i + 1} 題「${q.t}」`, b = back[i];
@@ -37,6 +37,7 @@ for (const [pool, name] of Object.entries(POOLS)) {
       if (ch.some(c => PUNCT.test(c))) errs.push(`${where}：共用題庫不能有標點或空白`);
       if (ch.length < LEN[pool][0] || ch.length > LEN[pool][1]) errs.push(`${where}：${ch.length} 個字，這一池要 ${LEN[pool].join('～')} 字`);
     }
+    if (pool === 'nw_idiom') { const g = q['階']; if (!['低', '中', '高'].includes(g)) errs.push(`${where}：階要填 低／中／高`); else if ((g === '高') === (ch.length === 4)) errs.push(`${where}：低、中階要剛好 4 字，高階（含成語的短句）要 5～8 字`); }
     if (seen.has(q.t)) errs.push(`${where}：跟 ${seen.get(q.t)} 重複`); else seen.set(q.t, pool);
   });
 }

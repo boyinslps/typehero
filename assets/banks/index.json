@@ -5,6 +5,7 @@
     "common_fine": "common_fine.json",
     "common_epic": "common_epic.json",
     "common_legend": "common_legend.json",
-    "special_staff": "special_staff.json"
+    "special_staff": "special_staff.json",
+    "nw_idiom": "nw_idiom.json"
   }
 }

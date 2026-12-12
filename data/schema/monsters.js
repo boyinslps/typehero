@@ -12,7 +12,7 @@ export function validate(D, bad) {
 
   /* 魔物 */
   for (const [k, m] of Object.entries(D.MONSTERS)) {
-    checkFields('MONSTERS', k, m, { name: 'str', elem: { enum: ELEMS }, fear: { enum: ELEMS }, resist: { enum: ELEMS }, ask: 'str', sp: 'str', spKey: 'str', hpMul: 'pos', attacks: 'arr', drops: 'arr' }, bad);
+    checkFields('MONSTERS', k, m, { name: 'str', elem: { enum: ELEMS }, fear: { enum: ELEMS }, resist: { enum: ELEMS }, ask: { enum: ['word', 'zhuyin', 'idiom'] }, sp: 'str', spKey: 'str', hpMul: 'pos', attacks: 'arr', drops: 'arr' }, bad);
     if (!Array.isArray(m.attacks) || !m.attacks.length) bad('MONSTERS', k, '沒有 attacks');
     else for (const a of m.attacks) {
       if (!isStr(a.name) || !['dodge', 'defend'].includes(a.type) || !isNum(a.mul)) bad('MONSTERS', k, `attack 欄位不全：${JSON.stringify(a)}`);

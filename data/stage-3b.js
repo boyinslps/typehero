@@ -3,7 +3,7 @@
    而且這些列只在「第 3b 段開了」時才攤進去（S3B），正式站沒開 3b，MONSTERS／REGIONS 等表跟以前一個字都不差，
    所以掉落材料、商店、背包圖鑑、教師頁、黃金輸出都不會多出東西。
    開放方式跟別段一樣：老師同意後在 config/flags.js 的 OPEN_STAGES 加 '3b'；測試在 localhost 用 window.__NW_STAGES__（要在載入前設）。
-   還沒做的（開放前要補，見 docs/RELEASE-STAGES.md 3b）：成語、英文題庫（現在先打詞語）、四隻新魔物的特殊能力四隻新魔物的特殊能力都接到戰鬥了（screens/battle.js：噴墨、閉殼、護盾、一次兩題）。第 4 章主線（海岸與火山 5 個任務）在 data/quests-3b.js，已接好。 */
+   還沒做的（開放前要補，見 docs/RELEASE-STAGES.md 3b）：英文題庫（現在先打詞語）；成語已做（nw_idiom.json，墨鱗龍 ask:idiom）、四隻新魔物的特殊能力四隻新魔物的特殊能力都接到戰鬥了（screens/battle.js：噴墨、閉殼、護盾、一次兩題）。第 4 章主線（海岸與火山 5 個任務）在 data/quests-3b.js，已接好。 */
 import { OPEN_STAGES, override } from '../config/flags.js';
 
 /* 載入那一刻決定（跟 OPEN_STAGES 一樣是常數；測試的 __NW_STAGES__ 由 addInitScript 在載入前設好） */
@@ -12,7 +12,7 @@ export const S3B = (override('__NW_STAGES__') || OPEN_STAGES).map(String).includ
 /* 新魔物都不掉圖紙（rare 空的）：掉裝備改版後圖紙要退場，不再加新的（docs/SPEC-GEAR-LOOP.md） */
 export const MONSTERS_3B = {
   ink: {
-    name: '墨鱗龍', elem: 'water', ask: 'word', fear: 'wood', resist: 'fire', lean: '一半一半',
+    name: '墨鱗龍', elem: 'water', ask: 'idiom', fear: 'wood', resist: 'fire', lean: '一半一半',
     sp: '會噴墨，題目會被墨蓋住一半。', spKey: 'ink', hpMul: 1.1,
     attacks: [
       { name: '水柱', type: 'defend', mul: 0.9, status: 'ice' },

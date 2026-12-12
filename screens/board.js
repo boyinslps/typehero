@@ -254,7 +254,7 @@ export function mountBoard(host, env) {
     const drops = m.drops.map(d => `<span style="color:${COLOR_HEX[d[2]]}">■</span>${d[1]}`).join('　');
     info.innerHTML = `<div class="px-title" style="font-size:1.2em">${m.name} ${ELEM[m.elem]} <span style="font-size:.8em;color:#aab0d8">Lv ${q.lv}・${'★'.repeat(q.star)}</span></div>
       ${rot ? `<div class="nwbd-role" data-role>${ROLE[q.role][0]} ${ROLE[q.role][1]}：${env.cleared && q.role === 'hard' ? '還沒打贏過的強敵，打贏看看！' : ROLE[q.role][2]}${q.tag ? `<br>${q.tag === 'event' ? '🎪 活動要打這張' : q.tag === 'path' ? '📌 往任務前進' : '📌 任務要打這張'}` : ''}</div>` : ''}
-      <div>📍 ${REGIONS[q.rk].name}・${sp ? sp[2] : ''}　打：<b>${m.ask === 'zhuyin' ? '注音' : '詞語'}</b></div>
+      <div>📍 ${REGIONS[q.rk].name}・${sp ? sp[2] : ''}　打：<b>${m.ask === 'zhuyin' ? '注音' : m.ask === 'idiom' ? '成語' : '詞語'}</b></div>
       <div>${m.lean}　打中你會：${hits.length ? hits.join('、') : '沒有特別的'}</div>
       <div style="color:#ffd98a">${monSp(q.mk, q.rk)}</div>
       <div style="font-size:.88em">會掉：${drops}</div><div data-rec style="font-size:.88em;margin-top:4px"></div>`;

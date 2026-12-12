@@ -102,6 +102,13 @@ const sumB = bs => Object.fromEntries(Object.entries(bs || {}).map(([k, v]) => [
   const ink = await p.$('.qs[data-q="coast:ink:1"]'); ok(!!ink, '舊委託板列出墨鱗龍 ★1');
   if (ink) {
     await ink.click(); await p.click('[data-go]'); await p.waitForSelector('[data-view="room"]'); await p.click('[data-act="startroom"]'); await p.waitForSelector('#nwb-root');
+    /* 成語魔物：題目出自 nw_idiom 題庫（而不是詞語池）；題庫載入失敗退回詞語池由 tools/unit/core-idiom.test.mjs 驗 */
+    const idioms = await p.evaluate(async () => (await (await fetch('assets/banks/nw_idiom.json')).json())['題目'].map(q => q.t));
+    for (let i = 0; i < 6; i++) {
+      const qt = await p.$$eval('#nwb-q .zy-han', els => els.map(e => e.textContent).join(''));
+      ok(idioms.includes(qt), `墨鱗龍第 ${i + 1} 題「${qt}」出自成語題庫`);
+      await p.fill('#nwb-in', qt); await p.waitForTimeout(480); await p.press('#nwb-in', 'Enter'); await p.waitForTimeout(350);
+    }
     let seen = false; for (let i = 0; i < 80 && !seen; i++) { seen = await p.evaluate(() => /nwb2-ink[LR]/.test((document.getElementById('nwb-q') || {}).className || '') || !!document.querySelector('.nwb2-inkL,.nwb2-inkR')); if (!seen) await p.waitForTimeout(500); }
     ok(seen, '墨鱗龍出招後，題目被蓋住一半（nwb2-inkL／inkR）');
     ok(await p.evaluate(() => !!(window.__NWB && window.__NWB.S)), '戰鬥還在跑（沒壞）');
