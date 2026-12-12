@@ -2,10 +2,11 @@
 
 > **在別的雲端（只讀得到 GitHub）接手的 Claude，先讀 [HANDOFF-CLOUD.md](HANDOFF-CLOUD.md)，提示詞在 [PROMPT-CLOUD.md](PROMPT-CLOUD.md)。**
 
-## 2026-12-10～12-12 v3.18.5、v3.18.6 上 main；刷寶掉裝備做在旗標後面（分支 `claude/integration-test-fixes`，沒發版）
+## 2026-12-10～12-13 v3.18.5、v3.18.6 上 main；v3.18.7 在分支上；刷寶掉裝備做在旗標後面（分支 `claude/integration-test-fixes`）
 - **已上線**：v3.18.5 榮譽碑即時更新（學生端直接寫 `mg_scores` 頂層 `nwGrade`／`nwCls`／`nwHr`／`nwPw`／`nwMain`／`nwExp`，教師頁不用按「更新榜單」）；v3.18.6 委託板每區一塊（`nw.boards`）＋區域分頁、存檔認得紫橙金與 29 件新裝備（欄位 `lv`／`r`／`af`）、酒館連線修正。內容見 `CHANGELOG.md`，試玩報告 [`research/INTEGRATION-PLAYTEST.md`](research/INTEGRATION-PLAYTEST.md)。
-- **v3.18.6 之後（沒上 main）**：刷寶掉裝備的步驟 D 做在旗標 `window.__NW_LOOT__` 後面（`core/gear/formula.js` 的 `lootOn()`，**正式站預設關**，關著時所有人的數字與畫面都不變）。做了什麼、還缺什麼、哪些要老師決定，看 [`HANDOFF-GEAR-LOOP.md`](HANDOFF-GEAR-LOOP.md) §8；存檔欄位看 [`architecture/FIREBASE-DATA.md`](architecture/FIREBASE-DATA.md) §2。
-- 測試：`nw19`、`nw12` 在這條分支上本來就有一項失敗（它們寫死 `OPEN_STAGES` 不含 `2a`），不是新改壞的。
+- **v3.18.7（版本號已蓋在 `claude/integration-test-fixes`，還沒上 main）**：背包比較面板（紅升綠降）、品質發光、手機委託板修正、學生字串審查（「拆解」改叫「分解」）。
+- **旗標後面的（學生看不到）**：刷寶掉裝備的步驟 D 做在旗標 `window.__NW_LOOT__` 後面（`core/gear/formula.js` 的 `lootOn()`，**正式站預設關**，關著時所有人的數字與畫面都不變）。做了什麼、還缺什麼、哪些要老師決定，看 [`HANDOFF-GEAR-LOOP.md`](HANDOFF-GEAR-LOOP.md) §8；存檔欄位看 [`architecture/FIREBASE-DATA.md`](architecture/FIREBASE-DATA.md) §2。
+- 測試：`nw12` 寫死 `OPEN_STAGES` 不含 `2a` 的舊斷言已改（`2311743`）；`nw19` 同一個舊斷言在分支 `claude/swarm-3-fun` 一起改了。
 
 ## 2026-12-09（深夜）教師頁加 HR、戰力榜（分支 `claude/upbeat-dirac-pc6apu`，沒推 main、沒改版號）
 - 教師頁「榮譽碑」多了 ⭐ 獵人等級、⚒ 戰力兩個子分頁（每列有「先不上榜」）。資料是**按「更新榜單」時**讀 `mg_scores` 彙總的，開頁還沒更新過會顯示「還沒有資料」（不為了這個多讀 `mg_scores`）。`core/ranking/rank-lv.js` 回傳的列帶 `id`，寫進 `mg_nw_board` 前拿掉；`view` 才有 `id`。
