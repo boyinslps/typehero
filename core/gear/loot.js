@@ -118,3 +118,15 @@ export function addLoot(nw, drop, now = Date.now()) {
   nw.gear.push(it);
   return it;
 }
+
+/**
+ * 打贏一場之後的掉裝備整套：骰、寫保底、放進背包。輸、逃走不呼叫（不掉也不累進保底）；菁英 res.elite 一定掉。
+ * @param {any} nw
+ * @param {any} res  結算的結果（rk／mk／star／elite）
+ * @param {() => number} [rnd]
+ * @returns {{ k: string, c: string, lv: number, r: number, full: boolean } | null}
+ */
+export function lootAfterWin(nw, res, rnd = Math.random) {
+  const lo = rollLoot(nw, res, rnd); nw.bpDry = nw.bpDry || {}; nw.bpDry['g:' + res.mk] = lo.dry;
+  return lo.drop ? { ...lo.drop, full: addLoot(nw, lo.drop) === 'full' } : null;
+}

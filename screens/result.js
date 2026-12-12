@@ -1,6 +1,6 @@
 /* 結算畫面：用時、正確率、獲得的材料與經驗、升級提示。 */
 import { MONSTERS } from '../data/monsters.js';
-import { COLOR_HEX, COLOR_NAME } from '../data/mats.js'; import { gearDef } from '../core/gear/items.js';
+import { COLOR_HEX } from '../data/mats.js'; import { lootSlot } from './result-loot.js';
 import { hrNeed } from '../core/progress/hr.js';
 import { HR_MAX } from '../data/balance.js';
 import { PX } from '../art/px.js';
@@ -17,7 +17,6 @@ export function installResult(X) {
     const slot = (inner, extra = '') => `<div class="px-panel in" style="min-width:140px;display:flex;gap:6px;align-items:center;${extra}">${inner}</div>`;
     const drops = sum.drops.map(d => slot(`<span style="font-size:1.4em;color:${COLOR_HEX[d.color]}">■</span><span>${d.name}</span><b style="margin-left:auto">×${d.n}</b>`)).join('');
     const rare = sum.rare.map(d => slot(`<span style="font-size:1.3em">📜</span><span style="color:${COLOR_HEX[d.color]}">${d.name}</span><b class="px-cursor" style="margin-left:auto;color:#ffd98a">新！</b>`, 'outline:3px solid #ffd24a')).join('');
-    const lt = sum.loot && gearDef(sum.loot.k), loot = lt ? slot(`<span style="font-size:1.3em;color:${COLOR_HEX[sum.loot.c]}">🛡</span><span style="color:${COLOR_HEX[sum.loot.c]}">${lt.name}（${COLOR_NAME[sum.loot.c]}）Lv ${sum.loot.lv}</span><b class="px-cursor" style="margin-left:auto;color:#ffd98a">${sum.loot.full ? '背包滿了' : '新！'}</b>`, `outline:3px solid ${COLOR_HEX[sum.loot.c]}`) : '';
     const need = hrNeed(sum.hr0 || X.nw.hr), p0 = (sum.exp0 || 0) / need * 100, p1 = X.nw.hr >= HR_MAX ? 100 : Math.min(100, X.nw.hrExp / hrNeed(X.nw.hr) * 100);
     const sheet = document.createElement('div');
     sheet.id = 'nw-result';
@@ -45,7 +44,7 @@ export function installResult(X) {
         ${sum.elite === 'win' ? '<p class="mt-3 px-panel in px-text" data-elite-res style="color:#ffd98a">👑 打倒菁英了！下一次牠會再強一點。</p>' : sum.elite === 'lose' ? '<p class="mt-3 px-panel in px-text" data-elite-res style="color:#ffd98a">差一點點！下一次牠會弱一點。</p>' : ''}
         ${res.valid && sum.boost && sum.boost.text ? `<div class="px-title mt-3 px-cursor" style="font-size:1.1em">${escHtml(sum.boost.text)}</div>` : ''}
         ${res.valid ? `<div class="label mt-4 mb-2">獲得</div>
-          <div class="flex gap-2 flex-wrap">${drops}${rare}${loot}</div>
+          <div class="flex gap-2 flex-wrap">${drops}${rare}${lootSlot(sum, slot)}</div>
           ${(sum.bonus || []).map(x => `<div class="px-panel in px-text mt-2" data-bonus="${x.kind}" style="color:#ffd98a">${x.kind === 'fast' ? `⚡ 比標準時間快 ${sum.fastBy} 秒！多拿 ` : '🔨 認真打字滿 10 分鐘！多拿 '}<span style="color:${COLOR_HEX[x.color]}">■</span> ${x.name} ×${x.n}</div>`).join('')}
           ${sum.v2 && sum.newStar ? `<p class="px-text mt-2" data-newstar style="color:#ffd98a">${X.nw.day && X.nw.day.st >= NW_V2.starsPerDay ? '今天已經開了新的一星，明天再挑戰下一星！打贏過的星級隨時可以重打。' : ''}</p>` : ''}
           ${sum.v2 && sum.full === false ? `<p class="text-sm mt-2" data-daily style="color:#aab0d8">今天已經打了 ${sum.dayN - 1} 場，材料先變一半（字元和經驗照拿）。明天再拿滿！</p>` : ''}
