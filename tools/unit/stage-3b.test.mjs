@@ -45,3 +45,17 @@ test('localhost 開了 3b：攤進去、區域沒有 wip、海岸 ★1 魔物等
   assert.equal(out.open, true, '森林 ★5 打贏就開海岸與火山'); assert.equal(out.shut, false);
   assert.equal(out.lv, 16); assert.equal(out.std, STD_SECS_3B['volcano:crab'][4]);
 });
+
+test('第 4 章主線（海岸與火山）：沒開 3b 不在 MAIN_QUESTS；開了才有、順序接在後面、能照存檔判斷完成', () => {
+  const root = fileURLToPath(new URL('../../', import.meta.url));
+  const run = stages => JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', `globalThis.location={hostname:'localhost'};globalThis.window=globalThis;globalThis.__NW_STAGES__=${JSON.stringify(stages)};
+    const { MAIN_QUESTS } = await import('./core/progress/quests.js');
+    const q = id => MAIN_QUESTS.find(x => x.id === id);
+    const nw = { zone: { grass: 5, forest: 5, coast: 5, volcano: 1 }, fastMk: { 'ink:4': 30 } };
+    console.log(JSON.stringify({ ids: MAIN_QUESTS.map(x => x.id).filter(x => x.startsWith('4-')), t: ['4-1', '4-2', '4-3', '4-4', '4-5'].map(id => q(id) ? !!q(id).test(nw) : null), ch: q('4-1') && q('4-1').ch }));`],
+    { cwd: root, env: { ...process.env, NODE_NO_WARNINGS: '1' } }).toString());
+  assert.deepEqual(run(['1', '2b']).ids, []);
+  const on = run(['1', '2b', '3b']);
+  assert.deepEqual(on.ids, ['4-1', '4-2', '4-3', '4-4', '4-5']); assert.equal(on.ch, 4);
+  assert.deepEqual(on.t, [true, true, true, true, false]);   // 火山只到 ★1：4-5 還沒完成
+});

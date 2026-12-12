@@ -1,6 +1,6 @@
 import { GEAR_MAX_P, GEAR_SLOTS } from '../../data/gear.js'; import { lootOn } from '../gear/formula.js';
 import { MONSTERS } from '../../data/monsters.js';
-import { MAIN_QUEST_ROWS, TESTER_MISSION_ROWS } from '../../data/quests.js';
+import { MAIN_QUEST_ROWS, TESTER_MISSION_ROWS } from '../../data/quests.js'; import { S3B } from '../../data/stage-3b.js'; import { ROWS_3B, FN_3B } from '../../data/quests-3b.js';
 import { REGIONS } from '../../data/regions.js';
 import { VILLAGE } from '../../data/village.js';
 import { eliteOn, stageOpen } from '../util/flags.js';
@@ -119,7 +119,7 @@ const MAIN_FN = {
   },
   '3-4': { hold: () => !eliteOn(), test: nw => ((nw.elite && nw.elite.won) || 0) >= 3, prog: nw => `菁英 ${Math.min(3, (nw.elite && nw.elite.won) || 0)}／3` }
 };
-export const MAIN_QUESTS = MAIN_QUEST_ROWS.map(r => r.unlock ? unlockQuest(r.id, r.unlock, r.lv, r.stage, r.ch) : Object.assign({}, r, MAIN_FN[r.id]));
+export const MAIN_QUESTS = (S3B ? [...MAIN_QUEST_ROWS, ...ROWS_3B] : MAIN_QUEST_ROWS).map(r => r.unlock ? unlockQuest(r.id, r.unlock, r.lv, r.stage, r.ch) : Object.assign({}, r, MAIN_FN[r.id] || FN_3B[r.id]));   // 第 4 章：第 3b 段開了才有
 
 /**
  * @param {NwSave} nw
