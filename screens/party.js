@@ -99,12 +99,17 @@ export function installParty(X) {
       el.querySelector('[data-emotes]').onclick = e => { const b = e.target.closest('[data-emo]'); if (b) emote(+b.dataset.emo); };
       if (host) writeMine().catch(e => console.warn('房主登記失敗', e));
       S.unM = C.fb.onSnap(C.db, C.fb.col(C.db, membersPath(S.id)), snap => {
+        if (!S) return;   // 自己退出之後才送到的名單
         const a = []; snap.forEach(d => a.push(Object.assign({ id: d.id }, d.data())));
-        S.members = a.sort((x, y) => (x.j || 0) - (y.j || 0) || (x.id < y.id ? -1 : 1)).slice(0, MAX); draw();
+        a.sort((x, y) => (x.j || 0) - (y.j || 0) || (x.id < y.id ? -1 : 1));
+        /* 加入時只讀一次名單：同時按加入、先寫完的人讀不到後寫的人，就都以為自己進得去。所以每次名單變動都再看一次，排在第 5 名以後的自己退出 */
+        if (!S.host && !S.go && a.findIndex(m => m.id === ME.docId) >= MAX) { partyLeave(); toast('房間剛好滿了，換一間吧！', 2600); X.viewBoard(); return; }
+        S.members = a.slice(0, MAX); draw();
         /* 房主負責把人數寫回房間文件，列表上才看得到幾個人 */
         if (S.host) C.withTimeout(C.fb.set(C.db, P.roomDoc(S.id), { n: S.members.length, t: Date.now() }, { merge: true }), 4000, 'nw-room-n').catch(() => {});
       }, e => console.warn('隊員監聽失敗', e));
       S.unR = C.fb.onSnap(C.db, P.roomDoc(S.id), snap => {
+        if (!S) return;
         const d = snap.exists() ? snap.data() : null;
         if (!d) { if (!S.host) { toast('房主離開了，房間關掉了。', 2800); X.closeRoom(); X.viewBoard(); } return; }
         if (d.state === 'fighting' && !S.go && S.id !== ME.docId) begin(d.go);
