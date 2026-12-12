@@ -33,7 +33,7 @@ export function renderStarmap(host, o) {
     const a = /** @type {any} */ (starOf(s.need)).at, b = s.at, dx = b[0] - a[0], dy = b[1] - a[1];
     return `<i class="sm-line ${lit.has(s.id) ? 'on' : ''}" style="${pos(a)};width:${Math.hypot(dx, dy)}%;transform:rotate(${Math.atan2(dy, dx)}rad)"></i>`;
   }).join('');
-  const zones = Object.values(STAR_ZONES).map(z => { const a = z.deg * Math.PI / 180; return `<span class="sm-zone" style="${pos([50 + 47 * Math.sin(a), 50 - 47 * Math.cos(a)])}">${z.icon} ${esc(z.name)}</span>`; }).join('');
+  const zones = Object.values(STAR_ZONES).map(z => { const a = (z.deg + 18) * Math.PI / 180; return `<span class="sm-zone" style="${pos([50 + 44 * Math.sin(a), 50 - 44 * Math.cos(a)])}">${z.icon} ${esc(z.name)}</span>`; }).join('');
   const stars = STARS.map(s => {
     const on = s.id === 'c' || lit.has(s.id), can = !on && !whyNot(o.lit, s.id, o.have);
     const mark = s.k === 'crown' ? '👑' : s.k === 'b' ? '★' : s.k === 'c' ? '' : '·';

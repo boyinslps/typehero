@@ -2,6 +2,12 @@
 
 > **在別的雲端（只讀得到 GitHub）接手的 Claude，先讀 [HANDOFF-CLOUD.md](HANDOFF-CLOUD.md)，提示詞在 [PROMPT-CLOUD.md](PROMPT-CLOUD.md)。**
 
+## 2026-12-12 第 3b／5 段內容先做好不開放（分支 `claude/content-stage3b-stars`，沒推、沒發版、`OPEN_STAGES` 沒動）
+- **珊瑚海岸、熔岩火山＋4 隻新魔物**（墨鱗龍、海盜章魚、熔岩龜、機械蟹）：`data/stage-3b.js`，只在 `OPEN_STAGES`（或 localhost `__NW_STAGES__`）有 `'3b'` 時攤進各表；正式站表一個字都不差（`tools/unit/stage-3b.test.mjs`、黃金輸出相同）。數字：`node tools/nw-sim/stage-3b.mjs`。戰鬥背景 `art/bg-3b.js`。瀏覽器測試 `nw50`。
+  - **開放前還缺**：成語／英文題庫（現在先打詞語）、4 隻的特殊能力（噴墨、八爪、硬殼、護盾）還沒接戰鬥（說明文字已照 GDD 寫）、海岸／火山的主線任務、新魔物不掉圖紙也還沒有自己的掉落裝備（等掉裝備旗標）。
+- **星圖台骨架**（第 5 段）：`data/starmap.js`、`core/progress/starmap.js`、`screens/starmap.js`（沒有人 import）、規格 `docs/SPEC-STARMAP.md`。存檔欄位 `nw.starLit` **等老師同意**（`docs/architecture/FIREBASE-DATA.md` §6）。
+- **大劍骨架**：`data/weapon-great.js`、`core/combat/great.js`（力量條純函式），沒接戰鬥、沒有管道拿得到。
+
 ## 2026-12-09（深夜）教師頁加 HR、戰力榜（分支 `claude/upbeat-dirac-pc6apu`，沒推 main、沒改版號）
 - 教師頁「榮譽碑」多了 ⭐ 獵人等級、⚒ 戰力兩個子分頁（每列有「先不上榜」）。資料是**按「更新榜單」時**讀 `mg_scores` 彙總的，開頁還沒更新過會顯示「還沒有資料」（不為了這個多讀 `mg_scores`）。`core/ranking/rank-lv.js` 回傳的列帶 `id`，寫進 `mg_nw_board` 前拿掉；`view` 才有 `id`。
 - 「最快討伐」子分頁仍在（標「委託板」），因為老師還是要能檢視與移除。

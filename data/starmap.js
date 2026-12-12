@@ -83,16 +83,16 @@ const CROWNS = {
 
 /* 位置：0～100 的方格，起點在 (50, 50)，一顆一顆往外排（畫面骨架 screens/starmap.js 用） */
 const at = (deg, r) => { const a = deg * Math.PI / 180; return [Math.round((50 + r * Math.sin(a)) * 10) / 10, Math.round((50 - r * Math.cos(a)) * 10) / 10]; };
-const STEP = 6.2;
+const R0 = 8, STEP = 5;   // 第一顆離起點遠一點（起點比較大），皇冠星停在半徑 43，外圈留給區塊名字
 
 /** 全部的星星：{ id, zone, k: 'c'|'s'|'b'|'crown', name, text, cost?, need, at, eff } —— need＝跟哪一顆連著（亮了才能點這顆） */
 export const STARS = (() => {
   const out = [{ id: 'c', zone: '', k: 'c', name: '起點', text: '星圖的起點，一開始就亮著', need: '', at: [50, 50], eff: {} }];
   for (const [z, rows] of Object.entries(PATHS)) {
     const deg = STAR_ZONES[z].deg;
-    rows.forEach(([k, name, text, eff], i) => out.push({ id: `${z}${i + 1}`, zone: z, k, name, text, need: i ? `${z}${i}` : 'c', at: at(deg, STEP * (i + 1)), eff }));
+    rows.forEach(([k, name, text, eff], i) => out.push({ id: `${z}${i + 1}`, zone: z, k, name, text, need: i ? `${z}${i}` : 'c', at: at(deg, R0 + STEP * i), eff }));
     const cr = CROWNS[z];
-    if (cr) out.push({ id: `${z}C`, zone: z, k: 'crown', name: cr[0], text: cr[1], cost: cr[2], need: `${z}${rows.length}`, at: at(deg, STEP * (rows.length + 1)), eff: cr[3] });
+    if (cr) out.push({ id: `${z}C`, zone: z, k: 'crown', name: cr[0], text: cr[1], cost: cr[2], need: `${z}${rows.length}`, at: at(deg, R0 + STEP * rows.length), eff: cr[3] });
   }
   return out;
 })();
