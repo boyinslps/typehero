@@ -126,6 +126,22 @@ const sumB = bs => Object.fromEntries(Object.entries(bs || {}).map(([k, v]) => [
     await p.fill('#nwb-in', bad3); await p.waitForTimeout(480); await p.press('#nwb-in', 'Enter'); await p.waitForTimeout(250);
     const h3 = await hp(); ok(h3 < h2, `殼沒閉：錯一個字還是扣血（${h2}% → ${h3}%）`);
   }
+  /* 機械蟹護盾：盾長出來後，沒全對盾不破、連續 3 題全對才破；盾在時打不到血，破了照樣扣血 */
+  p = await open(b, { rot: false, stages: ['1', '2b', '3s', '3b'], nw: NW });
+  await p.click('.vb[data-bld="board"]'); await p.waitForSelector('#nwbd-board');
+  const cr = await p.$('.qs[data-q="volcano:crab:1"]');
+  if (cr) {
+    await cr.click(); await p.click('[data-go]'); await p.waitForSelector('[data-view="room"]'); await p.click('[data-act="startroom"]'); await p.waitForSelector('#nwb-root'); await p.waitForTimeout(500);
+    await p.evaluate(() => { window.__NWB.S.shield = 3; });
+    const hp = () => p.$eval('#nwb-mhp', e => parseFloat(e.style.width)), shield = () => p.evaluate(() => window.__NWB.S.shield);
+    const answer = async bad => { const q = await p.$$eval('#nwb-q .zy-han', els => els.map(e => e.textContent)); const t = q.map((c, i) => (bad && i === q.length - 1 ? (c === '的' ? '了' : '的') : c)).join(''); await p.fill('#nwb-in', t); await p.waitForTimeout(480); await p.press('#nwb-in', 'Enter'); await p.waitForTimeout(250); };
+    const h0 = await hp(); await answer(false); await answer(false);
+    ok((await shield()) === 1 && (await hp()) === h0, `盾在：連續 2 題全對，盾剩 1 層、沒扣血`);
+    await answer(true); ok((await shield()) === 3 && (await hp()) === h0, '第 3 題錯一個字：盾長回 3 層、沒扣血');
+    await answer(false); await answer(false); await answer(false);
+    ok((await shield()) === 0 && (await hp()) === h0, '再連續 3 題全對：盾破了（破盾那題不扣血）');
+    await answer(false); ok((await hp()) < h0, '盾破了以後：打對照樣扣血');
+  }
   ok(p.errs.length === 0, '沒有錯誤 ' + p.errs.join('|'));
   await b.close();
   console.log(fails ? `\n${fails} 項失敗` : "\n全部通過"); process.exit(fails ? 1 : 0);

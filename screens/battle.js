@@ -128,7 +128,7 @@ export function startBattle(env, cfg, done) {
        有在打字＝最近 afkWin 秒內打對過 1 個字（onInput 逐字判斷，慢手一題 40～80 秒也不會被當成掛機）而且最近 submitWin 秒內送出過 1 題（擋「每 40 秒打 1 個字、從不送出」）；
        dmgType／dmgFlow＝打字與流派各打掉多少血（輸／逃走時流派只算一半）；guards／vines／dodgeReal／react 給 mg_nw_runs 校準用 */
     lastCorrectAt: T0, lastSubmitAt: T0, accT: T0, vineT: T0, vineN: 0, vineAcc: 0, firstOk: false, afkHinted: false, downAt: 0, qOk: 0, live: 0, dmgType: 0, dmgFlow: 0, guards: 0, vines: 0, dodgeReal: 0, react: [],
-    flags: { fast: 0, paste: 0, wrong: 0 }, fx: [], hits: [], volley: null, bubUntil: 0, sporeUntil: 0, inkUntil: 0, shellUntil: 0, lastUi: 0
+    flags: { fast: 0, paste: 0, wrong: 0 }, fx: [], hits: [], volley: null, bubUntil: 0, sporeUntil: 0, inkUntil: 0, shellUntil: 0, shield: 0, shieldBase: T0, lastUi: 0
   }; const P = cfg.party ? partyHooks(S, cfg, { finish, banner, root, PX }) : null;   // 組隊：共用血條與倒下次數，細節在 battle-party.js
   host.dataset.mode = mode;
 
@@ -351,7 +351,8 @@ export function startBattle(env, cfg, done) {
       mul = BAL.arrowMul; S.mag = Math.min(BAL.magMax, S.mag + Math.round(res.correct * uw)); addFx('arrow', { dur: .25 });
     }
     const comboMul = 1 + Math.min(20, S.combo) * .02;
-    const dmg = Math.round(BAL.perChar * res.correct * uw * mul * comboMul * angryMul() * (FD ? FD.typeMul : 1) * (SPK === 'shell' && S.shellUntil > T && !res.perfect ? 0 : 1));   // 熔岩龜閉殼：沒全對打不進去
+    let sh = 0; if (SPK === 'shield' && S.shield > 0) { sh = 1; if (!res.perfect) { S.shield = 3; floatText('🛡 沒全對，盾又長回來了', 80, 34, '#9fd8ff', true); } else if (--S.shield) floatText(`🛡 還要 ${S.shield} 題全對`, 80, 34, '#9fd8ff', true); else { S.shieldBase = T; banner('💥 盾破了！', '#9fd8ff', true); } }   // 機械蟹護盾：連續 3 題全對才破，盾在時打不到血
+    const dmg = Math.round(BAL.perChar * res.correct * uw * mul * comboMul * angryMul() * (FD ? FD.typeMul : 1) * (SPK === 'shell' && S.shellUntil > T && !res.perfect ? 0 : 1) * (sh ? 0 : 1));   // 熔岩龜閉殼：沒全對打不進去
     S.me.atkAt = T; if (P) P.act('atk');
     hitMonster(dmg, note || (S.combo >= 3 ? `${S.combo} 連擊` : ''));
     /* 藤蔓：全對才種（打錯一個字就不算），整場都在，最多 FD.n 根 */
@@ -652,7 +653,7 @@ export function startBattle(env, cfg, done) {
     if (enabled.length && !S.cast && T >= S.nextCast && !S.me.down) castStart(T);
     if (S.cast) laneResolve(T);
     if (S.bubUntil && T > S.bubUntil) { S.bubUntil = 0; $q('nwb-bub').style.display = 'none'; host.classList.remove('nwb2-nozy'); }
-    if (S.sporeUntil && T > S.sporeUntil) { S.sporeUntil = 0; host.classList.remove('nwb2-spore'); } if (S.inkUntil && T > S.inkUntil) { S.inkUntil = 0; host.classList.remove('nwb2-inkL', 'nwb2-inkR'); }
+    if (S.sporeUntil && T > S.sporeUntil) { S.sporeUntil = 0; host.classList.remove('nwb2-spore'); } if (S.inkUntil && T > S.inkUntil) { S.inkUntil = 0; host.classList.remove('nwb2-inkL', 'nwb2-inkR'); } if (SPK === 'shield' && !S.shield && T - S.shieldBase > 30) { S.shield = 3; banner('🛡 機械蟹長出盾了！連續 3 題全對才打得破', '#9fd8ff', true); }
     if (T - S.st.lastTick >= 1) {
       S.st.lastTick = T;
       let d = 0;
