@@ -26,13 +26,13 @@ export function installGuild(X) {
   const roomId = () => ME.docId;
   const roomPath = () => P.roomDoc(roomId());
   async function loadRooms() {
-    if (!C.online()) return [];
+    if (!C.online()) return []; const win = X.partyOn && X.partyOn() ? 45000 : 20 * 60 * 1000;   // 組隊房主每 4 秒更新 t，45 秒沒動就是掉線的死房間
     /* 只讀 20 分鐘內的：當機沒關的舊房間不用每次都載進來 */
-    const snap = await C.withTimeout(C.fb.list(C.db, P.roomsCol(), C.fb.where('t', '>', Date.now() - 20 * 60 * 1000)), 5000, 'nw-rooms');
+    const snap = await C.withTimeout(C.fb.list(C.db, P.roomsCol(), C.fb.where('t', '>', Date.now() - win)), 5000, 'nw-rooms');
     const now = Date.now(), out = [];
     snap.forEach(d => {
       const r = d.data();
-      if (!r || !r.mk || r.state === 'closed' || now - (r.t || 0) > 20 * 60 * 1000) return;
+      if (!r || !r.mk || r.state === 'closed' || now - (r.t || 0) > win) return;
       out.push({ id: d.id, host: r.host, cls: r.cls, mk: r.mk, rk: r.rk, star: r.star, lv: r.lv, title: r.title || '', tn: r.tn || 0, n: r.n || (r.members || []).length || 1, state: r.state, me: d.id === roomId(), t: r.t || 0 });
     });
     return (X.partyOn && X.partyOn() ? X.partyRooms(out) : out).sort((a, b) => (b.me ? 1 : 0) - (a.me ? 1 : 0) || b.t - a.t);

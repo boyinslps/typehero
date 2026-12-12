@@ -16,7 +16,7 @@ const NW = { title: '新手獵人', titleParts: ['w1', 'w2'], hr: 9, unl: { room
 
 /* 中繼站：把某個分頁的 mg_rooms 寫入，延遲 delay 毫秒後套到其他分頁（也套到同一個學生的另一個分頁） */
 function makeHub() {
-  const hub = { pages: [], delay: 0, log: [], mute: new Set(), store: new Map() };   // store：目前房間資料的全貌，晚開的分頁開好後補上
+  const hub = { pages: [], delay: 0, log: [], mute: new Set(), drop: new Set(), store: new Map() };   // store：目前房間資料的全貌，晚開的分頁開好後補上
   /* 同一個分頁的套用要排隊：兩個同時進行時，先做完的會把 __FROM_HUB 關掉，後做的就被當成本機寫入又轉回去（回音） */
   const apply = (p, k, v) => (p.q = (p.q || Promise.resolve()).then(() => applyNow(p, k, v)));
   const applyNow = (p, k, v) => p.evaluate(async a => {
@@ -27,6 +27,7 @@ function makeHub() {
   }, { FSM, k, v }).catch(() => {});   // 分頁已關閉就算了（模擬斷線）
   hub.apply = apply;
   hub.send = (from, k, v) => {
+    if (from && hub.drop.has(from.seat)) return;   // 模擬這台電腦斷網：它之後的寫入都送不出去
     hub.log.push({ from: from && from.seat, k, del: v === null }); if (v === null) hub.store.delete(k); else hub.store.set(k, v);
     hub.pages.forEach(p => { if (p === from || p.closed || hub.mute.has(p.seat)) return; setTimeout(() => apply(p, k, v), hub.delay); });
   };
@@ -196,26 +197,37 @@ const dmgNow = (p, n) => p.evaluate(x => { window.__NWB.S.dmgType += x; }, n);
     for (const p of [H, G1, G2]) { const left = await p.evaluate(() => Object.keys(window.__FS).filter(k => k.startsWith('mg_rooms/'))); ok(left.length === 0, `分頁 ${p.seat}：房間與成員文件都清乾淨` + (left.length ? '（剩 ' + left.map(k => k.split('/').slice(1).join('/')).join('、') + '）' : '')); }
     await closeAll(hub);
 
-    say('D2 等待室：房主直接關分頁（沒按離開）');
+    say('D2 等待室：房主掉線（斷網後關分頁）→ 隊友自動退出、死房間不留在列表');
     const hub2 = makeHub();
     const H2 = await open(b, hub2, 9), A = await open(b, hub2, 11), L = await open(b, hub2, 12);
     await hostOpen(H2); await joinHost(A, '同學9'); await A.waitForTimeout(800);
-    await H2.close(); await A.waitForTimeout(1500);
-    console.log('  實際：隊友', (await inRoom(A)) ? '還留在等待室（等不到房主）' : '被請回委託板');
-    ok(await inRoom(A), '【已知限制，老師決定不做房主交棒】房主關分頁：隊友停在等待室，沒有提示（要自己按離開）');
+    hub2.drop.add(9); await H2.close(); await A.waitForTimeout(26000);
+    ok(!(await inRoom(A)) && !!(await A.$('#nwbd-board')), '房主掉線 20 秒後：隊友自己退出，回到委託板');
+    await A.waitForTimeout(22000);
     await openRooms(L); const stale = await rowOf(L, '同學9');
-    console.log('  實際：房主斷線後，後來的同學', stale ? '還看得到這間房（可按加入）' : '看不到這間房');
-    ok(!!stale, '【已知限制，老師決定不做 15 分鐘過期】房主關分頁後，死房間最多留 20 分鐘（列表只濾 20 分鐘內有更新的）');
+    ok(!stale, '房主掉線 45 秒後：死房間不再出現在房間列表');
+    noErr(A, '隊友');
     await closeAll(hub2);
 
-    say('D3 等待室：隊友關分頁（沒按離開）→ 房主看到的人數');
+    say('D2b 等待室：房主關分頁（有送出離開訊息）→ 隊友很快退出');
+    const hub2b = makeHub();
+    const H2b = await open(b, hub2b, 9), A2 = await open(b, hub2b, 11);
+    await hostOpen(H2b); await joinHost(A2, '同學9'); await A2.waitForTimeout(800);
+    await H2b.close(); await A2.waitForTimeout(3000);
+    console.log('  實際：隊友', (await inRoom(A2)) ? '還在等待室（靠 20 秒掉線偵測）' : '3 秒內就退出了（pagehide 送出成功）');
+    await A2.waitForTimeout(24000);
+    ok(!(await inRoom(A2)), '不管 pagehide 有沒有送出，27 秒內隊友一定退出');
+    await closeAll(hub2b);
+
+    say('D3 等待室：隊友掉線（斷網後關分頁）→ 房主名單與人數更新，掉線的不算人數');
     const hub3 = makeHub();
     const H3 = await open(b, hub3, 9), B = await open(b, hub3, 11);
     await hostOpen(H3); await joinHost(B, '同學9'); await B.waitForTimeout(800);
     ok((await cnt(H3)) === '2', '先確認房主看到 2 人');
-    await B.close(); await H3.waitForTimeout(800);
-    console.log('  實際：房主看到', await cnt(H3), '人');
-    ok((await cnt(H3)) === '2', '【已知限制，老師決定不做掛機自動離開】隊友關分頁沒按離開：他的名字留在房主的名單上（房主要自己判斷）');
+    hub3.drop.add(11); await B.close(); await H3.waitForTimeout(26000);
+    ok((await cnt(H3)) === '1', `隊友掉線 20 秒後：房主看到 1 人（實際 ${await cnt(H3)}）`);
+    ok((await memKeys(H3, 9)).length === 1, '房主把掉線隊友的文件清掉了');
+    ok(await H3.evaluate(() => window.__FS['mg_rooms/五年級3班_9號'].n) === 1, '房間 n 回到 1');
     await closeAll(hub3);
 
     say('D4 隊友按「離開房間」：房主人數即時更新');
@@ -255,15 +267,15 @@ const dmgNow = (p, n) => p.evaluate(x => { window.__NWB.S.dmgType += x; }, n);
     noErr(G, '隊友');
     await closeAll(hub);
 
-    say('F2 同一位同學開兩個分頁，兩個都加入同一房間');
+    say('F2 同一位學生開兩個分頁都進同一房間：後進的留下、先進的自己退出');
     const hub2 = makeHub();
     const H2 = await open(b, hub2, 9), T1 = await open(b, hub2, 11), T2 = await open(b, hub2, 11);
-    await hostOpen(H2); await joinHost(T1, '同學9'); await T1.waitForTimeout(600); await joinHost(T2, '同學9'); await T2.waitForTimeout(1200);
-    console.log('  實際：房主人數', await cnt(H2), '；member 文件', (await memKeys(H2, 9)).length);
-    ok((await cnt(H2)) === '2', '同一人兩個分頁：只算 1 位隊友（共 2 人）');
-    await T2.click('[data-act="leaveroom"]'); await H2.waitForTimeout(900);
-    console.log('  實際：其中一個分頁離開後，房主看到', await cnt(H2), '人；另一個分頁', (await inRoom(T1)) ? '還在等待室' : '也回委託板', '（但房主名單少了他）');
-    ok((await cnt(H2)) === '1', '【已知限制】同一人兩個分頁共用同一份 member 文件：一個分頁按離開，另一個還在房裡但房主名單上少了他（很少見，先記下）');
+    await hostOpen(H2); await joinHost(T1, '同學9'); await T1.waitForTimeout(800); await joinHost(T2, '同學9'); await T2.waitForTimeout(1800);
+    ok(!(await inRoom(T1)) && !!(await T1.$('#nwbd-board')), '先進房的分頁自己退出，回委託板');
+    ok(await inRoom(T2), '後進房的分頁還在等待室');
+    ok((await cnt(H2)) === '2', `房主名單仍是 2 人（實際 ${await cnt(H2)}）`);
+    ok((await memKeys(H2, 9)).length === 2, '他的 member 文件還在（退出的分頁沒有刪掉）');
+    noErr(T1, '先退出的分頁');
     await closeAll(hub2);
 
     say('F3 房主自己點自己的房間');
