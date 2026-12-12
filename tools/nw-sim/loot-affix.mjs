@@ -16,7 +16,6 @@ export const AFFIXES = [
   { id: 'up',       name: '破甲',     zone: 'up',     unit: '%',   range: [3, 5],    slots: ['weapon', 'gloves'], note: '全部攻擊多打幾成（增傷區，加起來再乘）' },
   { id: 'burn',     name: '灼燒',     zone: 'dot',    unit: '%',   range: [2, 4],    slots: ['weapon'],           note: '每秒再多扣「打字傷害速率」的幾成，不吃連擊（持續傷害）' },
   { id: 'hpPct',    name: '強健',     zone: 'hp',     unit: '%',   range: [3, 6],    slots: ['helm', 'armor'],    note: '最大生命多幾成' },
-  { id: 'cutPlus',  name: '硬皮',     zone: 'cut',    unit: '%',   range: [1.5, 3],  slots: ['armor'],            note: '受傷再少幾成（和盔甲的受傷少相加，總共不超過上限 35%）' },
   { id: 'regen',    name: '回氣',     zone: 'regen',  unit: '血/秒', range: [0.02, 0.05], slots: ['helm', 'armor'], note: '每秒回血（站著不動也回，連續算，所以要很小；承受速率約 0.5 血/秒）' },
   { id: 'guardT',   name: '穩盾',     zone: 'guard',  unit: '秒',  range: [0.1, 0.2], slots: ['gloves'],           note: '舉盾再多撐幾秒（跟護手本體的數字相加）' },
   { id: 'warnT',    name: '預感',     zone: 'warn',   unit: '秒',  range: [0.1, 0.2], slots: ['boots'],            note: '紅線再早幾秒出現（跟護腳本體的數字相加）' }
@@ -27,7 +26,7 @@ export function zonesOf(picks, pCrit0 = 0) {
   const z = { crit: null, up: [], vuln: 1, dot: 0 }; let p = pCrit0, m = BASE_CRIT_M, hp = 0, cut = 0, regen = 0, guard = 0, warn = 0;
   for (const { id, v } of picks) {
     if (id === 'critRate') p += v / 100; else if (id === 'critDmg') m += v / 100; else if (id === 'up') z.up.push(v / 100);
-    else if (id === 'burn') z.dotPct = (z.dotPct || 0) + v / 100; else if (id === 'hpPct') hp += v / 100; else if (id === 'cutPlus') cut += v / 100;
+    else if (id === 'burn') z.dotPct = (z.dotPct || 0) + v / 100; else if (id === 'hpPct') hp += v / 100;
     else if (id === 'regen') regen += v; else if (id === 'guardT') guard += v; else if (id === 'warnT') warn += v;
   }
   if (p > 0) z.crit = { p: Math.min(p, CRIT_CAP), m };
@@ -70,10 +69,10 @@ function budget() {
   console.log('\n## 防守詞條（森林★5、沒盔甲基底）');
   const lv = regionLv('forest', 5), base = surviveSecs({ lv });
   console.log(`無詞條：撐住 ${base.toFixed(0)} 秒、承受 ${hurtRate(lv).toFixed(2)} 血/秒`);
-  const hpMax = 100 * (1 + .06 * T), cutMax = .03 * T, rgMax = .05 * T;
-  console.log(`強健最高 +${pct(.06 * T)} 生命 → 撐住 ${surviveSecs({ lv, hpBonus: 100 * .06 * T }).toFixed(0)} 秒；硬皮最高 −${pct(cutMax)} 受傷 → ${surviveSecs({ lv, cut: cutMax }).toFixed(0)} 秒；回氣最高 ${rgMax.toFixed(2)} 血/秒 → ${surviveSecs({ lv, regen: rgMax }).toFixed(0)} 秒`);
-  const full = surviveSecs({ lv, hpBonus: 100 * .06 * T * 2, cut: cutMax * 1 + .0, regen: rgMax * 2 });
-  console.log(`極限全防守（強健×2、硬皮、回氣×2 全最高）→ 撐住 ${full.toFixed(0)} 秒（+${pct(full / base - 1)}）`);
+  const rgMax = .05 * T;
+  console.log(`強健最高 +${pct(.06 * T)} 生命 → 撐住 ${surviveSecs({ lv, hpBonus: 100 * .06 * T }).toFixed(0)} 秒；回氣最高 ${rgMax.toFixed(2)} 血/秒 → ${surviveSecs({ lv, regen: rgMax }).toFixed(0)} 秒`);
+  const full = surviveSecs({ lv, hpBonus: 100 * .06 * T * 2, regen: rgMax * 2 });
+  console.log(`極限全防守（強健×2、回氣×2 全最高）→ 撐住 ${full.toFixed(0)} 秒（+${pct(full / base - 1)}）`);
 }
 
 /* 數值表：每個區域×星級×欄位×品質（+0、最低～最高）；防具用 lin 公式與上限 */

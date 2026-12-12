@@ -4,6 +4,7 @@ import { hunter } from './hero.js';
 import { portal, RG, battle } from './regions.js';
 import { M } from './monsters.js';
 import { IT, GR } from './icons.js';
+import './gear-sets.js';   // 新套裝與主題武器登記進 GR／W（載入順序：先有 GR／W 才能加）
 
 const GRIDS = { weapon: W, region: RG, monster: M, item: IT, gear: GR };
 const cache = {};
