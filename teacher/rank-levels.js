@@ -20,7 +20,7 @@ export function createLevels(repaint) {
     if (!data.has(g)) { kick(g); return '<p class="dim">讀取中…</p>'; }
     const L = data.get(g)[key], unit = { hr: 'HR ', pw: '戰力 ', main: '主線 ', exp: '探索 ' }[key];
     return `<div class="row" style="margin:4px 0"><span class="dim">即時榜單，學生看到的就是這份。同學要再存檔一次才會有排序欄位。</span><button class="px-btn sm" data-rk-levelreload>🔄 重新整理</button></div>`
-      + (L.length ? L.map(r => `<div class="rk-row" data-rk-row="${esc(r.id)}" style="display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;padding:6px 4px;border-bottom:1px solid var(--line)"><b style="min-width:2.2em">${medal(r.r)}</b><span style="flex:1 1 11em;min-width:0;overflow-wrap:anywhere">${esc(`${r.c}・${r.s}號 ${r.n}`)}</span><b>${unit}${r.v}</b></div>`).join('') : '<p class="dim" data-rk-empty>這個年級還沒有人上榜。</p>');
+      + (L.length ? L.map(r => `<div class="rk-row" data-rk-row="${esc(r.id)}" style="display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;padding:6px 4px;border-bottom:1px solid var(--line)"><b style="min-width:2.2em">${medal(r.r)}</b><span style="flex:1 1 11em;min-width:0;overflow-wrap:anywhere">${esc(`${r.c}・${r.s}號 ${r.n}`)}</span><b>${unit}${r.v}</b></div>`).join('') : '<p class="dim" data-rk-empty>這個年級還沒有人上榜。學生打完一場、存檔更新後就會出現在這裡。</p>');
   };
   return { html, reset };
 }
