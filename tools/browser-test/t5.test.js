@@ -145,6 +145,11 @@ const me = ['id:' + ID5];
     await p.fill(`[data-gq="${ix('word')}"]`, '');
     ok((await optVals(p, `[data-key="${ix('word')}"]`)).length === D.WORDS.length, '清掉搜尋字又回到全部');
 
+    /* 補發任務、補發菁英獎勵：預覽要有名字，不能是「❓ 新東西」 */
+    await p.selectOption('[data-addgift]', 'quest'); await p.selectOption('[data-addgift]', 'elite');
+    { const cs = await p.$$eval('[data-preview-card] .chip', c => c.map(x => x.textContent.trim()));
+      ok(cs.some(x => x.startsWith('📌 補發任務：') && !x.includes('一個任務')) && cs.includes('👑 補發菁英獎勵 ×1') && !cs.some(x => x.includes('新東西')), '補發任務與菁英獎勵預覽有名字：' + cs.join('｜')); }
+    await p.click(`[data-del="${order.length + 1}"]`); await p.click(`[data-del="${order.length}"]`); await p.waitForTimeout(100);
     /* 摘要與標籤跟學生端同樣的字 */
     await p.fill(`[data-n="${ix('hr')}"]`, '8'); await p.fill(`[data-n="${ix('zone')}"]`, '3');
     await p.selectOption(`[data-key="${ix('zone')}"]`, 'grass'); await p.selectOption(`[data-key="${ix('dex')}"]`, 'frog'); await p.selectOption(`[data-key="${ix('tut')}"]`, 'attack');

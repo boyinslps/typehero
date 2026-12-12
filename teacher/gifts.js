@@ -14,8 +14,7 @@ import { MAIN_QUESTS, SIDE_QUESTS, CHAPTERS, SIDE_KINDS, MAT_INFO, isBpId, TUT_L
 /* 材料與圖紙的名稱（顯示用，含圖紙）；每次現查 MAT_INFO，資料表之後加東西不用重開 */
 const matName = id => (MAT_INFO[id] || [id])[0];
 const wordName = id => (WORDS.find(w => w.id === id) || { w: id }).w;
-const monName = id => (MONSTERS[id] || { name: id }).name;
-const zoneName = id => (REGIONS[id] || { name: id }).name;
+const monName = id => (MONSTERS[id] || { name: id }).name; const zoneName = id => (REGIONS[id] || { name: id }).name;
 const lessonName = id => (TUT_LESSONS.find(([k]) => k === id) || ['', id])[1];
 
 /* 材料屬於哪隻魔物（下拉分組用）；沒有魔物會掉的（之後的礦石之類）歸「其他」 */
@@ -99,7 +98,7 @@ export function fixGear(it) {
 }
 export const gearFieldsHtml = (it, i, ac, ap, esc) => `<select class="inp" ${ac}="${i}" aria-label="顏色">${defColors(gearDef(it.key)).map(c => `<option value="${c}" ${c === it.c ? 'selected' : ''}>${esc(COLOR_NAME[c])}色</option>`).join('')}</select><select class="inp" ${ap}="${i}" aria-label="強化">${Array.from({ length: GEAR_MAX_P + 1 }, (_, p) => `<option value="${p}" ${p === it.p ? 'selected' : ''}>+${p}</option>`).join('')}</select>`;
 
-/* 跟學生信箱的 itemLabel() 同樣的字 */
+/* 跟學生信箱的 itemLabel() 同樣的字（quest／elite 漏過，預覽會顯示「新東西」，test: teacher-gift-label） */
 export const itemLabel = it => !it ? '' : ({
   weapon: () => `🗡 ${(GIFT_WEAPONS[it.key] || { name: '新武器' }).name}`,
   coins: () => `🪙 字元 ×${it.n}`, potion: () => `🧪 回復藥 ×${it.n}`, exp: () => `⭐ 獵人經驗 +${it.n}`,
@@ -109,7 +108,8 @@ export const itemLabel = it => !it ? '' : ({
   zone: () => `🗺 ${zoneName(it.key)} ★${it.n} 以下都算過關`, dex: () => `📖 圖鑑：${monName(it.key)}`,
   tut: () => `🏫 教學大樓：${lessonName(it.key)}課學會了`,
   unl: () => `🔓 直接解鎖：${it.key === '*' ? '全部（已允許的）' : (lvBuildings().find(b => b.id === it.key) || { name: '新地方' }).name}`,
-  gear: () => `🛡 ${(gearDef(it.key) || { name: '新裝備' }).name}${it.p ? ' +' + it.p : ''}`
+  gear: () => `🛡 ${(gearDef(it.key) || { name: '新裝備' }).name}${it.p ? ' +' + it.p : ''}`,
+  quest: () => `📌 補發任務：${(MAIN_QUESTS.find(q => q.id === it.key) || SIDE_QUESTS.find(q => q.id === it.key) || { t: '一個任務' }).t}`, elite: () => `👑 補發菁英獎勵 ×${it.n}`
 }[it.type] || (() => '❓ 新東西'))();
 
 /* 寄出前檢查一列禮物；回錯誤文字或 '' */
