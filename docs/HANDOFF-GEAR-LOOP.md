@@ -70,6 +70,8 @@
 ### C. 委託板每區一塊
 - `core/board/rot-goal.js`、`screens/board.js`、`nw.board`（每區一組；舊存檔那組放進最高區域）；`SPEC-BOARD-ROTATION.md` 一起改。測試照 `impact.mjs`。
 
+**C 的實作記錄（同一個分支）**：核心做完（`core/board/regions.js`、`core/save/boards.js`、`nw.boards`），規格寫在 `SPEC-BOARD-ROTATION.md` §11。**畫面還沒做**：`screens/guild.js` 現在只開「最高的開放區域」那塊；區域分頁、鎖住區域的提示、「任務單在迷霧森林的板子上」這類提示，要先給老師看樣稿再做（WORKFLOW §3）。待老師決定：刷新次數合算還是每區各算（預設合算）、先開哪一塊、分頁版面、`nw.boards` 新欄位。
+
 ### D. 第二次發版：開始掉裝備
 - 掉裝備（`screens/hunt.js` 結算）、保底（`bpDry` 的 `g:魔物` 鍵）、背包滿了走郵筒（`app/reward.js`）。
 - 鐵匠鋪：拿掉打造分頁；強化改成「那隻魔物的材料」（`upCheck` 現在用 `pickAny`；初心武器、布套維持任意同色）；新增拆解。

@@ -54,7 +54,7 @@ const toBoard = async p => {
   await p.waitForSelector('.vb[data-bld="board"]'); await p.click('.vb[data-bld="board"]'); await p.waitForSelector('#nwbd-board'); await p.waitForTimeout(150);
 };
 const cardsOf = p => p.$$eval('.qs[data-q]:not(.lock)', els => els.map(e => ({ id: e.dataset.q, role: (e.querySelector('.qs-role') || {}).textContent || '', tag: ((e.parentElement.querySelector('.qs-goal') || {}).textContent || ''), isNew: e.parentElement.classList.contains('new'), tagNew: ((e.parentElement.querySelector('.qs-newtag') || {}).textContent || '') })));
-const board = p => p.evaluate(() => JSON.parse(JSON.stringify(window.__NWG.nw.board)));
+const board = p => p.evaluate(() => JSON.parse(JSON.stringify(window.__NWG.nw.boards.grass)));   // 每區一塊：這份測試只開草原
 const ids = b => ['a', 'b', 'c', 'd', 'e'].map(k => b.slots[k].id).filter(Boolean);
 const fsOk = x => x !== undefined && (Array.isArray(x) ? x.every(v => !Array.isArray(v) && fsOk(v)) : x && typeof x === 'object' ? Object.values(x).every(fsOk) : true);
 const noOverflow = p => p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
@@ -211,10 +211,10 @@ const NOW = Date.now(), HOUR = 3600e3;
     await p.waitForTimeout(600);
     const b1 = await board(p), c1 = await p.evaluate(() => window.__NWG.nw.coins);
     ok(b1.swapN === 3 && c1 === c0 - 40 && b1.swapCoin === 40, `連點 5 下只成交 1 次：字元 ${c0}→${c1}、swapN＝${b1.swapN}`);
-    ok(fsOk(b1) && Array.isArray(b1.out) && b1.out.every(x => typeof x === 'string'), '存檔 NW.board 符合 Firestore、out 是平的字串陣列');
+    ok(fsOk(b1) && Array.isArray(b1.out) && b1.out.every(x => typeof x === 'string'), '存檔 NW.boards 符合 Firestore、out 是平的字串陣列');
     await p.waitForTimeout(1200);
     const cloud = await p.evaluate(() => window.__FS['mg_scores/五年級3班_5號'].nw);
-    ok(cloud.coins === c1 && cloud.board.swapN === 3 && fsOk(cloud.board), '雲端存檔也一樣（字元與次數都寫進去了）');
+    ok(cloud.coins === c1 && cloud.boards.grass.swapN === 3 && fsOk(cloud.boards), '雲端存檔也一樣（字元與次數都寫進去了）');
     /* 免費那次：直接點 5 下（沒有確認框） */
     const q = await open(b, { rot: true, nw: G3 });
     await toBoard(q);
@@ -231,9 +231,9 @@ const NOW = Date.now(), HOUR = 3600e3;
     await toBoard(p); await p.waitForTimeout(1300);
     const cloudBoard = await p.evaluate(() => {
       const nw = window.__NWG.nw, d = window.__FS['mg_scores/五年級3班_5號'];
-      const cb = JSON.parse(JSON.stringify(nw.board)); cb.n += 7; cb.done = 4;     // A 那邊補好的新批（n 變了）
-      d.nw = Object.assign(JSON.parse(JSON.stringify(d.nw)), { savedAt: Date.now() + 5000, board: cb, coins: 77 });
-      ['a', 'b', 'c', 'd', 'e'].forEach(k => { nw.board.slots[k] = { id: '', k: '', at: 0, m: 0 }; });   // B：本機板子已經空了
+      const cb = JSON.parse(JSON.stringify(nw.boards.grass)); cb.n += 7; cb.done = 4;     // A 那邊補好的新批（n 變了）
+      d.nw = Object.assign(JSON.parse(JSON.stringify(d.nw)), { savedAt: Date.now() + 5000, boards: { grass: cb }, coins: 77 });
+      ['a', 'b', 'c', 'd', 'e'].forEach(k => { nw.boards.grass.slots[k] = { id: '', k: '', at: 0, m: 0 }; });   // B：本機板子已經空了
       return cb;
     });
     await toBoard(p); await p.waitForTimeout(1500);
