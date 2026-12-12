@@ -3,7 +3,7 @@
    而且這些列只在「第 3b 段開了」時才攤進去（S3B），正式站沒開 3b，MONSTERS／REGIONS 等表跟以前一個字都不差，
    所以掉落材料、商店、背包圖鑑、教師頁、黃金輸出都不會多出東西。
    開放方式跟別段一樣：老師同意後在 config/flags.js 的 OPEN_STAGES 加 '3b'；測試在 localhost 用 window.__NW_STAGES__（要在載入前設）。
-   還沒做的（開放前要補，見 docs/RELEASE-STAGES.md 3b）：成語、英文題庫（現在先打詞語）、四隻新魔物的特殊能力只接了墨鱗龍的噴墨（screens/battle.js），章魚、熔岩龜、機械蟹的還沒接。第 4 章主線（海岸與火山 5 個任務）在 data/quests-3b.js，已接好。 */
+   還沒做的（開放前要補，見 docs/RELEASE-STAGES.md 3b）：成語、英文題庫（現在先打詞語）、四隻新魔物的特殊能力接了墨鱗龍的噴墨、熔岩龜的閉殼（screens/battle.js），章魚、機械蟹的還沒接。第 4 章主線（海岸與火山 5 個任務）在 data/quests-3b.js，已接好。 */
 import { OPEN_STAGES, override } from '../config/flags.js';
 
 /* 載入那一刻決定（跟 OPEN_STAGES 一樣是常數；測試的 __NW_STAGES__ 由 addInitScript 在載入前設好） */

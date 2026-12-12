@@ -128,7 +128,7 @@ export function startBattle(env, cfg, done) {
        有在打字＝最近 afkWin 秒內打對過 1 個字（onInput 逐字判斷，慢手一題 40～80 秒也不會被當成掛機）而且最近 submitWin 秒內送出過 1 題（擋「每 40 秒打 1 個字、從不送出」）；
        dmgType／dmgFlow＝打字與流派各打掉多少血（輸／逃走時流派只算一半）；guards／vines／dodgeReal／react 給 mg_nw_runs 校準用 */
     lastCorrectAt: T0, lastSubmitAt: T0, accT: T0, vineT: T0, vineN: 0, vineAcc: 0, firstOk: false, afkHinted: false, downAt: 0, qOk: 0, live: 0, dmgType: 0, dmgFlow: 0, guards: 0, vines: 0, dodgeReal: 0, react: [],
-    flags: { fast: 0, paste: 0, wrong: 0 }, fx: [], hits: [], volley: null, bubUntil: 0, sporeUntil: 0, inkUntil: 0, lastUi: 0
+    flags: { fast: 0, paste: 0, wrong: 0 }, fx: [], hits: [], volley: null, bubUntil: 0, sporeUntil: 0, inkUntil: 0, shellUntil: 0, lastUi: 0
   }; const P = cfg.party ? partyHooks(S, cfg, { finish, banner, root, PX }) : null;   // 組隊：共用血條與倒下次數，細節在 battle-party.js
   host.dataset.mode = mode;
 
@@ -351,7 +351,7 @@ export function startBattle(env, cfg, done) {
       mul = BAL.arrowMul; S.mag = Math.min(BAL.magMax, S.mag + Math.round(res.correct * uw)); addFx('arrow', { dur: .25 });
     }
     const comboMul = 1 + Math.min(20, S.combo) * .02;
-    const dmg = Math.round(BAL.perChar * res.correct * uw * mul * comboMul * angryMul() * (FD ? FD.typeMul : 1));
+    const dmg = Math.round(BAL.perChar * res.correct * uw * mul * comboMul * angryMul() * (FD ? FD.typeMul : 1) * (SPK === 'shell' && S.shellUntil > T && !res.perfect ? 0 : 1));   // 熔岩龜閉殼：沒全對打不進去
     S.me.atkAt = T; if (P) P.act('atk');
     hitMonster(dmg, note || (S.combo >= 3 ? `${S.combo} 連擊` : ''));
     /* 藤蔓：全對才種（打錯一個字就不算），整場都在，最多 FD.n 根 */
@@ -453,7 +453,7 @@ export function startBattle(env, cfg, done) {
     $q('nwb-cast-t').textContent = `⚠ ${MNAME}要用「${atk.name}」！`;
     $q('nwb-cast-h').textContent = S.cast.kind === 'slam' ? '👉 整排都會危險，按 Alt 舉盾' : '👉 紅色的線出現後，站到沒有紅色的線（左右 Ctrl 換線）';
     if (SPK === 'bubble') { S.bubUntil = T + 5; showBubbles(); host.classList.add('nwb2-nozy'); }
-    if (SPK === 'spore') { S.sporeUntil = T + 5; host.classList.add('nwb2-spore'); } if (SPK === 'ink') { S.inkUntil = T + 5; host.classList.add(Math.random() < .5 ? 'nwb2-inkL' : 'nwb2-inkR'); }   // 墨鱗龍噴墨：題目蓋住一半（左或右）
+    if (SPK === 'spore') { S.sporeUntil = T + 5; host.classList.add('nwb2-spore'); } if (SPK === 'shell') { S.shellUntil = T + 5; banner('🐢 殼閉起來了！題目全部打對才打得進去', '#ffb070', true); } if (SPK === 'ink') { S.inkUntil = T + 5; host.classList.add(Math.random() < .5 ? 'nwb2-inkL' : 'nwb2-inkR'); }   // 墨鱗龍噴墨：題目蓋住一半（左或右）
   }
   function showBubbles() {
     const b = $q('nwb-bub'); b.innerHTML = '';

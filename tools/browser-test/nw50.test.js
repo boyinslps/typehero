@@ -106,6 +106,26 @@ const sumB = bs => Object.fromEntries(Object.entries(bs || {}).map(([k, v]) => [
     ok(seen, '墨鱗龍出招後，題目被蓋住一半（nwb2-inkL／inkR）');
     ok(await p.evaluate(() => !!(window.__NWB && window.__NWB.S)), '戰鬥還在跑（沒壞）');
   }
+  /* 熔岩龜閉殼：殼閉著時沒全對打不進去、全對照樣扣血 */
+  p = await open(b, { rot: false, stages: ['1', '2b', '3s', '3b'], nw: NW });
+  await p.click('.vb[data-bld="board"]'); await p.waitForSelector('#nwbd-board');
+  const sh = await p.$('.qs[data-q="volcano:lava:1"]');
+  if (sh) {
+    await sh.click(); await p.click('[data-go]'); await p.waitForSelector('[data-view="room"]'); await p.click('[data-act="startroom"]'); await p.waitForSelector('#nwb-root'); await p.waitForTimeout(500);
+    await p.evaluate(() => { window.__NWB.S.shellUntil = performance.now() / 1000 + 600; });
+    const hp = () => p.$eval('#nwb-mhp', e => parseFloat(e.style.width));
+    const h0 = await hp(); const qs = await p.$$eval('#nwb-q .zy-han', els => els.map(e => e.textContent));
+    const bad = qs.map((c, i) => (i === qs.length - 1 ? '的' === c ? '了' : '的' : c)).join('');   // 最後一個字故意打錯
+    await p.fill('#nwb-in', bad); await p.waitForTimeout(480); await p.press('#nwb-in', 'Enter'); await p.waitForTimeout(250);
+    const h1 = await hp(); ok(h1 === h0, `閉殼時沒全對：熔岩龜沒扣血（${h0}% → ${h1}%）`);
+    const q2 = await p.$$eval('#nwb-q .zy-han', els => els.map(e => e.textContent).join(''));
+    await p.fill('#nwb-in', q2); await p.waitForTimeout(480); await p.press('#nwb-in', 'Enter'); await p.waitForTimeout(250);
+    const h2 = await hp(); ok(h2 < h1, `閉殼時全對：照樣扣血（${h1}% → ${h2}%）`);
+    await p.evaluate(() => { window.__NWB.S.shellUntil = 0; });   // 對照：殼沒閉時同樣的「錯一個字」會扣血（確認上面沒扣血是因為閉殼，不是別的原因）
+    const q3 = await p.$$eval('#nwb-q .zy-han', els => els.map(e => e.textContent)); const bad3 = q3.map((c, i) => (i === q3.length - 1 ? (c === '的' ? '了' : '的') : c)).join('');
+    await p.fill('#nwb-in', bad3); await p.waitForTimeout(480); await p.press('#nwb-in', 'Enter'); await p.waitForTimeout(250);
+    const h3 = await hp(); ok(h3 < h2, `殼沒閉：錯一個字還是扣血（${h2}% → ${h3}%）`);
+  }
   ok(p.errs.length === 0, '沒有錯誤 ' + p.errs.join('|'));
   await b.close();
   console.log(fails ? `\n${fails} 項失敗` : "\n全部通過"); process.exit(fails ? 1 : 0);
