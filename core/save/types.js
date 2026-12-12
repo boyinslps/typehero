@@ -90,7 +90,8 @@
  * @property {GearEq} eq
  * @property {Record<string, number>} bpDry
  * @property {{ made: number, ups: number, top: number, gift: number }} forge
- * @property {BoardSave|null} board
+ * @property {BoardSave|null} board   舊的一塊板（這一版起沒人寫，留給舊分頁與退版）
+ * @property {Record<string, BoardSave>} boards   每區一塊 { 區域鍵: 板子 }（core/save/boards.js）
  * @property {{ day: number, buy: Record<string, number>, spent: number, n: number }} shop
  * @property {Record<string, number>} unl
  * @property {number} unlV
@@ -104,7 +105,6 @@
  * @property {DayLedger} [day]
  * @property {number} [perfect]
  */
-
 /**
  * 五格加總（gearStats）。
  * @typedef {{ atk: number, elem: string|null, hp: number, cut: number, shield: number, warn: number, pw: number }} GearStats

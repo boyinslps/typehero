@@ -1,6 +1,6 @@
 # 模組索引（自動產生，不要手改）
 
-> 由 `node tools/architecture/module-index.mjs`（`npm run docs:index`）從檔頭註解、實際 import／export、`tools/architecture/map.json` 產生；共 218 個檔。
+> 由 `node tools/architecture/module-index.mjs`（`npm run docs:index`）從檔頭註解、實際 import／export、`tools/architecture/map.json` 產生；共 220 個檔。
 > 改了檔就重跑一次；`npm run docs:index -- --check` 會在索引過期時失敗。**說明不對，請改該檔的檔頭註解，不要改這份。**
 > 用法：先在這裡找職責，只開列出的檔；大檔不要整個讀，用 `grep -n` 找函式。改完用 `node tools/architecture/impact.mjs <檔>` 查該跑的測試。
 
@@ -35,7 +35,7 @@
 |---|---|---|---|---|---|---|
 | `data/balance.js` | 86 | 戰鬥與成長的平衡參數（BAL、層級、V2、流派）。公式（monMaxHp、castTime、rewardRatio…）在 nw-data.js；數字要調先用 tools/nw-sim 驗，不憑感覺。 | BAL、CHANT_MAX、FLOWS、FLOW_INFO、HP_PLAYERS、HP_TIER、HR_MAX、LANE_W…（共 10） | — | app/reward.js、core/combat/monsters.js、core/progress/hr.js、core/save/normalize.js、core/util/flags.js…（共 13） | nw1、nw7、nw12、nw13、nw14、nw15…（共 17）；unit:core-progress |
 | `data/bigmap.js` | 11 | 世界地圖（大地圖）的點位：區域、魔物定位與名字。 | BIGMAP | — | nw-data.js、screens/board.js | nw1、nw7、nw12、nw13、nw14、nw15…（共 17） |
-| `data/board.js` | 16 | 委託板參數。純函式在 nw-board-rot.js，存檔整理（normalizeBoard）在 nw-data.js。 | BOARD | — | core/board/rot-goal.js、core/save/normalize.js、screens/board.js | nw1、nw7、nw12、nw13、nw14、nw15…（共 17）；unit:core-board |
+| `data/board.js` | 16 | 委託板參數。純函式在 nw-board-rot.js，存檔整理（normalizeBoard）在 nw-data.js。 | BOARD | — | core/board/rot-goal.js、core/save/boards.js、screens/board.js | nw1、nw7、nw12、nw13、nw14、nw15…（共 17）；unit:core-board-regions、core-board |
 | `data/events.js` | 34 | 活動的預設值與教師頁「新增活動」的範本。 | EVENT_DEFAULTS、EVENT_TEMPLATES、IMPROVE_SANE_MAX | — | core/ranking/events.js、nw-data.js、svc/events-io.js | nw1、nw7、nw12、nw13、nw14、nw15…（共 17） |
 | `data/gear-loot.js` | 75 | 「只掉落」的裝備與武器（刷寶改版，docs/SPEC-GEAR-LOOP.md、docs/research/GEAR-KEY-MAP.md）。 為什麼獨立成一個檔、不放進 GEAR_DEFS／EXTRA_WEAPONS：那兩張表是「打造」用的——craftList、鐵匠鋪、圖鑑來源、教師頁圖紙清單 都是逐列走過它們。… | AFFIX_MAX、LOOT_DEFS、LOOT_GEAR、LOOT_WEAPONS、LV_BY_COLOR、OBTAIN_COLORS、R_MID | — | core/gear/fields.js、core/gear/items.js、core/gear/look.js、core/gear/weapons.js | nw1、nw7、nw12、nw13、nw14、nw15…（共 17）；unit:core-gear-loot |
 | `data/gear.js` | 56 | 裝備資料表：格子、顏色、每格數字、戰力、每一種裝備的配方（GEAR_DEFS）。公式（slotValue、gearStats…）與 gearDef 在 nw-data.js。 2026-11-24 起的數值是 docs/SPEC-BALANCE-V2.md §9（下一色 +0 ＝ 上一色 +5）。 | CLOTH_BPS、COLOR_MUL、ELEM_DOWN、ELEM_UP、GEAR_CAP、GEAR_COLORS、GEAR_DEFS、GEAR_MAX…（共 15） | — | app/reward.js、core/combat/elite.js、core/combat/monsters.js、core/gear/forge.js、core/gear/items.js…（共 17） | nw1、nw7、nw12、nw13、nw14、nw15…（共 17）；unit:core-gear-loot、core-gear、items |
@@ -47,7 +47,7 @@
 | `data/quest-cats.js` | 9 | 任務面板左邊的分類。要加一類：這裡加一列，再到 screens/quest-panel.js 的 BODY／BADGE 各加一個同 k 的函式。 side: true＝支線功能（SIDE_ON）關著時整類不出現 | QUEST_CATS | — | screens/quest-panel.js | nw1、nw7、nw12、nw13、nw14、nw15…（共 17） |
 | `data/quests.js` | 77 | 主線任務的資料欄位（文字、獎勵、目標）。要讀存檔的判斷（test／hold／prog）留在 nw-data.js 的 MAIN_FN，以 id 對上； 解鎖任務（unlock）由 nw-data.js 的 unlockQuest 依這一列產生。 | CHAPTERS、MAIN_QUEST_ROWS、TESTER_MISSION_ROWS、TUT_LESSONS | — | app/reward.js、core/progress/quests.js、core/ranking/rank-lv.js、data/items.js、nw-data.js…（共 7） | nw1、nw7、nw12、nw13、nw14、nw15…（共 17） |
 | `data/rank.js` | 9 | 榮譽碑與可疑偵測的門檻。 | RANK_MIN_ACC、SUS、SUS_WHY | — | core/ranking/sus.js、nw-data.js、screens/battle.js、screens/hunt-rec.js、screens/hunt.js | nw1、nw7、nw12、nw13、nw14、nw15…（共 17） |
-| `data/regions.js` | 18 | 區域表：名稱、等級範圍、出現的魔物、世界地圖座標。regionLv 在 nw-data.js。 | MAP_POS、REGIONS、ZONE_STAR_MAX | — | app/reward.js、core/board/quests.js、core/board/rot-goal.js、core/board/rot.js、core/combat/elite.js…（共 21） | nw1、nw7、nw12、nw13、nw14、nw15…（共 17） |
+| `data/regions.js` | 18 | 區域表：名稱、等級範圍、出現的魔物、世界地圖座標。regionLv 在 nw-data.js。 | MAP_POS、REGIONS、ZONE_STAR_MAX | — | app/reward.js、core/board/quests.js、core/board/regions.js、core/board/rot-goal.js、core/board/rot.js…（共 23） | nw1、nw7、nw12、nw13、nw14、nw15…（共 17） |
 | `data/rewards.js` | 51 | 獎勵：字元與次數上限、圖紙掉落率，以及信箱禮物的種類（GIFT_KINDS）。 GIFT_KINDS 只放文字與數量範圍；下拉選項與檢查的函式（pick／big）在 teacher/gifts.js。學生端 newworld.js 的 REWARD 表要跟它同一批 type（新增種類要兩邊一起加）。 | BP_DUP_COINS、BP_PITY、BP_RATE、BUG_COINS、BUG_REWARD_MAX、FB_COINS、FB_MINLEN、GIFT_KINDS…（共 10） | data/balance.js、data/regions.js | app/reward.js、core/economy/rewards.js、core/gear/forge.js、core/progress/side.js、nw-data.js…（共 7） | nw1、nw7、nw12、nw13、nw14、nw15…（共 17） |
 | `data/shop.js` | 12 | 道具定義與商店的價格、每日上限。normalizeShop 在 nw-data.js。 | ITEM_DEFS、SHOP | — | app/reward.js、data/items.js、nw-data.js、screens/bag.js、screens/pack.js…（共 7） | nw1、nw7、nw12、nw13、nw14、nw15…（共 17）；unit:items |
 | `data/side.js` | 41 | 支線、每週任務的資料欄位，與菁英魔物參數（docs/SPEC-QUESTS-ELITE.md）。判斷函式（test／on／prog）留在 nw-data.js 的 SIDE_FN／WEEKLY_FN。 | ELITE、SIDE_KINDS、SIDE_QUEST_ROWS、SIDE_WEEKLY_ROWS | — | core/combat/elite.js、core/progress/side-data.js、data/items.js、nw-data.js、screens/guild.js…（共 8） | nw1、nw7、nw12、nw13、nw14、nw15…（共 17）；unit:core-combat |
@@ -70,8 +70,9 @@
 | 檔 | 行 | 說明（檔頭） | 對外 export | import | 被誰用 | 測試 |
 |---|---|---|---|---|---|---|
 | `core/board/quests.js` | 27 | @typedef {import('../save/types.js').NwSave} NwSave | boardQuests | data/regions.js、core/util/flags.js、core/combat/monsters.js、core/progress/zones.js | core/board/rot-goal.js、core/board/rot.js、nw-data.js、screens/board.js | nw1、nw7、nw8、nw9、nw11、nw12…（共 26）；unit:core-board |
-| `core/board/rot-goal.js` | 257 | （rot.js 的前半：實力估計、目標單、角色、填單。拆檔只為了每檔 ≤400 行，對外一律從 rot.js 匯入） 委託板「一次 4 張、打贏直接撤下、只剩目標單與挑戰單就補滿 4 張」的規則（docs/SPEC-BOARD-ROTATION.md §1～§2，刷新與撤下改版見 docs/SPEC-SHOP-BOARD2.md B）。… | BOARD、Eof、ORDER、band、cands、fillOne、fits、frontier…（共 15） | data/regions.js、data/monsters.js、data/board.js、core/util/hash.js、core/util/time.js、core/combat/monsters.js…（共 8） | core/board/rot.js | nw1、nw7、nw8、nw9、nw11、nw12…（共 26）；unit:core-board |
-| `core/board/rot.js` | 294 | 委託板的排板、整理、打完一場、補滿、刷新、畫面資料（前半在 rot-goal.js：實力估計、目標單、填單）。 對外匯出名單與拆檔前的 rot.js 完全一樣，舊的 import 路徑不用改。 | BOARD、Eof、afterRun、allDone、band、boardView、cands、ctxOf…（共 26） | data/regions.js、data/monsters.js、core/board/rot-goal.js、core/util/time.js、core/board/quests.js | core/combat/elite.js、core/progress/side.js、nw-board-rot.js、nw-data.js、screens/guild.js…（共 6） | nw1、nw7、nw8、nw9、nw11、nw12…（共 26）；unit:core-board |
+| `core/board/regions.js` | 112 | 委託板「每個區域一塊」（老師 2026-12-12，docs/SPEC-BOARD-ROTATION.md §11）。 做法：不改 rot.js／rot-goal.js 的排板規則，只把「候選單子」限制在這一區——scopeNw 做一份淺拷貝，放上 boardRk（區域）與這一區的 board， cands() 看到 boardRk 就只… | afterRegionRun、boardRegions、ensureRegionBoard、regionBoardView、regionRefill、regionSwapState、scopeNw、setRegionBoard…（共 10） | data/regions.js、core/progress/zones.js、core/board/rot.js | screens/guild.js、screens/hunt.js | nw1、nw7、nw8、nw9、nw11、nw12…（共 26）；unit:core-board-regions |
+| `core/board/rot-goal.js` | 257 | （rot.js 的前半：實力估計、目標單、角色、填單。拆檔只為了每檔 ≤400 行，對外一律從 rot.js 匯入） 委託板「一次 4 張、打贏直接撤下、只剩目標單與挑戰單就補滿 4 張」的規則（docs/SPEC-BOARD-ROTATION.md §1～§2，刷新與撤下改版見 docs/SPEC-SHOP-BOARD2.md B）。… | BOARD、Eof、ORDER、band、cands、fillOne、fits、frontier…（共 15） | data/regions.js、data/monsters.js、data/board.js、core/util/hash.js、core/util/time.js、core/combat/monsters.js…（共 8） | core/board/rot.js | nw1、nw7、nw8、nw9、nw11、nw12…（共 26）；unit:core-board-regions、core-board |
+| `core/board/rot.js` | 294 | 委託板的排板、整理、打完一場、補滿、刷新、畫面資料（前半在 rot-goal.js：實力估計、目標單、填單）。 對外匯出名單與拆檔前的 rot.js 完全一樣，舊的 import 路徑不用改。 | BOARD、Eof、afterRun、allDone、band、boardView、cands、ctxOf…（共 26） | data/regions.js、data/monsters.js、core/board/rot-goal.js、core/util/time.js、core/board/quests.js | core/board/regions.js、core/combat/elite.js、core/progress/side.js、nw-board-rot.js、nw-data.js…（共 7） | nw1、nw7、nw8、nw9、nw11、nw12…（共 26）；unit:core-board-regions、core-board |
 
 ## core/combat
 
@@ -113,7 +114,7 @@
 | `core/progress/title-fx.js` | 57 | 稱號特效跟著哪個詞條走：稱號裡「特效階級最高」的詞條決定整個稱號的特效（階級表在 data/title-fx.js）。 純函式，教師頁、舊世界排行榜、之後的組隊酒館都呼叫同一份判斷。… | titleFxOf、titleFxOfText、titleIdsFromText | data/title-fx.js、data/words.js | oldworld/profile.js | nw1、nw7、nw8、nw9、nw11、nw12…（共 26）；unit:core-title-fx |
 | `core/progress/unlocks.js` | 75 | @typedef {import('../save/types.js').NwSave} NwSave | buildingLocked、buildingOpen、doorTile、grantUnlock、lvBuildings、lvOk、nextLock、syncUnlocks…（共 9） | data/village.js、core/util/flags.js、core/progress/hr.js | app/reward.js、core/progress/quests.js、core/progress/side-data.js、core/save/normalize.js、nw-data.js…（共 10） | nw1、nw7、nw8、nw9、nw11、nw12…（共 26）；unit:core-progress |
 | `core/progress/words.js` | 81 | @typedef {import('../save/types.js').NwSave} NwSave | WORDS、checkWords、setTitleParts、wordById、wordOpen | data/gear.js、data/monsters.js、data/words.js、core/util/flags.js | app/reward.js、app/store.js、core/progress/side.js、nw-data.js、screens/bag.js…（共 12） | nw1、nw7、nw8、nw9、nw11、nw12…（共 26）；unit:core-progress |
-| `core/progress/zones.js` | 37 | @typedef {import('../save/types.js').NwSave} NwSave | newStarLocked、starOpen、zoneOpen | data/regions.js、core/util/flags.js | core/board/quests.js、core/combat/elite.js、core/progress/quests.js、core/progress/side.js、nw-data.js…（共 7） | nw1、nw7、nw8、nw9、nw11、nw12…（共 26）；unit:core-progress |
+| `core/progress/zones.js` | 37 | @typedef {import('../save/types.js').NwSave} NwSave | newStarLocked、starOpen、zoneOpen | data/regions.js、core/util/flags.js | core/board/quests.js、core/board/regions.js、core/combat/elite.js、core/progress/quests.js、core/progress/side.js…（共 9） | nw1、nw7、nw8、nw9、nw11、nw12…（共 26）；unit:core-progress |
 
 ## core/ranking
 
@@ -130,8 +131,9 @@
 
 | 檔 | 行 | 說明（檔頭） | 對外 export | import | 被誰用 | 測試 |
 |---|---|---|---|---|---|---|
+| `core/save/boards.js` | 57 | 委託板存檔的整理：normalizeBoard（一塊板子）、normalizeBoards（每區一塊：nw.boards）。 為什麼獨立成檔：normalize.js 行數只准降不准升；原本在那裡的 normalizeBoard 搬來這裡，normalize.js 再出口，舊的 import 路徑不用改。… | normalizeBoard、normalizeBoards | data/board.js、data/regions.js、core/progress/zones.js | core/save/normalize.js | nw1、nw7、nw8、nw9、nw11、nw12…（共 26）；unit:core-board-regions |
 | `core/save/migrations.js` | 56 | @typedef {import('./types.js').NwSave} NwSave @typedef {{ id: string, done: (o: any) => boolean, run: ((o: any, d?: any) => void) \| null }} Migration | MIGRATIONS、pendingMigrations、runMigrations、schemaLevel | core/gear/legacy.js、core/save/normalize.js | — | nw1、nw7、nw8、nw9、nw11、nw12…（共 26）；unit:core-save-migrations |
-| `core/save/normalize.js` | 173 | @typedef {import('../save/types.js').NwSave} NwSave @typedef {import('../save/types.js').BoardSave} BoardSave | defaultNw、fixPos、legacyUnlock、normalizeBoard、normalizeElite、normalizeNw、normalizeShop、normalizeSide | data/balance.js、data/board.js、data/mats.js、core/gear/legacy.js、core/progress/unlocks.js | app/store.js、core/save/migrations.js、nw-data.js、screens/login.js、screens/pack.js…（共 6） | nw1、nw7、nw8、nw9、nw11、nw12…（共 26）；unit:_golden、core-gear-loot、core-gear、core-save-migrations…（共 6） |
+| `core/save/normalize.js` | 148 | 搬到 boards.js（每區一塊板要加整理函式，這檔行數不能增加）；舊的 import 路徑照用 | defaultNw、fixPos、legacyUnlock、normalizeBoard、normalizeElite、normalizeNw、normalizeShop、normalizeSide | data/balance.js、core/save/boards.js、data/mats.js、core/gear/legacy.js、core/progress/unlocks.js | app/store.js、core/save/migrations.js、nw-data.js、screens/login.js、screens/pack.js…（共 6） | nw1、nw7、nw8、nw9、nw11、nw12…（共 26）；unit:_golden、core-board-regions、core-gear-loot、core-gear…（共 7） |
 | `core/save/types.js` | 118 | 存檔物件（NW，存在 mg_scores 文件的 nw 欄位）與裝備的型別，只給 JSDoc／tsc 用，沒有執行期內容。 欄位以 normalize.js 的 defaultNw() 為準；改了 defaultNw 要同步改這裡（tools/unit/core-save.test.mjs 會比對鍵名）。… | — | — | — | nw1、nw7、nw8、nw9、nw11、nw12…（共 26）；unit:core-save |
 
 ## core/util
@@ -142,7 +144,7 @@
 | `core/util/hash.js` | 7 | 小雜湊：每週任務、菁英「同一天選同一隻」要全校一致，所以不用亂數 | hash32 | — | core/board/rot-goal.js、core/combat/elite.js、core/progress/side.js、nw-data.js | nw1、nw7、nw8、nw9、nw11、nw12…（共 26）；unit:core-board、core-util |
 | `core/util/name-rule.js` | 15 | 改名時的名字規則：去空白、最多 10 字（跟登入一樣），不能全是數字、不能只有符號。 從 newworld.js 的 nameProblem 原樣搬來（只加型別），畫面在 screens/name.js。 | nameProblem | — | screens/name.js | nw1、nw7、nw8、nw9、nw11、nw12…（共 26）；unit:core-name-rule |
 | `core/util/name.js` | 34 | 比對姓名前先統一：去掉空白（含全形空白）、全形英數標點轉半形、英文不分大小寫。 這道鎖只擋「隨手亂打名字」，打對同學的名字就過了（docs/SPEC-TEACHER-ADMIN.md §1.5）。 | NICK_EMPTY、clsShort、displayName、normName | — | core/ranking/events.js、core/ranking/rank-lv.js、nw-data.js、screens/name.js、screens/notice.js…（共 9） | nw1、nw7、nw8、nw9、nw11、nw12…（共 26）；unit:core-util |
-| `core/util/time.js` | 11 | 台灣時間的日與週（固定 +8 小時，不看瀏覽器時區）。 | twDay、twWeek | config/time.js | app/reward.js、core/board/rot-goal.js、core/board/rot.js、core/combat/elite.js、core/progress/quests.js…（共 13） | nw1、nw7、nw8、nw9、nw11、nw12…（共 26）；unit:core-board、core-combat、core-progress、core-util |
+| `core/util/time.js` | 11 | 台灣時間的日與週（固定 +8 小時，不看瀏覽器時區）。 | twDay、twWeek | config/time.js | app/reward.js、core/board/rot-goal.js、core/board/rot.js、core/combat/elite.js、core/progress/quests.js…（共 13） | nw1、nw7、nw8、nw9、nw11、nw12…（共 26）；unit:core-board-regions、core-board、core-combat、core-progress…（共 5） |
 
 ## svc
 
@@ -236,11 +238,11 @@
 | `screens/forge.js` | 390 | 鐵匠鋪（打造、強化）與背包裡的裝備／材料／圖紙分頁（docs/SPEC-STAGE2.md §3.6、§3.7、§3.11）。 這支只管畫面與按鈕；怎麼扣材料、強化成本、戰力都在 nw-data.js（純函式，node 測得到）。… | bpSources、bpTab、gearTab、matSources、matsTab、openForge、sortGear、spriteOf | core/util/flags.js、data/monsters.js、data/regions.js、data/mats.js、data/gear.js、data/weapons.js…（共 10） | nw-forge.js、screens/bag.js、screens/shop.js、screens/workshop.js | nw12、nw28、nw32、nw36、nw42 |
 | `screens/frame.js` | 38 | 全螢幕面板的共用骨架：外框、標題列、左邊分類、只捲內容區、關閉鈕與 Esc。任務面板是第一個用的； 之後的全螢幕面板（佈告欄、測試員手冊…）也用它，不要各自再寫一套。 署名由 index.html 的 #made-by 統一顯示（z-index 100 在所有畫面之上），外框下緣留 18px 讓它不壓到內容。 | openFrame | screens/layout-css.js | screens/quest-panel.js | — |
 | `screens/gift.js` | 88 | 收到禮物的彈窗、搶先體驗禮物、序號兌換視窗。序號只存雜湊，領取紀錄一人一份（mg_gift_used）。 | installGift | nw-access.js、svc/paths.js | app/nw.js | nw1、nw2、nw4、nw5、nw7、nw8…（共 25） |
-| `screens/guild.js` | 188 | 冒險者公會：委託板、房間（mg_rooms）、菁英魔物詢問視窗、出發打怪。 | installGuild | core/util/flags.js、data/balance.js、core/board/rot.js、core/combat/elite.js、core/progress/quests.js、core/progress/side.js…（共 16） | app/nw.js | nw1、nw2、nw4、nw5、nw7、nw8…（共 25） |
+| `screens/guild.js` | 188 | 冒險者公會：委託板、房間（mg_rooms）、菁英魔物詢問視窗、出發打怪。 | installGuild | core/util/flags.js、data/balance.js、core/board/rot.js、core/board/regions.js、core/combat/elite.js、core/progress/quests.js…（共 17） | app/nw.js | nw1、nw2、nw4、nw5、nw7、nw8…（共 25） |
 | `screens/hub.js` | 152 | 獵人村主畫面：頂部資訊列（hud.js）與任務條（quest-panel.js）、進建築、等級不夠的提示、解鎖慶祝、施工中提示、進村後依序跳出的視窗（hubStart）。 | installHub | core/progress/unlocks.js、core/util/flags.js、core/progress/words.js、core/progress/hr.js、screens/hud.js、core/progress/quests.js…（共 11） | app/nw.js | nw1、nw2、nw4、nw5、nw7、nw8…（共 25） |
 | `screens/hud.js` | 23 | 村莊上方的資訊列（HUD）：頭像、等級、資源、主要按鈕。主要按鈕（任務、背包、佈告欄）金色在前；次要的（序號、手冊、回報、舊世界）小一號在後。 data-act 的名字跟舊版一樣（測試與教學導覽 missions.js 都靠它們）。任務條在 quest-panel.js。 | hudHtml | core/progress/hr.js、data/balance.js | screens/hub.js | — |
 | `screens/hunt-rec.js` | 27 | 破紀錄獎勵：打贏、擠進同年級榜單前三名就發字元。榜是即時查 mg_scores（svc/fast-records.js），學生端驗不了真偽， 所以只在名次變好時補差額（core/ranking/records.js）；老師端的待審（fast／sum）一樣不給。 | recordReward | data/monsters.js、core/util/flags.js、core/ranking/records.js、data/rank.js、screens/rank.js、svc/fast-records.js…（共 8） | screens/hunt.js | unit:hunt-rec |
-| `screens/hunt.js` | 149 | 打完一場之後：算獎勵與存檔（finishHunt）、依序跳出的視窗（afterHunt）。獎勵數字的公式在 core/economy/rewards.js。 | installHunt | core/combat/monsters.js、data/monsters.js、core/gear/weapons.js、core/util/flags.js、core/board/rot.js、core/economy/rewards.js…（共 16） | app/nw.js | nw1、nw2、nw4、nw5、nw7、nw8…（共 25） |
+| `screens/hunt.js` | 149 | 打完一場之後：算獎勵與存檔（finishHunt）、依序跳出的視窗（afterHunt）。獎勵數字的公式在 core/economy/rewards.js。 | installHunt | core/combat/monsters.js、data/monsters.js、core/gear/weapons.js、core/util/flags.js、core/board/rot.js、core/board/regions.js…（共 17） | app/nw.js | nw1、nw2、nw4、nw5、nw7、nw8…（共 25） |
 | `screens/intro.js` | 56 | 第一次進各建築與功能的白話導覽視窗（INTROS 文字表＋introOnce）。看過就記在 nw.intro，不再跳。 | installIntro | — | app/nw.js | nw1、nw2、nw4、nw5、nw7、nw8…（共 25） |
 | `screens/layout-css.js` | 83 | 寬版村莊、任務條、背包、委託板與全螢幕面板的版面 CSS。放在這裡是因為只蓋版面、不動各畫面自己的檔。 | LAYOUT_CSS、ensureLayoutCss | — | screens/frame.js、screens/quest-panel.js | — |
 | `screens/loading.js` | 55 | 進新世界的載入畫面：整頁蓋一張傳送門動畫，讀完存檔才掀開，不讓學生看到舊世界跟新世界切來切去。 同時間只會有一張；讀失敗時退回舊世界營地（從登入頁直接進來時，後面什麼畫面都沒有）。 | throughPortal | — | app/nw.js | — |

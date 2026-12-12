@@ -1,8 +1,9 @@
 import { FLOWS } from '../../data/balance.js';
-import { BOARD } from '../../data/board.js';
+import { normalizeBoard, normalizeBoards } from './boards.js';
 import { MAT_INFO } from '../../data/mats.js';
 import { cleanGear } from '../gear/legacy.js';
 import { lvBuildings } from '../progress/unlocks.js';
+export { normalizeBoard };   // 搬到 boards.js（每區一塊板要加整理函式，這檔行數不能增加）；舊的 import 路徑照用
 /**
  * @typedef {import('../save/types.js').NwSave} NwSave
  * @typedef {import('../save/types.js').BoardSave} BoardSave
@@ -21,7 +22,7 @@ export const defaultNw = () => ({
   name0: '', bugScore: 0, evDone: [], nameFlagged: {},
   mail: {}, nameLog: [], nameSet: 0, nameNote: 0, starterPack: 0, ev: {}, fastMk: {}, rec: {}, cpmHist: {}, runQ: [],
   gearV: 0, gear: [], eq: { weapon: null, helm: null, armor: null, gloves: null, boots: null }, bpDry: {}, forge: { made: 0, ups: 0, top: 0, gift: 0 },
-  board: null,   // 委託板（BOARD_ROT 開著才用，格式見 normalizeBoard）
+  board: null, boards: {},   // 委託板：board＝舊的一塊（留著給舊分頁），boards＝每區一塊 { 區域: 板子 }（core/save/boards.js）
   shop: { day: 0, buy: {}, spent: 0, n: 0 },   // 商店（格式見 normalizeShop）
   unl: {}, unlV: 0,   // 解鎖路線（見 grantUnlock）；unlV＝舊存檔相容跑過了沒
   side: { done: {}, p: {}, wk: 0, wq: '', wp: {}, wd: 0, wb: 0 },   // 支線與每週任務（normalizeSide；換週把 wp 每個鍵歸 0，不刪鍵）
@@ -76,7 +77,7 @@ export function normalizeNw(d) {
   o.evDone = Array.isArray(d.evDone) ? d.evDone : []; o.nameFlagged = d.nameFlagged || {};
   /* 已領的信是物件不是陣列：兩個分頁各自合併存檔時，不會整份蓋掉對方領過的紀錄 */
   o.mail = (d.mail && typeof d.mail === 'object' && !Array.isArray(d.mail)) ? d.mail : {};
-  o.board = normalizeBoard(d.board);
+  o.board = normalizeBoard(d.board); o.boards = normalizeBoards(d.boards, o.board, o);
   o.shop = normalizeShop(d.shop);
   /* 舊的詞庫暱稱不再使用，丟掉；nameLog＝用改名卡改過的名字（老師在學生卡看得到） */
   delete o.nick; delete o.nickAt;
@@ -142,31 +143,5 @@ export function normalizeShop(d) {
   o.day = int(d.day); o.spent = int(d.spent); o.n = int(d.n);
   if (d.buy && typeof d.buy === 'object' && !Array.isArray(d.buy))
     for (const [id, v] of Object.entries(d.buy)) if (id === 'renameCard' || (Object.prototype.hasOwnProperty.call(MAT_INFO, id) && !id.startsWith('bp_'))) o.buy[id] = int(v, 99);
-  return o;
-}
-const BOARD_ID_RE = /^[a-z]+:[a-z]+:[1-5]$/;
-/* 格式不對就丟掉（下次打開看板重排）；五個鍵一定都在：存檔是 merge 寫入，本機刪掉的鍵雲端刪不掉；重複的第二張清空 */
-/**
- * @param {any} d
- * @returns {any}
- */
-export function normalizeBoard(d) {
-  if (!d || typeof d !== 'object' || Array.isArray(d) || d.v !== 1) return null;
-  const int = x => (Number.isFinite(+x) ? Math.max(0, Math.floor(+x)) : 0);
-  const empty = () => ({ id: '', k: '', at: 0, m: 0 });
-  /* 舊存檔的 out 是字串（只換一張的年代）、沒有 swapN：今天換過＝已經用掉 1 次 */
-  const out = BOARD_ID_RE.test(d.out) ? [d.out] : Array.isArray(d.out) ? d.out.filter((x, i, a) => BOARD_ID_RE.test(x) && a.indexOf(x) === i).slice(0, BOARD.outN) : [];
-  const o = { v: 1, seed: int(d.seed) >>> 0, day: int(d.day), n: int(d.n), done: int(d.done), swap: int(d.swap),
-    swapN: 'swapN' in d ? Math.min(BOARD.swapCost.length, int(d.swapN)) : (int(d.swap) > 0 && int(d.swap) === int(d.day) ? 1 : 0), swapCoin: int(d.swapCoin),
-    lose: Math.min(9, int(d.lose)),
-    last: BOARD_ID_RE.test(d.last) ? d.last : '', recent: Array.isArray(d.recent) ? d.recent.filter(x => BOARD_ID_RE.test(x)).slice(0, BOARD.recentN) : [],
-    out, slots: {} };
-  const seen = [];
-  BOARD.keys.forEach(k => {
-    /* 舊版「蓋完成章」的單子（ok＝1）現在視為已經打贏撤下，不留在板上 */
-    const s = d.slots && d.slots[k], id = s && !int(s.ok) && BOARD_ID_RE.test(s.id) && !seen.includes(s.id) ? s.id : '';
-    if (id) seen.push(id);
-    o.slots[k] = id ? { id, k: typeof s.k === 'string' ? s.k.slice(0, 8) : '', at: int(s.at), m: Math.min(99, int(s.m)) } : empty();
-  });
   return o;
 }

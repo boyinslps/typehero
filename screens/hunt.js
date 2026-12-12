@@ -3,7 +3,7 @@ import { regionLv, stdSecs } from '../core/combat/monsters.js';
 import { MONSTERS } from '../data/monsters.js';
 import { weaponBase, curWeapon } from '../core/gear/weapons.js';
 import { v2On, boardRotOn, NW_V2, stageOpen, sideOn } from '../core/util/flags.js';
-import { band, parseId, frontier, afterRun } from '../core/board/rot.js';
+import { band, parseId, frontier } from '../core/board/rot.js'; import { scopeNw, afterRegionRun, setRegionBoard } from '../core/board/regions.js';   // 每區一塊板
 import { rewardRatio, dayStep, huntExp, huntCoins } from '../core/economy/rewards.js';
 import { twDay } from '../core/util/time.js';
 import { ELITE } from '../data/side.js';
@@ -42,7 +42,7 @@ export function installHunt(X) {
     s.dodgeOk += res.dodgeOk; s.dodgeAll += res.dodgeAll; s.defOk += res.defOk; s.defAll += res.defAll;
     const V2 = v2On();
     /* 挑戰單要在更新 zone「之前」算：打贏它之後那一星就不再是下一顆星了 */
-    const rotOn = boardRotOn() && !!X.nw.board, boardId = `${res.rk}:${res.mk}:${res.star}`, wasHard = rotOn && band(X.nw, parseId(boardId), frontier(X.nw, X.boardT())) === 'hard';
+    const rotOn = boardRotOn() && !!(X.nw.boards && X.nw.boards[res.rk]), boardId = `${res.rk}:${res.mk}:${res.star}`, wasHard = rotOn && band(X.nw, parseId(boardId), frontier(scopeNw(X.nw, res.rk), X.boardT())) === 'hard';
     const EL = !!res.elite;   // 菁英：血量與招式倍率不同，不更新 fastMk／fastest／zone／esc／新星（會弄壞 φ̂ 與委託板）
     const sum = { elite: '', lv, win: res.result === 'win', exp: 0, coins: 0, drops: [], rare: [], ups: 0, quests: [], star: res.star };
     /* 獎勵比例：舊規則輸／撤退一律一半；V2 贏＝全額，其他照 0.3u＋0.7·f·min(1,2u)（u＝有在打字的秒數 ÷ max(秒數, 300)、f＝打掉的血，流派只算一半；v2.3，SPEC-BALANCE-V2 §1.2） */
@@ -135,8 +135,8 @@ export function installHunt(X) {
     sum.words = checkWords(X.nw);
     /* 看板不給任何獎勵：只決定下次貼哪一張。打贏才撕單子；輸、逃走、撤退、不算數都留著 */
     if (rotOn && res.valid && !EL) {
-      const r = afterRun(X.nw, X.nw.board, { id: boardId, win: sum.win, valid: true, wasHard }, X.now(), X.boardEvents().list, X.boardT());
-      if (r.board !== X.nw.board) { X.nw.board = r.board; r.changed.forEach(k => { X.boardChanged[k] = sum.win ? 'new' : 'ladder'; }); if (r.all) X.boardToast = '🎉 新的委託單送來了！'; }
+      const r = afterRegionRun(X.nw, res.rk, { id: boardId, win: sum.win, valid: true, wasHard }, X.now(), X.boardEvents().list, X.boardT());
+      if (r.board !== X.nw.boards[res.rk]) { setRegionBoard(X.nw, res.rk, r.board); r.changed.forEach(k => { X.boardChanged[res.rk + '.' + k] = sum.win ? 'new' : 'ladder'; }); if (r.all) X.boardToast = '🎉 新的委託單送來了！'; }
     }
     X.saveNw();
     X.flushRuns();

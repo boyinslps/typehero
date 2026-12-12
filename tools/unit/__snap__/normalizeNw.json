@@ -2,6 +2,7 @@
  "01-空物件": {
   "awards": {},
   "board": null,
+  "boards": {},
   "bp": [],
   "bpDry": {},
   "bugLog": {},
@@ -124,6 +125,7 @@
  "02-null": {
   "awards": {},
   "board": null,
+  "boards": {},
   "bp": [],
   "bpDry": {},
   "bugLog": {},
@@ -246,6 +248,7 @@
  "03-字串當存檔": {
   "awards": {},
   "board": null,
+  "boards": {},
   "bp": [],
   "bpDry": {},
   "bugLog": {},
@@ -368,6 +371,7 @@
  "04-預設存檔": {
   "awards": {},
   "board": null,
+  "boards": {},
   "bp": [],
   "bpDry": {},
   "bugLog": {},
@@ -490,6 +494,7 @@
  "05-最舊：只有初心武器": {
   "awards": {},
   "board": null,
+  "boards": {},
   "bp": [],
   "bpDry": {},
   "bugLog": {},
@@ -623,6 +628,7 @@
  "06-舊：老師送的武器穿著": {
   "awards": {},
   "board": null,
+  "boards": {},
   "bp": [],
   "bpDry": {},
   "bugLog": {},
@@ -770,6 +776,7 @@
  "07-舊：穿初心武器但有測試者之刃": {
   "awards": {},
   "board": null,
+  "boards": {},
   "bp": [],
   "bpDry": {},
   "bugLog": {},
@@ -917,6 +924,7 @@
  "08-舊：equip 指到沒有的武器": {
   "awards": {},
   "board": null,
+  "boards": {},
   "bp": [],
   "bpDry": {},
   "bugLog": {},
@@ -1050,6 +1058,7 @@
  "09-舊：換過武器、還沒選武器": {
   "awards": {},
   "board": null,
+  "boards": {},
   "bp": [],
   "bpDry": {},
   "bugLog": {},
@@ -1183,6 +1192,7 @@
  "10-舊：nick 詞庫暱稱與 posV 1": {
   "awards": {},
   "board": null,
+  "boards": {},
   "bp": [],
   "bpDry": {},
   "bugLog": {},
@@ -1316,6 +1326,7 @@
  "11-豐富存檔（gearV 1）": {
   "awards": {},
   "board": null,
+  "boards": {},
   "bp": [
    "bp_coo_hat",
    "bp_flame_dagger",
@@ -1522,6 +1533,7 @@
  "12-gearV 1 但沒有 gear": {
   "awards": {},
   "board": null,
+  "boards": {},
   "bp": [
    "bp_coo_hat",
    "bp_flame_dagger",
@@ -1719,6 +1731,7 @@
  "13-gear 內有壞項目與超出範圍": {
   "awards": {},
   "board": null,
+  "boards": {},
   "bp": [
    "bp_coo_hat",
    "bp_flame_dagger",
@@ -1925,6 +1938,7 @@
  "14-eq 指到錯的格": {
   "awards": {},
   "board": null,
+  "boards": {},
   "bp": [
    "bp_coo_hat",
    "bp_flame_dagger",
@@ -2182,6 +2196,60 @@
    "swapN": 1,
    "v": 1
   },
+  "boards": {
+   "forest": {
+    "day": 20000,
+    "done": 1,
+    "last": "grass:coo:1",
+    "lose": 0,
+    "n": 3,
+    "out": [
+     [
+      "grass:frog:2"
+     ]
+    ],
+    "recent": [
+     "grass:coo:1"
+    ],
+    "seed": 7,
+    "slots": {
+     "a": {
+      "at": 1,
+      "id": "grass:coo:1",
+      "k": "kill",
+      "m": 2
+     },
+     "b": {
+      "at": 0,
+      "id": "grass:frog:2",
+      "k": "kill",
+      "m": 0
+     },
+     "c": {
+      "at": 0,
+      "id": "",
+      "k": "",
+      "m": 0
+     },
+     "d": {
+      "at": 0,
+      "id": "",
+      "k": "",
+      "m": 0
+     },
+     "e": {
+      "at": 0,
+      "id": "",
+      "k": "",
+      "m": 0
+     }
+    },
+    "swap": 20000,
+    "swapCoin": 40,
+    "swapN": 1,
+    "v": 1
+   }
+  },
   "bp": [
    "bp_coo_hat",
    "bp_flame_dagger",
@@ -2437,6 +2505,58 @@
    "swapN": 1,
    "v": 1
   },
+  "boards": {
+   "forest": {
+    "day": 20000,
+    "done": 1,
+    "last": "grass:coo:1",
+    "lose": 0,
+    "n": 3,
+    "out": [
+     "grass:frog:2"
+    ],
+    "recent": [
+     "grass:coo:1"
+    ],
+    "seed": 7,
+    "slots": {
+     "a": {
+      "at": 1,
+      "id": "grass:coo:1",
+      "k": "kill",
+      "m": 2
+     },
+     "b": {
+      "at": 0,
+      "id": "grass:frog:2",
+      "k": "kill",
+      "m": 0
+     },
+     "c": {
+      "at": 0,
+      "id": "",
+      "k": "",
+      "m": 0
+     },
+     "d": {
+      "at": 0,
+      "id": "",
+      "k": "",
+      "m": 0
+     },
+     "e": {
+      "at": 0,
+      "id": "",
+      "k": "",
+      "m": 0
+     }
+    },
+    "swap": 20000,
+    "swapCoin": 40,
+    "swapN": 1,
+    "v": 1
+   }
+  },
   "bp": [
    "bp_coo_hat",
    "bp_flame_dagger",
@@ -2643,6 +2763,7 @@
  "17-委託板：版本不對": {
   "awards": {},
   "board": null,
+  "boards": {},
   "bp": [
    "bp_coo_hat",
    "bp_flame_dagger",
@@ -2902,6 +3023,62 @@
    "swapN": 1,
    "v": 1
   },
+  "boards": {
+   "forest": {
+    "day": 20000,
+    "done": 1,
+    "last": "grass:coo:1",
+    "lose": 0,
+    "n": 3,
+    "out": [
+     [
+      "grass:frog:2"
+     ]
+    ],
+    "recent": [
+     "grass:coo:1",
+     "grass:a:1",
+     "forest:b:2"
+    ],
+    "seed": 7,
+    "slots": {
+     "a": {
+      "at": 1,
+      "id": "grass:coo:1",
+      "k": "kill",
+      "m": 2
+     },
+     "b": {
+      "at": 0,
+      "id": "",
+      "k": "",
+      "m": 0
+     },
+     "c": {
+      "at": 0,
+      "id": "",
+      "k": "",
+      "m": 0
+     },
+     "d": {
+      "at": 0,
+      "id": "",
+      "k": "",
+      "m": 0
+     },
+     "e": {
+      "at": 0,
+      "id": "",
+      "k": "",
+      "m": 0
+     }
+    },
+    "swap": 20000,
+    "swapCoin": 40,
+    "swapN": 1,
+    "v": 1
+   }
+  },
   "bp": [
    "bp_coo_hat",
    "bp_flame_dagger",
@@ -3108,6 +3285,7 @@
  "19-商店：未知與 bp_ 鍵、型別怪": {
   "awards": {},
   "board": null,
+  "boards": {},
   "bp": [
    "bp_coo_hat",
    "bp_flame_dagger",
@@ -3316,6 +3494,7 @@
  "20-商店：陣列與 null": {
   "awards": {},
   "board": null,
+  "boards": {},
   "bp": [
    "bp_coo_hat",
    "bp_flame_dagger",
@@ -3520,6 +3699,7 @@
  "21-支線：壞型別": {
   "awards": {},
   "board": null,
+  "boards": {},
   "bp": [
    "bp_coo_hat",
    "bp_flame_dagger",
@@ -3727,6 +3907,7 @@
  "22-菁英：超出範圍": {
   "awards": {},
   "board": null,
+  "boards": {},
   "bp": [
    "bp_coo_hat",
    "bp_flame_dagger",
@@ -3933,6 +4114,7 @@
  "23-菁英與支線：陣列": {
   "awards": {},
   "board": null,
+  "boards": {},
   "bp": [
    "bp_coo_hat",
    "bp_flame_dagger",
@@ -4135,6 +4317,7 @@
  "24-型別全錯：物件欄位放陣列": {
   "awards": {},
   "board": null,
+  "boards": {},
   "bp": [],
   "bpDry": {},
   "bugLog": {},
@@ -4318,6 +4501,7 @@
  "25-nameLog 與 runQ 過濾": {
   "awards": {},
   "board": null,
+  "boards": {},
   "bp": [
    "bp_coo_hat",
    "bp_flame_dagger",
@@ -4563,6 +4747,7 @@
  "26-day（V2 一天帳）：好與壞": {
   "awards": {},
   "board": null,
+  "boards": {},
   "bp": [
    "bp_coo_hat",
    "bp_flame_dagger",
@@ -4776,6 +4961,7 @@
  "27-day：型別壞": {
   "awards": {},
   "board": null,
+  "boards": {},
   "bp": [
    "bp_coo_hat",
    "bp_flame_dagger",
@@ -4982,6 +5168,7 @@
  "28-村莊座標：posV 2 且座標正常": {
   "awards": {},
   "board": null,
+  "boards": {},
   "bp": [
    "bp_coo_hat",
    "bp_flame_dagger",
@@ -5193,6 +5380,7 @@
  "29-村莊座標：posV 2 但座標壞": {
   "awards": {},
   "board": null,
+  "boards": {},
   "bp": [
    "bp_coo_hat",
    "bp_flame_dagger",
@@ -5399,6 +5587,7 @@
  "30-unl：只留認得的值 1 或 2": {
   "awards": {},
   "board": null,
+  "boards": {},
   "bp": [
    "bp_coo_hat",
    "bp_flame_dagger",
@@ -5603,6 +5792,7 @@
  "31-沒有 unlV：舊存檔補解鎖（用過鐵匠鋪）": {
   "awards": {},
   "board": null,
+  "boards": {},
   "bp": [],
   "bpDry": {},
   "bugLog": {},
@@ -5741,6 +5931,7 @@
  "32-沒有 unlV：等級夠就解開": {
   "awards": {},
   "board": null,
+  "boards": {},
   "bp": [],
   "bpDry": {},
   "bugLog": {},
@@ -5882,6 +6073,7 @@
  "33-flow 未知與已知": {
   "awards": {},
   "board": null,
+  "boards": {},
   "bp": [
    "bp_coo_hat",
    "bp_flame_dagger",
@@ -6088,6 +6280,7 @@
  "34-數字寫成字串": {
   "awards": {},
   "board": null,
+  "boards": {},
   "bp": [
    "bp_coo_hat",
    "bp_flame_dagger",
@@ -6294,6 +6487,7 @@
  "35-nw36 風格：材料歸 0 與 esc、ev、bugLog": {
   "awards": {},
   "board": null,
+  "boards": {},
   "bp": [
    "bp_coo_hat",
    "bp_flame_dagger",
@@ -6507,6 +6701,7 @@
  "36-含 undefined 與 NaN 欄位": {
   "awards": {},
   "board": null,
+  "boards": {},
   "bp": [
    "bp_coo_hat",
    "bp_flame_dagger",

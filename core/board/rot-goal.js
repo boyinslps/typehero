@@ -42,7 +42,7 @@ const median = a => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1;
  * @param {NwSave} nw
  * @returns {any[]}
  */
-export const cands = nw => boardQuests(nw).filter(q => !q.locked);
+export const cands = nw => boardQuests(nw).filter(q => !q.locked && (!(/** @type {any} */ (nw)).boardRk || q.rk === (/** @type {any} */ (nw)).boardRk));   // boardRk＝每區一塊板（core/board/regions.js scopeNw）才有；沒有就是全部區域
 
 /* 進度：Ef＝打過最高的「總星級」（草原 1～5、森林 6～10），En＝下一顆星（還沒打過、已經開放） */
 /**
@@ -51,9 +51,9 @@ export const cands = nw => boardQuests(nw).filter(q => !q.locked);
  * @returns {any}
  */
 export function frontier(nw, tlim = 480) {
-  const cs = cands(nw);
+  const cs = cands(nw), all = boardQuests(nw).filter(q => !q.locked);   // 進度 Ef 看全部開放的區域；下一顆星 En 與目標只看這塊板的區域
   let Ef = 0;
-  for (const rk of ORDER) { const z = (nw.zone && nw.zone[rk]) || 0; if (z >= 1 && cs.some(q => q.rk === rk)) Ef = Math.max(Ef, Eof(rk, z)); }
+  for (const rk of ORDER) { const z = (nw.zone && nw.zone[rk]) || 0; if (z >= 1 && all.some(q => q.rk === rk)) Ef = Math.max(Ef, Eof(rk, z)); }
   const En = Ef >= 1 && cs.some(q => Eof(q.rk, q.star) === Ef + 1) ? Ef + 1 : null;
   const F = { Ef, En, cleared: Ef >= 1 && En === null, front: ORDER.find(rk => cs.some(q => q.rk === rk && Eof(rk, q.star) === (En || Ef))) || ORDER[0], hardId: '' };
   /* 全部打完：最後一區 ★4、★5 裡最硬的 3 張中，「還沒打贏過、而且打得贏」的第一張當挑戰單（只有 1 張） */
@@ -103,7 +103,7 @@ export const pHat = (q, phi, tlim) => Phi(Math.log(tlim / (stdSecs(q.rk, q.mk, q
  */
 export function band(nw, q, F = frontier(nw)) {
   const E = Eof(q.rk, q.star);
-  if (F.En && E === F.En) return 'hard';
+  if (F.En && E === F.En) return (/** @type {any} */ (nw)).boardRk && cands(nw).every(c => Eof(c.rk, c.star) >= F.En) ? 'mid' : 'hard';   // 每區一塊板：這一區還沒打過任何一星時，全部都是「下一顆星」，都算剛好（不然板子只剩一張挑戰單）
   if (F.cleared && q.id === F.hardId) return 'hard';
   if (F.Ef <= 1 || E >= F.Ef - 1) return 'mid';
   return 'easy';

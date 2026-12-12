@@ -1,7 +1,7 @@
 /* 冒險者公會：委託板、房間（mg_rooms）、菁英魔物詢問視窗、出發打怪。 */
 import { v2On, NW_V2, eliteOn, sideOn, boardRotOn } from '../core/util/flags.js';
 import { BAL } from '../data/balance.js';
-import { hash32, ensureBoard, boardView, swapState, refillAll } from '../core/board/rot.js';
+import { hash32 } from '../core/board/rot.js'; import { topBoardRegion, ensureRegionBoard, setRegionBoard, regionBoardView, regionSwapState, regionRefill } from '../core/board/regions.js';   // 每區一塊板
 import { eliteRoll, eliteCard, eliteName } from '../core/combat/elite.js';
 import { currentQuest, goalOf } from '../core/progress/quests.js';
 import { weeklyList } from '../core/progress/side.js';
@@ -21,7 +21,7 @@ import { loadRecords } from './board-rec.js';
 export function installGuild(X) {
   const { C, show, toast, escHtml, ME } = X;
   let boardSel = null;
-  let boardTok = 0;
+  let boardTok = 0, boardRk = null;
   /* 房間搬出 mg_config：正式規則 mg_config 只有老師能寫，學生開不了房 */
   const roomId = () => ME.docId;
   const roomPath = () => P.roomDoc(roomId());
@@ -90,28 +90,28 @@ export function installGuild(X) {
       return;
     }
     const tok = ++boardTok, T = boardT(), evs = boardEvents();
-    const e = ensureBoard(X.nw, X.now(), evs.list, T, boardSeed());
-    if (e.why !== 'same') { X.nw.board = e.board; X.saveNw(); }
+    const rk = boardRk || topBoardRegion(X.nw), e = ensureRegionBoard(X.nw, rk, X.now(), evs.list, T, boardSeed());   // 先只開最高的區域那一塊；分頁切換等老師看過樣稿再做
+    if (e.why !== 'same') { setRegionBoard(X.nw, rk, e.board); X.saveNw(); }
     if (e.why === 'refill') X.boardToast = '🎉 新的委託單送來了！';
-    const changed = Object.assign({}, X.boardChanged); X.boardChanged = {};
+    const changed = {}; Object.entries(X.boardChanged).forEach(([k, v]) => { if (k.startsWith(rk + '.')) changed[k.slice(rk.length + 1)] = v; }); X.boardChanged = Object.fromEntries(Object.entries(X.boardChanged).filter(([k]) => !k.startsWith(rk + '.')));
     if (e.why !== 'new') e.changed.forEach(k => { changed[k] = changed[k] || 'new'; });
-    const bv = boardView(X.nw, X.nw.board, evs.list, T, twDay(X.now()));
+    const bv = regionBoardView(X.nw, rk, evs.list, T, twDay(X.now()));
     const keyOf = id => (bv.cards.find(c => c.id === id) || {}).key;
     X.setView('board', `${X.topbar('📜 冒險者公會', 'hub')}<div id="board"></div>`, el => {
       X.village = mountBoard(el.querySelector('#board'), { PX, NW: X.nw, today: twDay(X.now()), classLeft, goal: goalOf(X.nw), selected: boardSel, loadRooms, loadRecords: () => loadRecords(C, ME), onSelect: id => { boardSel = id; }, onHunt: q => openRoom(q), onJoin: X.partyOn && X.partyOn() ? r => X.joinRoom(r) : null, onQuick: r => X.quickJoin(r), ...eliteEnv(),
         cards: bv.cards, locks: bv.locks, notes: bv.notes, cleared: bv.cleared, evAny: evs.any, changed,
         left: bv.left,
-        swapInfo: () => { const st = swapState(X.nw, X.nw.board, X.now(), evs.list, T); return Object.assign({ coins: X.nw.coins }, st); },
+        swapInfo: () => { const st = regionSwapState(X.nw, rk, X.now(), evs.list, T); return Object.assign({ coins: X.nw.coins }, st); },
         /* 刷新：先看雲端有沒有比較新的存檔（兩個分頁），再算次數與價錢、扣字元、存好才重畫。價錢跟確認框上寫的不一樣就不扣，重畫讓孩子重看 */
         onSwap: async seen => {
           const did = C.online() ? await X.syncGear().catch(() => false) : false;
           const t2 = boardT(), ev2 = boardEvents().list;
-          if (did) { const e2 = ensureBoard(X.nw, X.now(), ev2, t2, boardSeed()); if (e2.why !== 'same') { X.nw.board = e2.board; e2.changed.forEach(k => { X.boardChanged[k] = 'new'; }); } viewBoard(true); return; }   // 雲端比較新：板子可能已經換過，先讓孩子看新的再決定
-          const st = swapState(X.nw, X.nw.board, X.now(), ev2, t2);
+          if (did) { const e2 = ensureRegionBoard(X.nw, rk, X.now(), ev2, t2, boardSeed()); if (e2.why !== 'same') { setRegionBoard(X.nw, rk, e2.board); e2.changed.forEach(k => { X.boardChanged[rk + '.' + k] = 'new'; }); } viewBoard(true); return; }   // 雲端比較新：板子可能已經換過，先讓孩子看新的再決定
+          const st = regionSwapState(X.nw, rk, X.now(), ev2, t2);
           if (!st.ok || st.cost !== seen || X.nw.coins < st.cost) { viewBoard(true); return; }
-          const r = refillAll(X.nw, X.nw.board, X.now(), ev2, t2, 'swap');
+          const r = regionRefill(X.nw, rk, X.now(), ev2, t2);
           if (r.refused) { toast('現在沒有可以換的單子。', 2200); viewBoard(true); return; }
-          X.nw.board = r.board; X.nw.coins -= r.cost; r.changed.forEach(k => { X.boardChanged[k] = 'new'; });
+          setRegionBoard(X.nw, rk, r.board); X.nw.coins -= r.cost; r.changed.forEach(k => { X.boardChanged[rk + '.' + k] = 'new'; });
           X.boardToast = '換好了！';
           await X.saveNwNow();
           boardSel = null;
