@@ -107,7 +107,7 @@
 
 | 欄位 | 型別 | 為什麼需要 | 整理規則（`normalizeNw`，同意後才加） | 大小 |
 |---|---|---|---|---|
-| `nw.starLit` | 字串陣列，例 `['power1','power2','guard1']`，最多 46 個 | 星圖台（第 5 段，GDD §19）要記「亮了哪些星」。現有的 `nw.stars` 只是「拿到幾顆」（`core/progress/hr.js` 升級 +1），沒有地方記點了哪些 | `cleanLit(d.starLit, d.stars)`（`core/progress/starmap.js`）：只留認得的 id、不重複、連得回起點、總數不超過 `nw.stars`；沒有這欄＝`[]` | 每顆約 8 位元組，滿了約 0.4 KB |
+| `nw.starLit`（2026-12-13 已加進 `defaultNw`／`normalizeNw`，沒有畫面接它，第 5 段才開） | 字串陣列，例 `['power1','power2','guard1']`，最多 46 個 | 星圖台（第 5 段，GDD §19）要記「亮了哪些星」。現有的 `nw.stars` 只是「拿到幾顆」（`core/progress/hr.js` 升級 +1），沒有地方記點了哪些 | `cleanLit(d.starLit, d.stars)`（`core/progress/starmap.js`）：只留認得的 id、不重複、連得回起點、總數不超過 `nw.stars`；沒有這欄＝`[]` | 每顆約 8 位元組，滿了約 0.4 KB |
 
 - 為什麼不放「已花幾顆」：重置免費（GDD §19.2），花掉的就是 `starLit.length`，多存一個數字只會跟陣列對不上。
 - 不需要改 `firestore-rules.txt`（`mg_scores` 規則不看欄位）。

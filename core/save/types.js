@@ -27,7 +27,6 @@
  * @typedef {{ id: string, k: string, at: number, m: number }} BoardSlot
  * @typedef {{ v: 1, seed: number, day: number, n: number, done: number, swap: number, swapN: number, swapCoin: number, lose: number, last: string, recent: string[], out: string[], slots: Record<string, BoardSlot> }} BoardSave
  */
-
 /**
  * 新世界存檔。
  * @typedef {object} NwSave
@@ -40,6 +39,7 @@
  * @property {number} hr            獵人等級
  * @property {number} hrExp
  * @property {number} stars
+ * @property {string[]} starLit  星圖台點亮了哪幾顆（星的 id；第 5 段才有畫面，沒有＝空陣列）
  * @property {number} coins         字元
  * @property {Record<string, number>} mats
  * @property {Record<string, number>} items

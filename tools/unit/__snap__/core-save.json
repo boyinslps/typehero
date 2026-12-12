@@ -9,6 +9,7 @@
   "hr": 1,
   "hrExp": 0,
   "stars": 0,
+  "starLit": [],
   "coins": 0,
   "mats": {},
   "items": {},
@@ -132,6 +133,7 @@
   "hr": "x",
   "hrExp": 0,
   "stars": 0,
+  "starLit": [],
   "coins": -5,
   "mats": {
    "a": 3,
@@ -269,6 +271,7 @@
   "hr": "x",
   "hrExp": 0,
   "stars": 0,
+  "starLit": [],
   "coins": -5,
   "mats": {
    "a": 3,

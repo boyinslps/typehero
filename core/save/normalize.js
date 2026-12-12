@@ -1,5 +1,5 @@
 import { FLOWS } from '../../data/balance.js';
-import { normalizeBoard, normalizeBoards } from './boards.js';
+import { normalizeBoard, normalizeBoards } from './boards.js'; import { cleanLit } from '../progress/starmap.js';
 import { MAT_INFO } from '../../data/mats.js';
 import { cleanGear } from '../gear/legacy.js';
 import { lvBuildings } from '../progress/unlocks.js';
@@ -14,7 +14,7 @@ export { normalizeBoard };   // 搬到 boards.js（每區一塊板要加整理�
  */
 export const defaultNw = () => ({
   v: 1, savedAt: 0, look: null, starter: null, swaps: 0, hunts: 0,
-  hr: 1, hrExp: 0, stars: 0, coins: 0, mats: {}, items: {}, bp: [],
+  hr: 1, hrExp: 0, stars: 0, starLit: [], coins: 0, mats: {}, items: {}, bp: [],
   zone: { grass: 0, forest: 0 }, dex: {}, fastest: {},
   quest: { done: [] }, title: '', titleParts: [], words: [], used: {}, wwin: {},
   stat: { dodgeOk: 0, dodgeAll: 0, defOk: 0, defAll: 0, accN: 0, accSum: 0, wins: 0, fails: 0, flowWin: 0 },
@@ -77,7 +77,7 @@ export function normalizeNw(d) {
   o.evDone = Array.isArray(d.evDone) ? d.evDone : []; o.nameFlagged = d.nameFlagged || {};
   /* 已領的信是物件不是陣列：兩個分頁各自合併存檔時，不會整份蓋掉對方領過的紀錄 */
   o.mail = (d.mail && typeof d.mail === 'object' && !Array.isArray(d.mail)) ? d.mail : {};
-  o.board = normalizeBoard(d.board); o.boards = normalizeBoards(d.boards, o.board, o);
+  o.board = normalizeBoard(d.board); o.boards = normalizeBoards(d.boards, o.board, o); o.starLit = cleanLit(d.starLit, o.stars);   // 星圖台點亮了哪幾顆（第 5 段才有畫面；沒有就是空陣列）
   o.shop = normalizeShop(d.shop);
   /* 舊的詞庫暱稱不再使用，丟掉；nameLog＝用改名卡改過的名字（老師在學生卡看得到） */
   delete o.nick; delete o.nickAt;

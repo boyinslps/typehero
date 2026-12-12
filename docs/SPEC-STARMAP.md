@@ -17,7 +17,7 @@
 - 現在的戰鬥是「換線＝閃避、Alt 舉盾＝防禦」，GDD 的「閃避／防禦有效時間」在說明裡改寫成「換線更好躲」「舉盾多 0.3 秒」。
 
 ## 3. 開放前還要做（要老師決定的有 ★）
-1. ★ 存檔欄位 `nw.starLit`（見 `docs/architecture/FIREBASE-DATA.md` §6）。
+1. 存檔欄位 `nw.starLit` **已加**（2026-12-13，`core/save/normalize.js` 用 `cleanLit` 整理；老師同意「權限都給你」後自己做的，沒改 Firestore 規則；寫入基準與快照已更新）。
 2. ★ 畫面樣子：老師看過骨架再定（村莊建築 `star` 已經在 `data/village.js`，`wip: '5'`、Lv12）。
 3. 效果接戰鬥：`starEffects` 的鍵（`dmgPct dodgeNextPct guardHeal shieldSec coinPct…`）逐項接進 `screens/battle.js`／`app/reward.js`；**接之前用 `tools/nw-sim` 模擬**（現在的數字是 GDD 的起點，沒驗過）。
 4. 第一次升 HR 帶進星圖的教學（GDD §19.4）、村莊頂列 ⭐ 閃光。
