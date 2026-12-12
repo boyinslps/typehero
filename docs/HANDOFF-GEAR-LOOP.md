@@ -108,6 +108,13 @@
 - **D、E 先做掉不用等老師決定的部分**（分支 `claude/integration-test-fixes`，v3.18.6 之後的提交；沒上 main、沒發版）：
   - 背包滑鼠移到裝備上＝完整說明＋跟身上同一格比，**紅升綠降**（`core/gear/compare.js`、`screens/gear-compare.js`）。觸控「點一下開面板」老師還沒決定，現在觸控點一下仍是直接穿上。「全遊戲統一紅升綠降」其他畫面（強化頁、結算…）還沒統一。
   - 背包格子、人物卡裝備格依品質發光（`art/gear-glow.js`）。人物身上、結算畫面的光暈還沒做。
-- **掉裝備的骰法與接線做好了，旗標 `window.__NW_LOOT__`（`core/gear/loot.js` 的 `lootOn()`，預設關）**：`rollColor`／`pickLoot`／`rollLoot`／`lootAfterWin`／`addLoot`（規格 §2.2、§3.2 的起點數字：35%＋每沒掉一場 +10%、還沒有的優先 7 成、顏色表、降一級再找、降到底往上找）；`screens/hunt.js` 打贏才骰、`screens/result-loot.js` 結算顯示。測試 `core-gear-loot-roll`、`nw49`。**沒做**：背包滿了放郵筒（現在滿了那件不發、結算寫「背包滿了」）、掉出來的裝備數值還是舊公式（`gearStats` 沒用 `lv`／`r`）、屬性克制、鐵匠鋪拿掉打造／加拆解、主線送裝備、魔物血量與 `GEAR_CAP` 重算。**旗標打開前必須先做完這些、並用模擬器調過數字、老師同意。**
+- **步驟 D 的「旗標開才生效」部分都做了：`window.__NW_LOOT__ = true`（`core/gear/formula.js` 的 `lootOn()`，正式站預設關，關著時所有人的數字與畫面一個都不變，`tools/unit/flags-defaults.test.mjs` 守著）**。旗標開時：
+  - 打贏掉裝備（`core/gear/loot.js`：骰品質→骰裝備→骰數值；35%＋每沒掉一場 +10%、還沒有的優先 7 成、顏色表、降一級再找、降到底往上找；`screens/hunt.js`、結算 `screens/result-loot.js`）。
+  - 武器攻擊力走新公式（`core/gear/formula.js` 的 `weaponAtk`，橙 ×1.32）；**防具仍用舊表**（公式要老師選線性換算或規格字面）。
+  - 屬性克制沒了（`gearMul`／`elemMulOf`）、倍率上限先放寬到 2.2（**佔位**，每區 1.77／2.00 要模擬後定）、圖鑑與背包的「怕／不怕」文字隱藏。
+  - 主線送裝備（`core/progress/quest-gear.js`；1-4、1-7、2-2、3-2；原本的圖紙不再送）。
+  - 鐵匠鋪沒有「打造」分頁、多「拆解」分頁（`screens/salvage.js`、`core/gear/salvage.js`；退多少是起點數字）；主線 1-5、2-3 先隱藏。
+  - 測試：單元 `core-gear-loot-roll`、`core-gear-formula`、`core-gear-salvage`、`core-quest-gear`；瀏覽器 `nw49`。
+- **旗標開之前還沒做（所以現在不能開）**：背包滿了放郵筒（現在滿了那件不發；郵筒要新的存檔欄位，等老師同意）、強化改用「那隻魔物的材料」（`upCheck`＋強化頁的材料選單）、`sc3` 與圖紙清單／圖鑑來源／教師頁圖紙的改寫、菁英給圖紙改給裝備、套裝效果、魔物血量與 `STD_SECS`／`GEAR_CAP` 用模擬器重算（沒做這個，新公式下橙色武器會讓魔物太好打）、觸控「點一下開面板」、人物身上與結算的光暈。
 - **D 還卡在 §3 的老師決定**（欄位 `r`／`af` 的用法、掉落機率與顏色表、金色管道、強化材料、主線送裝備表、套裝效果、拆解退多少、血量與 `GEAR_CAP` 重算）。沒有這些，掉裝備、拆解、拿掉打造、屬性克制都不能動。
 - 其他：`writes-baseline --check` 的 `hunt` 流程有時失敗、有時通過（2026-12-12 晚上 23 點前後失敗，凌晨重跑全部通過），疑似跟台灣時間的日期交界（`nw.day`、`mg_nw_runs` 是否破紀錄）有關；失敗時先重跑一次再判斷，不要直接重錄基準。
