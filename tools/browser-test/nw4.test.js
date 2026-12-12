@@ -57,8 +57,7 @@ async function winHunt(p, rk, mk, star) {
     const p = await open(b, { early: true, lobby: true });
     ok(await p.$eval('#nw-door', e => e.dataset.gift) === '1' && (await p.textContent('#nw-door-sub')).includes('禮物'), '登入後，新世界之門上有 🎁，寫著有禮物等你領');
     ok((await p.textContent('body')).includes('新世界有一份禮物等你領取'), '登入時跳出「新世界有一份禮物」的通知');
-    await p.click('#nw-door'); await p.waitForTimeout(1200);
-    await p.waitForSelector('#nw-gift', { timeout: 5000 });
+    await p.click('#nw-door'); await p.waitForSelector('#nw-gift', { timeout: 8000 });   // 等禮物視窗出現，不靠固定秒數（O-test-hygiene：慢機器偶發逾時）
     ok((await p.textContent('#nw-gift')).includes('收到禮物') && (await p.textContent('#nw-gift')).includes('測試者之刃'), '提前用密語進來的人：自動收到「測試者之刃」禮物通知');
     ok(await p.$('#nw-gift .dkp') !== null && await p.$('#nw-gift canvas') !== null, '禮物通知有黑色粒子與武器圖');
     await p.screenshot({ path: OUT + '/nw4-gift.png' });
@@ -266,7 +265,10 @@ async function winHunt(p, rk, mk, star) {
   {
     /* 任務改版前就上完三堂課的存檔：進村要自動補算，不能卡在「到教學大樓」 */
     const p = await open(b, { lobby: true, nw: { nameSet: 1, nameNote: 1, quest: { done: ['1-0'] }, tut: { dodge: 1, defend: 1, attack: 1 }, coins: 0, intro: { hub: 1 } } });
-    await p.click('#nw-door'); await p.waitForTimeout(1500);
+    await p.click('#nw-door');
+    /* 等補算真的做完（任務提示換成泡泡蛙、存檔寫進 1-0a）才斷言；等不到就照常往下，讓下面的斷言報 FAIL */
+    await p.waitForFunction(() => { const e = document.querySelector('[data-act="bagq"]'); return !!e && e.textContent.includes('泡泡蛙'); }, null, { timeout: 8000 }).catch(() => {});
+    await p.waitForFunction(() => { try { return JSON.parse(localStorage.getItem('mg_nw_五年級3班_5號')).quest.done.includes('1-0a'); } catch (e) { return false; } }, null, { timeout: 5000 }).catch(() => {});
     const chip = await p.textContent('[data-act="bagq"]');
     ok(!chip.includes('教學大樓') && chip.includes('泡泡蛙'), '三堂課早就做完的存檔：進村就跳到下一個任務（泡泡蛙），不卡在教學大樓 → ' + chip.trim());
     const sv = await p.evaluate(() => JSON.parse(localStorage.getItem('mg_nw_五年級3班_5號')));

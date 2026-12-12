@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated": "2026-12-04",
+  "updated": "2026-12-12",
   "base_commit": "235b2b4",
   "rules": [
     "只有「做完」而且「跑過這一項的 acceptance 全部通過」才能把 done 改成 true；憑印象、看 commit 訊息、看別人說過的都不算。",
@@ -20,8 +20,8 @@
     "other-agent": "另一個代理正在做，勿重複"
   },
   "next": {
-    "id": "P1x-save-snapshots",
-    "why": "架構重建 v2 完成後剩下的補洞：存檔快照已由 tools/unit/save-snapshots.test.mjs 做到，重驗後即可標完成"
+    "id": "G-ratchet-policy",
+    "why": "剩下的 todo 裡前置都完成的第一項"
   },
   "items": [
     {
@@ -320,7 +320,7 @@
       "id": "P1x-save-snapshots",
       "phase": "P1",
       "title": "補 P1 缺口：20 種舊存檔 normalizeNw 快照",
-      "description": "MIGRATION-PLAN §2 要求「20 種舊存檔 normalizeNw 輸出與 P1 快照逐字相同」，但 P1 沒做。新增 20 份假存檔（各年代：無 gearV、無 unlV、有 nw.flow、有舊 board、空物件…；只用假姓名）與 node 腳本，輸出 JSON 快照；併入 golden/check.sh。要在另一個代理的變更落地後產生（它改過 normalizeNw 周邊）。",
+      "description": "MIGRATION-PLAN §2 要求「20 種舊存檔 normalizeNw 輸出與 P1 快照逐字相同」，但 P1 沒做。新增 20 份假存檔（各年代：無 gearV、無 unlV、有 nw.flow、有舊 board、空物件…；只用假姓名）與 node 腳本，輸出 JSON 快照；併入 golden/check.sh。要在另一個代理的變更落地後產生（它改過 normalizeNw 周邊）。 【2026-12-12 標完成】實際做法跟原規劃不同：tools/unit/save-snapshots.test.mjs 用 36 種存檔形狀比對 tools/unit/__snap__/normalizeNw.json（npm run check 會跑），沒有另建 tools/golden/save-fixtures。",
       "owner": "sonnet-medium",
       "depends_on": [
         "P1-golden",
@@ -349,18 +349,18 @@
       },
       "risk": "low",
       "needs_teacher_ok": false,
-      "status": "todo",
+      "status": "done",
       "blocked": false,
-      "done": false,
-      "verified_by": null,
-      "verified_at": null,
+      "done": true,
+      "verified_by": "opus-swarm-2026-12-12",
+      "verified_at": "2026-12-12",
       "est_minutes": 2
     },
     {
       "id": "P1x-flags-check",
       "phase": "P1",
       "title": "補 P1 缺口：旗標預設值守門",
-      "description": "MIGRATION-PLAN §2 要「OPEN_STAGES、BOARD_ROT、SIDE_ON、ELITE_ON、LV_GATE 值不變（腳本比對）」。新增 tools/architecture/flags-check.mjs：import nw-data.js 讀出旗標，與 tools/architecture/flags-baseline.json 比對；不同就 exit 1。只有老師要求改旗標時才可 --update。",
+      "description": "MIGRATION-PLAN §2 要「OPEN_STAGES、BOARD_ROT、SIDE_ON、ELITE_ON、LV_GATE 值不變（腳本比對）」。新增 tools/architecture/flags-check.mjs：import nw-data.js 讀出旗標，與 tools/architecture/flags-baseline.json 比對；不同就 exit 1。只有老師要求改旗標時才可 --update。 【2026-12-12 標完成】實際做法跟原規劃不同：tools/unit/flags-defaults.test.mjs 比對 OPEN_STAGES 與 BOARD_ROT／ELITE_ON／LV_GATE／SAVE_DELKEYS／SIDE_ON 的預設值（npm run check 會跑），沒有另建 flags-check.mjs。",
       "owner": "sonnet-medium",
       "depends_on": [
         "P1-arch-tools"
@@ -385,11 +385,11 @@
       },
       "risk": "low",
       "needs_teacher_ok": false,
-      "status": "todo",
+      "status": "done",
       "blocked": false,
-      "done": false,
-      "verified_by": null,
-      "verified_at": null,
+      "done": true,
+      "verified_by": "opus-swarm-2026-12-12",
+      "verified_at": "2026-12-12",
       "est_minutes": 1
     },
     {
@@ -433,7 +433,7 @@
       "id": "P1x-writes-baseline",
       "phase": "P1",
       "title": "補 P1 缺口：Firestore 寫入基準（window.__WRITES）",
-      "description": "P5、P6 的驗收要比對「搬移前後寫入路徑＋鍵集合完全相同」，基準必須在動手前錄好。新增一支瀏覽器測試（例 wr0）跑代表性流程：登入、打一場、打造、商店買東西、領信、回報，把 __WRITES 的路徑＋鍵集合（去掉時間值）存成 tools/golden/writes-baseline.json 並比對。",
+      "description": "P5、P6 的驗收要比對「搬移前後寫入路徑＋鍵集合完全相同」，基準必須在動手前錄好。新增一支瀏覽器測試（例 wr0）跑代表性流程：登入、打一場、打造、商店買東西、領信、回報，把 __WRITES 的路徑＋鍵集合（去掉時間值）存成 tools/golden/writes-baseline.json 並比對。 【2026-12-12 標完成】實際做法跟原規劃不同：tools/browser-test/writes-baseline.mjs（6 個流程 login／hunt／craft／shop／mail／bug，基準在 __writes__/），--check 2026-12-12 全部通過。hunt 流程偶爾在台灣時間跨日前後失敗，見 HANDOFF-GEAR-LOOP §8。",
       "owner": "sonnet-medium",
       "depends_on": [
         "P1-run-tests",
@@ -459,11 +459,11 @@
       },
       "risk": "low",
       "needs_teacher_ok": false,
-      "status": "todo",
+      "status": "done",
       "blocked": false,
-      "done": false,
-      "verified_by": null,
-      "verified_at": null,
+      "done": true,
+      "verified_by": "opus-swarm-2026-12-12",
+      "verified_at": "2026-12-12",
       "est_minutes": 4
     },
     {
@@ -1721,7 +1721,7 @@
       "id": "O-test-hygiene",
       "phase": "O",
       "title": "小事：nw29 開頭註解誤抄 nw23、nw4 偶發逾時",
-      "description": "nw29 註解修正（可能已在 X-flow-removal 的 nw29 變更裡，先確認）；nw4 補算 toast 與 showGift 的等待改成等元素出現，不要靠固定秒數。",
+      "description": "nw29 註解修正（可能已在 X-flow-removal 的 nw29 變更裡，先確認）；nw4 補算 toast 與 showGift 的等待改成等元素出現，不要靠固定秒數。 【2026-12-12 標完成】nw29 開頭註解改成描述自己（反擊特效與停格）；nw4 的禮物視窗與「補算」改成等元素／存檔出現，不靠固定秒數。nw4＋nw29 連跑 3 次全部通過（77＋14 項）。",
       "owner": "sonnet-medium",
       "depends_on": [
         "G-wip-landed"
@@ -1744,11 +1744,11 @@
       },
       "risk": "low",
       "needs_teacher_ok": false,
-      "status": "todo",
+      "status": "done",
       "blocked": false,
-      "done": false,
-      "verified_by": null,
-      "verified_at": null,
+      "done": true,
+      "verified_by": "opus-swarm-2026-12-12",
+      "verified_at": "2026-12-12",
       "est_minutes": 5
     }
   ]
