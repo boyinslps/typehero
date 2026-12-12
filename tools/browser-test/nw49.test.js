@@ -67,6 +67,11 @@ const hunt = (p, id, over) => { const [rk, mk, star] = id.split(':'); return p.e
   const lost = await hunt(p, 'grass:coo:1', { result: 'escape' });
   g = await gear(p); ok(g.dry['g:coo'] === 0 && g.gear.length === n0 + 1, '逃走：不掉、不累進保底');
   ok(await p.evaluate(() => { const d = window.__FS['mg_scores/五年級3班_5號']; return !d || !d.nw || !d.nw.gear || d.nw.gear.every(x => Number.isInteger(x.lv)); }), '存檔裡每件裝備都有 lv');
+  /* 旗標開：武器走新公式、屬性克制沒了，背包與人物卡照常畫、沒有錯誤 */
+  const atk = await p.evaluate(async () => { const m = await import('./core/gear/stats.js'); return m.gearStats(window.__NWG.nw).atk; });
+  ok(atk >= 96 && atk <= 100, `旗標開：灰色初心武器（Lv1、r=50）新公式攻擊力 ${atk}（96～100）`);
+  await p.keyboard.press('b'); await p.waitForTimeout(500);
+  ok(await p.evaluate(() => !!document.querySelector('#nw-bag [data-equip]')), '旗標開：背包畫得出裝備格');
   ok(p.errs.length === 0, '沒有 JS 錯誤 ' + p.errs.join('|'));
   await b.close(); console.log(fails ? `\n${fails} 項失敗` : '\n全部通過'); process.exit(fails ? 1 : 0);
 })();
