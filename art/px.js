@@ -3,7 +3,7 @@ import { blit } from './core.js';
 import { badgeSvg } from './icons.js';
 import { hero } from './hero.js';
 import { grid } from './grid.js';
-import { bgGrassW, bgForestW, zoneGridW } from './bg.js';
+import { bgGrassW, bgForestW, zoneGridW } from './bg.js'; import { bgCoastW, bgVolcanoW } from './bg-3b.js';
 import { chibiGrid, doorGrid, buildingGrid, grayOut, villageDraw } from './village.js';
 import { woodGrid, paperGrid, pinGrid, inkGrid, eliteGrid, bigMapGrid } from './world.js';
 
@@ -11,7 +11,7 @@ export const PX = {
   canvas: (kind, key, scale, angry) => blit(grid(kind, key), scale, !!angry),
   hero: (look, scale) => blit(hero(look), scale, false),
   badge: (tier, px) => badgeSvg(tier, px),
-  bg: (kind, w) => blit(kind === 'forest' ? bgForestW(w || 160) : bgGrassW(w || 160), 1, false),
+  bg: (kind, w) => blit(({ forest: bgForestW, coast: bgCoastW, volcano: bgVolcanoW }[kind] || bgGrassW)(w || 160), 1, false),
   zone: (kind, w) => blit(kind === 'defend' ? zoneGridW(w || 160, '#3a7ad8', '#9fd8ff') : zoneGridW(w || 160, '#d83a3a', '#ff8a6a'), 1, false),
   chibi: (look, dir, frame, scale) => blit(chibiGrid(look, dir, frame), scale || 1, false),
   door: (state, phase, scale) => blit(doorGrid(state, phase || 0), scale || 1, false),

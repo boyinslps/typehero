@@ -1,5 +1,5 @@
 /* 支線、每週任務的資料欄位，與菁英魔物參數（docs/SPEC-QUESTS-ELITE.md）。判斷函式（test／on／prog）留在 nw-data.js 的 SIDE_FN／WEEKLY_FN。 */
-export const SIDE_KINDS = { collect: '📦 收集', hunt: '⚔ 討伐', challenge: '🎯 挑戰', econ: '🪙 經濟', explore: '🧭 探索' };
+import { S3B, ELITE_NAMES_3B } from './stage-3b.js'; export const SIDE_KINDS = { collect: '📦 收集', hunt: '⚔ 討伐', challenge: '🎯 挑戰', econ: '🪙 經濟', explore: '🧭 探索' };
 
 /* ── 菁英魔物的參數與名字（docs/SPEC-QUESTS-ELITE.md §4）。數字用 tools/nw-sim/elite.mjs 驗過：不要憑感覺改 ──
    tt＝快的人打一場約幾秒（血量倍率 hm＝clamp(tt／預估秒數, 1, hmMax)）；tmax＝挑底時預估秒數的上限；
@@ -8,7 +8,7 @@ export const SIDE_KINDS = { collect: '📦 收集', hunt: '⚔ 討伐', challeng
 export const ELITE = {
   names: { coo: '暴風咕咕鳥', frog: '巨浪泡泡蛙', shroom: '毒霧跳跳菇', wolf: '烈焰炎牙狼' },
   tt: 300, tmax: 450, hmMax: 3, s0: 2, step: 0.5, up: 1, dn: 2, smax: 6, uMin: 0.6, tries: 3, perWeek: 3, pAppear: 0.6, pAgain: 0.3, expMul: 2, matMul: 1.5
-};
+}; if (S3B) Object.assign(ELITE.names, ELITE_NAMES_3B);   // 第 3b 段開了才攤進去
 
 export const SIDE_QUEST_ROWS = [
   { id: 'sc1', kind: 'collect', stage: '2b', t: '倉庫裡湊滿 6 個「柔軟絨毛」', hint: '咕咕鳥身上有。湊到 6 個就算，之後用掉也沒關係', need: 6, rewardText: '字元 ×40', reward: { coins: 40 } },
