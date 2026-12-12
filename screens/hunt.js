@@ -9,7 +9,7 @@ import { twDay } from '../core/util/time.js';
 import { ELITE } from '../data/side.js';
 import { addHrExp } from '../core/progress/hr.js';
 import { eliteWinReward, eliteAfter, eliteRoll } from '../core/combat/elite.js';
-import { rollBlueprints } from '../core/gear/forge.js'; import { lootOn, rollLoot, addLoot } from '../core/gear/loot.js';
+import { rollBlueprints } from '../core/gear/forge.js'; import { lootOn, lootAfterWin } from '../core/gear/loot.js';
 import { susCheck } from '../core/ranking/sus.js';
 import { SUS } from '../data/rank.js';
 import { sideEvent } from '../core/progress/side.js';
@@ -107,9 +107,7 @@ export function installHunt(X) {
         if (g) { X.nw.mats[g.id] = (X.nw.mats[g.id] || 0) + g.n; (sum.bonus = sum.bonus || []).push({ kind: 'elite', id: g.id, name: g.name, color: g.color, n: g.n }); }
         sum.rare = [];
         if (er.bp) { X.nw.bp.push(er.bp.id); sum.rare.push({ id: er.bp.id, name: er.bp.name, color: er.bp.color }); }
-      } else if (sum.win && !EL) sum.rare = rollBlueprints(X.nw, res.mk);
-      /* 掉裝備（旗標 LOOT_ON 預設關）：贏了才骰，輸、逃走不掉也不累進保底；菁英一定掉 */
-      if (lootOn() && sum.win) { const lo = rollLoot(X.nw, res, Math.random); X.nw.bpDry['g:' + res.mk] = lo.dry; if (lo.drop) sum.loot = { ...lo.drop, full: addLoot(X.nw, lo.drop) === 'full' }; }
+      } else if (sum.win && !EL) sum.rare = rollBlueprints(X.nw, res.mk); if (lootOn() && sum.win) sum.loot = lootAfterWin(X.nw, res);   // 掉裝備：旗標預設關
       /* 每場紀錄（2b-9）：算「可疑」、記進步用的速度。只有破紀錄那一場才寫 mg_nw_runs（見 hunt-rec.js）；
          測試用的假結果沒有每題摘要（q），就略過 */
       if (EL) {

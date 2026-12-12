@@ -65,3 +65,14 @@ test('addLoot：放進背包、有 lv／r；背包滿了回 full、不放；loot
   assert.equal(addLoot(full, { k: 'coo_hat', c: 'gray', lv: 1, r: 50 }), 'full'); assert.equal(full.gear.length, 60);
   assert.equal(lootOn(), false);
 });
+test('lootAfterWin：保底寫回 nw.bpDry、掉了放進背包；菁英一定掉；滿了標 full', async () => {
+  const { lootAfterWin } = await import('../../core/gear/loot.js');
+  const nw = { gear: [], bpDry: { 'g:coo': 7 } };
+  const d = lootAfterWin(nw, { rk: 'grass', mk: 'coo', star: 2 }, mulberry(9));
+  assert.ok(d && !d.full && nw.gear.length === 1 && nw.bpDry['g:coo'] === 0);
+  const miss = lootAfterWin({ gear: [] }, { rk: 'grass', mk: 'frog', star: 1 }, () => 0.99);
+  assert.equal(miss, null);
+  const e = lootAfterWin({ gear: [] }, { rk: 'forest', mk: 'wolf', star: 5, elite: true }, mulberry(10)); assert.ok(e);
+  const full = { gear: Array.from({ length: 60 }, (_, i) => ({ id: 'x' + i, k: 'cloth_hat', c: 'gray', p: 0, t: 0 })), bpDry: { 'g:coo': 7 } };
+  assert.equal(lootAfterWin(full, { rk: 'grass', mk: 'coo', star: 1 }, mulberry(11)).full, true);
+});
