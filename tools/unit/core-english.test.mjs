@@ -96,3 +96,12 @@ test('不跟其他題庫重複', () => {
 test('機械蟹與海盜章魚問英文', () => {
   assert.equal(MONSTERS_3B.crab.ask, 'english'); assert.equal(MONSTERS_3B.octo.ask, 'english');
 });
+
+test('englishPool：低階有足夠三字母單字時，不出單一字母（打錯一個字母就整題錯）', async () => {
+  const { englishPool } = await import('../../core/combat/english.js');
+  const mk = (t, tier) => ({ t, z: 'x', tier });
+  const pool = [...'abcdefghijkl'].map(c => mk(c, 0)).concat(['cat', 'dog', 'sun', 'run', 'big', 'red', 'hat', 'pen', 'box', 'bed', 'cup'].map(t => mk(t, 0)));
+  assert.ok(englishPool(pool, 0, 4).every(q => q.t.length > 1));
+  const few = [...'abc'].map(c => mk(c, 0)).concat(['cat', 'dog'].map(t => mk(t, 0)));
+  assert.ok(englishPool(few, 0, 4).some(q => q.t.length === 1), '三字母單字太少時才用單字母，不會沒題可出');
+});

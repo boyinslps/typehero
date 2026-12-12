@@ -17,7 +17,8 @@ export function englishPool(pool, tierIdx, maxChars) {
   if (!all.length) return null;
   const cap = EN_CAP(maxChars), fits = q => q.t.length <= cap;
   for (let i = Math.min(tierIdx, maxTierOf(maxChars)); i >= 0; i--) {
-    const f = all.filter(q => (q.tier || 0) === i && fits(q));
+    const f0 = all.filter(q => (q.tier || 0) === i && fits(q)), w2 = f0.filter(q => q.t.length > 1);
+    const f = i === 0 && w2.length >= 10 ? w2 : f0;   // 單一字母打錯就整題錯、又容易被當「太快」，低階有足夠的三字母單字時就不出單字母
     if (f.length) return f;
   }
   const any = all.filter(fits);
