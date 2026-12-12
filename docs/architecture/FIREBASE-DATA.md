@@ -37,10 +37,26 @@
 | `normalizeNw(d)` | `nw-data.js:496-548` | 以 `defaultNw()` 為底 `Object.assign`，逐欄型別修正；丟 `nick/nickAt`；子物件各有 `normalizeBoard/Shop/Side/Elite` |
 | `gearV` | `cleanGear :903` | 0→1：`equip/gw/starter` 搬成 `gear/eq`；舊欄位繼續寫（`syncLegacy`）給舊分頁與教師頁 |
 | `unlV` | `:542-555 legacyUnlock` | 一次性：用過或等級夠的建築直接解開 |
+| `nw.gear[]` 的 `lv`、`r`、`af`（刷寶改版步驟 B，老師 2026-12-12 同意） | `core/gear/fields.js`（`cleanGear` 結尾、`doCraft`／`giveGear`／`setStarter` 都經它） | 見下方「裝備一件的欄位」；`normalizeNw` 補預設，舊頁面存回來也不會洗掉 |
 | `posV` | `:531` | 不是 2 就丟座標（地圖改大） |
 | `questV` | `:523`、`newworld.js:316` | 第 2、3 章新任務補發視窗只跑一次 |
 | `scoreVer`、`balanceVer` | `mg_scores` 頂層（舊世界） | 新舊公式分數並存、排行預設只列新公式（`seg0`） |
 | `savedAt` | `newworld.js:108` | 選雲端或本機（較新者；相等選雲端） |
+
+### 裝備一件的欄位（`nw.gear[]`，每件一個物件；整包 `nw` 在 `mg_scores/{docId}` 裡）
+
+| 欄位 | 型別 | 說明 |
+|---|---|---|
+| `id` `k` `c` `p` `t` | 字串、字串、字串、整數 0～5、毫秒 | 舊欄位，語意不變。`k`＝`GEAR_DEFS`／`LOOT_DEFS`／老師送的武器的鍵（不認得就整件丟掉）；`c`＝`gray／green／blue／purple／orange／gold`（存檔**認得**六色，但步驟 D 之前**拿得到**的只有前三色，見 `OBTAIN_COLORS`） |
+| `s` | 1（可省略） | 初心武器 |
+| `lv` | 整數 1～99 | 裝備等級。**新**。沒有或不合法：照顏色估（灰 1、綠 3、藍 6；紫 8、橙 10、金 12 是起點） |
+| `r` | 整數 0～100 | 骰到的數（品質區間內的位置）。**新**。沒有或不合法：50；數字會四捨五入、夾在 0～100 |
+| `af` | `[{k: 字串, v: 數字}]`，最多 3 個 | 詞條。**新**，步驟 B 只定形狀、沒有任何程式讀它、也沒有任何路徑會寫它。**沒有就不寫這個鍵**（不補空陣列）；有的話整理成合法項目 |
+
+- 寫入規則照舊：不寫 `undefined`、不放陣列裡的陣列（詞條用「物件陣列」而不是 `[[k, v]]`）、不 `delete` 鍵。
+- 舊版頁面不會把新欄位洗掉：舊 `cleanGear` 只檢查 `id／k／c／p`，整件原樣留著（所以才先發這一版再開始掉紫橙金與新裝備）。
+- `firestore-rules.txt` **沒有**裝備欄位的白名單（`mg_scores` 只要求登入、規則不看欄位），這次不需要改規則。
+- 單文件 1 MB 的影響：每件多約 20 位元組（`lv`、`r`），60 件最多多約 1.2 KB。
 
 ## 3. 合併寫入的刪鍵陷阱
 

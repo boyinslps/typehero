@@ -33,7 +33,7 @@
 | 泡泡蛙 | `frog_bow` | `frog_dagger` | `frog_staff` | `frog_crossbow` |
 | 炎牙狼 | `wolf_bow` | **`flame_dagger`（舊鍵，圖已別名到 `wolf_dagger`）** | `wolf_staff` | `wolf_crossbow` |
 
-- 新武器 **11 把**；`GEAR_DEFS` 的 `wk` 要等於上表的圖鍵，`EXTRA_WEAPONS` 要有 `base`（bow／dagger／staff／crossbow）。
+- 新武器 **11 把**；`wk` 要等於上表的圖鍵，要有 `base`（bow／dagger／staff／crossbow）。**步驟 B 實作（2026-12-12）：新裝備放 `data/gear-loot.js` 的 `LOOT_DEFS`（裝備列）與 `LOOT_WEAPONS`（武器資料，等於 `EXTRA_WEAPONS` 的形狀），不放進 `GEAR_DEFS`／`EXTRA_WEAPONS`**——打造清單、圖鑑來源、教師頁圖紙清單都是逐列走那兩張表，混進去每個迴圈都要多一道過濾。`gearDef`、`weaponInfo`、`weaponBase` 多查這兩張表。
 - 規格 §3.1 的「木長弓、木雙刀、木法杖、木連弩」是外觀色分類；圖鍵以上表為準（咕咕＝木系弓與刀、跳跳菇＝木系杖與弩）。
 - **新武器不要寫 `elem`**：`gearMul` 在步驟 D 之前還會乘屬性，寫了會改到數字。屬性只當外觀時用別的欄位（例 `look`）。
 - `heroLook`（`core/gear/look.js`）只特判 `flame_dagger`；新 `wk` 要經 `weaponBase` 換成 bow／dagger／staff／crossbow，否則人物圖壞掉。

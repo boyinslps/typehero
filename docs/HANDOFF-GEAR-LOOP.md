@@ -60,6 +60,13 @@
 - 新增 export 這一版只出、下一版才給別的檔 import（Pages 快取 R6）。
 - `data/gear.js`、`data/weapons.js` 是「舊大檔只減不增」（`check-boundaries --strict` 會擋）：新資料放新檔（像 `data/gear-blue.js` 那樣攤進去）。
 
+**B 的實作記錄（分支 `claude/gear-loop-stepB`，內部分支、未發版）**：
+- 新檔：`data/gear-loot.js`（29 件新裝備、`OBTAIN_COLORS`、`LV_BY_COLOR`）、`core/gear/fields.js`（`gearFields`／`cleanAffix`）、`data/schema/gear-loot.js`。
+- 存檔認得六色（`GEAR_COLORS`）；「現在拿得到」只有灰綠藍（`OBTAIN_COLORS`），schema 擋打造配方用紫橙金。紫橙金的 `GEAR_TB`／`POWER_BASE`／`COLOR_MUL` 是**佔位**，步驟 D 照新公式重算。
+- 新裝備**不**放進 `GEAR_DEFS`／`EXTRA_WEAPONS`（見 `docs/research/GEAR-KEY-MAP.md`）。步驟 D 要讓它們可掉落、可送時，從 `LOOT_DEFS` 讀品質區間 `q`。
+- 新欄位 `lv`、`r`、`af` 見 `docs/architecture/FIREBASE-DATA.md`。`firestore-rules.txt` 沒有裝備欄位白名單，不用改。
+- R6：新 export 都在新檔裡；`legacy.js`／`forge.js`／`items.js`／`weapons.js`／`look.js` 只 import 新檔。**下一版**才可以讓其他既有檔 import `data/gear.js` 新增的東西（這次沒有新增）。發版時記得 `npm run release:stamp`（新增了 3 個模組）。
+
 ### C. 委託板每區一塊
 - `core/board/rot-goal.js`、`screens/board.js`、`nw.board`（每區一組；舊存檔那組放進最高區域）；`SPEC-BOARD-ROTATION.md` 一起改。測試照 `impact.mjs`。
 
