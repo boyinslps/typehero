@@ -183,7 +183,7 @@ export function openForge(ctx, opts = {}) {
       <div class="fg-big flash" style="margin:8px auto;max-width:240px">${sprite(it.k, d.slot === 'weapon' ? 5 : 6)}</div>
       <div class="px-title" style="font-size:1.3em">${esc(itemName(it))} ${sq(it.c)}</div>
       <div class="px-text" style="font-weight:800">${esc(itemText(it))}　戰力 +${gearPowerOfItem(it)}</div>
-      <p class="px-text mt-2" style="font-size:1.05em">要穿上嗎？${gain > 0 ? `<br><span style="color:#ffd98a">穿上戰力 +${gain}！</span>` : ''}</p>
+      <p class="px-text mt-2" style="font-size:1.05em">要穿上嗎？${gain > 0 ? `<br><span style="color:#ff6b5e">穿上戰力 ▲ +${gain}！</span>` : ''}</p>
       <div class="flex gap-2 justify-center mt-3 flex-wrap"><button class="px-btn ${gain > 0 ? 'gold' : ''}" data-wear="${it.id}" style="padding:10px 26px">穿上</button><button class="px-btn" data-keep>先放背包</button></div></div>`;
   }
   const gearPowerOfItem = it => itemPower(it);
