@@ -166,6 +166,13 @@ const sumB = bs => Object.fromEntries(Object.entries(bs || {}).map(([k, v]) => [
   if (can) { await can.click(); await p.waitForTimeout(400); }
   ok(await p.evaluate(() => (window.__NWG.nw.starLit || []).length) === 1, '點亮 1 顆：nw.starLit 有 1 個 id');
   await p.keyboard.press('Escape'); await p.waitForTimeout(300); ok(!(await p.$('#nw-star')), 'Esc 關得掉');
+  /* 星圖效果：沒點亮＝獎勵一模一樣；點亮 loot1＋loot2（各字元 +5%）後，同一場打贏的字元變多、經驗不變 */
+  const fake = { rk: 'grass', mk: 'coo', star: 1, lv: 1, qb: '6:0', result: 'win', secs: 80, accuracy: 0.96, answered: 12, ans: 12, cor: 24, typ: 25, keys: 60, nokey: 0, act: 28.8, cpm: 50, dodgeOk: 0, dodgeAll: 0, defOk: 0, defAll: 0, maxCombo: 5, flags: { fast: 0, paste: 0, wrong: 1 }, tier: 'B', weapon: 'dagger', wk: 'dagger', atk: 105, pw: 40, valid: true, lvAcc: true, q: Array.from({ length: 12 }, () => [2, 5, 2400, 2]), live: 70, idle: 10, frac: 1, fEff: 1, flow: 'normal', guards: 0, vines: 0, dodgeReal: 0, react: [] };
+  const rewardWith = async lit => { const pp = await open(b, { rot: false, stages: ['1', '2b', '3s', '5'], nw: Object.assign({}, NW, { hr: 14, stars: 9, starLit: lit }) }); const r = await pp.evaluate(x => { x.t0 = Date.now(); const s = window.__NWG.finishHunt(x); return { exp: s.exp, coins: s.coins, lit: window.__NWG.nw.starLit.length }; }, fake); await pp.close(); return r; };
+  const r0 = await rewardWith([]), r1 = await rewardWith(['loot1', 'loot2']);
+  ok(r1.lit === 2, '連得上的兩顆星留在存檔裡：' + r1.lit + ' 顆');
+  console.log('  獎勵 沒點亮', JSON.stringify(r0), '點亮', JSON.stringify(r1));
+  ok(r1.coins > r0.coins && r1.exp === r0.exp, `點亮之後字元變多（${r0.coins} → ${r1.coins}）、經驗不變`);
   ok(p.errs.length === 0, '沒有錯誤 ' + p.errs.join('|'));
   await b.close();
   console.log(fails ? `\n${fails} 項失敗` : "\n全部通過"); process.exit(fails ? 1 : 0);

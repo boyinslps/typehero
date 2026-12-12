@@ -1,5 +1,5 @@
 /* 打完一場之後：算獎勵與存檔（finishHunt）、依序跳出的視窗（afterHunt）。獎勵數字的公式在 core/economy/rewards.js。 */
-import { regionLv, stdSecs } from '../core/combat/monsters.js';
+import { regionLv, stdSecs } from '../core/combat/monsters.js'; import { starEffects } from '../core/progress/starmap.js';
 import { MONSTERS } from '../data/monsters.js';
 import { weaponBase, curWeapon } from '../core/gear/weapons.js';
 import { v2On, boardRotOn, NW_V2, stageOpen, sideOn } from '../core/util/flags.js';
@@ -40,7 +40,7 @@ export function installHunt(X) {
     X.nw.hunts++;
     if (X.nw.starter) X.nw.used[weaponBase(curWeapon(X.nw))] = 1;
     s.dodgeOk += res.dodgeOk; s.dodgeAll += res.dodgeAll; s.defOk += res.defOk; s.defAll += res.defAll;
-    const V2 = v2On();
+    const V2 = v2On(), SE = starEffects(X.nw.starLit || [], weaponBase(curWeapon(X.nw)));   // 星圖台效果（沒點亮＝空）
     /* 挑戰單要在更新 zone「之前」算：打贏它之後那一星就不再是下一顆星了 */
     const rotOn = boardRotOn() && !!(X.nw.boards && X.nw.boards[res.rk]), boardId = `${res.rk}:${res.mk}:${res.star}`, wasHard = rotOn && band(X.nw, parseId(boardId), frontier(scopeNw(X.nw, res.rk), X.boardT())) === 'hard';
     const EL = !!res.elite;   // 菁英：血量與招式倍率不同，不更新 fastMk／fastest／zone／esc／新星（會弄壞 φ̂ 與委託板）
@@ -82,8 +82,8 @@ export function installHunt(X) {
         X.nw.day = dayR.day; sum.full = dayR.full; sum.dayN = dayR.day.n; sum.newStar = !EL && sum.win && res.star > zoneBefore;
       }
       const eWin = EL && sum.win;
-      sum.exp = Math.round(huntExp(lv, true) * ratio * evr.boost.exp * (eWin ? ELITE.expMul : 1));
-      sum.coins = Math.round(huntCoins(lv, true) * ratio * evr.boost.coins);   // 字元不隨一天場數減半：字元的出口等老師決定（SPEC-BALANCE-V2 §2.7）
+      sum.exp = Math.round(huntExp(lv, true) * ratio * evr.boost.exp * (eWin ? ELITE.expMul : 1) * (1 + (SE.expPct || 0) / 100));
+      sum.coins = Math.round(huntCoins(lv, true) * ratio * evr.boost.coins * (1 + (SE.coinPct || 0) / 100));   // 字元不隨一天場數減半：字元的出口等老師決定（SPEC-BALANCE-V2 §2.7）
       sum.hr0 = X.nw.hr; sum.exp0 = X.nw.hrExp;
       sum.ups = addHrExp(X.nw, sum.exp);
       X.nw.coins += sum.coins;
