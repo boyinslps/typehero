@@ -232,6 +232,14 @@ const sumB = bs => Object.fromEntries(Object.entries(bs || {}).map(([k, v]) => [
   ok(r1.lit === 2, '連得上的兩顆星留在存檔裡：' + r1.lit + ' 顆');
   console.log('  獎勵 沒點亮', JSON.stringify(r0), '點亮', JSON.stringify(r1));
   ok(r1.coins > r0.coins && r1.exp === r0.exp, `點亮之後字元變多（${r0.coins} → ${r1.coins}）、經驗不變`);
+  /* 英文魔物（機械蟹）的場次不做可疑標記、不進進步榜速度；中文魔物照舊會標 */
+  { const pp = await open(b, { rot: false, stages: ['1', '2b', '3s', '3b'], nw: Object.assign({}, NW, { hr: 14 }) });
+    const fastKeys = Object.assign({}, fake, { keys: 5, cor: 40, qb: '6:0', q: Array.from({ length: 12 }, () => [2, 1, 300, 2]), cpm: 400 });
+    const run = (rk, mk) => pp.evaluate(x => { x.t0 = Date.now(); const s = window.__NWG.finishHunt(x); return { sus: s.sus || [], hist: Object.values(window.__NWG.nw.cpmHist || {}).flat().length }; }, Object.assign({}, fastKeys, { rk, mk, star: 1 }));
+    const en = await run('volcano', 'crab'), zh = await run('grass', 'coo');
+    ok(en.sus.length === 0 && en.hist === 0, '英文魔物：沒有可疑標記、cpmHist 沒有新增 ' + JSON.stringify(en));
+    ok(zh.sus.length > 0, '對照：中文魔物同樣的「按鍵太少又太快」會標 ' + JSON.stringify(zh));
+    await pp.close(); }
   ok(p.errs.length === 0, '沒有錯誤 ' + p.errs.join('|'));
   await b.close();
   console.log(fails ? `\n${fails} 項失敗` : "\n全部通過"); process.exit(fails ? 1 : 0);

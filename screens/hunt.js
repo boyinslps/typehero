@@ -116,7 +116,7 @@ export function installHunt(X) {
         sum.elite = out; res.tier = 'E' + (res.eliteS || X.nw.elite.s);
         if (out === 'win') X.sideEv('elite', { win: true });
       }
-      if (Array.isArray(res.q) && stageOpen('2b')) {
+      if (Array.isArray(res.q) && stageOpen('2b') && MONSTERS[res.mk].ask !== 'english') {   // 英文魔物：每分鐘打的字數是中文的約 3 倍，可疑標記與進步榜速度都不算
         const hist = X.nw.cpmHist[res.qb] || (X.nw.cpmHist[res.qb] = []);
         sum.sus = susCheck(res, hist);
         if (!sum.sus.some(c => c === 'fast' || c === 'sum') && res.cpm > 0) { hist.push(res.cpm); while (hist.length > SUS.jumpNeed) hist.shift(); }
