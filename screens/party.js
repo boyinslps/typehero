@@ -110,7 +110,8 @@ export function installParty(X) {
       S.hb = setInterval(() => {
         if (!S || S.go || !C.online()) return;
         if (S.host) C.withTimeout(C.fb.set(C.db, P.roomDoc(S.id), { n: S.members.length, t: Date.now() }, { merge: true }), 4000, 'nw-room-hb').catch(() => {});
-        C.withTimeout(C.fb.set(C.db, memberPath(S.id), { t: Date.now() }, { merge: true }), 4000, 'nw-member-hb').catch(() => {});
+        /* 寫完整的自己（j 照原本的）：只寫 t 的話，被房主當掉線清掉文件的人網路回來，會補出一份沒有名字、沒有 j 的空殼成員 */
+        C.withTimeout(C.fb.set(C.db, memberPath(S.id), myMember(), { merge: true }), 4000, 'nw-member-hb').catch(() => {});
         if (!S.host && Date.now() - S.roomSeen.at > STALE_MS) { toast('房主掉線了，房間關掉了。', 2800); X.closeRoom(); X.viewBoard(); return; }
         applyMembers(el);
       }, HB_MS);

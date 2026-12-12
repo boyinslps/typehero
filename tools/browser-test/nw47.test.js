@@ -137,9 +137,13 @@ const dmgNow = (p, n) => p.evaluate(x => { window.__NWB.S.dmgType += x; }, n);
       /* 關結算、回委託板 */
       for (const p of [H, G]) { for (let i = 0; i < 6; i++) { const clicked = await p.evaluate(() => { const bt = [...document.querySelectorAll('#nw-result button, .nw-sheet button')].find(x => /回|確定|關閉|知道|領|收下|好|繼續/.test(x.innerText) && x.getClientRects().length); if (bt) { bt.click(); return bt.innerText.trim(); } return ''; }); if (!clicked) break; await p.waitForTimeout(500); } }
       await H.waitForTimeout(1000);
+      console.log('  回合結束時房主畫面：', (await H.evaluate(() => document.body.innerText.slice(0, 160).replace(/\s+/g, ' '))), '| 按鈕：', JSON.stringify(await H.evaluate(() => [...document.querySelectorAll('button')].filter(x => x.getClientRects().length).map(x => x.innerText.trim().slice(0, 8)).slice(0, 12))));
+      await H.waitForTimeout(6000);
       const left = await H.evaluate(() => Object.keys(window.__FS).filter(k => k.startsWith('mg_rooms/')));
+      console.log('  打完 6 秒後：房主畫面', (await H.evaluate(() => !!document.querySelector('[data-slots]'))) ? '停在等待室' : '不在等待室', '／隊友', (await inRoom(G)) ? '停在等待室' : '不在等待室', '／房間文件', JSON.stringify(left), JSON.stringify(await H.evaluate(() => { const r = window.__FS['mg_rooms/五年級3班_9號']; return r ? Object.keys(r) : null; })));
       ok(left.length === 0, `第 ${round} 輪結束：房間文件清乾淨（${left.join()}）`);
       for (const p of [H, G]) noErr(p, `第 ${round} 輪 分頁 ${p.seat}`);
+      for (const p of [H, G]) { await p.evaluate(() => { const f = document.getElementById('nw-fb'); if (f) f.remove(); }); const lv = await p.$('[data-act="leaveroom"]'); if (lv) { await lv.click(); await p.waitForTimeout(600); } }
     }
     await closeAll(hub);
   }
