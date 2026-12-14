@@ -1,5 +1,5 @@
 /* 第一次進各建築與功能的白話導覽視窗（INTROS 文字表＋introOnce）。看過就記在 nw.intro，不再跳。 */
-
+import { lootOn } from '../core/gear/formula.js'; import { FORGE_INTRO_LOOT } from '../data/intro-loot.js';
 /** @param {import('../app/ctx.js').NwContext} X */
 export function installIntro(X) {
 
@@ -17,7 +17,7 @@ export function installIntro(X) {
     book: [{ icon: '📓', title: '測試員手冊', text: '新世界還在試玩，你是第一批冒險者！每完成一個任務就蓋一個章，拿字元和稱號詞條。字元是新世界的貨幣，之後可以買東西、打造裝備。' }],
     mail: [{ icon: '✉', title: '郵筒與信箱', text: '老師寄給你的信和禮物，都會放在信箱裡。村莊廣場旁的藍色郵筒冒出 ✉ 和數字，就是有信還沒領！走到郵筒旁邊按 Enter，或點背包裡的「✉ 信箱」，都能打開。按「領取」就能收下禮物，領過的信會留著，可以再看。' }],
     notice: [{ icon: '📢', title: '佈告欄', text: '活動、老師的公告、抓蟲榜，都貼在這裡！有新東西，木板上方會跳出「！」。🎪 活動：看現在有什麼活動、自己做到哪裡。🐛 抓蟲榜：發現遊戲怪怪的地方告訴老師，確認以後就會上榜。' }],
-    forge: [
+    forge: lootOn() ? FORGE_INTRO_LOOT : [
       { icon: '⚒', title: '鐵匠鋪', text: '這裡可以用打魔物拿到的材料，打造武器和裝備！做出來的東西穿上去，角色也會跟著變。' },
       { icon: '✨', title: '會發亮的圖紙', text: '材料夠了，圖紙就會發亮 ✨。帽子、衣服、手套、鞋子，對「會攻擊你的魔物」才有用喔。打造一定會成功，強化也一定會成功，不會壞掉。' },
       { icon: '📜', title: '先做一件試試看', text: '鐵匠送你一套布裝圖紙：布帽、布衣、布手套、布鞋。用灰色的材料就能做，先做一件試試看！' }

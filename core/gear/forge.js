@@ -1,4 +1,4 @@
-import { BP_PITY, BP_RATE } from '../../data/rewards.js'; import { upMaterial } from './up-mat.js';
+import { BP_PITY, BP_RATE } from '../../data/rewards.js'; import { upMaterial } from './up-mat.js'; import { lootOn } from './formula.js';
 import { CLOTH_BPS, COLOR_MUL, GEAR_DEFS, GEAR_MAX, GEAR_MAX_P, UP_COINS, UP_MATS } from '../../data/gear.js';
 import { COLOR_NAME, MAT_INFO } from '../../data/mats.js';
 import { MONSTERS } from '../../data/monsters.js';
@@ -166,7 +166,7 @@ export function craftList(nw) {
  * @param {NwSave} nw
  * @returns {{ can: number, text: string }|null}
  */
-export function forgeHint(nw) {
+export function forgeHint(nw) { if (lootOn()) return { can: 0, text: '材料夠了就去強化裝備，用不到的裝備可以分解' };   // 旗標開：沒有打造了
   const list = craftList(nw), can = list.filter(x => x.can).length;
   if (can) return { can, text: `現在可以做 ${can} 件！` };
   let best = null;

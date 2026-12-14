@@ -1,5 +1,5 @@
 /* 鐵匠鋪、商店、倉庫的入口：把存檔與同步函式包成 forge.js／shop.js 要的 ctx，並處理「做完／買完後」的任務與稱號檢查。 */
-import { MAT_INFO } from '../data/mats.js';
+import { MAT_INFO } from '../data/mats.js'; import { lootOn } from '../core/gear/formula.js';
 import { PX } from '../art/px.js';
 import { checkWords } from '../core/progress/words.js';
 import { openShop } from './shop.js';
@@ -42,12 +42,12 @@ export function installWorkshop(X) {
   function openShopUI() { openShop(shopCtx(), { onClose: () => { if (X.view === 'hub') X.viewHub(); } }); }
   async function openForgeUI() {
     await X.introOnce('forge');
-    if (!X.nw.forge.gift) {
+    if (!X.nw.forge.gift && !lootOn()) {   // 旗標開：鐵匠鋪不能打造了，不送布裝圖紙
       const got = giveClothBps(X.nw); X.saveNwNow();
       if (got.length) await X.showGift({ icon: '📜', title: `布裝圖紙 ×${got.length}`, note: '鐵匠送你一套布裝圖紙：布帽、布衣、布手套、布鞋。先做一件試試看！' });
     }
     const h = openForge(forgeCtx(), { onClose: () => { if (X.view === 'hub') X.viewHub(); } });
-    if (!X.nw.intro.forgeTour && !window.__NW_NOINTRO__ && craftList(X.nw).some(x => x.can)) {
+    if (!X.nw.intro.forgeTour && !lootOn() && !window.__NW_NOINTRO__ && craftList(X.nw).some(x => x.can)) {
       X.nw.intro.forgeTour = 1; X.saveNw();
       const st = h.state, made0 = X.nw.forge.made;
       /* 導覽中關掉鐵匠鋪：導覽的提示指著不存在的按鈕，自動收起來，不卡住畫面 */

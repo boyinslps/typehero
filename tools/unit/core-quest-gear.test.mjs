@@ -39,3 +39,18 @@ test('旗標開：sc3（學會 3 張圖紙）隱藏、主線 1-5／2-3 hold；�
   try { assert.equal(sideVisible(sc3), false); assert.equal(sideVisible(other), true); assert.equal(q('1-5').hold(n), true); assert.equal(q('2-3').hold(n), true); } finally { flag(false); }
   assert.equal(sideVisible(sc3), true);
 });
+
+test('旗標開：主線不會卡住——做到 1-4 或 2-2 的人，下一個任務還會出現（1-5、2-3 被跳過），而且做得完', async () => {
+  const { MAIN_QUESTS, currentQuest } = await import('../../core/progress/quests.js');
+  const ids = MAIN_QUESTS.map(q => q.id);
+  for (const last of ['1-4', '2-2']) {
+    const done = ids.slice(0, ids.indexOf(last) + 1);
+    const base = { quest: { done: [...done], p: {} }, unl: { forge: 1, rooms: 2 }, gear: [], forge: {}, hr: 99, zone: { grass: 5, forest: 5 }, dex: {}, hunts: 50, mats: {}, bp: [], stage: undefined };
+    flag(true);
+    try {
+      const cur = currentQuest(base);
+      assert.ok(cur, `做到 ${last}：旗標開時下一個任務存在`);
+      assert.notEqual(cur.id, '1-5'); assert.notEqual(cur.id, '2-3');
+    } finally { flag(false); }
+  }
+});
