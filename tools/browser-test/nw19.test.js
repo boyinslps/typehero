@@ -71,7 +71,7 @@ const goHunt = async (p, region, mon, star) => {
   ok(D.v2On() === true && D.NW_V2.on === true, '沒有瀏覽器環境、OPEN_STAGES 有 2b：V2 預設開著');
   ok((() => { const l = globalThis.location, w = globalThis.window; globalThis.location = { hostname: 'localhost' }; globalThis.window = { __NW_STAGES__: ['1'] }; try { return D.v2On() === false; } finally { if (l === undefined) delete globalThis.location; else globalThis.location = l; if (w === undefined) delete globalThis.window; else globalThis.window = w; } })(), 'localhost 用 __NW_STAGES__ = [\'1\'] 覆寫：V2 關著');
   ok(D.NW_V2.ver === 2.3 && D.NW_V2.uFloor === 300 && D.NW_V2.submitWin === 120 && D.NW_V2.k === 0.4 && D.NW_V2.cap === 600 && D.NW_V2.warnAt === 540 && D.NW_V2.starsPerDay === 2 && D.NW_V2.laneW === 3 && D.NW_V2.dayFull === 4 && D.NW_V2.failBase === 0.3 && D.NW_V2.workEvery === 600 && D.NW_V2.workMax === 2 && D.NW_V2.bonusMat === 1 && D.NW_V2.afkWin === 40 && D.NW_V2.flowCap === 1, 'NW_V2 常數照規格 v2.3 參數表');
-  ok(D.OPEN_STAGES.join() === '1,2a,2b,3s', 'OPEN_STAGES＝第 1 段、2a、2b、3s（2a 榮譽碑 2026-12-09 開了；組隊 3a 沒開）');
+  ok(D.OPEN_STAGES.join() === '1,2a,2b,3a,3s', 'OPEN_STAGES＝第 1 段、2a、2b、3a、3s（2a 榮譽碑、3a 組隊酒館都開了）');
 
   const b = await chromium.launch();
 
