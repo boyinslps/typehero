@@ -134,3 +134,10 @@
 2. `nw36` 在 main 上本來就壞，要不要另外修。
 3. 旗標要開之前還缺的東西見 `HANDOFF-GEAR-LOOP.md` §8（郵筒、防具新公式、倍率上限、+6～+10、套裝、觸控點一下、掉落率約 45%）。**旗標這次不開。**
 4. 建議：**可以推 main**（旗標關，golden 與寫入基準相同，學生只看到背包比較、發光、手機委託板），但請老師先決定版本號（3.18.9 或 3.18.9）；`nw36` 的既有失敗與未跑的測試請老師知道。
+
+## 9. 合併 main（v3.18.8，`OPEN_STAGES` 含 `3a`）之後重跑（2026-12-14）
+- 合併衝突：`config/version.js`（保留 3.18.9）、`data/versions.js`／`CHANGELOG.md`（3.18.9 在 3.18.8、3.18.7 之上）、`MODULE-INDEX`／三個 html 的 importmap（取 main 後重產＋`release:stamp`）；`config/flags.js` 自動合併，`OPEN_STAGES = ['1','2a','2b','3a','3s']`。
+- 為了跟 main 一致改的斷言：`tools/unit/flags-defaults.test.mjs`、`nw12`、`nw19`（OPEN_STAGES 含 3a）。
+- 重跑：`npm run check`（只剩 1 個違規：`screens/board.js` 行數 333→337，**`main` 上本來就有同一個**）、`unit` 359 全過、golden 5 組相同、`writes-baseline` 6 項相同。
+- 瀏覽器：nw44 nw46 nw47 nw49 nw1 nw12 nw19 nw28 nw13 nw14 nw18 nw23 nw25 nw26 nw27 nw29 nw31 nw35 nw48 nw4 t1～t7 通過（nw12／nw19 改斷言後重跑通過）；沒重跑 nw36（main 上本來就失敗）、seg0（合併前通過，沒動到相關檔）。
+- **旗標仍關。** 上層對話後來轉達「老師要掉落也上線、旗標預設開」，我**沒做**：原任務明說這次不開、不改欄位語意；而且 HANDOFF-GEAR-LOOP §8 的「旗標開之前還沒做」（郵筒要新存檔欄位、防具公式、倍率上限、強化 +6～+10）沒決定。等老師本人確認並決定這些，再另開獨立 commit。
