@@ -1,6 +1,8 @@
 /* 2b 鐵匠鋪＋倉庫（docs/SPEC-STAGE2.md §3、§6 的「nw11」；nw11 已經被榜單測試用掉，所以這份編號是 nw12）。
    開 window.__RULES；用 window.__NW_STAGES__ 開 2b（預設 OPEN_STAGES 只有 '1'）。
    截圖：OUT/nw12-forge.png、nw12-up.png、nw12-bag.png、nw12-mats.png、nw12-mobile.png、nw12-village.png */
+/* 旗標 __NW_LOOT__ 2026-12-14 起預設開；這份測的是旗標關的舊行為（打造、屬性克制、圖紙），所以強制關。旗標開的行為由 nw49 與單元測試負責 */
+globalThis.location = { hostname: 'localhost' }; globalThis.window = { __NW_LOOT__: false };
 const { chromium } = require('playwright'); const fs = require('fs');
 const path = require('path'); const M = path.join(__dirname, 'mock') + '/'; const OUT = process.argv[2] || require('os').tmpdir();
 const css = require('./tw.js')(OUT);
@@ -25,7 +27,7 @@ async function open(browser, o = {}) {
   await p.addInitScript(a => {
     window.__FS = a.s; window.__NW_SIDE__ = false; window.__RULES = true; window.__NW_LVGATE__ = false; localStorage.clear(); localStorage.setItem('mg_nw_fast', '1');
     window.__NW_CODE_HASH__ = a.hash; localStorage.setItem('mg_nw_code', a.hash); window.__NW_NOGIFT__ = true; window.__NW_NOINTRO__ = !a.intro;
-    if (a.stages) window.__NW_STAGES__ = a.stages;
+    window.__NW_LOOT__ = false; if (a.stages) window.__NW_STAGES__ = a.stages;
     window.confetti = () => {}; window.html2canvas = async () => document.createElement('canvas');
   }, { s: seed, hash, stages: o.stages === undefined ? ['1', '2b'] : o.stages, intro: !!o.intro });
   await p.route('**/*', r => {

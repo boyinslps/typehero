@@ -51,12 +51,14 @@ const hunt = (p, id, over) => { const [rk, mk, star] = id.split(':'); return p.e
 (async () => {
   const b = await chromium.launch();
   const gear = p => p.evaluate(() => JSON.parse(JSON.stringify({ gear: window.__NWG.nw.gear, dry: window.__NWG.nw.bpDry })));
-  let p = await open(b, { rot: true, nw: { zone: { grass: 2 } } });   // 旗標沒設：預設關
+  let p = await open(b, { rot: true, loot: false, nw: { zone: { grass: 2 } } });   // 旗標明確關（2026-12-14 起預設開）
   const before = (await gear(p)).gear.length;
   for (let i = 0; i < 8; i++) await hunt(p, 'grass:coo:1');
   let g = await gear(p);
-  ok(g.gear.length === before, '旗標預設關：打贏 8 場裝備沒有增加'); ok(!Object.keys(g.dry).some(k => k.startsWith('g:')), '旗標關：沒有動保底 g:coo'); await p.close();
+  ok(g.gear.length === before, '旗標關：打贏 8 場裝備沒有增加'); ok(!Object.keys(g.dry).some(k => k.startsWith('g:')), '旗標關：沒有動保底 g:coo'); await p.close();
 
+  p = await open(b, { rot: true, nw: { zone: { grass: 2 }, bpDry: { 'g:coo': 7 } } });   // 沒設覆寫＝正式站的預設（開）
+  { const n = (await gear(p)).gear.length; await hunt(p, 'grass:coo:1'); ok((await gear(p)).gear.length === n + 1, '旗標預設開（沒設覆寫）：打贏掉 1 件'); }
   p = await open(b, { rot: true, loot: true, nw: { zone: { grass: 2 }, bpDry: { 'g:coo': 7 } } });   // 保底 7 次＝機率 100%
   const n0 = (await gear(p)).gear.length;
   const s = await hunt(p, 'grass:coo:1');

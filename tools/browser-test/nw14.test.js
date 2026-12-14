@@ -1,6 +1,8 @@
 /* 2b-3 戰鬥接上裝備（docs/SPEC-STAGE2.md §3.2、§5 的 2b-3；編號 nw14：nw11 被榜單測試用掉、nw12 是鐵匠鋪、nw13 是舊存檔）。
    用 window.__NW_GEAR__（只在 localhost 有效）直接指定 gearStats 的結果：攻擊力與屬性、生命、盔甲減傷（不含亂打反擊）、舉盾秒數、紅線提早。
    另外用真的存檔（測試者之刃、炎牙刀）確認 gearStats 接到戰鬥。 */
+/* 旗標 __NW_LOOT__ 2026-12-14 起預設開；這份測的是旗標關的舊行為（打造、屬性克制、圖紙），所以強制關。旗標開的行為由 nw49 與單元測試負責 */
+globalThis.location = { hostname: 'localhost' }; globalThis.window = { __NW_LOOT__: false };
 const { chromium } = require('playwright'); const fs = require('fs');
 const path = require('path'); const M = path.join(__dirname, 'mock') + '/'; const OUT = process.argv[2] || require('os').tmpdir();
 const css = require('./tw.js')(OUT);
@@ -20,7 +22,7 @@ async function open(browser, o = {}) {
   p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push('console: ' + m.text()); });
   const { sha256Hex } = await import('../../nw-access.js');
   const hash = await sha256Hex('Test-Pass_9!x');
-  await p.addInitScript(a => {window.__NW_STAGES__ = ['1']; window.__BOARD_ROT__ = false; 
+  await p.addInitScript(a => {window.__NW_LOOT__ = false; window.__NW_STAGES__ = ['1']; window.__BOARD_ROT__ = false; 
     window.__FS = a.s; localStorage.clear(); localStorage.setItem('mg_nw_fast', '1'); window.__NW_CODE_HASH__ = a.hash; window.__NW_NOGIFT__ = true; window.__NW_NOINTRO__ = true; localStorage.setItem('mg_nw_code', a.hash);
     window.confetti = () => {}; window.html2canvas = async () => document.createElement('canvas');
     window.__NW_ATTACKS__ = a.attacks; if (a.gear) window.__NW_GEAR__ = a.gear; if (a.pattern) window.__NW_PATTERN__ = a.pattern;
