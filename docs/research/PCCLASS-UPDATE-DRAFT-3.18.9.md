@@ -1,4 +1,4 @@
-# v3.18.8 發版時要貼的訊息草稿（pcclass `games/index.html` 的 `TYPEHERO_UPDATES`）
+# v3.18.9 發版時要貼的訊息草稿（pcclass `games/index.html` 的 `TYPEHERO_UPDATES`）
 
 > 這裡只是草稿，**沒有去改 pcclass**（跨 repo）。老師說可以推 main、上線後，再貼進 `boyinslps/pcclass` 的 `games/index.html`，推到 pcclass 的 `main` 才會更新。
 > 規則（`CLAUDE.md`）：放最前面、保持 3～5 則、一則 20 字以內、只寫現在就玩得到的功能；**掉裝備旗標關著，學生這版拿不到，不能寫**。

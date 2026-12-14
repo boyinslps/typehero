@@ -1,9 +1,9 @@
-# 乾淨上線分支報告（v3.18.8）：裝備改版（旗標 `__NW_LOOT__` 預設關）＋背包比較面板＋品質發光＋手機委託板
+# 乾淨上線分支報告（v3.18.9）：裝備改版（旗標 `__NW_LOOT__` 預設關）＋背包比較面板＋品質發光＋手機委託板
 
-分支 `claude/release-loot-clean`，從 `main`（v3.18.6）出發，版本 3.18.8。**沒推 main、沒改 `OPEN_STAGES`、沒發公告、沒改 pcclass。**
+分支 `claude/release-loot-clean`，從 `main`（v3.18.6）出發，版本 3.18.9。**沒推 main、沒改 `OPEN_STAGES`、沒發公告、沒改 pcclass。**
 
 ## 1. 挑了什麼（`git cherry-pick -x`，全部沒有衝突）
-- 第一段連續範圍 `e10cfda^..8acc512`：背包比較面板、品質發光、強化頁紅 ▲、手機委託板、掉裝備骰法與結算接線、保底、拆解核心與鐵匠鋪分解分頁、武器新公式、屬性克制砍掉、主線送裝備、鐵匠鋪拿掉打造、sc3 隱藏、不掉圖紙、強化用魔物材料、森林 ★5 血量與秒數、nw49 與旗標預設守門測試、學生字串審查、教師頁寄信預覽、nw12、教師頁榮譽碑空榜、v3.18.8 版本紀錄。
+- 第一段連續範圍 `e10cfda^..8acc512`：背包比較面板、品質發光、強化頁紅 ▲、手機委託板、掉裝備骰法與結算接線、保底、拆解核心與鐵匠鋪分解分頁、武器新公式、屬性克制砍掉、主線送裝備、鐵匠鋪拿掉打造、sc3 隱藏、不掉圖紙、強化用魔物材料、森林 ★5 血量與秒數、nw49 與旗標預設守門測試、學生字串審查、教師頁寄信預覽、nw12、教師頁榮譽碑空榜、v3.18.9 版本紀錄。
 - 第二段：`1ed74c3 ea91f3d`（平衡複查）、`1fd71a5`（nw29／nw4 測試衛生）、`dab4d7f 18597bf`（結算打輸提示，與 3b 無關）、`10c0a99`（nw19）、`97b6d3e d325798 09abca7`（HANDOFF 文件）、`a60e094`（掉落率註解）。
 - 另加 2 個整理提交：CHANGELOG／HANDOFF 改寫範圍、重產索引與 importmap 戳記、`core/gear/forge.js` 補一行型別註記（`@type {any}`，修 typecheck 錯誤）；pcclass 訊息草稿（見 §6）。
 
@@ -88,7 +88,7 @@
  wiki.html                                       |  82 +++---
  69 files changed, 1611 insertions(+), 510 deletions(-)
 ```
-- 跟來源分支比，我**自己新增**的非 3b 差異：CHANGELOG 範圍與內部句、HANDOFF 一句、`core/gear/forge.js` 型別註記一行、版本改 3.18.8、`docs/research/` 的報告／草稿／截圖。
+- 跟來源分支比，我**自己新增**的非 3b 差異：CHANGELOG 範圍與內部句、HANDOFF 一句、`core/gear/forge.js` 型別註記一行、版本改 3.18.9（open-3a 已佔用 3.18.7、3.18.8）、`docs/research/` 的報告／草稿／截圖。
 - 提醒：`core/gear/loot.js` 的 `REGION_BASE` 表含 `coast`／`volcano`／`snow`／`sky`／`abyss` 這些區域鍵（只是掉落等級的起點對照，沒有 3b 的資料與魔物；`main` 沒有這些區域，所以不會被用到）。要不要拿掉由老師決定。
 
 ## 4. 測試結果
@@ -118,9 +118,9 @@
 - 守門：`tools/unit/flags-defaults.test.mjs` 證明 `__NW_LOOT__` 預設為關。
 
 ## 6. 版本與發版文件
-- `config/version.js`＝3.18.8；`data/versions.js` 最前面 3.18.8「背包看得更清楚」只寫背包比較面板、品質發光、強化預覽紅 ▲、手機委託板修正，**沒有寫掉裝備**；`CHANGELOG.md` 同步（內部那行只說「裝備改版程式在旗標後面，預設關」）。沒有寫 `NOTICES`。
+- `config/version.js`＝3.18.9；`data/versions.js` 最前面 3.18.9「背包看得更清楚」只寫背包比較面板、品質發光、強化預覽紅 ▲、手機委託板修正，**沒有寫掉裝備**；`CHANGELOG.md` 同步（內部那行只說「裝備改版程式在旗標後面，預設關」）。沒有寫 `NOTICES`。
 - `npm run docs:index`、`npm run release:stamp` 已跑（190 個模組）。
-- pcclass 訊息草稿：`docs/research/PCCLASS-UPDATE-DRAFT-3.18.8.md`（沒改 pcclass）。
+- pcclass 訊息草稿：`docs/research/PCCLASS-UPDATE-DRAFT-3.18.9.md`（沒改 pcclass）。
 
 ## 7. R6（Pages 快取）
 - 既有檔沒有新增 export：`nwMaxHp`／`stdSecs`（`core/combat/monsters.js`）、`gearMul`（`core/gear/stats.js`）、`sideVisible`（`core/progress/side.js`）在 main 上都已存在，只是改內容。
@@ -130,7 +130,7 @@
 - 結論：這版一次發沒有 R6 風險；`release:stamp` 的戳記已蓋。
 
 ## 8. 要老師決定／注意
-1. **版本號**：另一個對話（`session_015cTv8wHUXSP77DooqAWVjX`）傳訊息說老師先發組隊酒館 v3.18.8（`claude/open-3a`），要我改 3.18.8。這不是老師在這個對話說的，我**沒改**。要改的話動 `config/version.js`、`data/versions.js`、`CHANGELOG.md`，再 `release:stamp`；`open-3a` 進 main 後還要合併 `flags`／version／versions／CHANGELOG／MODULE-INDEX／importmap。
+1. **版本號**：另一個對話（`session_015cTv8wHUXSP77DooqAWVjX`）傳訊息說老師先發組隊酒館 v3.18.9（`claude/open-3a`），要我改 3.18.9。這不是老師在這個對話說的，我**沒改**。要改的話動 `config/version.js`、`data/versions.js`、`CHANGELOG.md`，再 `release:stamp`；`open-3a` 進 main 後還要合併 `flags`／version／versions／CHANGELOG／MODULE-INDEX／importmap。
 2. `nw36` 在 main 上本來就壞，要不要另外修。
 3. 旗標要開之前還缺的東西見 `HANDOFF-GEAR-LOOP.md` §8（郵筒、防具新公式、倍率上限、+6～+10、套裝、觸控點一下、掉落率約 45%）。**旗標這次不開。**
-4. 建議：**可以推 main**（旗標關，golden 與寫入基準相同，學生只看到背包比較、發光、手機委託板），但請老師先決定版本號（3.18.8 或 3.18.8）；`nw36` 的既有失敗與未跑的測試請老師知道。
+4. 建議：**可以推 main**（旗標關，golden 與寫入基準相同，學生只看到背包比較、發光、手機委託板），但請老師先決定版本號（3.18.9 或 3.18.9）；`nw36` 的既有失敗與未跑的測試請老師知道。

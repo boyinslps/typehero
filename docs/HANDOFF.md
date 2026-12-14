@@ -2,9 +2,9 @@
 
 > **在別的雲端（只讀得到 GitHub）接手的 Claude，先讀 [HANDOFF-CLOUD.md](HANDOFF-CLOUD.md)，提示詞在 [PROMPT-CLOUD.md](PROMPT-CLOUD.md)。**
 
-## 2026-12-10～12-13 v3.18.5、v3.18.6 上 main；v3.18.8 在分支上（v3.18.7 是另一條 claude/open-3a 的組隊酒館開放）；刷寶掉裝備做在旗標後面（分支 `claude/integration-test-fixes`）
+## 2026-12-10～12-13 v3.18.5、v3.18.6 上 main；v3.18.9 在分支上（v3.18.7、v3.18.8 是另一條 claude/open-3a 的組隊酒館開放與修正）；刷寶掉裝備做在旗標後面（分支 `claude/integration-test-fixes`）
 - **已上線**：v3.18.5 榮譽碑即時更新（學生端直接寫 `mg_scores` 頂層 `nwGrade`／`nwCls`／`nwHr`／`nwPw`／`nwMain`／`nwExp`，教師頁不用按「更新榜單」）；v3.18.6 委託板每區一塊（`nw.boards`）＋區域分頁、存檔認得紫橙金與 29 件新裝備（欄位 `lv`／`r`／`af`）、酒館連線修正。內容見 `CHANGELOG.md`，試玩報告 [`research/INTEGRATION-PLAYTEST.md`](research/INTEGRATION-PLAYTEST.md)。
-- **v3.18.8（版本號蓋在乾淨分支 `claude/release-loot-clean`，還沒上 main；第 3b、第 5 段、大劍、成語標點英文題留在 `claude/integration-test-fixes`，沒帶進來）**：背包比較面板（紅升綠降）、品質發光、手機委託板修正、學生字串審查（「拆解」改叫「分解」）。
+- **v3.18.9（版本號蓋在乾淨分支 `claude/release-loot-clean`，還沒上 main；第 3b、第 5 段、大劍、成語標點英文題留在 `claude/integration-test-fixes`，沒帶進來）**：背包比較面板（紅升綠降）、品質發光、手機委託板修正、學生字串審查（「拆解」改叫「分解」）。
 - **旗標後面的（學生看不到）**：刷寶掉裝備的步驟 D 做在旗標 `window.__NW_LOOT__` 後面（`core/gear/formula.js` 的 `lootOn()`，**正式站預設關**，關著時所有人的數字與畫面都不變）。做了什麼、還缺什麼、哪些要老師決定，看 [`HANDOFF-GEAR-LOOP.md`](HANDOFF-GEAR-LOOP.md) §8；存檔欄位看 [`architecture/FIREBASE-DATA.md`](architecture/FIREBASE-DATA.md) §2。
 - 測試：`nw12` 寫死 `OPEN_STAGES` 不含 `2a` 的舊斷言已改（`2311743`）；`nw19` 同一個舊斷言在分支 `claude/swarm-3-fun` 一起改了。
 
