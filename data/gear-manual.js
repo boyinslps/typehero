@@ -51,7 +51,7 @@ export const MANUAL_PAGES = [
   ...MON_ORDER.map(mk => ({ id: 'mon_' + mk, title: `${MONSTERS[mk].name}會掉什麼`, art: 'mon:' + mk,
     lines: [...monLines(mk), '想要哪一件，就去打牠。'] })),
   { id: 'chance', title: '怎麼比較容易掉', art: 'stars', lines: [
-    '每次打贏，不一定都會掉。',
+    '每次打贏，不一定都會掉，平均大約打 3 場會掉 1 件。',
     '這隻魔物沒掉，下一次就會比較容易掉。',
     '掉了以後，又從頭開始算。',
     '打的魔物星星越多，越容易掉到好顏色的裝備。'] },
