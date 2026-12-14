@@ -1,9 +1,9 @@
-# 乾淨上線分支報告：裝備改版（旗標 `__NW_LOOT__` 預設關）＋背包比較面板＋品質發光＋手機委託板
+# 乾淨上線分支報告（v3.18.8）：裝備改版（旗標 `__NW_LOOT__` 預設關）＋背包比較面板＋品質發光＋手機委託板
 
-分支 `claude/release-loot-clean`，從 `main`（v3.18.6）出發，版本 3.18.7。**沒推 main、沒改 `OPEN_STAGES`、沒發公告、沒改 pcclass。**
+分支 `claude/release-loot-clean`，從 `main`（v3.18.6）出發，版本 3.18.8。**沒推 main、沒改 `OPEN_STAGES`、沒發公告、沒改 pcclass。**
 
 ## 1. 挑了什麼（`git cherry-pick -x`，全部沒有衝突）
-- 第一段連續範圍 `e10cfda^..8acc512`：背包比較面板、品質發光、強化頁紅 ▲、手機委託板、掉裝備骰法與結算接線、保底、拆解核心與鐵匠鋪分解分頁、武器新公式、屬性克制砍掉、主線送裝備、鐵匠鋪拿掉打造、sc3 隱藏、不掉圖紙、強化用魔物材料、森林 ★5 血量與秒數、nw49 與旗標預設守門測試、學生字串審查、教師頁寄信預覽、nw12、教師頁榮譽碑空榜、v3.18.7 版本紀錄。
+- 第一段連續範圍 `e10cfda^..8acc512`：背包比較面板、品質發光、強化頁紅 ▲、手機委託板、掉裝備骰法與結算接線、保底、拆解核心與鐵匠鋪分解分頁、武器新公式、屬性克制砍掉、主線送裝備、鐵匠鋪拿掉打造、sc3 隱藏、不掉圖紙、強化用魔物材料、森林 ★5 血量與秒數、nw49 與旗標預設守門測試、學生字串審查、教師頁寄信預覽、nw12、教師頁榮譽碑空榜、v3.18.8 版本紀錄。
 - 第二段：`1ed74c3 ea91f3d`（平衡複查）、`1fd71a5`（nw29／nw4 測試衛生）、`dab4d7f 18597bf`（結算打輸提示，與 3b 無關）、`10c0a99`（nw19）、`97b6d3e d325798 09abca7`（HANDOFF 文件）、`a60e094`（掉落率註解）。
 - 另加 2 個整理提交：CHANGELOG／HANDOFF 改寫範圍、重產索引與 importmap 戳記、`core/gear/forge.js` 補一行型別註記（`@type {any}`，修 typecheck 錯誤）；pcclass 訊息草稿（見 §6）。
 
@@ -14,7 +14,82 @@
 - `git diff origin/claude/integration-test-fixes HEAD --stat`：76 個檔，**全是 3b／星圖／大劍／成語標點英文題相關或版本、索引、importmap 戳記**（新增的只有刪除或對應的反向修改）。共用檔逐一看過：`screens/hunt.js`（星圖效果、英文可疑標記那幾行）、`screens/board.js`（成語／標點題名）、`core/progress/quests.js`（`S3B` 章節）、`data/monsters.js`（3B 攤進去）、`app/nw.js`、`screens/hub.js`、`art/px.js`（3b 背景）、`oldworld/state.js`／`assets.js`（題庫）、`core/save/types.js`／`normalize.js`（`starLit`）、`screens/battle.js`（樣式搬家與 3b 接線）。每個差異都是 3b／星圖／大劍／題庫。
 - 新增行掃描：`git diff origin/main HEAD | grep '^+'` 搜 `nw_english|nw_idiom|nw_punct|starLit|cleanLit|great|EN_DMG|珊瑚|熔岩|墨鱗|機械蟹|章魚|stage-3b|quests-3b|星圖`：**0 筆**。
 - 存檔層：`git diff origin/main HEAD --stat -- core/save svc firestore-rules.txt` 空（沒動）。只改到 `config/version.js`。`screens/battle.js`、`data/monsters.js`、`data/regions.js` 與 main 相同。
-- `git diff origin/main HEAD --stat` 共 63 個檔（清單見提交；全是裝備、背包、委託板、文件、測試、版本與索引）。
+- `git diff origin/main HEAD --stat`（寫報告前的樣子；之後只多了本報告與截圖）：
+
+```
+ CHANGELOG.md                                    |  11 +
+ art/card.js                                     |   5 +-
+ art/gear-glow.js                                |  15 +
+ config/version.js                               |   2 +-
+ core/combat/monsters.js                         |   6 +-
+ core/gear/compare.js                            |  22 ++
+ core/gear/forge.js                              |   9 +-
+ core/gear/formula.js                            |  25 ++
+ core/gear/items.js                              |   4 +-
+ core/gear/loot-table.js                         |  18 ++
+ core/gear/loot.js                               | 119 ++++++++
+ core/gear/salvage.js                            |  37 +++
+ core/gear/stats.js                              |   6 +-
+ core/gear/up-mat.js                             |  20 ++
+ core/progress/quest-gear.js                     |  28 ++
+ core/progress/quests.js                         |   6 +-
+ core/progress/side.js                           |   6 +-
+ data/loot-balance.js                            |   8 +
+ data/quests.js                                  |   8 +-
+ data/versions.js                                |  11 +
+ docs/HANDOFF-GEAR-LOOP.md                       |  29 +-
+ docs/HANDOFF.md                                 |   6 +
+ docs/SPEC-BOARD-ROTATION.md                     |   2 +-
+ docs/architecture/FIREBASE-DATA.md              |  16 +-
+ docs/architecture/MODULE-INDEX.md               |  70 +++--
+ docs/architecture/ROADMAP.json                  |  46 +--
+ docs/research/INTEGRATION-PLAYTEST.md           |   4 +-
+ docs/research/LOOT-FLAG-CHECK.md                |  78 +++++
+ docs/research/PCCLASS-UPDATE-DRAFT-3.18.7.md    |  14 +
+ docs/research/RELEASE-LOOT-CLEAN.md             |  54 ++++
+ docs/research/shots-loot-clean/mobile-board.png | Bin 0 -> 215975 bytes
+ docs/research/shots-loot-clean/off-forge.png    | Bin 0 -> 178691 bytes
+ docs/research/shots-loot-clean/on-bag-hover.png | Bin 0 -> 168819 bytes
+ docs/research/shots-loot-clean/on-forge.png     | Bin 0 -> 181661 bytes
+ index.html                                      | 373 ++++++++++++------------
+ screens/bag.js                                  |   6 +-
+ screens/board.js                                |   2 +-
+ screens/forge.js                                |  24 +-
+ screens/gear-compare.js                         |  49 ++++
+ screens/hunt.js                                 |   6 +-
+ screens/party.js                                |   2 +-
+ screens/result-loot.js                          |  14 +
+ screens/result-tips.js                          |  17 ++
+ screens/result.js                               |   6 +-
+ screens/salvage.js                              |  45 +++
+ screens/wiki-mons.js                            |   4 +-
+ teacher.html                                    | 231 ++++++++-------
+ teacher/gifts.js                                |   8 +-
+ teacher/rank-levels.js                          |   2 +-
+ tools/architecture/map.json                     |   2 +-
+ tools/browser-test/README.md                    |   3 +-
+ tools/browser-test/__writes__/hunt.json         |  51 +---
+ tools/browser-test/nw12.test.js                 |   2 +-
+ tools/browser-test/nw19.test.js                 |  14 +-
+ tools/browser-test/nw29.test.js                 |   4 +-
+ tools/browser-test/nw4.test.js                  |   8 +-
+ tools/browser-test/nw49.test.js                 |  90 ++++++
+ tools/browser-test/t5.test.js                   |   5 +
+ tools/unit/core-gear-compare.test.mjs           |  26 ++
+ tools/unit/core-gear-formula.test.mjs           |  68 +++++
+ tools/unit/core-gear-loot-roll.test.mjs         |  78 +++++
+ tools/unit/core-gear-salvage.test.mjs           |  18 ++
+ tools/unit/core-quest-gear.test.mjs             |  41 +++
+ tools/unit/flags-defaults.test.mjs              |  23 ++
+ tools/unit/screens-result-loot.test.mjs         |  12 +
+ tools/unit/screens-result-tips.test.mjs         |  35 +++
+ tools/unit/student-text.test.mjs                |  67 +++++
+ tools/unit/teacher-gift-label.test.mjs          |  18 ++
+ wiki.html                                       |  82 +++---
+ 69 files changed, 1611 insertions(+), 510 deletions(-)
+```
+- 跟來源分支比，我**自己新增**的非 3b 差異：CHANGELOG 範圍與內部句、HANDOFF 一句、`core/gear/forge.js` 型別註記一行、版本改 3.18.8、`docs/research/` 的報告／草稿／截圖。
+- 提醒：`core/gear/loot.js` 的 `REGION_BASE` 表含 `coast`／`volcano`／`snow`／`sky`／`abyss` 這些區域鍵（只是掉落等級的起點對照，沒有 3b 的資料與魔物；`main` 沒有這些區域，所以不會被用到）。要不要拿掉由老師決定。
 
 ## 4. 測試結果
 | 項目 | 結果 |
@@ -30,15 +105,22 @@
 
 注意：`nw13`、`nw18` 顯示 0 秒（很快就過），沒細查是不是測試本身很短。
 
+## 5a. 補測（advisor 要求；`deviceScaleFactor` 2，截圖 `off-compare.png`、`on-compare.png`）
+- 旗標**關**：身上灰帽，背包有藍帽，滑鼠移到藍帽→面板出現「比身上的『布帽』：生命 +40 ▲　戰力 34 ▲」（紅色 ▲）；藍、綠格子有發光、灰色不發；`elemMulOf` 倍率有 1.05／0.95（屬性克制還在）。
+- 旗標**開**：同樣有比較面板；`elemMulOf` 全是 1（屬性克制沒了）；打贏 10 場後，掉的裝備**穿得上**（`nw.eq` 有它），強化 +0→+1 成功；沒有 JS 錯誤。
+- `nw13`、`nw18` 0 秒是因為它們只測純函式，看過 log 都是「全部通過」。
+- `nw36` 在 `main` 上同一項失敗，已用 `main` 的 worktree 執行確認（`logs-main/nw36.log` 只有那一項 FAIL）。
+- 圖鑑的「怕／不怕」旗標開時隱藏：只有程式碼上確認（`wiki-mons.js` 的 `lootOn() ? [] :`），沒有截圖證明。
+
 ## 5. 旗標關／開實測（`shots.test.js` 臨時腳本，新帳號、deviceScaleFactor 1；截圖在 `docs/research/shots-loot-clean/`）
 - **旗標關（預設）**：打贏 12 場掉 0 件裝備；鐵匠鋪分頁是「打造、強化」；背包文字沒有「怕」字樣（這條在旗標關時原本就沒有，不是檢查屬性克制，屬性克制由 golden 數字相同證明）；沒有 JS 錯誤。背包滑鼠移上去出現說明面板（比較面板）、綠色裝備有發光、手機 390px 委託板招牌與分頁沒有重疊。
 - **旗標開（`window.__NW_LOOT__ = true`，這次不開）**：打贏 12 場掉 5 件；鐵匠鋪分頁是「強化、拆解」（沒有打造）；強化頁正常；`nw49` 另證明：武器走新公式、保底、不掉圖紙、拆解後背包少一件字元增加；沒有 console 錯誤。
 - 守門：`tools/unit/flags-defaults.test.mjs` 證明 `__NW_LOOT__` 預設為關。
 
 ## 6. 版本與發版文件
-- `config/version.js`＝3.18.7；`data/versions.js` 最前面 3.18.7「背包看得更清楚」只寫背包比較面板、品質發光、強化預覽紅 ▲、手機委託板修正，**沒有寫掉裝備**；`CHANGELOG.md` 同步（內部那行只說「裝備改版程式在旗標後面，預設關」）。沒有寫 `NOTICES`。
+- `config/version.js`＝3.18.8；`data/versions.js` 最前面 3.18.8「背包看得更清楚」只寫背包比較面板、品質發光、強化預覽紅 ▲、手機委託板修正，**沒有寫掉裝備**；`CHANGELOG.md` 同步（內部那行只說「裝備改版程式在旗標後面，預設關」）。沒有寫 `NOTICES`。
 - `npm run docs:index`、`npm run release:stamp` 已跑（190 個模組）。
-- pcclass 訊息草稿：`docs/research/PCCLASS-UPDATE-DRAFT-3.18.7.md`（沒改 pcclass）。
+- pcclass 訊息草稿：`docs/research/PCCLASS-UPDATE-DRAFT-3.18.8.md`（沒改 pcclass）。
 
 ## 7. R6（Pages 快取）
 - 既有檔沒有新增 export：`nwMaxHp`／`stdSecs`（`core/combat/monsters.js`）、`gearMul`（`core/gear/stats.js`）、`sideVisible`（`core/progress/side.js`）在 main 上都已存在，只是改內容。
@@ -48,7 +130,7 @@
 - 結論：這版一次發沒有 R6 風險；`release:stamp` 的戳記已蓋。
 
 ## 8. 要老師決定／注意
-1. **版本號**：另一個對話（`session_015cTv8wHUXSP77DooqAWVjX`）傳訊息說老師先發組隊酒館 v3.18.7（`claude/open-3a`），要我改 3.18.8。這不是老師在這個對話說的，我**沒改**。要改的話動 `config/version.js`、`data/versions.js`、`CHANGELOG.md`，再 `release:stamp`；`open-3a` 進 main 後還要合併 `flags`／version／versions／CHANGELOG／MODULE-INDEX／importmap。
+1. **版本號**：另一個對話（`session_015cTv8wHUXSP77DooqAWVjX`）傳訊息說老師先發組隊酒館 v3.18.8（`claude/open-3a`），要我改 3.18.8。這不是老師在這個對話說的，我**沒改**。要改的話動 `config/version.js`、`data/versions.js`、`CHANGELOG.md`，再 `release:stamp`；`open-3a` 進 main 後還要合併 `flags`／version／versions／CHANGELOG／MODULE-INDEX／importmap。
 2. `nw36` 在 main 上本來就壞，要不要另外修。
 3. 旗標要開之前還缺的東西見 `HANDOFF-GEAR-LOOP.md` §8（郵筒、防具新公式、倍率上限、+6～+10、套裝、觸控點一下、掉落率約 45%）。**旗標這次不開。**
-4. 建議：**可以推 main**（旗標關，golden 與寫入基準相同，學生只看到背包比較、發光、手機委託板），但請老師先決定版本號（3.18.7 或 3.18.8）；`nw36` 的既有失敗與未跑的測試請老師知道。
+4. 建議：**可以推 main**（旗標關，golden 與寫入基準相同，學生只看到背包比較、發光、手機委託板），但請老師先決定版本號（3.18.8 或 3.18.8）；`nw36` 的既有失敗與未跑的測試請老師知道。
