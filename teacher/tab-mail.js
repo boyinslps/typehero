@@ -6,7 +6,7 @@ import * as P from '../svc/paths.js';
 import { loadScores, loadMails, invalidate, audRecipients, audText } from './data.js';
 import { clsShort, toMs } from './nw.js';
 import { GIFT_TYPES, giftType, newItem, itemLabel, itemError, optionsHtml, filterOpts, hintText, fixGear, gearFieldsHtml } from './gifts.js';
-import { $, $$, esc, uid, fmtT, fromInput, log, modal, ask, toast, errText, confirmBig, previewMail, mailCardHtml, mailSummary, matchStudent, helpBox } from './util.js';
+import { mountManualMail } from './manual-mail.js'; import { $, $$, esc, uid, fmtT, fromInput, log, modal, ask, toast, errText, confirmBig, previewMail, mailCardHtml, mailSummary, matchStudent, helpBox } from './util.js';
 
 const SRC = [['', '全部來源'], ['manual', '手動寄的'], ['event', '活動獎勵'], ['bug', '回報獎勵'], ['award', '頒獎']];
 const srcName = s => s === 'manual' ? '手動' : (s || '').startsWith('event') ? '活動' : s === 'bug' ? '回報' : s === 'award' ? '頒獎' : (s || '—');
@@ -39,7 +39,7 @@ export default async function mount(el, ctx, params) {
   el.innerHTML = `<h2>✉ 信箱</h2>
     ${helpBox(['先選收件人（全校、整班，或幾位學生），寫標題和內容，需要的話放禮物，按「預覽並寄出」。', '預覽會顯示學生看到的樣子和寄給幾個人，確認了才會真的寄出。', '寄出的信學生下次進新世界就收得到；已經領走的東西，收回也扣不回來。', '要寄給幾位學生：到「學生」分頁勾選，再按「寄信給勾選的 N 人」比較快。'])}
     <div class="grid2"><div data-form class="px-panel in"></div><div><div class="px-panel in" data-pv></div></div></div>
-    <h3>寄出紀錄</h3><div class="row" style="margin-bottom:6px"><select class="inp" data-src>${SRC.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select>
+    <div data-manual-mail></div><h3>寄出紀錄</h3><div class="row" style="margin-bottom:6px"><select class="inp" data-src>${SRC.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select>
       <span class="dim" data-mcount></span></div><div class="tscroll" style="max-height:60vh" data-sent></div>`;
 
   function paintForm() {
@@ -223,7 +223,7 @@ export default async function mount(el, ctx, params) {
     invalidate('mails'); mails = await loadMails(true); paintSent(); toast('已收回');
   }
 
-  paintForm(); paintPreview(); paintSent();
+  paintForm(); paintPreview(); paintSent(); mountManualMail($('[data-manual-mail]', el), async () => { invalidate('mails'); mails = await loadMails(true); paintSent(); });
   /* 從人物卡按「給東西」來的：收件人已經帶好，直接停在「加一個禮物」 */
   if (params.gift) { const a = $('[data-addgift]', el); if (a) { a.focus(); a.scrollIntoView({ block: 'center' }); } }
 }
