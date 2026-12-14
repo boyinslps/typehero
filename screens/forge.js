@@ -111,7 +111,7 @@ export function openForge(ctx, opts = {}) {
       ${lootOn() ? '' : `<button class="px-btn fg-tab" data-tab="make" aria-pressed="${st.tab === 'make'}">⚒ 打造</button>`}
       <button class="px-btn fg-tab" data-tab="up" aria-pressed="${st.tab === 'up'}">✨ 強化</button>${lootOn() ? `<button class="px-btn fg-tab" data-tab="salvage" aria-pressed="${st.tab === 'salvage'}">♻ 分解</button>` : ''}
       <span class="px-text" style="margin-left:auto;font-weight:900">🪙 <b data-coins>${nw.coins.toLocaleString()}</b> 字元</span>
-      <button class="px-btn" data-forge-close>關閉</button></div>`;
+      ${lootOn() ? '<button class="px-btn" data-open-manual>📖 裝備手冊</button>' : ''}<button class="px-btn" data-forge-close>關閉</button></div>`;
   }
 
   /* ── 打造 ── */

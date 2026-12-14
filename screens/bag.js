@@ -11,7 +11,7 @@ import { titleBadgeHtml, tierOf, CARD_CSS, equipSlotHtml, flowText, EQUIP_LEFT, 
 import { PX } from '../art/px.js';
 import { wordById, WORDS, wordOpen, setTitleParts } from '../core/progress/words.js';
 import { WORD_GROUPS } from '../data/words.js';
-import { doEquip } from '../core/gear/forge.js'; import { mountGearTip } from './gear-compare.js'; import { lootOn } from '../core/gear/formula.js';
+import { doEquip } from '../core/gear/forge.js'; import { mountGearTip } from './gear-compare.js'; import { lootOn } from '../core/gear/formula.js'; import './gear-manual.js';
 import { REGIONS } from '../data/regions.js';
 
 /* R6：nw-data.js 新增的 export 這版先不跨檔 import（Pages 快取讓新舊檔混搭），以下是 nw-data.js 同名函式的本地複本；下一版改回 import 並刪掉 */
@@ -145,7 +145,7 @@ export function installBag(X) {
           <div class="px-img" data-hero style="background:#0e0b16;padding:6px;border:3px solid #0a0714"></div>
           <div class="flex flex-col gap-6" style="align-self:flex-start">${EQUIP_RIGHT.map(([k, n]) => slot(k, n)).join('')}</div>
         </div>
-        <div class="flex gap-2 mt-2 flex-wrap justify-center"><button class="px-btn" data-bag-act="creator">💇 改造型</button></div>
+        <div class="flex gap-2 mt-2 flex-wrap justify-center"><button class="px-btn" data-bag-act="creator">💇 改造型</button>${lootOn() ? '<button class="px-btn" data-open-manual>📖 裝備手冊</button>' : ''}</div>
         <p class="text-xs mt-2" style="color:#aab0d8">${stageOpen('2b') ? '到鐵匠鋪打造裝備，穿上去角色會跟著變。' : '頭盔、盔甲、護手、護腳要等鐵匠鋪開張才能穿，穿上去角色會跟著變。'}</p>`;
       X.mountSprites(c);
       c.querySelector('[data-hero]').replaceChildren(PX.hero(X.myHero(), 5));

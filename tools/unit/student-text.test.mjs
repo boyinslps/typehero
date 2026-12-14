@@ -11,7 +11,7 @@ const read = p => readFileSync(new URL(p, ROOT), 'utf8');
 const FILES = [
   'screens/board-tabs.js', 'screens/gear-compare.js', 'screens/salvage.js', 'screens/result-loot.js', 'screens/result-tips.js',
   'screens/guild.js', 'screens/party.js', 'screens/forge.js', 'screens/bag.js',
-  'core/progress/quest-gear.js', 'data/gear-loot.js',
+  'core/progress/quest-gear.js', 'data/gear-loot.js', 'data/gear-manual.js', 'screens/gear-manual.js', 'art/manual-art.js', 'teacher/manual-mail.js',
   ...readdirSync(new URL('core/gear/', ROOT)).filter(f => f.endsWith('.js')).map(f => 'core/gear/' + f)
 ];
 

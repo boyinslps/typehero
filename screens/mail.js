@@ -1,7 +1,7 @@
 /* 信箱：讀 mg_mail、領取（含多分頁防重領）、信箱視窗、背包與村莊的小紅點。 */
 import { GEAR_MAX } from '../data/gear.js';
 import { checkWords } from '../core/progress/words.js';
-import * as P from '../svc/paths.js';
+import * as P from '../svc/paths.js'; import { MANUAL_MAIL_ID } from '../data/gear-manual.js'; import { lootOn } from '../core/gear/formula.js'; import './gear-manual.js';
 
 /** @param {import('../app/ctx.js').NwContext} X */
 export function installMail(X) {
@@ -99,7 +99,7 @@ export function installMail(X) {
             : known ? `<button class="px-btn gold" data-claim="${escHtml(m.id)}">領取</button>` : '<span class="px-chip" style="color:#e5705f">還不能領</span>'}</div>
         ${m.body ? `<p class="px-text mt-1" style="font-size:.98em;line-height:1.6;white-space:pre-wrap">${escHtml(m.body)}</p>` : ''}
         ${items.length ? `<div class="flex gap-2 flex-wrap mt-1">${items.map(it => `<span class="px-chip">${escHtml(itemLabel(it))}</span>`).join('')}</div>` : ''}
-        ${!known && !got ? '<p class="text-sm mt-1" style="color:#e5705f">這封信裡有這個版本還不認得的東西，請按 F5 重新整理再來領。</p>' : ''}</div>`;
+        ${m.id === MANUAL_MAIL_ID && lootOn() ? '<button class="px-btn gold mt-2" data-open-manual>📖 打開手冊</button>' : ''}${!known && !got ? '<p class="text-sm mt-1" style="color:#e5705f">這封信裡有這個版本還不認得的東西，請按 F5 重新整理再來領。</p>' : ''}</div>`;
     }).join('');
   }
 
