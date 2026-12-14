@@ -51,7 +51,7 @@
   [
    "rooms",
    false,
-   false
+   true
   ],
   [
    "star",
@@ -100,12 +100,14 @@
   ]
  ],
  "syncUnlocks": [
+  "rooms",
   "rank",
   "shop",
   "forge",
   "storage"
  ],
  "grantUnlock": [
+  "rooms",
   "rank",
   "shop",
   "forge",
@@ -118,6 +120,7 @@
  "unlockedNames": [
   [],
   [
+   "組隊酒館",
    "榮譽碑",
    "商店",
    "鐵匠鋪",

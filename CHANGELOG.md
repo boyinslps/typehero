@@ -5,6 +5,13 @@
 
 ---
 
+## v3.18.7 — 2026-12-14 — 組隊酒館（3a）對學生開放
+
+> 與 `VERSION_LOG` 同步。`OPEN_STAGES` 加入 `'3a'`（老師 2026-12-14 決定開放；兩台真機實測改在開放後由老師試一次）。程式在 v3.18.6 已經在 main（`screens/party.js`、`screens/battle-party.js`、掉線偵測、同時加入超過 4 人自己退出、隊友斷網補回完整資料），這版只開關。
+> 單元快照 `core-progress.json`：組隊酒館建築從「看不到」變成「Lv8 前鎖著」，`nextLock`／`unlockedNames` 多了「組隊酒館」，都是開放的預期結果。
+
+---
+
 ## v3.18.6 — 2026-12-12 — 委託板每區一塊、區域分頁（整合版）
 
 > 與 `VERSION_LOG` 同步。`OPEN_STAGES` 不變。整合 `claude/integration-test`（裝備改版步驟 B、委託板每區一塊、酒館連線修正）與 `claude/integration-test-fixes`（試玩修正）；報告見 `docs/research/INTEGRATION-PLAYTEST.md`。

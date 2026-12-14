@@ -43,7 +43,7 @@ async function open(browser, o = {}) {
   const b = await chromium.launch();
   const p = await open(b);
   const D = await p.evaluate(async () => { const m = await import('./nw-data.js'); return { stages: m.OPEN_STAGES, v2: m.v2On(), rot: m.boardRotOn(), o2b: m.stageOpen('2b'), o3s: m.stageOpen('3s'), o2a: m.stageOpen('2a') }; });
-  ok(D.stages.join() === '1,2a,2b,3s' && D.o2b && D.o3s && D.o2a && D.v2 && D.rot, '沒有覆寫：開 1、2a、2b、3s，V2 與新委託板開著');
+  ok(D.stages.join() === '1,2a,2b,3a,3s' && D.o2b && D.o3s && D.o2a && D.v2 && D.rot, '沒有覆寫：開 1、2a、2b、3a、3s，V2 與新委託板開著');
   await p.waitForSelector('.vb[data-bld="forge"]');
   const lock = k => p.evaluate(k => ((document.querySelector(`[data-bld="${k}"]`) || {}).textContent || '').includes('🔒'), k);
   ok(!(await lock('forge')) && !(await lock('shop')) && !(await p.evaluate(() => (document.querySelector('[data-bld="rank"]').textContent || '').includes('施工中'))), '村莊：鐵匠鋪、商店沒有施工中樣式；榮譽碑段已開，不是施工中（等級夠不夠另看 Lv7）');
