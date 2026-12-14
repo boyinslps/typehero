@@ -1,6 +1,6 @@
 import { GEAR_COLORS, GEAR_DEFS, GEAR_TB, POWER_BASE, defColors } from '../../data/gear.js';
 import { GIFT_WEAPONS } from '../../data/weapons.js';
-import { LOOT_GEAR } from '../../data/gear-loot.js'; import { lootOn, weaponAtk } from './formula.js';
+import { LOOT_GEAR } from '../../data/gear-loot.js'; import { lootOn, weaponAtk, armorValue } from './formula.js';
 /**
  * @typedef {import('../save/types.js').NwSave} NwSave
  * @typedef {import('../save/types.js').GearItem} GearItem
@@ -86,7 +86,7 @@ export const itemName = it => { const d = gearDef(it.k); return (d ? d.name : '�
 export const itemPower = it => gearPowerOf(it.c, it.p);
 export function itemValue(it) {
   const d = gearDef(it.k); if (!d) return 0;
-  return d.slot === 'weapon' && !d.fixed && lootOn() ? weaponAtk(it) : slotValue(d.slot, it.c, it.p, d.fixed ? d.fixed.atk : null);   // 武器新公式：旗標 __NW_LOOT__ 預設關
+  return lootOn() && LOOT_GEAR[it.k] && !d.fixed ? (d.slot === 'weapon' ? weaponAtk(it) : armorValue(/** @type {any} */ (d.slot), it)) : slotValue(d.slot, it.c, it.p, d.fixed ? d.fixed.atk : null);   // 新公式只管新掉落的 29 件，舊裝備照舊表（旗標 __NW_LOOT__）
 }
 /* 學生看到的那句數字說明 */
 /**

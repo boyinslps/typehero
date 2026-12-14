@@ -17,8 +17,8 @@ export const COLOR_ODDS = {
   5: { gray: 15, green: 35, blue: 30, purple: 15, orange: 5 },
   elite: { green: 30, blue: 40, purple: 22, orange: 8 }
 };
-export const DROP_BASE = 0.35;      // 打贏一場掉裝備的起點機率
-export const DROP_PITY = 0.10;      // 每沒掉一場多加的機率（每隻魔物各自算）。跟 tools/nw-sim 的 p0＋pity×連續沒掉場數 同一個算法；合起來實際每場約 45%（不是 35%）
+export const DROP_BASE = 0.22;      // 打贏一場掉裝備的起點機率。老師 2026-12-14 要「平均約 35%」：起點 0.22＋保底每場 0.10，算出長期平均 ≈ 35.2%（起點 0.35 時是 44.6%）
+export const DROP_PITY = 0.10;      // 每沒掉一場多加的機率（每隻魔物各自算）。跟 tools/nw-sim 的 p0＋pity×連續沒掉場數 同一個算法；平均每場掉落率＝1 ÷ Σₙ Πⱼ<ₙ（1−min(1, 起點＋0.10·j)）
 export const PREFER_NEW = 0.7;      // 還沒有的優先
 export { LOOT_TABLE };   // 表搬到 loot-table.js（forge.js 的強化材料也要查，而 loot.js import forge.js，放這裡會循環）
 const idx = c => GEAR_COLORS.indexOf(c);
@@ -111,9 +111,11 @@ export function addLoot(nw, drop, now = Date.now()) {
  * @param {any} nw
  * @param {any} res  結算的結果（rk／mk／star／elite）
  * @param {() => number} [rnd]
- * @returns {{ k: string, c: string, lv: number, r: number, full: boolean } | null}
+ * @returns {{ k: string, c: string, lv: number, r: number, full: boolean, n: number } | null}
  */
 export function lootAfterWin(nw, res, rnd = Math.random) {
   const lo = rollLoot(nw, res, rnd); nw.bpDry = nw.bpDry || {}; nw.bpDry['g:' + res.mk] = lo.dry;
-  return lo.drop ? { ...lo.drop, full: addLoot(nw, lo.drop) === 'full' } : null;
+  if (!lo.drop) return null;
+  const full = addLoot(nw, lo.drop) === 'full';
+  return { ...lo.drop, full, n: (nw.gear || []).length };   // n：現在背包幾件，結算畫面用它提醒快滿了
 }

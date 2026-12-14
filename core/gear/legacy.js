@@ -1,4 +1,4 @@
-import { GEAR_COLORS, GEAR_MAX, GEAR_MAX_P, GEAR_SLOTS } from '../../data/gear.js';
+import { GEAR_COLORS, GEAR_MAX_P, GEAR_SLOTS } from '../../data/gear.js'; import { GEAR_KEEP_MAX } from '../../data/loot-balance.js';
 import { GIFT_WEAPONS, STARTERS } from '../../data/weapons.js';
 import { equippedItem, gearDef, gearItem } from './items.js';
 import { gearFields } from './fields.js';
@@ -28,7 +28,7 @@ export function cleanGear(o, d) {
     }
     o.gearV = 1;
   } else {
-    o.gear = Array.isArray(d.gear) ? d.gear.filter(g => g && typeof g.id === 'string' && gearDef(g.k) && GEAR_COLORS.includes(g.c) && Number.isInteger(g.p) && g.p >= 0 && g.p <= GEAR_MAX_P).slice(0, GEAR_MAX) : null;
+    o.gear = Array.isArray(d.gear) ? d.gear.filter(g => g && typeof g.id === 'string' && gearDef(g.k) && GEAR_COLORS.includes(g.c) && Number.isInteger(g.p) && g.p >= 0 && g.p <= GEAR_MAX_P).slice(0, GEAR_KEEP_MAX) : null;
     if (!o.gear) {
       console.warn('裝備資料不見了：只放一把初心武器，老師可以用信件補發');
       const s = starterItem(); o.gear = s ? [s] : [];

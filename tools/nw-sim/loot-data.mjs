@@ -64,7 +64,7 @@ export const DROPS = {
 export const RARE = { star: 5, p0: .10, step: .10 };
 
 /* 裝備掉落（SPEC §3.2）：35% 起點；保底每場沒掉 +PITY（規格沒給＝起點 10%）；還沒有的優先 70% */
-export const DROP = { p0: .35, pity: .10, newFirst: .70 };
+export const DROP = { p0: .22, pity: .10, newFirst: .70 };   // 老師 2026-12-14：平均約 35%（p0 .22＋保底 .10 → 35.2%）；規格原本起點 .35 實際平均 44.6%
 
 /* ── 每隻魔物的套與主題武器（SPEC §3.1）──
    草原：coo 咕咕套、shroom 菇菇套、frog 泡泡套；森林：coo 疾風套、shroom 森菇套、wolf 炎牙套

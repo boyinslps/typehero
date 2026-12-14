@@ -1,6 +1,6 @@
 import { ATTACKS_OPEN } from '../../config/flags.js';
 import { ATTACKS_V2, MONSTERS } from '../../data/monsters.js';
-import { ELEM_DOWN, ELEM_UP, GEAR_CAP, GEAR_SLOTS } from '../../data/gear.js';
+import { ELEM_DOWN, ELEM_UP, GEAR_CAP, GEAR_SLOTS } from '../../data/gear.js'; import { GEAR_CAP_LOOT, GEAR_CAP_LOOT_DEFAULT } from '../../data/loot-balance.js';
 import { v2On } from '../util/flags.js';
 import { equippedItem, gearDef, itemPower, itemValue } from './items.js'; import { lootOn } from './formula.js';
 /**
@@ -65,4 +65,4 @@ export function elemMulOf(elem, mk) {
  * @param {string} mk
  * @returns {number}
  */
-export const gearMul = (gs, mk) => Math.min(lootOn() ? 2.2 : GEAR_CAP, gs.atk / 100 * elemMulOf(gs.elem, mk));   // 新公式的上限是佔位（每區 1.77／2.00 要模擬後定）
+export const gearMul = (gs, mk, rk = '') => Math.min(lootOn() ? (GEAR_CAP_LOOT[rk] || GEAR_CAP_LOOT_DEFAULT) : GEAR_CAP, gs.atk / 100 * elemMulOf(gs.elem, mk));   // 旗標開：每區各自的上限（data/loot-balance.js）

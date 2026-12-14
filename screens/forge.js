@@ -6,7 +6,7 @@ import { stageOpen } from '../core/util/flags.js'; import { ensureGlowCss } from
 import { MONSTERS } from '../data/monsters.js';
 import { REGIONS } from '../data/regions.js';
 import { COLOR_NAME, COLOR_HEX, MAT_INFO } from '../data/mats.js';
-import { GEAR_DEFS, GEAR_SLOTS, GEAR_MAX, GEAR_MAX_P } from '../data/gear.js';
+import { GEAR_DEFS, GEAR_SLOTS, GEAR_MAX, GEAR_MAX_P } from '../data/gear.js'; import { nearFull } from '../data/loot-balance.js';
 import { GIFT_WEAPONS } from '../data/weapons.js';
 import {
   gearDef, gearItem, equippedItem, itemName, itemText, itemValue, itemPower, valueText, slotValue, colorRank,
@@ -383,7 +383,7 @@ export function gearTab(ctx, sort, sel) {
     <span class="px-text" style="font-weight:800">${esc(itemText(s))}　戰力 ${itemPower(s)}</span><br><span class="text-sm" style="color:#ffd98a">${esc(slotNote(d.slot))}</span></div>` : '';
   /* 2b 還沒開放：只有武器，不顯示排序、戰力、說明（維持原本的樣子） */
   if (!stageOpen('2b')) return { html: `<h3 class="text-lg mb-2">裝備背包</h3>${grid}`, current: s ? s.id : null };
-  return { html: `<h3 class="text-lg mb-2">裝備背包 <small style="color:#aab0d8;font-size:.6em">${items.length}/${GEAR_MAX} 件　戰力 ${gearPower(nw)}</small></h3>
+  return { html: `<h3 class="text-lg mb-2">裝備背包 <small style="color:#aab0d8;font-size:.6em">${items.length}/${GEAR_MAX} 件　戰力 ${gearPower(nw)}</small>${lootOn() && items.length >= nearFull(GEAR_MAX) ? '<small style="color:#ffd98a;font-size:.6em">　🎒 快滿了，去鐵匠鋪「分解」整理</small>' : ''}</h3>
     <div class="flex gap-2 items-center mb-2 text-sm px-text" data-sorts>排序：${SORTS.map(([k, n]) => `<button class="fg-chip ${(sort || 'color') === k ? 'on' : ''}" data-sort="${k}">${n}</button>`).join('')}</div>
     ${grid}${items.length ? '' : '<p class="px-text mt-2">還沒有裝備。</p>'}${detail}`, current: s ? s.id : null };
 }

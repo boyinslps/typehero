@@ -43,11 +43,11 @@ test('pickLoot：還沒有的優先（約 7 成）', () => {
   assert.ok(Math.abs(fresh / n - (0.7 + 0.3 * 0.5)) < 0.02, String(fresh / n));
 });
 test('gearLv：草原 1～5、森林 6～10', () => { assert.deepEqual([1, 5].map(s => gearLv('grass', s)), [1, 5]); assert.deepEqual([1, 5].map(s => gearLv('forest', s)), [6, 10]); });
-test('rollLoot：機率起點 35%；沒掉保底累進、掉了歸 0；菁英一定掉；回傳欄位合法', () => {
+test('rollLoot：機率起點 22%（長期平均約 35%）；沒掉保底累進、掉了歸 0；菁英一定掉；回傳欄位合法', () => {
   const r = mulberry(6), nw = { bpDry: {}, gear: [] }; let drops = 0; const n = 20000;
   for (let i = 0; i < n; i++) { const o = rollLoot({ bpDry: {}, gear: [] }, { rk: 'grass', mk: 'coo', star: 3 }, r); if (o.drop) { drops++; assert.equal(o.dry, 0); assert.ok(Number.isInteger(o.drop.r) && o.drop.r >= 0 && o.drop.r <= 100 && o.drop.lv >= 1 && o.drop.lv <= 5 && gearDef(o.drop.k)); } }
   assert.ok(Math.abs(drops / n - DROP_BASE) < 0.02, String(drops / n));
-  assert.equal(rollLoot({ bpDry: { 'g:coo': 3 } }, { rk: 'grass', mk: 'coo', star: 1 }, () => 0.6).drop !== null, true);   // 0.35＋0.3＝0.65 > 0.6
+  assert.equal(rollLoot({ bpDry: { 'g:coo': 4 } }, { rk: 'grass', mk: 'coo', star: 1 }, () => 0.6).drop !== null, true);   // 0.22＋0.4＝0.62 > 0.6
   assert.equal(rollLoot({ bpDry: {} }, { rk: 'grass', mk: 'coo', star: 1 }, () => 0.99).dry, 1);
   assert.ok(rollLoot({ bpDry: {} }, { rk: 'forest', mk: 'wolf', star: 5, elite: true }, mulberry(7)).drop);
 });
@@ -75,4 +75,13 @@ test('lootAfterWin：保底寫回 nw.bpDry、掉了放進背包；菁英一定�
   const e = lootAfterWin({ gear: [] }, { rk: 'forest', mk: 'wolf', star: 5, elite: true }, mulberry(10)); assert.ok(e);
   const full = { gear: Array.from({ length: 60 }, (_, i) => ({ id: 'x' + i, k: 'cloth_hat', c: 'gray', p: 0, t: 0 })), bpDry: { 'g:coo': 7 } };
   assert.equal(lootAfterWin(full, { rk: 'grass', mk: 'coo', star: 1 }, mulberry(11)).full, true);
+});
+
+test('掉落率：起點 0.22＋保底每場 0.10，長期平均接近 35%（不是起點 0.35 時的 44.6%）', () => {
+  const rate = b => { let sum = 0, pr = 1; for (let n = 0; n < 100 && pr > 1e-12; n++) { sum += pr; pr *= 1 - Math.min(1, b + 0.10 * n); } return 1 / sum; };
+  assert.ok(Math.abs(rate(DROP_BASE) - 0.35) < 0.01, String(rate(DROP_BASE)));
+  assert.ok(rate(0.35) > 0.44);
+  const r = mulberry(11), nw = { bpDry: {}, gear: [] }; let wins = 0, drops = 0;
+  for (let i = 0; i < 40000; i++) { const o = rollLoot(nw, { rk: 'grass', mk: 'coo', star: 3 }, r); wins++; nw.bpDry['g:coo'] = o.dry; if (o.drop) drops++; }
+  assert.ok(Math.abs(drops / wins - 0.352) < 0.01, String(drops / wins));
 });

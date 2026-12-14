@@ -66,3 +66,53 @@ test('強化材料：旗標關＝同色以上任意；旗標開＝那隻魔物�
     assert.equal(upCheck(mk('cloth_hat', 0), 'a').any.label, undefined);   // 布套沒有魔物：照舊
   } finally { delete globalThis.location; delete globalThis.window; }
 });
+
+test('防具線性公式（uOf／armorValue）：對得上 GEAR-TABLE-AFFIX 的數值表；盔甲受傷少上限 35%', async () => {
+  const { uOf, armorValue } = await import('../../core/gear/formula.js');
+  const A = (slot, c, lv, r, p = 0) => armorValue(slot, { c, lv, r, p });
+  assert.deepEqual([A('helm', 'gray', 1, 0), A('helm', 'gray', 1, 100)], [4, 10]);          // 草原 ★1 灰 4～10
+  assert.deepEqual([A('helm', 'orange', 1, 0), A('helm', 'orange', 1, 100)], [58, 74]);     // 橙 58～74
+  assert.deepEqual([A('gloves', 'gray', 1, 0), A('gloves', 'gray', 1, 100)], [0.12, 0.2]);
+  assert.deepEqual([A('boots', 'gray', 1, 0), A('boots', 'gray', 1, 100)], [0.06, 0.1]);
+  assert.deepEqual([A('armor', 'gray', 1, 0), A('armor', 'gray', 1, 100)], [0.03, 0.05]);
+  assert.equal(A('armor', 'orange', 10, 0), 0.35); assert.equal(A('armor', 'purple', 10, 100), 0.35);   // 森林 ★5 紫～橙頂到上限
+  assert.ok(Math.abs(uOf({ c: 'gray', lv: 1, r: 100 }) - 1) < 1e-9);
+  assert.ok(A('helm', 'gray', 1, 50, 5) > A('helm', 'gray', 1, 50, 0));   // 強化有加
+});
+
+test('旗標開：舊裝備（GEAR_DEFS、初心武器、老師送的）每一種顏色、強化 0～5、不管 lv／r，數字跟旗標關完全相同；新掉落的 29 件才換公式', async () => {
+  const { GEAR_DEFS, GEAR_COLORS } = await import('../../data/gear.js'), { GIFT_WEAPONS, EXTRA_WEAPONS } = await import('../../data/weapons.js'), { LOOT_GEAR } = await import('../../data/gear-loot.js');
+  const keys = [...Object.keys(GEAR_DEFS), ...Object.keys(GIFT_WEAPONS), ...Object.keys(EXTRA_WEAPONS)];
+  const items = []; for (const k of keys) for (const c of GEAR_COLORS) for (let p = 0; p <= 5; p++) for (const [lv, r] of [[1, 50], [9, 0], [10, 100]]) items.push({ k, c, p, lv, r });
+  const off = items.map(it => itemValue(it));
+  globalThis.location = { hostname: 'localhost' }; globalThis.window = { __NW_LOOT__: true };
+  try {
+    const on = items.map(it => itemValue(it));
+    assert.deepEqual(on, off);   // 一個都不能變
+    assert.ok(items.length > 500);
+    const k = Object.keys(LOOT_GEAR).find(x => LOOT_GEAR[x].slot === 'helm');
+    assert.notEqual(itemValue({ k, c: 'blue', p: 0, lv: 6, r: 100 }), itemValue({ k, c: 'blue', p: 0, lv: 1, r: 0 }));   // 新掉落的有看 lv／r
+  } finally { delete globalThis.location; delete globalThis.window; }
+});
+
+test('倍率上限：旗標開時每區各自的上限（草原 1.76、森林 2.10），旗標關仍是 1.37；都不低於舊裝備最強（1.30）', async () => {
+  const { gearMul } = await import('../../core/gear/stats.js'), { GEAR_CAP_LOOT } = await import('../../data/loot-balance.js');
+  assert.equal(gearMul({ atk: 300, elem: null }, 'coo', 'forest'), 1.37);
+  globalThis.location = { hostname: 'localhost' }; globalThis.window = { __NW_LOOT__: true };
+  try {
+    assert.equal(gearMul({ atk: 300, elem: null }, 'coo', 'grass'), 1.76);
+    assert.equal(gearMul({ atk: 300, elem: null }, 'coo', 'forest'), 2.10);
+    assert.equal(gearMul({ atk: 130, elem: 'fire' }, 'coo', 'grass'), 1.30);   // 舊最強（藍 +5）不會被上限壓低
+    assert.ok(GEAR_CAP_LOOT.grass >= 1.30 && GEAR_CAP_LOOT.forest > GEAR_CAP_LOOT.grass);
+  } finally { delete globalThis.location; delete globalThis.window; }
+});
+
+test('背包上限分兩步：整理存檔認得 100 件（不砍到 60），新增裝備仍停在 60（GEAR_MAX）', async () => {
+  const { cleanGear } = await import('../../core/gear/legacy.js'), { GEAR_MAX } = await import('../../data/gear.js'), { GEAR_KEEP_MAX } = await import('../../data/loot-balance.js');
+  assert.equal(GEAR_MAX, 60); assert.equal(GEAR_KEEP_MAX, 100);
+  const mk = n => ({ gearV: 1, starter: 'dagger', gear: Array.from({ length: n }, (_, i) => ({ id: 'z' + i, k: 'cloth_hat', c: 'gray', p: 0, t: 1 })), eq: {} });
+  const o = {}; cleanGear(o, mk(100)); assert.equal(o.gear.length, 100);
+  const o2 = {}; cleanGear(o2, mk(130)); assert.equal(o2.gear.length, 100);
+  const { addLoot } = await import('../../core/gear/loot.js');
+  assert.equal(addLoot({ gear: Array.from({ length: 60 }, (_, i) => ({ id: 'q' + i })) }, { k: 'coo_hat', c: 'gray', lv: 1, r: 50 }), 'full');
+});
