@@ -41,7 +41,7 @@ export function installBag(X) {
         <div class="mt-3"><div class="label">現在的武器</div>
           <div class="text-xl px-title">${w ? w.name : '還沒選'} <span class="text-sm" style="color:#aab0d8">${w ? w.kind : ''}</span></div>
           <p class="text-sm mt-1 px-text">${w ? w.desc : ''}</p>
-          <p class="text-xs mt-2" style="color:#aab0d8">第一把武器選了就不能再換。${stageOpen('2b') ? '想用別的武器，到鐵匠鋪打造。' : '之後要打造新武器才能換。'}格子裡的裝備，點一下就能穿上。打造出來的裝備會放在這個背包裡。</p></div>`;
+          <p class="text-xs mt-2" style="color:#aab0d8">第一把武器選了就不能再換。${lootOn() ? '想用別的武器，去打魔物，會掉出新的武器。' : stageOpen('2b') ? '想用別的武器，到鐵匠鋪打造。' : '之後要打造新武器才能換。'}格子裡的裝備，點一下就能穿上。${lootOn() ? '掉出來的裝備' : '打造出來的裝備'}會放在這個背包裡。</p></div>`;
     }
     if (tab === 'items') {
       /* 道具跟商店沒關係：有就顯示、點了就用，不看商店開了沒、獵人等級幾級。格子沿用裝備背包的 fg-cell／fg-grid（樣式在 nw-forge.js 的 css()，
@@ -146,7 +146,7 @@ export function installBag(X) {
           <div class="flex flex-col gap-6" style="align-self:flex-start">${EQUIP_RIGHT.map(([k, n]) => slot(k, n)).join('')}</div>
         </div>
         <div class="flex gap-2 mt-2 flex-wrap justify-center"><button class="px-btn" data-bag-act="creator">💇 改造型</button>${lootOn() ? '<button class="px-btn" data-open-manual>📖 裝備手冊</button>' : ''}</div>
-        <p class="text-xs mt-2" style="color:#aab0d8">${stageOpen('2b') ? '到鐵匠鋪打造裝備，穿上去角色會跟著變。' : '頭盔、盔甲、護手、護腳要等鐵匠鋪開張才能穿，穿上去角色會跟著變。'}</p>`;
+        <p class="text-xs mt-2" style="color:#aab0d8">${lootOn() ? '打贏魔物會掉裝備，穿上去角色會跟著變。' : stageOpen('2b') ? '到鐵匠鋪打造裝備，穿上去角色會跟著變。' : '頭盔、盔甲、護手、護腳要等鐵匠鋪開張才能穿，穿上去角色會跟著變。'}</p>`;
       X.mountSprites(c);
       c.querySelector('[data-hero]').replaceChildren(PX.hero(X.myHero(), 5));
     };
