@@ -5,8 +5,8 @@
    lootOn 放在這個沒有 import 其他 core 檔的新檔：core/gear/items.js 要讀它，而 loot.js 會 import forge.js → items.js，放 loot.js 會變循環。 */
 import { flag } from '../../config/flags.js';
 
-/* 掉裝備與新公式開不開：預設關（老師點頭、模擬調過數字才開）。測試在 localhost 用 window.__NW_LOOT__ = true 強制 */
-export const lootOn = () => flag('__NW_LOOT__', false);
+/* 掉裝備與新公式開不開：預設開（老師 2026-12-14 決定上線）。出事要收回：改回 false 重新發版，學生的裝備不會消失。測試在 localhost 用 window.__NW_LOOT__ = false／true 強制 */
+export const lootOn = () => flag('__NW_LOOT__', true);
 
 /* 品質倍率與「骰到的數」範圍。橙色倍率老師 2026-12-12 決定 ×1.32（規格表上的 1.27 作廢）；金色固定 1.05、不骰 */
 export const QUALITY_MUL = { gray: 1.00, green: 1.06, blue: 1.12, purple: 1.19, orange: 1.32, gold: 1.35 };

@@ -15,7 +15,14 @@ test('開放的段：1、2a、2b、3a、3s（組隊酒館 3a 已開，3b、5 還
 test('其他旗標預設值', () => {
   assert.deepEqual([BOARD_ROT, ELITE_ON, LV_GATE, SAVE_DELKEYS, SIDE_ON], [true, true, true, true, true]);
   assert.equal(boardRotOn(), true);
-  assert.equal(lootOn(), false, '掉裝備要老師同意、模擬調過才開');
+  assert.equal(lootOn(), true, '掉裝備 2026-12-14 老師決定上線：預設開');
+});
+test('旗標 __NW_LOOT__：localhost 可以用 window 覆寫關掉（出事要單獨收回時，改預設值重新發版）', () => {
+  globalThis.location = { hostname: 'localhost' }; globalThis.window = { __NW_LOOT__: false };
+  try { assert.equal(lootOn(), false); } finally { delete globalThis.location; delete globalThis.window; }
+  assert.equal(lootOn(), true);
+  globalThis.location = { hostname: 'typehero.example.org' }; globalThis.window = { __NW_LOOT__: false };
+  try { assert.equal(lootOn(), true, '正式站（不是 localhost）不讀覆寫'); } finally { delete globalThis.location; delete globalThis.window; }
 });
 test('沒有 window（node）時覆寫一律無效', () => {
   assert.equal(override('__NW_STAGES__'), undefined);

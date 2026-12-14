@@ -2,6 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { weaponAtk, QUALITY_MUL, ROLL_RANGE, lootOn } from '../../core/gear/formula.js';
 import { itemValue } from '../../core/gear/items.js';
+/* 旗標 __NW_LOOT__ 2026-12-14 起預設開；這份測試測的是「旗標關」的舊行為，所以一開始就強制關（要測旗標開的地方自己設 true，用完 OFF() 回來） */
+const OFF = () => { globalThis.location = { hostname: 'localhost' }; globalThis.window = { __NW_LOOT__: false }; }; OFF();
 
 test('旗標預設關：itemValue 跟舊公式一樣（初心武器 100、綠 110、藍 120 +強化 2）', () => {
   assert.equal(lootOn(), false);
@@ -35,7 +37,7 @@ test('旗標開（模擬 localhost）：屬性克制沒了、倍率上限放寬�
   try {
     assert.equal(elemMulOf('fire', fire[0]), 1);
     assert.equal(gearMul({ atk: 200, elem: 'fire' }, fire[0]), 2);   // 舊上限 1.37 會把 200 砍到 1.37
-  } finally { delete globalThis.location; delete globalThis.window; }
+  } finally { OFF(); }
   assert.equal(elemMulOf('fire', fire[0]), off); assert.equal(gearMul({ atk: 200, elem: null }, fire[0]), 1.37);
 });
 
@@ -49,7 +51,7 @@ test('旗標開：森林 ★5 血量 ×1.10、標準秒數換成新表；其他�
     assert.ok(Math.abs(M.nwMaxHp('wolf', lv55, 'B', 1, true) / hp0 - 1.10) < 0.01);
     assert.equal(M.nwMaxHp('wolf', M.regionLv('forest', 4), 'B', 1, true), hpOther);
     assert.equal(M.stdSecs('forest', 'wolf', 5), 343); assert.equal(M.stdSecs('grass', 'coo', 5), stdOther);
-  } finally { delete globalThis.location; delete globalThis.window; }
+  } finally { OFF(); }
   assert.equal(M.stdSecs('forest', 'wolf', 5), std0); assert.equal(M.nwMaxHp('wolf', lv55, 'B', 1, true), hp0);
 });
 
@@ -64,7 +66,7 @@ test('強化材料：旗標關＝同色以上任意；旗標開＝那隻魔物�
     assert.deepEqual(Object.keys(upCheck(mk('coo_hat', 4), 'a').use), ['coo_down']);   // +5 節點：稀有一點
     const lack = upCheck({ ...mk('coo_hat', 0), mats: {} }, 'a'); assert.equal(lack.ok, false); assert.match(lack.lack[0].what, /咕咕羽毛/);
     assert.equal(upCheck(mk('cloth_hat', 0), 'a').any.label, undefined);   // 布套沒有魔物：照舊
-  } finally { delete globalThis.location; delete globalThis.window; }
+  } finally { OFF(); }
 });
 
 test('防具線性公式（uOf／armorValue）：對得上 GEAR-TABLE-AFFIX 的數值表；盔甲受傷少上限 35%', async () => {
@@ -92,7 +94,7 @@ test('旗標開：舊裝備（GEAR_DEFS、初心武器、老師送的）每一�
     assert.ok(items.length > 500);
     const k = Object.keys(LOOT_GEAR).find(x => LOOT_GEAR[x].slot === 'helm');
     assert.notEqual(itemValue({ k, c: 'blue', p: 0, lv: 6, r: 100 }), itemValue({ k, c: 'blue', p: 0, lv: 1, r: 0 }));   // 新掉落的有看 lv／r
-  } finally { delete globalThis.location; delete globalThis.window; }
+  } finally { OFF(); }
 });
 
 test('倍率上限：旗標開時每區各自的上限（草原 1.76、森林 2.10），旗標關仍是 1.37；都不低於舊裝備最強（1.30）', async () => {
@@ -104,7 +106,7 @@ test('倍率上限：旗標開時每區各自的上限（草原 1.76、森林 2.
     assert.equal(gearMul({ atk: 300, elem: null }, 'coo', 'forest'), 2.10);
     assert.equal(gearMul({ atk: 130, elem: 'fire' }, 'coo', 'grass'), 1.30);   // 舊最強（藍 +5）不會被上限壓低
     assert.ok(GEAR_CAP_LOOT.grass >= 1.30 && GEAR_CAP_LOOT.forest > GEAR_CAP_LOOT.grass);
-  } finally { delete globalThis.location; delete globalThis.window; }
+  } finally { OFF(); }
 });
 
 test('背包上限分兩步：整理存檔認得 100 件（不砍到 60），新增裝備仍停在 60（GEAR_MAX）', async () => {

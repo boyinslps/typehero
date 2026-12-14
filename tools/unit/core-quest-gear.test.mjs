@@ -3,9 +3,11 @@ import assert from 'node:assert/strict';
 import { giveQuestGear } from '../../core/progress/quest-gear.js';
 import { applyQuestReward } from '../../core/progress/side.js';
 import { MAIN_QUEST_ROWS as MAIN_QUESTS } from '../../data/quests.js';
+/* 旗標 __NW_LOOT__ 2026-12-14 起預設開；這份測試測的是「旗標關」的舊行為，所以一開始就強制關（要測旗標開的地方自己設 true，用完 OFF() 回來） */
+const OFF = () => { globalThis.location = { hostname: 'localhost' }; globalThis.window = { __NW_LOOT__: false }; }; OFF();
 
 const nw = () => ({ starter: 'dagger', coins: 0, bp: [], mats: {}, items: {}, words: [], gear: [{ id: 'g0', k: 'w_dagger', c: 'gray', p: 0, t: 0, s: 1 }], eq: { weapon: 'g0' } });
-const flag = on => { if (on) { globalThis.location = { hostname: 'localhost' }; globalThis.window = { __NW_LOOT__: true }; } else { delete globalThis.location; delete globalThis.window; } };
+const flag = on => { if (on) { globalThis.location = { hostname: 'localhost' }; globalThis.window = { __NW_LOOT__: true }; } else { OFF(); } };
 
 test('giveQuestGear：另外三種初心武器（灰）、自己的初心武器升綠、指定的一件；已經有就換字元', () => {
   const n = nw();

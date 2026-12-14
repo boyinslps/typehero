@@ -65,7 +65,7 @@ async function open(browser, o = {}) {
     window.__NW_CODE_HASH__ = a.hash; localStorage.setItem('mg_nw_code', a.hash); window.__NW_NOGIFT__ = true; window.__NW_NOINTRO__ = true;
     window.confetti = () => {}; window.html2canvas = async () => document.createElement('canvas');
     window.__NW_STAGES__ = a.stages; window.__BOARD_ROT__ = false; window.__NW_LVGATE__ = false; window.__NW_ELITE__ = false; window.__NW_SIDE__ = false;
-    window.__NW_ATTACKS__ = [];
+    window.__NW_ATTACKS__ = []; window.__NW_LOOT__ = false;   /* 旗標預設開之後，這份基準仍錄舊路徑（打造等）；旗標開的存檔欄位由 nw49 與 FIREBASE-DATA 的 lv／r／g: 鍵負責 */
   }, { s: seed, hash, stages: o.stages || ['1', '2b'] });
   await p.route('**/*', r => {
     const u = r.request().url();

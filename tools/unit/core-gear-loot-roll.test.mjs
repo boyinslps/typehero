@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { COLOR_ODDS, LOOT_TABLE, lootPool, pickLoot, rollColor, rollLoot, gearLv, DROP_BASE } from '../../core/gear/loot.js';
 import { GEAR_COLORS } from '../../data/gear.js';
 import { gearDef } from '../../core/gear/items.js';
+/* 旗標 __NW_LOOT__ 2026-12-14 起預設開；這份測試測的是「旗標關」的舊行為，所以一開始就強制關（要測旗標開的地方自己設 true，用完 OFF() 回來） */
+const OFF = () => { globalThis.location = { hostname: 'localhost' }; globalThis.window = { __NW_LOOT__: false }; }; OFF();
 
 /* 可重現的亂數 */
 const mulberry = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };

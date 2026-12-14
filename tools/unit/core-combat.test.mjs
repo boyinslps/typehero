@@ -7,6 +7,8 @@ import * as M from '../../core/combat/monsters.js';
 import * as E from '../../core/combat/elite.js';
 import { twDay, twWeek } from '../../core/util/time.js';
 import { ELITE } from '../../data/side.js';
+/* 旗標 __NW_LOOT__ 2026-12-14 起預設開；這份測試測的是「旗標關」的舊行為，所以一開始就強制關（要測旗標開的地方自己設 true，用完 OFF() 回來） */
+const OFF = () => { globalThis.location = { hostname: 'localhost' }; globalThis.window = { __NW_LOOT__: false }; }; OFF();
 
 const G = goldenSet('core-combat');
 const seq = (...xs) => { let i = 0; return () => xs[i++ % xs.length]; };

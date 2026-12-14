@@ -4,6 +4,8 @@
    跟模擬器 tools/nw-sim/curves.mjs 的 GEAR_V2（NW_PATCH=v2,gear,slam 用的那份）是同一組數字。
    另外可以拿真的成績匯出檔做開放前檢查（§9.4 ①②③）：node tools/browser-test/nw18.test.js --scores <mg_scores 匯出的 json>
    （放在 repo 外面；只印人數與件數，不印姓名座號） */
+/* 旗標 __NW_LOOT__ 2026-12-14 起預設開；這份測的是舊裝備的舊表與屬性克制，所以強制關（旗標開時舊裝備數字相同由 tools/unit/core-gear-formula.test.mjs 證明） */
+globalThis.location = { hostname: 'localhost' }; globalThis.window = { __NW_LOOT__: false };
 let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const near = (a, b) => Math.abs(a - b) < 1e-9;
