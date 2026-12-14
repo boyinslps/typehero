@@ -7,12 +7,12 @@
 
 ## v3.18.7 — 2026-12-13 — 背包比較面板、品質發光
 
-> 與 `VERSION_LOG` 同步。`OPEN_STAGES` 不變。分支 `claude/integration-test-fixes`。
+> 與 `VERSION_LOG` 同步。`OPEN_STAGES` 不變。分支 `claude/release-loot-clean`（只帶裝備改版與修正，不含第 3b、第 5 段）。
 
 - 新增：背包滑鼠移到裝備上顯示完整說明並跟身上同一格比較，紅升綠降（`core/gear/compare.js`、`screens/gear-compare.js`）；強化預覽、穿上戰力也標紅 ▲。
 - 新增：背包格子、人物卡裝備格依品質發光（`art/gear-glow.js`）。
 - 修：手機窄螢幕委託板招牌與分頁重疊（`screens/board.js`）。
-- 內部（旗標 `__NW_LOOT__` 預設關，正式站行為不變）：掉裝備骰法與接線、武器新公式、屬性克制移除、拆解、主線送裝備、強化用魔物材料、森林 ★5 血量與標準秒數、不掉圖紙；測試 `nw49`、單元 `core-gear-*`、`core-quest-gear`、`flags-defaults`。
+- 內部：裝備改版的程式放在旗標 `__NW_LOOT__` 後面，預設關，學生這版看不到、行為不變（守門測試 `flags-defaults`）。
 
 ---
 

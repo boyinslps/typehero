@@ -12,7 +12,7 @@
 
 | 檔 | 行 | 說明（檔頭） | 對外 export | import | 被誰用 | 測試 |
 |---|---|---|---|---|---|---|
-| `index.html` | 1102 | 樣式分兩份：app.css 是預編的 Tailwind（tools/css/build.mjs），game.css 是遊戲自己的。… | — | app/main.js | — | seg0、nw、nw3、nw3b、nw6、ow1…（共 8） |
+| `index.html` | 1103 | 樣式分兩份：app.css 是預編的 Tailwind（tools/css/build.mjs），game.css 是遊戲自己的。… | — | app/main.js | — | seg0、nw、nw3、nw3b、nw6、ow1…（共 8） |
 | `teacher.html` | 170 | 教師管理頁（docs/SPEC-TEACHER-ADMIN.md §2）。入口 teacher/main.js，每個分頁一個檔 teacher/tab-*.js。 不用 Tailwind：管理頁沒有要給學生看，少一個 CDN 依賴，雲端測試環境也不用另外編 CSS。 | — | teacher/main.js | — | — |
 
 ## config
@@ -97,7 +97,7 @@
 |---|---|---|---|---|---|---|
 | `core/gear/compare.js` | 23 | 選中的裝備跟身上同一格那件比（SPEC-GEAR-LOOP §2.6：全遊戲統一「紅升綠降」——變好標紅 ▲、變差標綠 ▼，台灣習慣）。 純函式：畫面只管顏色與字。數字用 itemValue／itemPower 現在的算法，步驟 D 換公式時這裡不用改。 | compareToWorn | core/gear/items.js | screens/gear-compare.js | nw1、nw7、nw8、nw9、nw11、nw12…（共 26）；unit:core-gear-compare |
 | `core/gear/fields.js` | 35 | 刷寶改版新增的三個裝備欄位（SPEC-GEAR-LOOP §2.5，老師 2026-12-12 同意）： lv＝裝備等級（整數 ≥1）、r＝骰到的數（0～100 整數）、af＝詞條 [{k, v}]（步驟 B 只定形狀，沒有任何地方讀它）。 為什麼 af 沒有就不補：舊裝備幾乎都沒有詞條，每件多寫一個空陣列只是讓存檔變大；有寫才整理。… | cleanAffix、gearFields | data/gear-loot.js | core/gear/forge.js、core/gear/legacy.js、core/gear/loot.js | nw1、nw7、nw8、nw9、nw11、nw12…（共 26）；unit:core-gear-loot |
-| `core/gear/forge.js` | 246 | @typedef {import('../save/types.js').NwSave} NwSave | craftCheck、craftList、doCraft、doEquip、doUpgrade、forgeHint、gearPower、giftGearOk…（共 16） | data/rewards.js、core/gear/up-mat.js、data/gear.js、data/mats.js、data/monsters.js、core/gear/items.js…（共 10） | app/reward.js、app/store.js、core/gear/loot.js、nw-data.js、screens/bag.js…（共 14） | nw1、nw7、nw8、nw9、nw11、nw12…（共 26）；unit:core-gear-formula、core-gear-loot、core-gear |
+| `core/gear/forge.js` | 247 | @typedef {import('../save/types.js').NwSave} NwSave | craftCheck、craftList、doCraft、doEquip、doUpgrade、forgeHint、gearPower、giftGearOk…（共 16） | data/rewards.js、core/gear/up-mat.js、data/gear.js、data/mats.js、data/monsters.js、core/gear/items.js…（共 10） | app/reward.js、app/store.js、core/gear/loot.js、nw-data.js、screens/bag.js…（共 14） | nw1、nw7、nw8、nw9、nw11、nw12…（共 26）；unit:core-gear-formula、core-gear-loot、core-gear |
 | `core/gear/formula.js` | 26 | 新的武器攻擊力公式（SPEC-GEAR-LOOP §2.4）：基礎(等級) × 品質倍率 × 骰到的數，再加強化。 只有旗標 __NW_LOOT__ 開了才用（lootOn，預設關）；關著時 itemValue 照舊用 GEAR_TB，所有人的數字一個都不變。… | ENH_PER、QUALITY_MUL、ROLL_RANGE、lootOn、weaponAtk | config/flags.js | core/combat/monsters.js、core/gear/items.js、core/gear/loot.js、core/gear/stats.js、core/gear/up-mat.js…（共 10） | nw1、nw7、nw8、nw9、nw11、nw12…（共 26）；unit:core-gear-formula |
 | `core/gear/items.js` | 105 | @typedef {import('../save/types.js').NwSave} NwSave @typedef {import('../save/types.js').GearItem} GearItem @typedef {import('../save/types.js').GearDef} GearDef | colorRank、defColors、defTopColor、equippedItem、gearDef、gearItem、gearKeys、gearPowerOf…（共 14） | data/gear.js、data/weapons.js、data/gear-loot.js、core/gear/formula.js | app/reward.js、core/combat/elite.js、core/combat/monsters.js、core/gear/compare.js、core/gear/forge.js…（共 19） | nw1、nw7、nw8、nw9、nw11、nw12…（共 26）；unit:core-gear-formula、core-gear-loot-roll、core-gear-loot、core-gear |
 | `core/gear/legacy.js` | 54 | @typedef {import('../save/types.js').NwSave} NwSave | cleanGear、syncLegacy | data/gear.js、data/weapons.js、core/gear/items.js、core/gear/fields.js | app/reward.js、core/gear/forge.js、core/save/migrations.js、core/save/normalize.js、nw-data.js…（共 6） | nw1、nw7、nw8、nw9、nw11、nw12…（共 26）；unit:core-gear-loot、core-gear |
