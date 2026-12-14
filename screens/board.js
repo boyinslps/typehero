@@ -47,10 +47,7 @@ const CSS = `
 .nwbd-mapbox{position:relative;border:4px solid #0a0714;background:#2c6fb8;line-height:0}
 .nwbd-mapbox canvas{width:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges}
 .nwbd-info{margin:10px 0;line-height:1.55;font-size:.95em}
-.nwbd-room{display:flex;align-items:center;gap:10px;width:100%;padding:8px 12px;margin-bottom:8px;background:#e8d8b0;color:#3a2814;border:3px solid #1c1008;box-shadow:inset 0 0 0 2px #b89868;font-weight:800;text-align:left}
-.nwbd-ell{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.nwbd-sub{font-size:.82em;color:#5a4128}
-.nwbd-room.me{background:#f0e0a8;outline:3px solid #ffd24a}
+.nwbd-room{display:flex;align-items:center;gap:10px;width:100%;padding:8px 12px;margin-bottom:8px;background:#e8d8b0;color:#3a2814;border:3px solid #1c1008;box-shadow:inset 0 0 0 2px #b89868;font-weight:800;text-align:left}.nwbd-ell{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nwbd-sub{font-size:.82em;color:#5a4128}.nwbd-room.me{background:#f0e0a8;outline:3px solid #ffd24a}
 /* 一次 4 張（BOARD_ROT）：2 欄排好、位置不跳；寬度跟著欄走，手機 390 不橫向捲 */
 .nwbd-sheets.rot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 8px;justify-items:center}
 .nwbd-sheets.rot .qs-wrap{width:100%;max-width:196px;margin:0}
@@ -210,8 +207,7 @@ export function mountBoard(host, env) {
     const c = box.querySelector('canvas'), x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(PX.elite(E.mk, 2, 0, true), 0, 0);
   }
 
-  /* 房主名字、班級、稱號是學生打的字，要轉義；太長的用省略號，不要把房間列撐開 */
-  const esc = t => String(t == null ? '' : t).replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
+  const esc = t => String(t == null ? '' : t).replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));   // 房主名、班級、稱號是學生打的字，要轉義
   function renderRooms() {
     list.innerHTML = (env.onJoin ? '<button class="px-btn gold" data-quick style="width:100%;margin-bottom:8px">⚡ 快速加入</button>' : '') + (rooms.length ? '' : '<div class="px-text" style="padding:30px 10px;text-align:center;line-height:1.8">現在沒有人開房間。<br>選一張委託單按「狩獵」，就會開一間自己的房間，同學就看得到。</div>'); const qb = list.querySelector('[data-quick]'); if (qb) qb.onclick = () => env.onQuick(rooms);
     rooms.forEach(r => {
