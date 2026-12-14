@@ -85,7 +85,7 @@ export function installGuild(X) {
   function viewBoard(noSync) {
     if (!boardRotOn()) {
       X.setView('board', `${X.topbar('📜 冒險者公會', 'hub')}<div id="board"></div>`, el => {
-        X.village = mountBoard(el.querySelector('#board'), { PX, NW: X.nw, today: twDay(X.now()), classLeft, goal: goalOf(X.nw), selected: boardSel, loadRooms, loadRecords: () => loadRecords(C, ME), onSelect: id => { boardSel = id; }, onHunt: q => openRoom(q), onJoin: X.partyOn && X.partyOn() ? r => X.joinRoom(r) : null, onQuick: r => X.quickJoin(r), ...eliteEnv() });
+        X.village = mountBoard(el.querySelector('#board'), { PX, NW: X.nw, today: twDay(X.now()), classLeft, goal: goalOf(X.nw), selected: boardSel, loadRooms, joinNote: () => (X.partyNote ? X.partyNote() : ''), loadRecords: () => loadRecords(C, ME), onSelect: id => { boardSel = id; }, onHunt: q => openRoom(q), onJoin: X.partyOn && X.partyOn() ? r => X.joinRoom(r) : null, onQuick: r => X.quickJoin(r), ...eliteEnv() });
       });
       return;
     }
@@ -99,7 +99,7 @@ export function installGuild(X) {
     const keyOf = id => (bv.cards.find(c => c.id === id) || {}).key;
     X.setView('board', `${X.topbar('📜 冒險者公會', 'hub')}${regionTabsHtml(open, rk, goalOf(X.nw), bv.cards, escHtml)}<div id="board"></div>`, el => {
       bindRegionTabs(el, rk, r => { boardRk = r; boardSel = null; viewBoard(true); });
-      X.village = mountBoard(el.querySelector('#board'), { PX, NW: X.nw, today: twDay(X.now()), classLeft, goal: goalOf(X.nw), selected: boardSel, loadRooms, loadRecords: () => loadRecords(C, ME), onSelect: id => { boardSel = id; }, onHunt: q => openRoom(q), onJoin: X.partyOn && X.partyOn() ? r => X.joinRoom(r) : null, onQuick: r => X.quickJoin(r), ...eliteEnv(),
+      X.village = mountBoard(el.querySelector('#board'), { PX, NW: X.nw, today: twDay(X.now()), classLeft, goal: goalOf(X.nw), selected: boardSel, loadRooms, joinNote: () => (X.partyNote ? X.partyNote() : ''), loadRecords: () => loadRecords(C, ME), onSelect: id => { boardSel = id; }, onHunt: q => openRoom(q), onJoin: X.partyOn && X.partyOn() ? r => X.joinRoom(r) : null, onQuick: r => X.quickJoin(r), ...eliteEnv(),
         cards: bv.cards, locks: bv.locks, notes: bv.notes, cleared: bv.cleared, evAny: evs.any, changed,
         left: bv.left,
         swapInfo: () => { const st = regionSwapState(X.nw, rk, X.now(), evs.list, T); return Object.assign({ coins: X.nw.coins }, st); },

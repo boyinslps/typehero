@@ -33,6 +33,11 @@ export function installParty(X) {
   const memberPath = id => membersPath(id) + '/' + ME.docId;
 
   /* 組隊酒館有沒有開：段開了、連著網路、獵人等級夠（或已解鎖）。不用 buildingOpen：酒館在村莊裡還沒有 act（可以點進去），等入口做好再接 */
+  /* 還不能加入時，房間列表上那顆小標籤要寫「為什麼」，不能一律寫「施工中」（3a 開了之後 Lv8 以下的同學看到會以為壞了） */
+  const partyNote = () => {
+    const lv = (VILLAGE.buildings.find(b => b.id === 'rooms') || {}).lv;
+    return !stageOpen('3a') ? '組隊施工中' : !C.online() ? '要連上網路' : !lvOk(X.nw, 'rooms', lv) ? `Lv${lv} 才能加入` : '';
+  };
   const partyOn = () => stageOpen('3a') && C.online() && lvOk(X.nw, 'rooms', (VILLAGE.buildings.find(b => b.id === 'rooms') || {}).lv);
 
   const myMember = () => JSON.parse(JSON.stringify({ name: ME.name, cls: ME.className, chibi: X.myChibi(), wk: curWeapon(X.nw), title: X.nw.title || '', tn: (X.nw.titleParts || []).length, ready: true, dmg: 0, j: S.myJ, t: Date.now() }));
@@ -233,5 +238,5 @@ export function installParty(X) {
   /* 關分頁、重新整理：盡量把自己從等待室帶走（送得出去才算；送不出去就靠別人的 20 秒掉線偵測）。開打後不處理，戰鬥中途離開由隊友 30 秒後標成離開 */
   window.addEventListener('pagehide', () => { if (S && !S.go) { if (S.host) X.closeRoom(); else partyLeave(); } });
 
-  Object.assign(X, { partyOn, joinRoom, quickJoin, partyRooms, viewParty, partyLeave, partyCfg, partyTeam, teamPanel, openRooms });
+  Object.assign(X, { partyNote, partyOn, joinRoom, quickJoin, partyRooms, viewParty, partyLeave, partyCfg, partyTeam, teamPanel, openRooms });
 }
