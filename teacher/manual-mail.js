@@ -8,7 +8,7 @@
 import { db, fb } from './fb.js';
 import * as P from '../svc/paths.js';
 import { MANUAL_MAIL_ID, MANUAL_MAIL } from '../data/gear-manual.js';
-import { lootOn } from './nw.js';
+import * as TNW from './nw.js';   // 用命名空間：Pages 快取到舊的 nw.js（還沒有 lootOn）時只是按鈕灰掉，不會讓整個寄信分頁載入失敗（R6）
 import { esc, log, ask, toast, errText } from './util.js';
 
 /**
@@ -18,6 +18,7 @@ import { esc, log, ask, toast, errText } from './util.js';
  */
 export async function mountManualMail(box, after) {
   if (!box) return;
+  const lootOn = () => typeof TNW.lootOn === 'function' && TNW.lootOn();
   let busy = false;
   const exists = async () => { try { return (await fb.get(db, P.mail(MANUAL_MAIL_ID))).exists(); } catch (e) { console.warn('讀手冊信失敗', e); return null; } };
   const paint = (sent, msg = '') => {

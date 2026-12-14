@@ -41,7 +41,7 @@ export function openGearManual(page = 0) {
   };
   const go = d => { const n = Math.max(0, Math.min(N - 1, cur + d)); if (n !== cur) { cur = n; draw(); } };
   const onKey = e => {
-    if (!document.getElementById(ID)) { removeEventListener('keydown', onKey, true); return; }
+    if (!sheet.isConnected) { removeEventListener('keydown', onKey, true); return; }   // 關閉鈕沒有按鍵事件，舊的監聽器要在這裡自己收掉，不然再開一次時舊的先吃掉方向鍵
     const k = e.key.toLowerCase();
     if (k === 'escape' || k === 'b') { e.stopImmediatePropagation(); e.preventDefault(); if (k === 'escape') closeGearManual(); return; }
     if (k === 'arrowleft') { e.stopImmediatePropagation(); go(-1); } else if (k === 'arrowright') { e.stopImmediatePropagation(); go(1); }

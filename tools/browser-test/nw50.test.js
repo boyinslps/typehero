@@ -80,6 +80,9 @@ const openForge = async p => { await p.keyboard.press('Escape').catch(() => {});
   ok(!(await p.$('#nw-manual')) && !!(await p.$('#nw-bag')), 'Esc 只關手冊，背包還在');
   await p.click('#nw-bag [data-open-manual]'); await p.waitForSelector('#nw-manual'); await p.click('[data-man-close]');
   ok(!(await p.$('#nw-manual')), '按「關閉」關掉手冊');
+  await p.click('#nw-bag [data-open-manual]'); await p.waitForSelector('#nw-manual'); await p.keyboard.press('ArrowRight');
+  ok((await p.textContent('[data-man-no]')).trim().startsWith('2 ／'), '關掉再打開：方向鍵還是能翻頁（舊的監聽器不會搶走）');
+  await p.click('[data-man-close]');
   /* 背包的信箱頁：手冊信有「打開手冊」鈕，領取不受影響 */
   await p.click('#nw-bag [data-bag-tab="mail"]'); await p.waitForSelector('#nw-mail [data-mail]', { timeout: 6000 });
   ok(!!(await p.$(`#nw-mail [data-mail="${MAIL_ID}"] [data-open-manual]`)), '信箱裡手冊那封信有「📖 打開手冊」鈕');
