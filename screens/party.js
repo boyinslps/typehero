@@ -84,6 +84,8 @@ export function installParty(X) {
   /* 等待室：房主與隊友同一個畫面，差在房主有「出發」鈕 */
   function viewParty(q) {
     const host = !q.guest;
+    /* 房主開自己的房：之前當隊友留下的 S（離開新世界、走別的路回村莊）指著別人的房間，沿用的話房主會把自己寫進那間，自己的房間裡就沒有房主（老師 2026-12-16 回報） */
+    if (S && host && S.id !== ME.docId) partyLeave();
     if (!S) S = { id: ME.docId, host, q, unM: null, unR: null, members: [], go: false, tm: 0, seen: {}, raw: [], myJ: 0, hb: 0, roomSeen: { t: 0, at: Date.now() } };
     else { stopWatch(); S.q = q; S.host = host; S.go = false; S.roomSeen = { t: 0, at: Date.now() }; }
     const m = MONSTERS[q.mk], r = REGIONS[q.rk];
@@ -109,7 +111,7 @@ export function installParty(X) {
       S.unM = C.fb.onSnap(C.db, C.fb.col(C.db, membersPath(S.id)), snap => {
         if (!S) return;   // 自己退出之後才送到的名單
         const a = []; snap.forEach(d => a.push(Object.assign({ id: d.id }, d.data())));
-        S.raw = a.sort((x, y) => (x.j || 0) - (y.j || 0) || (x.id < y.id ? -1 : 1)); applyMembers(el);
+        S.raw = a.sort((x, y) => (y.id === S.id ? 1 : 0) - (x.id === S.id ? 1 : 0) || (x.j || 0) - (y.j || 0) || (x.id < y.id ? -1 : 1)); applyMembers(el);   // 房主排第一格
       }, e => console.warn('隊員監聽失敗', e));
       /* 心跳：每 4 秒更新自己（房主連房間文件）的 t，順便重新檢查誰掉線了 */
       S.hb = setInterval(() => {
@@ -172,7 +174,7 @@ export function installParty(X) {
       d.className = 'px-panel in text-center'; d.style.cssText = mem ? '' : 'opacity:.5;display:grid;place-items:center;min-height:110px';
       if (mem) {
         const eb = emoBubble(mem);
-        d.innerHTML = `<div class="px-img" data-c style="display:inline-block"></div><div class="font-bold">${escHtml(mem.name)}</div>${titleHtml(mem.title, mem.tn)}${i === 0 ? '<div class="px-chip" style="color:#ffd98a">房主</div>' : ''}${eb ? `<div class="px-chip" data-emo-show style="color:#ffd98a">${eb}</div>` : ''}`;
+        d.innerHTML = `<div class="px-img" data-c style="display:inline-block"></div><div class="font-bold">${escHtml(mem.name)}</div>${titleHtml(mem.title, mem.tn)}${mem.id === S.id ? '<div class="px-chip" style="color:#ffd98a">房主</div>' : ''}${eb ? `<div class="px-chip" data-emo-show style="color:#ffd98a">${eb}</div>` : ''}`;
         try { d.querySelector('[data-c]').replaceChildren(PX.chibi(mem.chibi, 'down', 0, 5)); } catch (e) { /* 對方的造型資料壞掉就只顯示名字 */ }
       } else d.textContent = '等待隊友';
       slots.appendChild(d);

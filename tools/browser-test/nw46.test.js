@@ -324,6 +324,23 @@ const dmgNow = (p, n) => p.evaluate(x => { window.__NWB.S.dmgType += x; }, n);
     await closeAll(hub);
   }
 
+  if (want('L')) { /* L 隊友沒按「離開房間」就走掉（背包→改造型），回頭自己開房：房主要是自己、不能寫進舊房間（老師 2026-12-16：進房看不到房主） */
+    say('L 隊友從等待室走別的路離開，再自己開房：自己的房間裡有自己（房主），舊房間沒有他');
+    const hub = makeHub();
+    const H = await open(b, hub, 9), G = await open(b, hub, 11);
+    await hostOpen(H); ok(await joinHost(G, '同學9'), '隊友加入'); await G.waitForTimeout(1200);
+    await G.keyboard.press('b'); await G.waitForTimeout(500); await G.click('[data-bag-act="creator"]'); await G.waitForTimeout(600); await G.click('[data-save]'); await G.waitForTimeout(600); await G.click('[data-bag-close]'); await G.waitForTimeout(400);
+    await hostOpen(G); await G.waitForTimeout(1500);
+    ok(!!(await G.$('[data-pstart]')), '自己開的房：有「開始討伐」鈕（是房主）');
+    ok((await memKeys(G, 11)).some(k => k.endsWith('/' + idOf(11))), '自己的房間裡有自己的成員文件');
+    await H.waitForTimeout(800);
+    ok(!(await memKeys(H, 9)).some(k => k.endsWith('/' + idOf(11))), '舊房間（同學9）裡已經沒有他');
+    const C3 = await open(b, hub, 12); ok(await joinHost(C3, '同學11'), '第三位同學加入他的房間'); await C3.waitForTimeout(1500);
+    const slots = await C3.textContent('[data-slots]');
+    ok(/同學11[\s\S]*房主/.test(slots) && /同學12/.test(slots) && (await cnt(C3)) === '2', `加入的人看得到房主與自己（${slots.replace(/\s+/g, ' ')}）`);
+    for (const p of [H, G, C3]) noErr(p, '分頁 ' + p.seat);
+    await closeAll(hub);
+  }
   if (want('K')) { /* K 房主電腦時鐘慢 2 分鐘（學校電腦常見）：同學還是要看得到、進得去（老師 2026-12-16 回報「看不到彼此」） */
     say('K 房主電腦時鐘慢 2 分鐘：同學看得到房間、進得去');
     const hub = makeHub();
