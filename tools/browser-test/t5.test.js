@@ -121,9 +121,9 @@ const me = ['id:' + ID5];
     ok(JSON.stringify(await optVals(p, `[data-key="${ix('bp')}"]`)).includes('bp_cloth_hat') && (await p.$$eval(`[data-key="${ix('bp')}"] optgroup`, g => g.map(x => x.label))).includes('鐵匠送的布裝'), '圖紙清單有布裝圖紙（放在「鐵匠送的布裝」）');
     await p.click(`[data-del="${gi}"]`); await p.waitForTimeout(150);   // 拿掉這一列，後面「寄出 12 種」的檢查不要被多的一列影響
     ok(JSON.stringify(await optVals(p, `[data-key="${ix('item')}"]`)) === JSON.stringify(Object.keys(D.ITEM_DEFS).filter(k => k !== 'potion')), '道具清單＝ITEM_DEFS（回復藥有專屬種類）');
-    const dropIds = Object.values(D.MONSTERS).flatMap(m => m.drops.map(d => d[0]));
+    const dropIds = Object.values(D.MONSTERS).flatMap(m => m.drops.map(d => d[0])).concat(['ust_gray', 'ust_green', 'ust_blue']);   // v3.18.11 強化石：老師也送得了
     const matVals = await optVals(p, `[data-key="${ix('mat')}"]`);
-    ok(dropIds.every(i => matVals.includes(i)) && matVals.length === dropIds.length && !matVals.some(v => v.startsWith('bp_')), '材料清單＝魔物 drops，沒有混進圖紙');
+    ok(dropIds.every(i => matVals.includes(i)) && matVals.length === dropIds.length && !matVals.some(v => v.startsWith('bp_')), '材料清單＝魔物 drops＋強化石，沒有混進圖紙');
     const bpIds = [...Object.values(D.MONSTERS).flatMap(m => m.rare.map(r => r[0])), ...Object.keys(D.STARTERS).map(k => 'bp_' + k), ...D.CLOTH_BPS];
     const bpVals = await optVals(p, `[data-key="${ix('bp')}"]`);
     ok(bpIds.every(i => bpVals.includes(i)) && bpVals.length === bpIds.length, '圖紙清單＝魔物 rare＋初心武器圖紙＋鐵匠送的布裝圖紙');
