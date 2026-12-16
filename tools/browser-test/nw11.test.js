@@ -121,7 +121,7 @@ const REAL = /真名|小明/;
     ok(hRank < 260, '排行榜卡片變短了：' + hRank + 'px');
 
     /* 點進去、返回 */
-    await p.evaluate(() => { document.getElementById('nw-notice').scrollTop = 120; });
+    await p.evaluate(() => { document.querySelector('#nw-notice .nw-big').scrollTop = 120; });
     await detail(p, 'RK');
     let t = await body(p);
     ok(await p.$('#nw-notice [data-nback]') !== null && t.includes('討伐王：咕咕鳥') && t.includes('活動排行榜') && t.includes('還有 2 天') && !/\d+\s*秒/.test(t.replace(/\d+ 秒就/g, '')), '詳情頁：返回鍵、標題、類型、還有 2 天（平靜寫法）');
@@ -138,7 +138,7 @@ const REAL = /真名|小明/;
     ok(await p.$('#nw-notice [data-rankboard="RK"] [data-rbrow]') !== null, '按「重新整理」後榜單還在');
     await p.click('#nw-notice [data-nback]'); await p.waitForTimeout(700);
     ok(await p.$('#nw-notice [data-evdetail]') === null && await p.$('#nw-notice [data-evcard="RK"]') !== null && await p.$('#nw-notice') !== null, '◀ 返回：回到活動列表、視窗還開著');
-    ok(await p.evaluate(() => document.getElementById('nw-notice').scrollTop) > 40, '返回後捲動位置還在');
+    ok(await p.evaluate(() => document.querySelector('#nw-notice .nw-big').scrollTop) > 40, '返回後捲動位置還在');
     /* Esc：先返回、再關視窗 */
     await detail(p, 'HUNT');
     await p.keyboard.press('Escape'); await p.waitForTimeout(500);

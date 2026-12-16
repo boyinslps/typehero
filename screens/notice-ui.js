@@ -100,13 +100,13 @@ export function installNoticeUi(X) {
             ${ns.length ? '<div class="px-text text-sm mt-4" style="color:#aab0d8;font-weight:900">改版公告</div>' : ''}${NOTICES.map(noticeCard).join('')}
             <p class="text-xs mt-3" style="color:#aab0d8">舊的公告也都留在這裡。</p>`;
           markSeen('news');
-        } else if (t === 'ev') X.eventsTab(body, alive).then(() => { if (restore && alive()) sheet.scrollTop = scroll0; });
+        } else if (t === 'ev') X.eventsTab(body, alive).then(() => { if (restore && alive()) sheet.firstElementChild.scrollTop = scroll0; });
         else X.bugTab(body, alive);
       };
       /* 活動詳情是視窗裡的子畫面：進去記住捲到哪，返回時回到同一個位置 */
       const showDetail = id => {
         const my = ++tok, alive = () => my === tok && sheet.isConnected;
-        scroll0 = sheet.scrollTop; sheet._detail = id; sheet.scrollTop = 0;
+        scroll0 = sheet.firstElementChild.scrollTop; sheet._detail = id; sheet.firstElementChild.scrollTop = 0;   // 大面板（.nw-big）是框裡面在捲
         X.evDetail(body, alive, id);
       };
       const back = () => showTab(sheet._tab, true);
