@@ -1,5 +1,5 @@
 import { MAT_INFO } from '../../data/mats.js';
-import { colorRank } from './items.js';
+import { colorRank } from './items.js'; import { isUst } from './ust.js';
 /**
  * @typedef {import('../save/types.js').NwSave} NwSave
  * @typedef {import('../save/types.js').GearDef} GearDef
@@ -18,7 +18,7 @@ const matColor = id => (MAT_INFO[id] || [id, 'gray'])[1];
  */
 export function pickAny(nw, color, n, { exact = false, prefer = [] } = {}) {
   const lo = colorRank(color);
-  const cand = Object.entries(nw.mats || {}).filter(([id, c]) => c > 0 && MAT_INFO[id] && !id.startsWith('bp_')
+  const cand = Object.entries(nw.mats || {}).filter(([id, c]) => c > 0 && MAT_INFO[id] && !id.startsWith('bp_') && !isUst(id)
     && (exact ? matColor(id) === color : colorRank(matColor(id)) >= lo))
     .map(([id, c]) => ({ id, have: c, color: matColor(id) }));
   cand.sort((a, b) => {

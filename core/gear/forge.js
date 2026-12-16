@@ -1,4 +1,4 @@
-import { BP_PITY, BP_RATE } from '../../data/rewards.js'; import { upMaterial } from './up-mat.js'; import { lootOn } from './formula.js';
+import { BP_PITY, BP_RATE } from '../../data/rewards.js'; import { upMaterial } from './up-mat.js'; import { ustFill } from './ust.js'; import { lootOn } from './formula.js';
 import { CLOTH_BPS, COLOR_MUL, GEAR_DEFS, GEAR_MAX, GEAR_MAX_P, UP_COINS, UP_MATS } from '../../data/gear.js';
 import { COLOR_NAME, MAT_INFO } from '../../data/mats.js';
 import { MONSTERS } from '../../data/monsters.js';
@@ -97,9 +97,9 @@ export function upCheck(nw, id, prefer) {
   out.coins = out.cost.coins;
   if (nw.coins < out.coins) out.lack.push({ what: '字元', need: out.coins, have: nw.coins, short: out.coins - nw.coins });
   /** @type {any} */
-  const pk = upMaterial(nw, it, out.cost.mats) || pickAny(nw, it.c, out.cost.mats, { prefer });   // 旗標 __NW_LOOT__ 開了：那隻魔物的材料
-  Object.assign(out.use, pk.use); out.any = pk;
-  if (!pk.ok) out.lack.push({ what: pk.label || `${COLOR_NAME[it.c]}色以上的材料`, need: out.cost.mats, have: pk.have, short: pk.short });
+  const mon = upMaterial(nw, it, out.cost.mats), pk = mon || pickAny(nw, it.c, out.cost.mats, { prefer });   // 旗標 __NW_LOOT__ 開了：那隻魔物的材料；不夠的用強化石補（core/gear/ust.js）
+  const u = out.ust = ustFill(nw, it, pk, out.cost.mats, !!mon), got = Math.min(out.cost.mats, pk.have) + u.n; if (got >= out.cost.mats) Object.assign(out.use, pk.ok ? pk.use : Object.assign({}, pk.use, u.use)); out.any = pk;
+  if (got < out.cost.mats) out.lack.push({ what: pk.label || `${COLOR_NAME[it.c]}色以上的材料`, need: out.cost.mats, have: got, short: out.cost.mats - got });
   out.ok = !out.lack.length;
   if (!out.ok) out.why = '材料或字元還不夠';
   return out;

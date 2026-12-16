@@ -5,6 +5,18 @@
 
 ---
 
+## v3.18.11 — 2026-12-16 — 強化石（萬用強化材料）
+
+> 與 `VERSION_LOG` 同步。`OPEN_STAGES` 不變；Firestore 欄位不變（石頭存在 `nw.mats`，ID `ust_gray／ust_green／ust_blue`）。規格 `SPEC-GEAR-LOOP.md` §4.0。
+
+- 新增：強化石三色（`data/ust.js`、`core/gear/ust.js`）。商店灰 60／天 1、綠 250／天 1；分解綠以上多一顆低一階的。
+- 新增：強化時那隻魔物的裝備 +1～+4 缺的材料最多用石頭補一半（捨去）、+5 不能補；沒有魔物的裝備整份可補。`pickAny` 不挑石頭。
+- 鐵匠鋪強化畫面多一列「強化石」；說明書與鐵匠鋪介紹加一句。
+- 模擬：`tools/nw-sim/loot-ust.mjs`（`loot-agent.mjs` 加 `opts.ust`，預設 null＝跟以前一模一樣）。
+- 相容：舊版網頁整理存檔不會丟掉不認得的材料；舊版商店紀錄會丟掉石頭的購買數（那個分頁當天可能多買 1 顆），可接受。
+
+---
+
 ## v3.18.10 — 2026-12-16 — 組隊房間列表與隊友動作修正、面板統一兩種框
 
 > 與 `VERSION_LOG` 同步。`OPEN_STAGES`、數值、Firestore 欄位都不變。分支 `claude/fix-party-forge`。

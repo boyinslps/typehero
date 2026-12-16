@@ -29,7 +29,8 @@ export const DEFAULTS = {
   elite: false, dayDropCap: Infinity,                 // dayDropCap：一天最多幾場有機會掉裝備（Infinity＝規格第 4 版的「不限」；4＝舊的「前 4 場」，只用來對照）
   goalP: 0.5, collectW: 0.04, matW: 0.03,              // 挑目標：一半照「想要什麼」、一半照老樣子的魔物偏好（起點）
   hpMul: () => 1, stdFn: gameStd, anyWeapon: false,
-  drop: { ...D.DROP }, qtab: QTAB, dism: { ...DISM }, stone: D.STONE_PER_SESSION, seedBase: 100000, students: null, keepStats: true
+  drop: { ...D.DROP }, qtab: QTAB, dism: { ...DISM }, stone: D.STONE_PER_SESSION, seedBase: 100000, students: null, keepStats: true,
+  ust: null   // 萬用強化石（老師 2026-12-16）：null＝沒有。{ cap: 0.5, dism: 1, shop: [[價, 每節上限], …灰綠…], keep: 字元保留 } 見 loot-ust.mjs
 };
 
 const PREF = { shroom: 0.46, coo: 0.21, frog: 0.17, wolf: 0.14 };
@@ -40,7 +41,7 @@ const regOfLv = lv => (lv > 5 ? 'forest' : 'grass');
 /* ── 一個學生的狀態 ── */
 function newState(st, opts, seed) {
   const nw = defaultNw(); nw.tut = { dodge: 1, defend: 1, attack: 1 };
-  const S = { st, nw, items: [], eq: {}, coins: 0, mats: {}, dry: {}, rareDry: {}, stones: 0, seq: 0, hiToday: 0, eliteWon: 0, got: new Set(), best: {}, ev: {}, log: null, kind: st.weapon };
+  const S = { st, nw, items: [], eq: {}, coins: 0, mats: {}, dry: {}, rareDry: {}, stones: 0, ust: [0, 0, 0, 0, 0], ustUsed: 0, ustBought: 0, ustCoins: 0, seq: 0, hiToday: 0, eliteWon: 0, got: new Set(), best: {}, ev: {}, log: null, kind: st.weapon };
   const L = { session: 0, wins: 0, hunts: 0, downs: 0, esc: 0, lost: 0, coinsIn: 0, coinsOut: 0, matsOut: 0, drops: 0, dropQ: [0, 0, 0, 0, 0], dropsByKind: {}, rolls: 0, ups: 0, upTry: 0, upFail: 0, upDrop: 0, dismN: 0, grassAfterForest: 0, fightsAfterForest: 0, fights: [], prog: [], overflow: 0, fast: 0, work: 0, rareGot: 0, eliteTry: 0, eliteWin: 0, gifts: {}, dropSess: [], upSess: [], dropList: [] };
   S.log = L;
   give(S, { key: 'starter:' + st.weapon, slot: 'weapon', wk: st.weapon, q: 0, lv: 1, r: 100, p: 0, src: 'start' }, 0);
@@ -130,17 +131,22 @@ function takeMats(S, keys, n) {
   const ks = keys.slice().sort((a, b) => (S.mats[b] || 0) - (S.mats[a] || 0));
   for (const k of ks) { const u = Math.min(n, S.mats[k] || 0); S.mats[k] = (S.mats[k] || 0) - u; n -= u; if (!n) break; }
 }
-function upCheck(S, it) {
+/* 萬用強化石能補幾個：同色以上的石頭；那隻魔物的裝備最多補 cap 比例（無條件捨去）、稀有節點（S／R）不能補；沒有魔物的裝備整份都能用石頭 */
+const ustHave = (S, q) => S.ust.slice(q).reduce((a, n) => a + n, 0);
+const ustMax = (S, it, row, opts) => !opts.ust ? 0 : it.mk ? (row.node === 'N' ? Math.floor(row.mats * opts.ust.cap) : 0) : row.mats;
+function upCheck(S, it, opts) {
   if (it.p >= 10) return null;
   const row = UP[it.p], coins = row.coins * COLOR_MUL[it.q], keys = matKey(S, it, row.node);
-  if (S.coins < coins || have(S, keys) < row.mats) return null;
+  const own = have(S, keys), stone = Math.min(ustHave(S, it.q), ustMax(S, it, row, opts), Math.max(0, row.mats - own));
+  if (S.coins < coins || own + stone < row.mats) return null;
   if (row.hi && S.hiToday >= D.HI_PER_DAY) return null;
-  return { row, coins, keys };
+  return { row, coins, keys, stone };
 }
-function enhance(S, it, rnd, session) {
-  const ck = upCheck(S, it); if (!ck) return false;
-  const { row, coins, keys } = ck, L = S.log;
-  S.coins -= coins; takeMats(S, keys, row.mats); L.coinsOut += coins; L.matsOut += row.mats;
+function takeUst(S, q, n) { for (let c = q; c < 5 && n > 0; c++) { const u = Math.min(n, S.ust[c]); S.ust[c] -= u; n -= u; S.ustUsed += u; } }
+function enhance(S, it, rnd, session, opts = {}) {
+  const ck = upCheck(S, it, opts); if (!ck) return false;
+  const { row, coins, keys, stone } = ck, L = S.log;
+  S.coins -= coins; takeMats(S, keys, row.mats - stone); if (stone) takeUst(S, it.q, stone); L.coinsOut += coins; L.matsOut += row.mats;
   if (row.hi) S.hiToday++;
   L.upTry++;
   it.spent = (it.spent || 0) + coins; it.spentMat = (it.spentMat || 0) + row.mats;
@@ -173,6 +179,7 @@ function dismantle(S, opts, session) {
       if (it.q >= dm.sFromQ) { const s = `${it.mk}:${MATC.S[reg]}`; S.mats[s] = (S.mats[s] || 0) + 1; }
     } else { const k = `coo:${MATC.N[reg]}`; S.mats[k] = (S.mats[k] || 0) + back; }
     S.coins += coins; L.coinsIn += coins; L.dismN++;
+    if (opts.ust && opts.ust.dism && it.q >= 1) S.ust[it.q - 1] += opts.ust.dism;   // 分解高一階的，多掉一顆低一階的石頭
     if (S.ev.dism === undefined) S.ev.dism = session;
   }
   S.items = keep;
@@ -184,7 +191,7 @@ function smith(S, opts, rnd, session) {
   for (let guard = 0; guard < 60; guard++) {
     autoEquip(S, opts);
     let acted = false;
-    for (const sl of UP_ORDER) { const it = S.eq[sl]; if (it && enhance(S, it, rnd, session)) { acted = true; break; } }
+    for (const sl of UP_ORDER) { const it = S.eq[sl]; if (it && enhance(S, it, rnd, session, opts)) { acted = true; break; } }
     if (!acted) break;
   }
 }
@@ -262,6 +269,7 @@ export function runStudent(st, seed, opts, ITEMS) {
   for (let s = 1; s <= opts.sessions; s++) {
     L.session = s; S.hiToday = 0; S.stones += opts.stone;
     let left = opts.budget * 60, played = 0; const day = { n: 0, workT: 0, work: 0, stars: 0, drops: 0 };
+    if (opts.ust && opts.ust.shop) opts.ust.shop.forEach(([price, n], c) => { for (let k = 0; k < n && S.coins - price >= (opts.ust.keep || 0); k++) { S.coins -= price; S.ust[c]++; S.ustBought++; S.ustCoins += price; L.coinsOut += price; } });   // 商店：每節開場買（留 keep 字元給強化）
     dismantle(S, opts, s); smith(S, opts, r, s);
     if (opts.elite && (nw.zone.forest || 0) >= 1 && S.eliteWon < D.ELITE_MAX) {
       for (let k = 0; k < 2 && (k === 0 || left >= 330 + opts.over * 60 + opts.pad); k++) {

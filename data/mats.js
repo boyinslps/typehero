@@ -1,7 +1,7 @@
 /* 材料與圖紙的名稱表（由魔物、初心武器、裝備導出，不手寫）與顏色。 */
 import { MONSTERS } from './monsters.js';
 import { STARTERS } from './weapons.js';
-import { GEAR_DEFS, defColors } from './gear.js';
+import { GEAR_DEFS, defColors } from './gear.js'; import { UST_COLORS, UST_ID, UST_NAME } from './ust.js';
 
 export const COLOR_NAME = { gray: '灰', green: '綠', blue: '藍', purple: '紫', orange: '橙', gold: '金' };
 export const COLOR_HEX = { gray: '#9aa3ad', green: '#6aa84f', blue: '#3f9be0', purple: '#a06ad8', orange: '#e8701a', gold: '#ffe14d' };
@@ -16,6 +16,6 @@ export const MAT_INFO = (() => {
   });
   Object.entries(STARTERS).forEach(([k, st]) => { m['bp_' + k] = [st.name + '圖紙', 'gray']; });
   /* 怪物不掉、鐵匠送的圖紙（布裝）：名稱跟顏色照那件最低的版本 */
-  Object.values(GEAR_DEFS).forEach(d => { if (d.bp && !m[d.bp]) m[d.bp] = [d.name + '圖紙', defColors(d)[0] || 'gray']; });
+  Object.values(GEAR_DEFS).forEach(d => { if (d.bp && !m[d.bp]) m[d.bp] = [d.name + '圖紙', defColors(d)[0] || 'gray']; }); UST_COLORS.forEach(c => { m[UST_ID[c]] = [UST_NAME[c], c]; });   // 強化石（data/ust.js）
   return m;
 })();

@@ -243,7 +243,7 @@ export function openForge(ctx, opts = {}) {
         ${maxed ? '<p class="px-text mt-2">已經強化到最高了！+6 以上要等之後開放。</p>' : `
         <div class="fg-mats" style="text-align:left">
           <div class="fg-mrow ${nw.coins >= cost.coins ? '' : 'bad'}"><span>🪙 字元</span><b>${nw.coins}/${cost.coins} ${nw.coins >= cost.coins ? '✅' : '❌'}</b></div>
-          <div class="fg-mrow ${ck.any.ok ? '' : 'bad'}"><span>${sq(it.c)} ${ck.any.label ? esc(ck.any.label) : COLOR_NAME[it.c] + '色以上的任意材料'}</span><b>${ck.any.have}/${cost.mats} ${ck.any.ok ? '✅' : '❌'}</b></div></div>
+          <div class="fg-mrow ${ck.any.have + ck.ust.n >= cost.mats ? '' : 'bad'}"><span>${sq(it.c)} ${ck.any.label ? esc(ck.any.label) : COLOR_NAME[it.c] + '色以上的任意材料'}</span><b>${ck.any.have}/${cost.mats} ${ck.any.ok ? '✅' : ck.any.have + ck.ust.n >= cost.mats ? '＋強化石' : '❌'}</b></div>${ck.ust.max ? `<div class="fg-mrow" data-ust><span>${sq(ck.ust.color)} 強化石（${COLOR_NAME[ck.ust.color]}色以上）：最多代替 ${ck.ust.max} 個</span><b>有 ${ck.ust.have}${ck.ust.n ? `・這次用 ${ck.ust.n}` : ''}</b></div>` : `<div class="fg-mrow" data-ust style="opacity:.7"><span>強化石這一級不能代替，要打${ck.any.label ? '到「' + esc(ck.any.label) + '」' : '魔物'}</span></div>`}</div>
         ${swapChips(ck.any)}
         <div style="margin-top:8px"><button class="px-btn gold" data-do-up style="padding:12px 28px;font-size:1.1em" ${ck.ok ? '' : 'disabled'}>${ck.ok ? '✨ 強化！' : esc(lackText(ck))}</button></div>
         <p class="text-xs mt-2" style="color:#aab0d8">強化一定會成功，不會壞掉、不會掉等級。</p>`}

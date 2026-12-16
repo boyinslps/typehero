@@ -6,7 +6,7 @@ import { STARTERS, GIFT_WEAPONS, EXTRA_WEAPONS } from './weapons.js';
 import { GEAR_DEFS, GEAR_COLORS, CLOTH_BPS } from './gear.js';
 import { MONSTERS } from './monsters.js';
 import { MAT_INFO } from './mats.js';
-import { ITEM_DEFS, SHOP } from './shop.js';
+import { ITEM_DEFS, SHOP } from './shop.js'; import { UST_SHOP } from './ust.js';
 import { MAIN_QUEST_ROWS } from './quests.js';
 import { SIDE_QUEST_ROWS } from './side.js';
 import { WORD_ROWS } from './words.js';
@@ -63,7 +63,7 @@ export function buildItemIndex(T = DEFAULT_TABLES) {
       add({ uid: uidOf('bp', id), kind: 'bp', key: id, name, rarity: color, sources, art: `bp:${id}`, stage: forgeStage, makes: gearsOfBp(id) });
     } else {
       /** @type {any[]} */ const sources = [...dropsOf(id), ...questsGiving(r => !!(r.mats && r.mats[id]))];
-      if (T.SHOP[color]) sources.push({ type: 'shop', price: T.SHOP[color].price, perDay: T.SHOP[color].day });
+      const rule = id.startsWith('ust_') ? UST_SHOP[color] : T.SHOP[color]; if (rule) sources.push({ type: 'shop', price: rule.price, perDay: rule.day }); if (id.startsWith('ust_')) sources.push({ type: 'npc', who: 'smith' });   // 強化石：鐵匠鋪分解
       add({ uid: uidOf('mat', id), kind: 'mat', key: id, name, rarity: color, sources, art: `mat:${id}`, stage: sources.some(s => s.type === 'drop') ? '1' : shopStage });
     }
   }

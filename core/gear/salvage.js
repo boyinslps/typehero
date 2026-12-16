@@ -4,7 +4,7 @@
    正在穿的不能拆（呼叫端也要擋，這裡再擋一次）。還沒有畫面（鐵匠鋪的拆解分頁等老師決定與旗標 __NW_LOOT__ 開了才做）。 */
 import { GEAR_COLORS } from '../../data/gear.js';
 import { MONSTERS } from '../../data/monsters.js';
-import { LOOT_TABLE } from './loot.js';
+import { LOOT_TABLE } from './loot.js'; import { ustSalvage } from './ust.js';
 /** @typedef {import('../save/types.js').NwSave} NwSave */
 
 export const SALVAGE_MATS_BASE = 1, SALVAGE_COINS_BASE = 15, SALVAGE_COINS_PER = 15;
@@ -16,7 +16,7 @@ export const SALVAGE_MATS_BASE = 1, SALVAGE_COINS_BASE = 15, SALVAGE_COINS_PER =
  */
 export function salvageGain(it) {
   const q = Math.max(0, GEAR_COLORS.indexOf(it.c)), d = LOOT_TABLE[it.k], m = d && MONSTERS[d.mk], first = m && m.drops && m.drops[0];
-  return { mats: first ? { [first[0]]: SALVAGE_MATS_BASE + q } : {}, coins: SALVAGE_COINS_BASE + SALVAGE_COINS_PER * q };
+  return { mats: Object.assign(first ? { [first[0]]: SALVAGE_MATS_BASE + q } : {}, ustSalvage(it.c)), coins: SALVAGE_COINS_BASE + SALVAGE_COINS_PER * q };   // 綠色以上多一顆低一階的強化石
 }
 /**
  * 拆掉幾件：加材料與字元、從背包拿掉。穿著的、不存在的 id 略過。

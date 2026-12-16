@@ -16,5 +16,5 @@ export function upMaterial(nw, it, n) {
   const d = lootOn() ? LOOT_TABLE[it.k] : null, m = d && MONSTERS[d.mk], drop = m && m.drops && (m.drops[it.p === 4 ? 1 : 0] || m.drops[0]);
   if (!drop) return null;
   const id = drop[0], have = (nw.mats && nw.mats[id]) || 0;
-  return { ok: have >= n, use: have >= n ? { [id]: n } : {}, need: n, have, short: Math.max(0, n - have), cand: [], label: (MAT_INFO[id] || [id])[0] };
+  return { ok: have >= n, use: have > 0 ? { [id]: Math.min(have, n) } : {}, need: n, have, short: Math.max(0, n - have), cand: [], label: (MAT_INFO[id] || [id])[0] };
 }

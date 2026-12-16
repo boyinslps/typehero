@@ -570,6 +570,13 @@
    "coins": 110,
    "mats": 2
   },
+  "ust": {
+   "use": {},
+   "n": 0,
+   "max": 2,
+   "have": 0,
+   "color": "green"
+  },
   "any": {
    "ok": true,
    "use": {
