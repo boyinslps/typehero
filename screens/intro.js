@@ -35,7 +35,7 @@ export function installIntro(X) {
       sheet.id = 'nw-intro'; sheet.className = 'nw-sheet fixed inset-0 grid place-items-center p-3'; sheet.style.zIndex = 99; sheet.style.background = 'rgba(9,8,18,.88)';
       const draw = () => {
         const p = pages[i];
-        sheet.innerHTML = `<div class="px-panel text-center" style="max-width:460px;width:100%;padding:20px">
+        sheet.innerHTML = `<div class="px-panel nw-small text-center">
           <div style="font-size:48px;line-height:1.1">${p.icon}</div>
           <div class="px-title mt-2" style="font-size:1.5em">${p.title}</div>
           <p class="px-text mt-3" style="font-size:1.05em;line-height:1.6;text-align:left">${p.text}</p>

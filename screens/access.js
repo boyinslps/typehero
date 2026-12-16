@@ -31,7 +31,7 @@ export function installAccess(X) {
   function showTicket() {
     const sheet = document.createElement('div');
     sheet.id = 'nw-ticket'; sheet.className = 'nw-sheet fixed inset-0 z-[95] grid place-items-center p-4'; sheet.style.background = 'rgba(9,8,18,.9)';
-    sheet.innerHTML = `<div class="px-panel text-center" style="max-width:420px;width:100%;padding:20px">
+    sheet.innerHTML = `<div class="px-panel nw-small text-center">
       <div class="px-title" style="font-size:1.5em">${PX.badge(3, 4)} 🏅 標點挑戰通關！</div>
       <p class="px-text mt-2">標點符號挑戰全部通關，你好棒！</p>
       <p class="px-text mt-3" style="font-size:.95em">回到大廳，點「新世界之門」就能進去玩。</p>

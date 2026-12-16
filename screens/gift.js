@@ -13,7 +13,7 @@ export function installGift(X) {
       const sheet = document.createElement('div');
       sheet.id = 'nw-gift'; sheet.className = 'nw-sheet fixed inset-0 z-[97] grid place-items-center p-3'; sheet.style.zIndex = 97; sheet.style.background = 'rgba(9,8,18,.92)';
       sheet.innerHTML = `<style>@keyframes giftPop{0%{transform:scale(.4) rotate(-8deg)}60%{transform:scale(1.12) rotate(3deg)}100%{transform:scale(1) rotate(0)}}@keyframes giftBob{50%{transform:translateY(-6px)}}</style>
-        <div class="px-panel text-center" style="max-width:420px;width:100%;padding:20px;animation:giftPop .5s ease-out">
+        <div class="px-panel nw-small text-center" style="animation:giftPop .5s ease-out">
           <div class="px-title" style="font-size:1.5em">🎁 收到禮物！</div>
           <div data-ico style="position:relative;display:inline-block;margin:14px auto 6px;min-width:90px;min-height:90px;animation:giftBob 1.4s ease-in-out infinite">${g.dark ? darkDots() : ''}</div>
           <div class="px-title" style="font-size:1.3em;color:#ffd98a">${escHtml(g.title)}</div>
@@ -42,7 +42,7 @@ export function installGift(X) {
     X.introOnce('gift');
     const sheet = document.createElement('div');
     sheet.className = 'nw-sheet fixed inset-0 z-[90] grid place-items-center p-3'; sheet.style.zIndex = 90; sheet.style.background = 'rgba(9,8,18,.9)';
-    sheet.innerHTML = `<div class="px-panel" style="max-width:420px;width:100%;padding:18px">
+    sheet.innerHTML = `<div class="px-panel nw-small">
       <div class="px-title" style="font-size:1.4em">🎁 兌換序號</div>
       <p class="px-text mt-1 text-sm">輸入老師給你的序號，就能領禮物。輸入的字會藏起來。</p>
       <input data-code type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false" placeholder="輸入序號" class="w-full mt-3 p-3 px-panel in mono" style="color:#fff">

@@ -99,7 +99,7 @@ export function installBag(X) {
         ${groups}
         <div class="text-right mt-4"><button class="px-btn gold" data-ok>完成</button></div>`;
     };
-    ed.innerHTML = '<div class="px-panel" style="max-width:560px;width:100%;max-height:90vh;overflow-y:auto;padding:16px" data-box></div>';
+    ed.innerHTML = '<div class="px-panel nw-small" data-box></div>';
     ed.addEventListener('click', e => {
       const add = e.target.closest('[data-add]'), rm = e.target.closest('[data-rm]');
       if (add && parts.length < 3 && !parts.includes(add.dataset.add)) parts.push(add.dataset.add);
@@ -126,7 +126,7 @@ export function installBag(X) {
       .bp-cell{aspect-ratio:1;display:grid;place-items:center;background:#0e0b16;border:3px solid #2a2450;position:relative}
       .bp-cell.on{border-color:#e8b64c}
       .bp-cell.dark{overflow:visible}
-    </style><div class="nwb-box"><div class="px-panel" style="padding:12px">
+    </style><div class="nwb-box"><div class="px-panel nw-big">
       <div class="flex items-center justify-between mb-3"><div class="px-title text-2xl">🎒 背包</div><button class="px-btn" data-bag-close>關閉（B）</button></div>
       <div class="flex gap-3 flex-wrap items-start">
         <div class="px-panel in" style="width:340px;max-width:100%;padding:12px" data-card></div>

@@ -22,7 +22,7 @@ export function installName(X) {
       if (cards() < 1) { toast('名字已經設定好了，要有「改名卡」才能換', 3600); res(); return; }
       const ed = document.createElement('div');
       ed.id = 'nw-rename'; ed.className = 'nw-sheet fixed inset-0 grid place-items-center p-4'; ed.style.zIndex = 93; ed.style.background = 'rgba(9,8,18,.9)';
-      ed.innerHTML = `<div class="px-panel" style="max-width:460px;width:100%;padding:16px">
+      ed.innerHTML = `<div class="px-panel nw-small">
             <div class="px-title" style="font-size:1.4em">✏ 改名字</div>
             <p class="text-xs mb-2" style="color:#aab0d8">請填你想讓大家看到的名字，會出現在抓蟲榜和活動榜。<b>會用掉 1 張改名卡</b>，按「確定」名字馬上換好，想好再按。</p>
             <input class="w-full p-3 text-center font-bold text-xl" data-rn maxlength="10" placeholder="新的名字" value="" style="background:#0e0b16;border:3px solid #6a5ab0;color:#fff">
@@ -55,7 +55,7 @@ export function installName(X) {
     return new Promise(res => {
       const ed = document.createElement('div');
       ed.id = 'nw-namenote'; ed.className = 'nw-sheet fixed inset-0 grid place-items-center p-4'; ed.style.zIndex = 93; ed.style.background = 'rgba(9,8,18,.9)';
-      ed.innerHTML = `<div class="px-panel" style="max-width:460px;width:100%;padding:16px">
+      ed.innerHTML = `<div class="px-panel nw-small">
           <div class="px-title" style="font-size:1.4em">你的名字</div>
           <p class="text-sm mb-3" style="color:#aab0d8">你的名字已經設定好了：<b>${escHtml(ME.name)}</b>。以後不能隨便改。<br>想換名字，要用「<b>改名卡</b>」。</p>
           <div class="flex justify-end mt-3"><button class="px-btn gold" data-ok>知道了</button></div></div>`;

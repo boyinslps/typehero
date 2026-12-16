@@ -40,7 +40,7 @@ export function installPack(X) {
       await new Promise(res => {
         const ed = document.createElement('div');
         ed.id = 'nw-pack'; ed.className = 'nw-sheet fixed inset-0 grid place-items-center p-4'; ed.style.zIndex = 93; ed.style.background = 'rgba(9,8,18,.9)';
-        ed.innerHTML = `<div class="px-panel" style="max-width:460px;width:100%;padding:16px">
+        ed.innerHTML = `<div class="px-panel nw-small">
           <div class="px-title" style="font-size:1.4em">🎁 新手禮包</div>
           <p class="text-sm mb-3" style="color:#aab0d8">歡迎來到新世界！新手禮包已經放進你的背包了，每個獵人只有一份：</p>
           <div class="grid gap-2">${labels.map(l => `<div class="px-panel in" style="padding:8px 12px">${escHtml(l)}</div>`).join('')}</div>
@@ -62,7 +62,7 @@ export function installPack(X) {
     const ed = document.createElement('div');
     ed.id = 'nw-voucher'; ed.className = 'nw-sheet fixed inset-0 overflow-y-auto grid place-items-center p-4'; ed.style.zIndex = 98; ed.style.background = 'rgba(9,8,18,.92)';
     const cards = Object.entries(STARTERS).map(([k, st]) => `<div class="px-panel in text-center" data-v="${k}" style="padding:8px;cursor:pointer"><div class="px-img" data-sprite="weapon:${k}:4"></div><div class="px-title" style="font-size:1.05em">${escHtml(st.name)}</div><div class="text-sm" style="color:#ffd98a">${escHtml(st.kind)}</div><div class="text-xs mt-1" style="color:#aab0d8">${escHtml(st.desc)}</div></div>`).join('');
-    ed.innerHTML = `<div class="px-panel" style="max-width:640px;width:100%;padding:16px">
+    ed.innerHTML = `<div class="px-panel nw-small">
       <div class="px-title" style="font-size:1.4em">🎫 武器兌換券</div>
       <p class="text-sm mb-3" style="color:#aab0d8">選 1 把新武器放進背包（已經有的那種也可以再選）。換進背包以後，要到「裝備背包」點一下才會穿上。</p>
       <div class="grid gap-2" style="grid-template-columns:repeat(auto-fill,minmax(140px,1fr))">${cards}</div>

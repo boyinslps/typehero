@@ -108,7 +108,7 @@ export function installMail(X) {
     const old = document.getElementById('nw-mail'); if (old) old.remove();
     const sheet = document.createElement('div');
     sheet.id = 'nw-mail'; sheet.className = 'nw-sheet fixed inset-0 overflow-y-auto p-3'; sheet.style.zIndex = 92; sheet.style.background = 'rgba(9,8,18,.92)';
-    sheet.innerHTML = `<div class="px-panel" style="max-width:560px;width:100%;padding:16px;margin:0 auto">
+    sheet.innerHTML = `<div class="px-panel nw-big">
       <div class="flex items-center justify-between gap-2"><div class="px-title" style="font-size:1.5em">✉ 信箱</div>
         <div class="flex gap-2"><button class="px-btn gold" data-all disabled>全部領取</button><button class="px-btn" data-close>關閉</button></div></div>
       <div class="flex flex-col gap-2 mt-3" data-mailbox><div class="px-panel in px-text text-center" data-msg style="padding:18px">讀信中…</div></div>

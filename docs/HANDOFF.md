@@ -2,6 +2,12 @@
 
 > **在別的雲端（只讀得到 GitHub）接手的 Claude，先讀 [HANDOFF-CLOUD.md](HANDOFF-CLOUD.md)，提示詞在 [PROMPT-CLOUD.md](PROMPT-CLOUD.md)。**
 
+## 2026-12-16 v3.18.10（分支 `claude/fix-party-forge`，從 main 開，還沒推 main）
+- 老師回報：委託板房間列表變直排、看不到彼此、進不去；組隊戰鬥看不到隊友動作；鐵匠鋪太窄、各面板大小不一。
+- 修：房間列表佔滿整列；房間存活改看「`t` 有沒有變」（電腦時鐘慢的房主以前會整個消失）；一人在打的房間不列；進不去寫原因。隊友動作補送、畫大、冒傷害數字、顏色記號。兩種框 `.nw-big`／`.nw-small`（見 `UI-ART-SPEC.md` §4）。
+- 沒改：數值、`OPEN_STAGES`、Firestore 欄位。pcclass 訊息草稿在 `docs/research/PCCLASS-UPDATE-DRAFT-3.18.10.md`（沒改 pcclass）。
+- 待老師決定：初心武器與舊打造裝備（沒有對應魔物）強化仍用「同色以上任意材料」。
+
 ## 2026-12-10～12-13 v3.18.5、v3.18.6 上 main；v3.18.9 在分支上（v3.18.7、v3.18.8 是另一條 claude/open-3a 的組隊酒館開放與修正）；刷寶掉裝備做在旗標後面（分支 `claude/integration-test-fixes`）
 - **已上線**：v3.18.5 榮譽碑即時更新（學生端直接寫 `mg_scores` 頂層 `nwGrade`／`nwCls`／`nwHr`／`nwPw`／`nwMain`／`nwExp`，教師頁不用按「更新榜單」）；v3.18.6 委託板每區一塊（`nw.boards`）＋區域分頁、存檔認得紫橙金與 29 件新裝備（欄位 `lv`／`r`／`af`）、酒館連線修正。內容見 `CHANGELOG.md`，試玩報告 [`research/INTEGRATION-PLAYTEST.md`](research/INTEGRATION-PLAYTEST.md)。
 - **v3.18.9（版本號蓋在乾淨分支 `claude/release-loot-clean`，還沒上 main；第 3b、第 5 段、大劍、成語標點英文題留在 `claude/integration-test-fixes`，沒帶進來）**：背包比較面板（紅升綠降）、品質發光、手機委託板修正、學生字串審查（「拆解」改叫「分解」）。

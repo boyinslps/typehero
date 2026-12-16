@@ -40,6 +40,14 @@ export const LAYOUT_CSS = `
   .nwv-wide[data-view="board"] .nwbd-mapbox canvas{width:min(100%,58vh);height:auto;margin:0 auto}
 }
 @media (min-width:1200px){.nwv-wide[data-view="board"] .nwbd-sheets.rot{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* 房間分頁跟委託單共用同一個格子容器：房間列、快速加入、沒人開房的說明都要佔滿整列，不然會被擠成一字一行的直排 */
+.nwbd-sheets>.nwbd-room,.nwbd-sheets>[data-quick],.nwbd-sheets>.px-text{grid-column:1/-1;justify-self:stretch;width:100%;flex:1 1 100%}
+/* 兩種框（老師 2026-12-16「分為小提示框、大的面板」）：各畫面只放內容，不要自己再定外框大小。
+   大面板＝建築與功能畫面（鐵匠鋪、商店、背包、信箱、佈告欄、榮譽碑、任務），跟 frame.js 的 .nwf-box 一樣大；
+   小提示框＝確認、說明、領獎這類跳出來問一下的，寬度一律一樣 */
+.nw-big{position:fixed;inset:12px 12px 18px;margin:0 auto;max-width:1440px;overflow-y:auto;box-sizing:border-box;padding:14px 18px!important;font-size:17px}
+@media (max-width:699px){.nw-big{inset:6px;padding:10px!important}}
+.nw-small{width:min(520px,100%);max-height:calc(100vh - 32px);overflow-y:auto;box-sizing:border-box;margin:0 auto;padding:18px!important}
 /* 全螢幕面板（screens/frame.js） */
 .nwf{position:fixed;inset:0;z-index:80;background:rgba(9,8,18,.92);font-size:17px;font-weight:600}
 .nwf-box{position:absolute;inset:12px 12px 18px;margin:0 auto;max-width:1440px;display:flex;flex-direction:column;padding:0!important}

@@ -215,7 +215,7 @@ export function mountBoard(host, env) {
       row.className = 'nwbd-room' + (r.me ? ' me' : ''); row.style.cssText = `transform:rotate(${((rnd(hash(r.id), 1) - .5) * 2).toFixed(1)}deg)`;
       row.innerHTML = `<canvas width="60" height="48" style="width:60px;height:48px;image-rendering:pixelated;flex:none"></canvas>
         <div style="flex:1;min-width:0;overflow-wrap:anywhere"><div class="nwbd-ell">討伐 ${m.name} ${'★'.repeat(r.star)}</div><div class="nwbd-ell nwbd-sub">房主：${esc(r.host)}${r.title ? ` ${PX.badge(Math.min(3, Math.max(1, +r.tn || 1)), 1)}<b>${esc(r.title)}</b>` : ''}</div><div class="nwbd-sub">${esc(r.cls)}・${r.n}/4 人・${r.state === 'fighting' ? '狩獵中' : '等待中'}${r.me ? '・你的房間' : ''}</div>${r.rec ? `<div class="nwbd-sub">建議戰力 ${r.rec}${r.low ? '（你的戰力不夠）' : ''}</div>` : ''}</div>
-        ${r.me ? '<span class="px-chip" style="color:#5a4128;border-color:#5a4128;background:transparent">你</span>' : env.onJoin ? `<button class="px-btn gold" data-join ${r.n >= 4 || r.state !== 'open' || r.low ? 'disabled' : ''}>加入</button>` : `<span class="px-chip" style="color:#5a4128;border-color:#5a4128;background:transparent;flex:none;white-space:nowrap">${esc((env.joinNote && env.joinNote()) || '組隊施工中')}</span>`}`;
+        ${r.me ? '<span class="px-chip" style="color:#5a4128;border-color:#5a4128;background:transparent">你</span>' : env.onJoin ? (r.state !== 'open' || r.n >= 4 || r.low ? `<span class="px-chip" data-nojoin style="color:#5a4128;border-color:#5a4128;background:transparent;flex:none;white-space:nowrap">${r.state !== 'open' ? '打怪中' : r.n >= 4 ? '滿了' : '戰力不夠'}</span>` : '<button class="px-btn gold" data-join style="flex:none">加入</button>') : `<span class="px-chip" style="color:#5a4128;border-color:#5a4128;background:transparent;flex:none;white-space:nowrap">${esc((env.joinNote && env.joinNote()) || '組隊施工中')}</span>`}`;
       const c = row.querySelector('canvas'), x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(ink(r.mk, 1), 10, 8, 40, 32); const jb = row.querySelector('[data-join]'); if (jb) jb.onclick = () => env.onJoin(r);
       list.appendChild(row);
     });
@@ -238,7 +238,7 @@ export function mountBoard(host, env) {
   function askSwap(cost) {
     return new Promise(res => {
       const ov = document.createElement('div'); ov.className = 'nwbd-ask'; ov.id = 'nwbd-ask';
-      ov.innerHTML = `<div class="px-panel text-center" style="max-width:380px;width:100%;padding:18px"><div class="px-title" style="font-size:1.3em">🔄 刷新</div>
+      ov.innerHTML = `<div class="px-panel nw-small text-center"><div class="px-title" style="font-size:1.3em">🔄 刷新</div>
         <p class="px-text mt-3" style="line-height:1.7;text-align:left">花 ${cost} 字元，把板上的單子全部換新？<br>📌 任務單會留著。</p>
         <div class="mt-4 flex gap-3 justify-center flex-wrap"><button class="px-btn gold" data-ask-yes>換新</button><button class="px-btn" data-ask-no>不要</button></div></div>`;
       const done = v => { ov.remove(); res(v); };

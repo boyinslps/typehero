@@ -55,7 +55,7 @@ export function installQuests(X) {
       const list = pendingCatch; pendingCatch = [];
       const sheet = document.createElement('div');
       sheet.id = 'nw-qcatch'; sheet.className = 'nw-sheet fixed inset-0 z-[96] grid place-items-center p-3'; sheet.style.zIndex = 96; sheet.style.background = 'rgba(9,8,18,.92)';
-      sheet.innerHTML = `<div class="px-panel" style="max-width:460px;width:100%;padding:16px;max-height:92vh;overflow-y:auto">
+      sheet.innerHTML = `<div class="px-panel nw-small">
         <div class="px-title" style="font-size:1.35em">📌 新的任務，你已經做到了！</div>
         <p class="px-text mt-2">你之前就做到了這些，獎勵已經放進背包：</p>
         <div class="grid gap-2 mt-2">${list.map(q => `<div class="px-panel in flex justify-between gap-2"><span>✅ ${escHtml(q.t)}</span><span class="text-sm" style="color:#ffd98a;text-align:right">${escHtml(q.rewardText)}</span></div>`).join('')}</div>
@@ -69,7 +69,7 @@ export function installQuests(X) {
       if (!opts.length) return;
       const sheet = document.createElement('div');
       sheet.id = 'nw-pickgreen'; sheet.className = 'nw-sheet fixed inset-0 z-[96] grid place-items-center p-3'; sheet.style.zIndex = 96; sheet.style.background = 'rgba(9,8,18,.92)';
-      sheet.innerHTML = `<div class="px-panel" style="max-width:460px;width:100%;padding:16px">
+      sheet.innerHTML = `<div class="px-panel nw-small">
         <div class="px-title" style="font-size:1.35em">🟩 選一個綠色材料</div>
         <p class="px-text mt-2">任務獎勵：想要哪一種？不選也可以，已經先幫你放了一個（<b>${escHtml(MAT_INFO[auto] ? MAT_INFO[auto][0] : '')}</b>）。</p>
         <div class="grid gap-2 mt-3" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr))">${opts.map(o => `<button class="px-btn ${o.id === auto ? 'gold' : ''}" data-pick="${o.id}">${escHtml(MAT_INFO[o.id][0])}<small>　有 ${X.nw.mats[o.id] || 0}</small></button>`).join('')}</div>

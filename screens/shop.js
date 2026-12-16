@@ -114,7 +114,7 @@ export function openShop(ctx, opts = {}) {
   const NW = () => ctx.NW();
   const sheet = document.createElement('div');
   sheet.id = 'nw-shop'; sheet.className = 'nw-sheet fixed inset-0 overflow-y-auto'; sheet.style.zIndex = 88;
-  sheet.innerHTML = '<div class="sh-wrap"><div class="px-panel" data-sh style="padding:12px"></div></div>';
+  sheet.innerHTML = '<div class="px-panel nw-big" data-sh></div>';
   const host = sheet.querySelector('[data-sh]');
   const nameOf = it => it.kind === 'item' ? ITEM_DEFS.renameCard.name : (MAT_INFO[it.id] || [it.id])[0];
 

@@ -71,7 +71,7 @@ export function installNoticeUi(X) {
       if (auto) {
         /* 自動跳出來：只放「新的」老師公告和最新一則改版公告，只跳一次 */
         const ns = (a && a.news) || [];
-        sheet.innerHTML = `<div class="px-panel" style="max-width:520px;width:100%;padding:18px;margin:0 auto">
+        sheet.innerHTML = `<div class="px-panel nw-small">
           <div class="px-title" style="font-size:1.5em">📢 佈告欄</div>
           ${ns.map(n => newsCard(n, true)).join('')}${!a || a.notice ? noticeCard(NOTICES[0]) : ''}
           <p class="text-xs mt-3" style="color:#aab0d8">這個只會跳一次。想再看，按上面的「📢 佈告欄」。</p>
@@ -84,7 +84,7 @@ export function installNoticeUi(X) {
       /* 這次打開之前的「已讀」位置：標「新」要用它比，不能用已經更新過的 */
       const seen0 = { news: X.nw.seenNews || 0, notice: X.nw.seenNotice };
       let tok = 0, scroll0 = 0;
-      sheet.innerHTML = `<div class="px-panel" style="max-width:560px;width:100%;padding:18px;margin:0 auto">
+      sheet.innerHTML = `<div class="px-panel nw-big">
         <div class="px-title" style="font-size:1.5em">📢 佈告欄</div>
         <div class="flex gap-2 flex-wrap mt-3">${NTABS.map(([k, i, n]) => `<button class="px-btn" data-ntab="${k}" style="position:relative">${i} ${n}<i data-ntabdot="${k}" style="display:${X.nflags[k] ? 'block' : 'none'};position:absolute;top:-5px;right:-5px;width:14px;height:14px;background:#d83a3a;border:2px solid #0a0714"></i></button>`).join('')}</div>
         <div data-nbody></div>

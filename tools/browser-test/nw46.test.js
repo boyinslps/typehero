@@ -57,7 +57,8 @@ async function open(browser, hub, seat, o = {}) {
     window.confetti = () => {}; window.html2canvas = async () => document.createElement('canvas');
     window.__NW_STAGES__ = ['1', '2b', '3a']; window.__NW_ELITE__ = false; window.__BOARD_ROT__ = true;
     window.__NW_ATTACKS__ = [];
-  }, { s: seed, hash });
+    if (a.skew) { const _d = Date.now.bind(Date); Date.now = () => _d() + a.skew; }   // 這台電腦的時鐘不準（K 情境）
+  }, { s: seed, hash, skew: o.skew || 0 });
   await p.route('**/*', r => {
     const u = r.request().url();
     if (u.startsWith('http://localhost')) return r.continue();
@@ -82,7 +83,7 @@ const toBoard = async p => {
 const hostOpen = async p => { if (process.env.TH_DEBUG) console.log('  [房主開房]'); await toBoard(p); let card = null, best = 99; for (const c of await p.$$('.qs[data-q]:not(.lock)')) { const t = await c.textContent(), st = (t.match(/★/g) || []).length; if (/咕咕|青蛙|蘑菇|泡泡蛙|跳跳菇/.test(t) && st < best) { best = st; card = c; } } if (!card) console.log('  （找不到新手魔物的委託，用第一張）'); await (card || await p.$('.qs[data-q]:not(.lock)')).click(); await p.waitForTimeout(200); await p.click('[data-go]'); await p.waitForTimeout(700); };
 const rowOf = async (p, who) => { for (const r of await p.$$('.nwbd-room')) if ((await r.textContent()).includes(who)) return r; return null; };
 const openRooms = async p => { await toBoard(p); await p.click('[data-tab="rooms"]'); await p.waitForTimeout(500); };
-const joinHost = async (p, hostName) => { await openRooms(p); const r = await rowOf(p, hostName); if (!r) return false; const jb = await r.$('[data-join]'); if (await jb.isDisabled()) { console.log('  加入鈕灰的，房間列：', (await r.textContent()).replace(/\s+/g, ' ')); return false; } await jb.evaluate(e => e.click()); return true; };
+const joinHost = async (p, hostName) => { await openRooms(p); const r = await rowOf(p, hostName); if (!r) return false; const jb = await r.$('[data-join]'); if (!jb) { console.log('  沒有加入鈕，房間列：', (await r.textContent()).replace(/\s+/g, ' ')); return false; } await jb.evaluate(e => e.click()); return true; };
 const inRoom = p => p.evaluate(() => !!document.querySelector('[data-slots]')).catch(() => false);
 const memKeys = (p, hostSeat) => p.evaluate(h => Object.keys(window.__FS).filter(k => k.startsWith('mg_rooms/' + h + '/members/')), idOf(hostSeat));
 const cnt = async p => { const t = await p.evaluate(() => { const e = document.querySelector('[data-cnt]'); return e ? e.textContent : null; }); if (t === null) console.log('  （分頁', p.seat, '不在等待室；畫面：', (await p.evaluate(() => document.body.innerText.slice(0, 120).replace(/\s+/g, ' '))), '）'); return t === null ? '?' : t; };
@@ -148,7 +149,7 @@ const dmgNow = (p, n) => p.evaluate(x => { window.__NWB.S.dmgType += x; }, n);
     ok((await cnt(H)) === '4', `房主看到 ${await cnt(H)}/4`);
     const out = G.filter((g, i) => !inside[i]);
     for (const g of out) ok(!!(await g.$('#nwbd-board')), '被擋下的人回到委託板');
-    if (out[0]) { await out[0].click('[data-tab="rooms"]').catch(() => {}); await out[0].waitForTimeout(600); const r = await rowOf(out[0], '同學9'); ok(!r || await r.$eval('[data-join]', e => e.disabled), '房滿後：被擋的人再看，加入鈕是灰的（或看不到）'); }
+    if (out[0]) { await out[0].click('[data-tab="rooms"]').catch(() => {}); await out[0].waitForTimeout(600); const r = await rowOf(out[0], '同學9'); ok(!r || await r.$('[data-join]') === null, '房滿後：被擋的人再看，沒有加入鈕（或看不到）'); }
     for (const p of hub.pages) noErr(p, '分頁 ' + p.seat);
     await closeAll(hub);
   }
@@ -323,6 +324,20 @@ const dmgNow = (p, n) => p.evaluate(x => { window.__NWB.S.dmgType += x; }, n);
     await closeAll(hub);
   }
 
+  if (want('K')) { /* K 房主電腦時鐘慢 2 分鐘（學校電腦常見）：同學還是要看得到、進得去（老師 2026-12-16 回報「看不到彼此」） */
+    say('K 房主電腦時鐘慢 2 分鐘：同學看得到房間、進得去');
+    const hub = makeHub();
+    const H = await open(b, hub, 9, { skew: -120000 }), G = await open(b, hub, 11);
+    await hostOpen(H); await openRooms(G); await G.waitForTimeout(8000);
+    ok(!!(await rowOf(G, '同學9')), '時鐘慢的房主：7 秒後的列表看得到他的房間');
+    ok(await joinHost(G, '同學9'), '時鐘慢的房主：按得到加入'); await G.waitForTimeout(1200);
+    ok((await cnt(H)) === '2', '房主那邊看到 2 人');
+    await G.setViewportSize({ width: 1366, height: 768 }); await G.click('[data-act="leaveroom"]').catch(() => {}); await G.waitForTimeout(600); await openRooms(G); await G.waitForTimeout(8000);
+    const r = await rowOf(G, '同學9'); const w = r ? await r.evaluate(e => e.getBoundingClientRect().width) : 0;
+    ok(w > 300, `1366 寬：房間列佔滿整列，不會擠成直排（寬 ${Math.round(w)}px）`);
+    noErr(H, '房主'); noErr(G, '同學');
+    await closeAll(hub);
+  }
   await b.close();
   console.log(fails ? `\n${fails} 項失敗` : '\n全部通過');
   process.exit(fails ? 1 : 0);

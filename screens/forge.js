@@ -23,7 +23,7 @@ const CSS = `
 #nw-forge{background:rgba(9,8,18,.92)}
 .fg-wrap{max-width:980px;margin:0 auto;padding:12px}
 .fg-top{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
-.fg-body{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:12px;align-items:start}
+.fg-body{display:grid;grid-template-columns:minmax(280px,420px) 1fr;gap:16px;align-items:start}.fg-shell .fg-big{min-height:200px}.fg-shell .fg-list,.fg-shell .fg-cells{max-height:calc(100vh - 190px);overflow-y:auto;padding:3px}
 @media (max-width:720px){.fg-body{grid-template-columns:1fr}.fg-list{display:flex!important;overflow-x:auto;gap:8px!important}.fg-list>*{flex:none;min-width:170px}}
 .fg-list{display:grid;gap:6px;max-height:60vh;overflow-y:auto;padding-right:4px}
 .fg-row{display:flex;align-items:center;gap:8px;padding:6px 8px;background:#141030;border:3px solid #3a3070;cursor:pointer;font-weight:800;color:#fff;text-align:left;font-family:inherit;font-size:1em}
@@ -96,7 +96,7 @@ export function openForge(ctx, opts = {}) {
   const NW = () => ctx.NW();
   const sheet = document.createElement('div');
   sheet.id = 'nw-forge'; sheet.className = 'nw-sheet fixed inset-0 overflow-y-auto'; sheet.style.zIndex = 88;
-  sheet.innerHTML = '<div class="fg-wrap"><div class="px-panel" data-fg style="padding:12px"></div></div>';
+  sheet.innerHTML = '<div class="px-panel nw-big fg-shell" data-fg></div>';
   const host = sheet.querySelector('[data-fg]');
 
   const entries = () => craftList(NW()).flatMap(x => x.vers.map(v => ({ key: x.key, def: x.def, c: v.c, ck: v.ck, can: v.ck.ok })))

@@ -177,7 +177,7 @@ export function startBattle(env, cfg, done) {
        dmgType／dmgFlow＝打字與流派各打掉多少血（輸／逃走時流派只算一半）；guards／vines／dodgeReal／react 給 mg_nw_runs 校準用 */
     lastCorrectAt: T0, lastSubmitAt: T0, accT: T0, vineT: T0, vineN: 0, vineAcc: 0, firstOk: false, afkHinted: false, downAt: 0, qOk: 0, live: 0, dmgType: 0, dmgFlow: 0, guards: 0, vines: 0, dodgeReal: 0, react: [],
     flags: { fast: 0, paste: 0, wrong: 0 }, fx: [], hits: [], volley: null, bubUntil: 0, sporeUntil: 0, lastUi: 0
-  }; const P = cfg.party ? partyHooks(S, cfg, { finish, banner, root, PX }) : null;   // 組隊：共用血條與倒下次數，細節在 battle-party.js
+  }; const P = cfg.party ? partyHooks(S, cfg, { finish, banner, root, PX, floatText }) : null;   // 組隊：共用血條與倒下次數，細節在 battle-party.js
   host.dataset.mode = mode;
 
   $q('nwb-mname').textContent = `${MNAME} Lv ${lv}`;

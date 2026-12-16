@@ -70,7 +70,7 @@ export function openNwRank(C, me, opt) {
   const close = () => { document.removeEventListener('keydown', onKey); sheet.remove(); };
   /* 介紹、禮物視窗開在上面時，Esc 要先關它們，不是榮譽碑 */
   const onKey = e => { if (e.key === 'Escape' && document.getElementById('nw-rank') === sheet) { if (document.getElementById('nw-intro') || document.getElementById('nw-gift')) return; close(); } };
-  const shell = inner => `<div class="px-panel" style="max-width:560px;width:100%;padding:14px;max-height:92vh;overflow-y:auto;box-sizing:border-box">${inner}
+  const shell = inner => `<div class="px-panel nw-big">${inner}
     <div class="text-right mt-3"><button class="px-btn gold" data-x>關閉</button></div></div>`;
 
   if (!k.grade) {

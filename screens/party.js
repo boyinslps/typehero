@@ -202,10 +202,21 @@ export function installParty(X) {
   const selfRv = () => { const me = S && S.members.find(m => m.id === ME.docId); return me ? +me.rv || 0 : 0; };
 
   /* 房間列表：只留同年級、算出建議戰力與「戰力不夠」（低於建議的一半）；自己的房間不用算 */
-  const partyRooms = list => list.filter(r => r.me || gradeOf(r.cls) === gradeOf(ME.className)).map(r => Object.assign(r, { rec: recPower(r.lv || 1), low: !r.me && !powerOk(gearPower(X.nw), r.lv || 1) }));
+  /* 房間還在不在：房主每 4 秒更新 t，所以只看「t 這個值多久沒變」（本機時間），不拿房主電腦的時鐘跟自己比。
+     第一次看到還不知道有沒有在變，先照舊比 45 秒（時鐘差太多的房主，下一次列表更新 7 秒後 t 變了就出現）；一個人在打的房間誰都進不去，不列出來 */
+  const roomSeen = {};
+  const roomLive = r => {
+    if (r.me) return true;
+    const s = roomSeen[r.id], now = Date.now();
+    if (!s) return (roomSeen[r.id] = { t: r.t, at: now, ok: Math.abs(now - r.t) < 45000 }).ok;
+    if (s.t !== r.t) { roomSeen[r.id] = { t: r.t, at: now, ok: true }; return true; }
+    return s.ok && now - s.at < STALE_MS;
+  };
+  const partyRooms = list => list.filter(r => r.me || (gradeOf(r.cls) === gradeOf(ME.className) && !(r.state === 'fighting' && (r.n || 1) <= 1) && roomLive(r)))
+    .map(r => Object.assign(r, { rec: recPower(r.lv || 1), low: !r.me && !powerOk(gearPower(X.nw), r.lv || 1) }));
   /* 快速加入：不用開口拜託誰，幫他找一間還有位子、戰力夠、今天進得去的（人多的先，房間比較快湊滿） */
   function quickJoin(list) {
-    const ok = (partyRooms(list || [])).filter(r => !r.me && r.state === 'open' && r.n < MAX && !r.low && !newStarLocked(X.nw, r.rk, r.star, twDay(X.now())));
+    const ok = (list || []).filter(r => !r.me && r.state === 'open' && r.n < MAX && !r.low && !newStarLocked(X.nw, r.rk, r.star, twDay(X.now())));
     ok.sort((a, b) => b.n - a.n || b.t - a.t);
     if (!ok.length) { toast('現在沒有適合你的房間，自己開一間吧！', 2800); return; }
     joinRoom(ok[0]);
