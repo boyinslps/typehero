@@ -85,7 +85,7 @@ const BASE = { coins: 1000, dex: { coo: 3, frog: 2, shroom: 1 }, mats: { coo_fea
   {
     const nw = mk({ coins: 1000, dex: { coo: 3, frog: 1 }, mats: { coo_down: 1 } }), snap = clone(nw);
     const list = SH.shopList(nw, now0);
-    ok(list.map(x => x.id).join() === 'coo_feather,coo_down,frog_slime,frog_skin,renameCard', `只列打倒過的魔物的灰／綠材料＋改名卡（${list.map(x => x.id).join('、')}）`);
+    ok(list.map(x => x.id).join() === 'coo_feather,coo_down,frog_slime,frog_skin,ust_gray,ust_green,renameCard', `只列打倒過的魔物的灰／綠材料＋強化石（灰、綠，v3.18.11）＋改名卡（${list.map(x => x.id).join('、')}）`);
     ok(!list.some(x => x.color === 'blue') && !list.some(x => /potion/.test(x.id)), '沒有藍材料、沒有回復藥');
     ok(list.find(x => x.id === 'coo_down').price === 200 && list.find(x => x.id === 'coo_feather').price === 40 && list.find(x => x.id === 'renameCard').price === 300, '價格：綠 200、灰 40、改名卡 300');
     ok(D.SHOP.blue === false && D.SHOP.green.day === 1 && D.SHOP.gray.day === 3 && D.SHOP.renameCard.day === 1, 'SHOP 常數：藍不賣、綠 1／天、灰 3／天、改名卡 1／天');
@@ -135,7 +135,7 @@ const BASE = { coins: 1000, dex: { coo: 3, frog: 2, shroom: 1 }, mats: { coo_fea
     const p = await open(b, { nw: BASE, stages: S3 });
     await toShop(p);
     const cells = await p.$$eval('[data-cell]', e => e.map(x => x.dataset.cell));
-    ok(cells.join() === 'coo_feather,coo_down,frog_slime,frog_skin,shroom_cap,shroom_spore', `材料分頁：只列打倒過的魔物（${cells.join('、')}），沒有藍、沒有沒打過的`);
+    ok(cells.join() === 'coo_feather,coo_down,frog_slime,frog_skin,shroom_cap,shroom_spore,ust_gray,ust_green', `材料分頁：只列打倒過的魔物＋強化石（${cells.join('、')}），沒有藍、沒有沒打過的`);
     ok((await p.textContent('#nw-shop')).includes('今天還能買：綠 1 個、灰 3 個') && (await p.textContent('[data-coins]')).replace(/,/g, '') === '1000', '下方寫「今天還能買：綠 1 個、灰 3 個」，上方字元 1000');
     ok((await cellOf(p, 'coo_down')).text.includes('用在：') || (await cellOf(p, 'coo_down')).text.includes('現在還用不到'), '每格有「用在：…」一行');
     ok((await cellOf(p, 'coo_feather')).text.includes('有 2 個') && (await p.$$('[data-cell] canvas')).length >= 6, '每格有像素圖示、寫「有 2 個」');
