@@ -85,9 +85,8 @@ export function initNewWorld(C) {
   const tier = () => (C.getHist() && C.getHist().tier) || 'B';
   const myHero = (weapon, gear) => heroOf(X.nw, weapon, gear);
 
-  function setView(name, html, mount) {
-    if (X.view === 'room' && name !== 'room' && X.partyLeave) X.partyLeave();   // 從等待室走到別的畫面＝離開隊伍，不然組隊狀態留著，下次開房會指到舊房間
-    X.view = name;
+  function setView(name, html, mount) {   // 從等待室走到別的畫面＝離開隊伍，不然組隊狀態留著，下次開房會指到舊房間
+    if (X.view === 'room' && name !== 'room' && X.partyLeave) X.partyLeave(); X.view = name;
     if (X.village) { X.village.destroy(); X.village = null; }
     X.root.innerHTML = `<div class="${name === 'hub' || name === 'board' ? 'nwv-wide' : 'max-w-5xl mx-auto p-4 pb-16'} nwv" data-view="${name}">${html}</div>`;
     X.root.scrollTo({ top: 0 });
