@@ -57,18 +57,23 @@ export function installParty(X) {
   }
 
   /* 加入：先重讀房間，狀態、人數、今天能不能開新的一星都要再確認一次（列表是 7 秒前的） */
-  async function joinRoom(r) {
-    if (!partyOn()) { toast('組隊酒館還沒開。', 2200); return; }
-    if (r.me || r.id === ME.docId) return;
+  /* quiet：快速加入一間一間試，進不去就默默換下一間（不跳提示、不重畫委託板）。回傳 true＝進去了 */
+  async function joinRoom(r, quiet) {
+    if (!partyOn()) { toast('組隊酒館還沒開。', 2200); return false; }
+    if (r.me || r.id === ME.docId) return false;
+    const no = (msg, ms, board) => { if (!quiet) { toast(msg, ms); if (board) X.viewBoard(); } return false; };
     try {
       const snap = await C.withTimeout(C.fb.get(C.db, P.roomDoc(r.id)), 5000, 'nw-room-get');
       const d = snap.exists() ? snap.data() : null;
-      if (!d || d.state !== 'open') { toast('這間房間已經開打或關掉了。', 2600); X.viewBoard(); return; }
-      if (gradeOf(d.cls) !== gradeOf(ME.className)) { toast('只能加入同年級的房間。', 2600); return; }
-      if (newStarLocked(X.nw, d.rk, d.star, twDay(X.now()))) { toast('今天已經開了新的一星，明天再來挑戰吧！', 3000); return; }
-      if (!powerOk(gearPower(X.nw), d.lv || 1)) { toast(`戰力還不夠（要 ${Math.ceil(recPower(d.lv || 1) / 2)} 以上），先去鐵匠鋪強化吧！`, 3000); return; }
-      if ((d.n || 1) >= MAX) { toast('房間滿了，換一間吧！', 2400); X.viewBoard(); return; }
-      S = { id: r.id, host: false, q: null, unM: null, unR: null, members: [], go: false, tm: 0, seen: {}, raw: [], myJ: 0, hb: 0, roomSeen: { t: 0, at: Date.now() } };
+      if (!d || d.state !== 'open') return no('這間房間已經開打或關掉了。', 2600, true);
+      if (gradeOf(d.cls) !== gradeOf(ME.className)) return no('只能加入同年級的房間。', 2600);
+      if (newStarLocked(X.nw, d.rk, d.star, twDay(X.now()))) return no('今天已經開了新的一星，明天再來挑戰吧！', 3000);
+      if (!powerOk(gearPower(X.nw), d.lv || 1)) return no(`戰力還不夠（要 ${Math.ceil(recPower(d.lv || 1) / 2)} 以上），先去鐵匠鋪強化吧！`, 3000);
+      if ((d.n || 1) >= MAX) return no('房間滿了，換一間吧！', 2400, true);
+      /* 房主不在名單裡＝那間是還不能組隊的同學開的單人房（Lv8 以下、或舊版網頁），進去只會自己一個人等（老師 2026-12-16 回報） */
+      const pre = await C.withTimeout(C.fb.list(C.db, membersPath(r.id)), 5000, 'nw-members'); let hostIn = false; pre.forEach(m => { if (m.id === r.id) hostIn = true; });
+      if (!hostIn) return no('這間的房主還不能組隊，換一間吧！', 2800, true);
+      S = { id: r.id, host: false, q: null, unM: null, unR: null, members: [], go: false, tm: 0, seen: {}, raw: [], myJ: 0, hb: 0, roomSeen: { t: 0, at: Date.now() }, at0: Date.now() };
       const q = { id: 'party:' + r.id, rk: d.rk, mk: d.mk, star: d.star, lv: d.lv || 1, guest: true, elite: !!d.elite, eliteCfg: d.elite || null };
       S.q = X.cur.q = q;
       await writeMine();
@@ -76,9 +81,9 @@ export function installParty(X) {
       const all = await C.withTimeout(C.fb.list(C.db, membersPath(r.id)), 5000, 'nw-members');
       const order = []; all.forEach(m => order.push({ id: m.id, j: (m.data() || {}).j || 0 }));
       order.sort((a, b) => a.j - b.j || (a.id < b.id ? -1 : 1));
-      if (order.findIndex(m => m.id === ME.docId) >= MAX) { partyLeave(); toast('房間剛好滿了，換一間吧！', 2600); X.viewBoard(); return; }
-      viewParty(q);
-    } catch (e) { console.warn('加入房間失敗', e); partyLeave(); toast('加入失敗，等一下再試。', 2400); }
+      if (order.findIndex(m => m.id === ME.docId) >= MAX) { partyLeave(); return no('房間剛好滿了，換一間吧！', 2600, true); }
+      viewParty(q); return true;
+    } catch (e) { console.warn('加入房間失敗', e); partyLeave(); return no('加入失敗，等一下再試。', 2400); }
   }
 
   /* 等待室：房主與隊友同一個畫面，差在房主有「出發」鈕 */
@@ -120,6 +125,7 @@ export function installParty(X) {
         /* 寫完整的自己（j 照原本的）：只寫 t 的話，被房主當掉線清掉文件的人網路回來，會補出一份沒有名字、沒有 j 的空殼成員 */
         C.withTimeout(C.fb.set(C.db, memberPath(S.id), myMember(), { merge: true }), 4000, 'nw-member-hb').catch(() => {});
         if (!S.host && Date.now() - S.roomSeen.at > STALE_MS) { toast('房主掉線了，房間關掉了。', 2800); X.closeRoom(); X.viewBoard(); return; }
+        if (!S.host && !S.raw.some(m => m.id === S.id) && Date.now() - (S.at0 || 0) > 10000) { toast('房主不在房間裡，先回委託板。', 2800); X.closeRoom(); X.viewBoard(); return; }   // 加入時房主還在、之後走掉了
         applyMembers(el);
       }, HB_MS);
       S.unR = C.fb.onSnap(C.db, P.roomDoc(S.id), snap => {
@@ -221,7 +227,7 @@ export function installParty(X) {
     const ok = (list || []).filter(r => !r.me && r.state === 'open' && r.n < MAX && !r.low && !newStarLocked(X.nw, r.rk, r.star, twDay(X.now())));
     ok.sort((a, b) => b.n - a.n || b.t - a.t);
     if (!ok.length) { toast('現在沒有適合你的房間，自己開一間吧！', 2800); return; }
-    joinRoom(ok[0]);
+    (async () => { for (const r of ok) if (await joinRoom(r, true)) return; toast('現在沒有適合你的房間，自己開一間吧！', 2800); X.viewBoard(); })();
   }
 
   /* 傳給 startBattle 的組隊設定。1 個人（房主自己開打）跟單人一樣，不進組隊模式、場次照常記錄 */
