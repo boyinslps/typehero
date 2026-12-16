@@ -142,7 +142,7 @@
 - 兩個 class 在 `screens/layout-css.js`。新畫面先決定是哪一種，套 class，再往裡面放內容；**不要在畫面裡自己寫 `max-width`**。
 
 ### 全螢幕面板
-- 一律用 `screens/frame.js` 的 `openFrame`（外框、標題列、分類、Esc、下緣留給署名），版面 CSS 放 `screens/layout-css.js`，不要各自再寫一套。
+- 有左邊分類欄的用 `screens/frame.js` 的 `openFrame`（外框、標題列、分類、Esc、下緣留給署名）；沒有分類欄的套 `.nw-big`。兩者一樣大，版面 CSS 都在 `screens/layout-css.js`，不要各自再寫一套。
 
 ## 5. 戰鬥畫面
 

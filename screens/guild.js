@@ -26,7 +26,7 @@ export function installGuild(X) {
   const roomId = () => ME.docId;
   const roomPath = () => P.roomDoc(roomId());
   async function loadRooms() {
-    if (!C.online()) return []; const win = 20 * 60 * 1000;   // 組隊的死房間不在這裡用時間濾（各台電腦時鐘不同，慢 1 分鐘的房主會整個看不到），由 partyRooms 看「t 有沒有在變」
+    if (!C.online()) return []; const win = X.partyOn && X.partyOn() ? 5 * 60 * 1000 : 20 * 60 * 1000;   // 組隊：讀 5 分鐘內的（容得下電腦時鐘差，又不會把全校打到一半的房間每 7 秒都讀一遍）；死房間由 partyRooms 看「t 有沒有在變」
     /* 只讀 20 分鐘內的：當機沒關的舊房間不用每次都載進來 */
     const snap = await C.withTimeout(C.fb.list(C.db, P.roomsCol(), C.fb.where('t', '>', Date.now() - win)), 5000, 'nw-rooms');
     const now = Date.now(), out = [];
