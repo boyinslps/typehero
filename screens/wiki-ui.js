@@ -169,7 +169,7 @@ export function sourceText(s) {
     case 'craft': return s.bp ? `打造：需要「${esc(matName(s.bp))}」` : '打造：不用圖紙';
     case 'quest': return questLabel(s.id);
     case 'mail': return '老師送的';
-    case 'npc': return '第一次進鐵匠鋪，鐵匠會送你';
+    case 'npc': return s.how ? esc(s.how) : '第一次進鐵匠鋪，鐵匠會送你';
     case 'achievement': return esc(s.how);
     default: return '';
   }
@@ -181,7 +181,7 @@ export function howText(sources, first = []) {
   for (const s of sources) {
     if (s.type === 'drop') { const m = MONSTERS[s.mk]; (s.rare ? rare : names).push(esc(m ? m.name : s.mk)); }
     else if (s.type === 'craft') parts.push(s.bp ? `打造（${esc(matName(s.bp))}）` : '打造');
-    else if (s.type === 'npc') parts.push('鐵匠送的');
+    else if (s.type === 'npc') parts.push(s.how ? '鐵匠鋪分解' : '鐵匠送的');
     else parts.push(sourceText(s));
   }
   if (names.length) parts.push(`${[...new Set(names)].join('、')}掉落`);

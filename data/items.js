@@ -63,7 +63,7 @@ export function buildItemIndex(T = DEFAULT_TABLES) {
       add({ uid: uidOf('bp', id), kind: 'bp', key: id, name, rarity: color, sources, art: `bp:${id}`, stage: forgeStage, makes: gearsOfBp(id) });
     } else {
       /** @type {any[]} */ const sources = [...dropsOf(id), ...questsGiving(r => !!(r.mats && r.mats[id]))];
-      const rule = id.startsWith('ust_') ? UST_SHOP[color] : T.SHOP[color]; if (rule) sources.push({ type: 'shop', price: rule.price, perDay: rule.day }); if (id.startsWith('ust_')) sources.push({ type: 'npc', who: 'smith' });   // 強化石：鐵匠鋪分解
+      const rule = id.startsWith('ust_') ? UST_SHOP[color] : T.SHOP[color]; if (rule) sources.push({ type: 'shop', price: rule.price, perDay: rule.day }); if (id.startsWith('ust_')) sources.push({ type: 'npc', who: 'smith', how: '在鐵匠鋪分解綠色以上的裝備' });   // 強化石
       add({ uid: uidOf('mat', id), kind: 'mat', key: id, name, rarity: color, sources, art: `mat:${id}`, stage: sources.some(s => s.type === 'drop') ? '1' : shopStage });
     }
   }

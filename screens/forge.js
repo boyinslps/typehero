@@ -2,7 +2,7 @@
    這支只管畫面與按鈕；怎麼扣材料、強化成本、戰力都在 nw-data.js（純函式，node 測得到）。
    跟 newworld.js 的關係：newworld.js 傳進來 ctx（存檔、提示、同步雲端存檔、任務檢查），這裡不碰全域狀態。
    ctx：{ PX, NW(), save(), saveNow(), toast, esc, sync(), after(), fast } */
-import { stageOpen } from '../core/util/flags.js'; import { ensureGlowCss } from '../art/gear-glow.js'; import { lootOn } from '../core/gear/formula.js'; import { renderSalvage } from './salvage.js';
+import { stageOpen } from '../core/util/flags.js'; import { ensureGlowCss } from '../art/gear-glow.js'; import { lootOn } from '../core/gear/formula.js'; import { renderSalvage } from './salvage.js'; import { isUst } from '../core/gear/ust.js';
 import { MONSTERS } from '../data/monsters.js';
 import { REGIONS } from '../data/regions.js';
 import { COLOR_NAME, COLOR_HEX, MAT_INFO } from '../data/mats.js';
@@ -347,8 +347,8 @@ export function matsTab(ctx, sel) {
   if (sel && MAT_INFO[sel]) {
     const [nm, c] = MAT_INFO[sel], s = matSources(sel);
     detail = `<div class="px-panel in mt-3"><b class="px-title">${sq(c)} ${esc(nm)}</b>（${COLOR_NAME[c]}色材料）<br>
-      <span class="text-sm px-text">哪裡掉：${s.from.length ? esc(s.from.join('、')) : '老師的禮物'}</span><br>
-      <span class="text-sm px-text">可以做：${s.uses.length ? esc(s.uses.join('、')) : '強化裝備'}（強化用同色以上的任何材料）</span></div>`;
+      <span class="text-sm px-text">哪裡掉：${isUst(sel) ? '商店（灰、綠）、分解綠色以上的裝備' : s.from.length ? esc(s.from.join('、')) : '老師的禮物'}</span><br>
+      <span class="text-sm px-text">${isUst(sel) ? '強化時可以代替一部分材料（同色以上的裝備；+5 那一步不行）' : `可以做：${s.uses.length ? esc(s.uses.join('、')) : '強化裝備'}（強化用同色以上的任何材料）`}</span></div>`;
   }
   return `<h3 class="text-lg mb-2">材料</h3>${rows.length ? `<div class="grid gap-2" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">${cells}</div>` : '<p class="px-text">還沒有材料。打倒魔物就會掉。</p>'}${detail}
     <p class="text-xs mt-3" style="color:#aab0d8">材料沒有上限。到鐵匠鋪用它們打造、強化裝備。</p>`;

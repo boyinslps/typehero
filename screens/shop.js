@@ -168,7 +168,7 @@ export function openShop(ctx, opts = {}) {
         const it = shopList(NW(), ctx.now()).find(x => x.id === id);
         await ctx.saveNow();
         bought = true;
-        if (ctx.event) ctx.event('buy', { c: id === 'renameCard' ? '' : colorOf(id), id });
+        if (ctx.event) ctx.event('buy', { c: id === 'renameCard' || isUst(id) ? '' : colorOf(id), id });   // 強化石不算「買灰／綠材料」的支線
         const fx = ctx.after ? ctx.after() : null;
         ctx.toast(`買到了 ${it ? nameOf(it) : ''} ×1！`, 2200);
         if (fx && fx.note) setTimeout(() => ctx.toast(fx.note, 3600), 2300);
