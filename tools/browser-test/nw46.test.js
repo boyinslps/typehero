@@ -57,9 +57,9 @@ async function open(browser, hub, seat, o = {}) {
     window.confetti = () => {}; window.html2canvas = async () => document.createElement('canvas');
     window.__NW_STAGES__ = ['1', '2b', '3a']; window.__NW_ELITE__ = false; window.__BOARD_ROT__ = true;
     window.__NW_ATTACKS__ = [];
-    if (a.gate) window.__NW_LVGATE__ = true;   // 這一台照正式站的等級限制（M 情境：Lv8 以下開不了組隊）
+    if (a.noParty) window.__NW_STAGES__ = ['1', '2b'];   // 這一台還不能組隊（M 情境：舊版快取網頁、酒館沒開）
     if (a.skew) { const _d = Date.now.bind(Date); Date.now = () => _d() + a.skew; }   // 這台電腦的時鐘不準（K 情境）
-  }, { s: seed, hash, skew: o.skew || 0, gate: !!o.gate });
+  }, { s: seed, hash, skew: o.skew || 0, noParty: !!o.noParty });
   await p.route('**/*', r => {
     const u = r.request().url();
     if (u.startsWith('http://localhost')) return r.continue();
@@ -354,10 +354,10 @@ const dmgNow = (p, n) => p.evaluate(x => { window.__NWB.S.dmgType += x; }, n);
     noErr(H, '房主'); noErr(G, '同學');
     await closeAll(hub);
   }
-  if (want('M')) { /* M 房主還不到 Lv8（組隊酒館沒開）照樣從委託板開房：列表上不能讓同學進去一個沒有房主的房間（老師 2026-12-16 回報的情形） */
-    say('M 房主 Lv8 以下開的房（單人房）：同學不會被放進一個沒有房主的房間');
+  if (want('M')) { /* M 房主那台還不能組隊（舊版快取網頁；2026-12-16 前是 Lv8 以下）照樣從委託板開房：列表上不能讓同學進去一個沒有房主的房間（老師 2026-12-16 回報的情形） */
+    say('M 房主那台不能組隊開的房（單人房）：同學不會被放進一個沒有房主的房間');
     const hub = makeHub();
-    const H = await open(b, hub, 9, { gate: true, nw: { hr: 3, unl: {} } }), G = await open(b, hub, 11);
+    const H = await open(b, hub, 9, { noParty: true }), G = await open(b, hub, 11);
     await hostOpen(H); await openRooms(G); await G.waitForTimeout(600);
     const r = await rowOf(G, '同學9');
     if (r && await r.$('[data-join]')) { await r.$eval('[data-join]', e => e.click()); await G.waitForTimeout(2500); }

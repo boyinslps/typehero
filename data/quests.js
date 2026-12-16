@@ -42,7 +42,7 @@ export const MAIN_QUEST_ROWS = [
     rewardText: '炎狼皮甲圖紙',
     reward: { bp: ['bp_wolf_mail'], dupCoins: true, gear: [{ k: 'wolf_mail', c: 'blue' }] }
   },
-  { id: '2-1u', unlock: 'rooms', lv: 8, stage: '3a', ch: 2 },
+  { id: '2-1u', unlock: 'rooms', lv: 1, stage: '3a', ch: 2 },   // 老師 2026-12-16：酒館不鎖等級，這條一到就完成
   { id: '2-3', ch: 2, soft: true, building: 'forge', t: '做出一件藍色裝備', hint: '藍色裝備要用炎牙和狼毛，到鐵匠鋪看看哪張圖紙做得出來。跟著黃色箭頭走', rewardText: '炎牙 ×2', reward: { mats: { wolf_fang: 2 } } },
   { id: '2-5', ch: 2, soft: true, building: 'shop', t: '到商店買一次材料', hint: '市集的商店，用字元買材料。跟著黃色箭頭走', rewardText: '獵人經驗 +20', reward: { hrExp: 20 } },
   { id: '2-6', ch: 2, soft: true, building: 'board', t: '打倒一隻 👑 菁英魔物', hint: '菁英魔物有時候會出現在委託板上。沒看到的話，打贏幾場看看！', rewardText: '稱號詞條「菁英獵人」', reward: { word: 'elite1' } },

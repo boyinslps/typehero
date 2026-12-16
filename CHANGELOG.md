@@ -5,6 +5,16 @@
 
 ---
 
+## v3.18.12 — 2026-12-16 — 組隊酒館不鎖等級
+
+> 老師 2026-12-16：「酒館直接可組隊，不鎖等級」。`OPEN_STAGES` 不變（3a 本來就開）。
+
+- 改：`data/village.js` 組隊酒館 `lv` 8 → 1、`data/quests.js` 的 `2-1u` 跟著改 1（這條主線一到就完成）。所有人 `partyOn()` 為真。
+- 存檔：整理存檔時 `unl.rooms` 會補成 2（舊存檔、新存檔都是；只多一個鍵）。等級不到 8、還沒慶祝過的同學，進村會看到一次「組隊酒館開張」。單元快照 `core-progress`、`normalizeNw` 跟著更新（只有 rooms 那幾行）。
+- `nw46` 情境 M 改成「那一台還不能組隊（舊版快取網頁）」：加入前檢查房主在名單的防線還是留著。
+
+---
+
 ## v3.18.11 — 2026-12-16 — 強化石（萬用強化材料）
 
 > 與 `VERSION_LOG` 同步。`OPEN_STAGES` 不變；Firestore 欄位不變（石頭存在 `nw.mats`，ID `ust_gray／ust_green／ust_blue`）。規格 `SPEC-GEAR-LOOP.md` §4.0。

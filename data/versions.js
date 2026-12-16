@@ -2,6 +2,12 @@
    跟 CHANGELOG.md 是同一份資料，改一邊也要記得改另一邊。版本號本身在 config/version.js。 */
 
 export const VERSION_LOG = [
+  { v:'3.18.12', date:'2026-12-16', title:'組隊酒館不用等 Lv8',
+    added: [],
+    changed: [
+      '組隊酒館不鎖等級了，每個人都能開房間、加入同學的房間'
+    ],
+    fixed: [] },
   { v:'3.18.11', date:'2026-12-16', title:'強化石',
     added: [
       '新的材料「強化石」，有灰、綠、藍三種。商店每天可以買灰、綠各 1 顆',

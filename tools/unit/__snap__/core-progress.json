@@ -20,7 +20,7 @@
  "lvBuildings": [
   [
    "rooms",
-   8
+   1
   ],
   [
    "star",
@@ -50,8 +50,8 @@
  "buildingOpen/Locked": [
   [
    "rooms",
-   false,
-   true
+   true,
+   false
   ],
   [
    "star",
@@ -118,7 +118,9 @@
   "need": 0
  },
  "unlockedNames": [
-  [],
+  [
+   "組隊酒館"
+  ],
   [
    "組隊酒館",
    "榮譽碑",

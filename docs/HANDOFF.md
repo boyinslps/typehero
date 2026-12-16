@@ -2,6 +2,8 @@
 
 > **在別的雲端（只讀得到 GitHub）接手的 Claude，先讀 [HANDOFF-CLOUD.md](HANDOFF-CLOUD.md)，提示詞在 [PROMPT-CLOUD.md](PROMPT-CLOUD.md)。**
 
+## 2026-12-16 v3.18.12：組隊酒館不鎖等級（老師要求）
+
 ## 2026-12-16 v3.18.10＋v3.18.11 上 main（老師同意；分支 `claude/fix-party-forge`）
 - v3.18.11 強化石：見 `SPEC-GEAR-LOOP.md` §4.0；房間另修「Lv8 以下開的單人房進去沒房主」「沒按離開就走掉」（nw46 L、L2、M）。
 - 已知 main 本來就失敗：nw34（圖紙獎勵）、nw43（任務條）、typecheck `svc/level-board.js`。
