@@ -39,8 +39,7 @@ export function installGuild(X) {
   }
   const writeRoom = (data, merge) => C.online()
     ? C.withTimeout(C.fb.set(C.db, roomPath(), data, merge ? { merge: true } : undefined), 4000, 'nw-room').catch(e => console.warn('房間寫入失敗', e)) : Promise.resolve();
-  let roomOpen = false;   // 自己開了房才刪：離開等待室的每一條路都會呼叫 closeRoom（app/nw.js setView），隊友沒有自己的房間，不用多寫一次刪除
-  const closeRoom = () => (X.partyLeave && X.partyLeave(), roomOpen && C.online() ? (roomOpen = false, C.withTimeout(C.fb.del(C.db, roomPath()), 4000, 'nw-room-del').catch(() => {})) : Promise.resolve());
+  let roomOpen = false; const closeRoom = () => (X.partyLeave && X.partyLeave(), roomOpen && C.online() ? (roomOpen = false, C.withTimeout(C.fb.del(C.db, roomPath()), 4000, 'nw-room-del').catch(() => {})) : Promise.resolve());
 
   /* ── 委託板一次 4 張（BOARD_ROT，docs/SPEC-BOARD-ROTATION.md）──
      旗標關著：viewBoard 跟以前一樣全部列出，完全不讀寫 NW.board。 */
@@ -125,7 +124,7 @@ export function installGuild(X) {
     if (noSync !== true && C.online()) X.syncGear().then(did => { if (did && tok === boardTok && X.view === 'board') viewBoard(true); }).catch(() => {});
   }
 
-  async function openRoom(q) {
+  async function openRoom(q) {   // roomOpen：自己開了房，closeRoom 才刪。離開等待室的每一條路都會呼叫 closeRoom（app/nw.js setView），隊友沒有自己的房間，不用多寫一次刪除
     X.cur.q = q; roomOpen = true;
     await writeRoom({ host: ME.name, cls: ME.className, mk: q.mk, rk: q.rk, star: q.star, state: 'open', lv: q.lv, n: 1, title: X.nw.title || '', tn: (X.nw.titleParts || []).length, elite: q.elite ? { hm: X.nw.elite.hm, am: X.nw.elite.am, s: X.nw.elite.s, name: eliteName(q.mk) } : null, members: [ME.docId], t: Date.now() });
     viewRoom(q);
