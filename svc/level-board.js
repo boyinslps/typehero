@@ -39,7 +39,7 @@ export async function readLevelBoard(env, scope) {
     } catch (e) { console.warn('讀暱稱隱藏失敗，先一律顯示神秘獵人', e); ids.forEach(i => hidden.add(i)); }
   }
   const rows = list => { let r = 0; return list.map((x, i) => { if (i === 0 || x.v !== list[i - 1].v) r = i + 1; return { id: x.id, c: clsShort(x.className), s: x.seat, n: hidden.has(x.id) ? NICK_EMPTY : displayName([...displayName(x.nick)].slice(0, 20).join('')), r, v: x.v, up: 0 }; }); };
-  const out = { t: Date.now() };
+  /** @type {any} */ const out = { t: Date.now() };   // 榜的鍵從 LEVEL_KEYS 來，一個一個加上去
   keys.forEach((k, i) => { out[k] = rows(lists[i]); });
   return out;
 }
