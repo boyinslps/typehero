@@ -2,6 +2,12 @@
    跟 CHANGELOG.md 是同一份資料，改一邊也要記得改另一邊。版本號本身在 config/version.js。 */
 
 export const VERSION_LOG = [
+  { v:'3.18.21', date:'2026-12-17', title:'材料說明改成現在的玩法',
+    added: [],
+    changed: [
+      '材料說明不再說「可以做什麼」，改成「強化裝備時會用到」'
+    ],
+    fixed: [] },
   { v:'3.18.20', date:'2026-12-17', title:'畫面不再出現整頁捲軸',
     added: [],
     changed: [
