@@ -3,7 +3,7 @@
    跟 newworld.js 的關係：newworld.js 傳進來 ctx（存檔、提示、同步雲端存檔、任務檢查），這裡不碰全域狀態。
    ctx：{ PX, NW(), save(), saveNow(), toast, esc, sync(), after(), fast } */
 import { stageOpen } from '../core/util/flags.js'; import { ensureGlowCss } from '../art/gear-glow.js'; import { lootOn } from '../core/gear/formula.js'; import { renderSalvage } from './salvage.js'; import { isUst } from '../core/gear/ust.js';
-import { MONSTERS } from '../data/monsters.js';
+import { MONSTERS } from '../data/monsters.js'; import { lvTag } from '../core/gear/show-lv.js';
 import { REGIONS } from '../data/regions.js';
 import { COLOR_NAME, COLOR_HEX, MAT_INFO } from '../data/mats.js';
 import { GEAR_DEFS, GEAR_SLOTS, GEAR_MAX, GEAR_MAX_P } from '../data/gear.js'; import { nearFull } from '../data/loot-balance.js';
@@ -52,7 +52,7 @@ const CSS = `
 .fg-cell canvas{max-width:80%;max-height:80%;width:auto!important;height:auto!important}
 .fg-cell.on{box-shadow:0 0 0 3px #ffd24a}
 .fg-cell.dim{opacity:.4;filter:grayscale(1)}
-.fg-cell .fg-dot{position:absolute;right:3px;top:3px;width:10px;height:10px;border:2px solid #0a0714}
+.fg-cell .fg-dot{position:absolute;right:3px;top:3px;width:10px;height:10px;border:2px solid #0a0714}.fg-cell .fg-lv{position:absolute;left:3px;bottom:1px;font-style:normal;font-weight:900;font-size:11px;color:#e8e8f0;text-shadow:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000}
 .fg-cell .fg-up{position:absolute;right:3px;bottom:1px;font-weight:900;font-size:12px;color:#ffd24a;text-shadow:1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000;font-style:normal}
 .fg-cell .fg-wear{position:absolute;left:3px;top:1px;font-size:11px;font-weight:900;color:#8ec96b;text-shadow:1px 1px 0 #000}
 .fg-cell.dark{overflow:visible}
@@ -181,7 +181,7 @@ export function openForge(ctx, opts = {}) {
     return `<div class="px-panel in text-center" data-result>
       <div class="px-title" style="font-size:1.6em">🎉 打造完成！</div>
       <div class="fg-big flash" style="margin:8px auto;max-width:240px">${sprite(it.k, d.slot === 'weapon' ? 5 : 6)}</div>
-      <div class="px-title" style="font-size:1.3em">${esc(itemName(it))} ${sq(it.c)}</div>
+      <div class="px-title" style="font-size:1.3em">${esc(itemName(it))} ${sq(it.c)} <small style="color:#aab0d8">${lvTag(it)}</small></div>
       <div class="px-text" style="font-weight:800">${esc(itemText(it))}　戰力 +${gearPowerOfItem(it)}</div>
       <p class="px-text mt-2" style="font-size:1.05em">要穿上嗎？${gain > 0 ? `<br><span style="color:#ff6b5e">穿上戰力 ▲ +${gain}！</span>` : ''}</p>
       <div class="flex gap-2 justify-center mt-3 flex-wrap"><button class="px-btn ${gain > 0 ? 'gold' : ''}" data-wear="${it.id}" style="padding:10px 26px">穿上</button><button class="px-btn" data-keep>先放背包</button></div></div>`;
@@ -228,7 +228,7 @@ export function openForge(ctx, opts = {}) {
     const nw = NW(), items = sortedItems();
     if (!items.find(g => g.id === st.upId)) st.upId = (nw.eq && nw.eq.weapon) || (items[0] && items[0].id) || null;
     const worn = new Set(Object.values(nw.eq || {}).filter(Boolean));
-    const cells = items.map(g => `<button class="fg-cell ${g.id === st.upId ? 'on' : ''}" data-up-item="${g.id}" style="border-color:${COLOR_HEX[g.c]}" title="${esc(itemName(g))}">${sprite(g.k, 3)}${g.p ? `<i class="fg-up">+${g.p}</i>` : ''}${worn.has(g.id) ? '<span class="fg-wear">穿</span>' : ''}</button>`).join('');
+    const cells = items.map(g => `<button class="fg-cell ${g.id === st.upId ? 'on' : ''}" data-up-item="${g.id}" style="border-color:${COLOR_HEX[g.c]}" title="${esc(itemName(g))}">${sprite(g.k, 3)}<i class="fg-lv">${lvTag(g)}</i>${g.p ? `<i class="fg-up">+${g.p}</i>` : ''}${worn.has(g.id) ? '<span class="fg-wear">穿</span>' : ''}</button>`).join('');
     const it = gearItem(nw, st.upId), d = it && gearDef(it.k), ck = it && upCheck(nw, it.id, st.prefer);
     let right = '<p class="px-text">還沒有裝備。</p>';
     if (it && d) {
@@ -375,15 +375,12 @@ export function gearTab(ctx, sort, sel) {
   /* 選中的格子要在算 cells 之前就決定（下面 detail 也用同一個 s） */
   const s = items.find(g => g.id === sel) || items.find(g => worn.has(g.id) && (gearDef(g.k) || {}).slot === 'weapon') || items[0];
   const cells = items.map(g => { const d = gearDef(g.k), dark = !!(d.wk && GIFT_WEAPONS[d.wk]);
-    return `<button class="fg-cell gl-${g.c} ${worn.has(g.id) ? 'on' : ''} ${s && s.id === g.id ? 'sel' : ''} ${dark ? 'dark' : ''}" data-equip="${g.id}" data-gear-k="${g.k}" title="${esc(itemName(g))}：${esc(itemText(g))}（點一下穿上）" style="border-color:${COLOR_HEX[g.c]}">${sprite(g.k, 3)}${dark ? darkDots() : ''}<i class="fg-dot" style="background:${COLOR_HEX[g.c]}"></i>${g.p ? `<i class="fg-up">+${g.p}</i>` : ''}${worn.has(g.id) ? '<span class="fg-wear">穿</span>' : ''}</button>`; }).join('');
+    return `<button class="fg-cell gl-${g.c} ${worn.has(g.id) ? 'on' : ''} ${s && s.id === g.id ? 'sel' : ''} ${dark ? 'dark' : ''}" data-equip="${g.id}" data-gear-k="${g.k}" title="${esc(itemName(g))}：${esc(itemText(g))}（點一下穿上）" style="border-color:${COLOR_HEX[g.c]}">${sprite(g.k, 3)}${dark ? darkDots() : ''}<i class="fg-dot" style="background:${COLOR_HEX[g.c]}"></i><i class="fg-lv">${lvTag(g)}</i>${g.p ? `<i class="fg-up">+${g.p}</i>` : ''}${worn.has(g.id) ? '<span class="fg-wear">穿</span>' : ''}</button>`; }).join('');
   const empties = Array.from({ length: Math.max(0, GEAR_MAX - items.length) }, () => '<div class="fg-empty" aria-hidden="true"></div>').join('');
   const grid = `<div class="fg-wrap"><div class="fg-grid" data-gear-cells>${cells}${empties}</div></div>`;
-  const d = s && gearDef(s.k);
-  const detail = s && d ? `<div class="px-panel in mt-3"><b class="px-title">${esc(itemName(s))}</b> <span class="px-chip" style="color:${COLOR_HEX[s.c]}">${COLOR_NAME[s.c]}</span> <small style="color:#aab0d8">${esc(SLOT_NAME[d.slot])}</small><br>
-    <span class="px-text" style="font-weight:800">${esc(itemText(s))}　戰力 ${itemPower(s)}</span><br><span class="text-sm" style="color:#ffd98a">${esc(slotNote(d.slot))}</span></div>` : '';
   /* 2b 還沒開放：只有武器，不顯示排序、戰力、說明（維持原本的樣子） */
   if (!stageOpen('2b')) return { html: `<h3 class="text-lg mb-2">裝備背包</h3>${grid}`, current: s ? s.id : null };
   return { html: `<h3 class="text-lg mb-2">裝備背包 <small style="color:#aab0d8;font-size:.6em">${items.length}/${GEAR_MAX} 件　戰力 ${gearPower(nw)}</small>${lootOn() && items.length >= nearFull(GEAR_MAX) ? '<small style="color:#ffd98a;font-size:.6em">　🎒 快滿了，去鐵匠鋪「分解」整理</small>' : ''}</h3>
     <div class="flex gap-2 items-center mb-2 text-sm px-text" data-sorts>排序：${SORTS.map(([k, n]) => `<button class="fg-chip ${(sort || 'color') === k ? 'on' : ''}" data-sort="${k}">${n}</button>`).join('')}</div>
-    ${grid}${items.length ? '' : '<p class="px-text mt-2">還沒有裝備。</p>'}${detail}`, current: s ? s.id : null };
+    ${grid}${items.length ? '' : '<p class="px-text mt-2">還沒有裝備。</p>'}`, current: s ? s.id : null };
 }

@@ -1,6 +1,5 @@
 /* 背包視窗：裝備、道具、材料、圖紙、圖鑑分頁，以及稱號編輯。按 B 開關背包的鍵盤監聽也在這裡。
    plainRegion／monSp 是 R6 時留的本地複本（舊 Pages 快取混搭用），行為跟 core/combat/monsters.js 同名函式一樣，這裡維持原樣。 */
-import { curWeapon, weaponInfo } from '../core/gear/weapons.js';
 import { gearTab, matsTab, bpTab } from './forge.js';
 import { stageOpen } from '../core/util/flags.js';
 import { ITEM_DEFS } from '../data/shop.js';
@@ -35,13 +34,8 @@ export function installBag(X) {
   let bagItem = null;
   function bagBody(tab) {
     if (tab === 'equip') {
-      const cur = curWeapon(X.nw), w = weaponInfo(cur);
       const gt = gearTab(X.forgeCtx(), bagSort, bagSel); bagSel = gt.current;
-      return `${gt.html}
-        <div class="mt-3"><div class="label">現在的武器</div>
-          <div class="text-xl px-title">${w ? w.name : '還沒選'} <span class="text-sm" style="color:#aab0d8">${w ? w.kind : ''}</span></div>
-          <p class="text-sm mt-1 px-text">${w ? w.desc : ''}</p>
-          <p class="text-xs mt-2" style="color:#aab0d8">第一把武器選了就不能再換。${lootOn() ? '想用別的武器，去打魔物，會掉出新的武器。' : stageOpen('2b') ? '想用別的武器，到鐵匠鋪打造。' : '之後要打造新武器才能換。'}格子裡的裝備，點一下就能穿上。${lootOn() ? '掉出來的裝備' : '打造出來的裝備'}會放在這個背包裡。</p></div>`;
+      return gt.html;   // 格子下面本來有「裝備說明」和「現在的武器」，老師 2026-12-17 說不需要了；之後要放別的東西從這裡接
     }
     if (tab === 'items') {
       /* 道具跟商店沒關係：有就顯示、點了就用，不看商店開了沒、獵人等級幾級。格子沿用裝備背包的 fg-cell／fg-grid（樣式在 nw-forge.js 的 css()，

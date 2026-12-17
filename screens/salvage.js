@@ -2,7 +2,7 @@
    只有旗標 __NW_LOOT__ 開了才出現（forge.js 的分頁鈕）。穿著的、初心武器不能勾；不自動拆，一定要學生自己勾、再按一次確認（按鈕就是確認，不能反悔所以先列出會拿到什麼）。
    獨立一檔：forge.js 是行數只准降不准升的舊大檔。 */
 import { doSalvage, salvageGain } from '../core/gear/salvage.js';
-import { itemName, itemText } from '../core/gear/items.js';
+import { itemName, itemText } from '../core/gear/items.js'; import { lvTag } from '../core/gear/show-lv.js';
 import { COLOR_HEX, COLOR_NAME, MAT_INFO } from '../data/mats.js';
 import { mountSprites } from '../art/card.js';
 
@@ -16,7 +16,7 @@ export function renderSalvage(o) {
   const list = nw.gear.filter(g => !worn.has(g.id) && !g.s);
   st.salv = (st.salv || []).filter(id => list.some(g => g.id === id));
   const pick = new Set(st.salv);
-  const cells = list.map(g => `<button class="fg-cell ${pick.has(g.id) ? 'on' : ''}" data-salv-pick="${g.id}" aria-pressed="${pick.has(g.id)}" title="${esc(itemName(g))}：${esc(itemText(g))}" style="border-color:${COLOR_HEX[g.c]}"><span class="px-img" data-sprite="${spriteOf(g.k, 3)}"></span></button>`).join('');
+  const cells = list.map(g => `<button class="fg-cell ${pick.has(g.id) ? 'on' : ''}" data-salv-pick="${g.id}" aria-pressed="${pick.has(g.id)}" title="${esc(itemName(g))}：${esc(itemText(g))}" style="border-color:${COLOR_HEX[g.c]}"><span class="px-img" data-sprite="${spriteOf(g.k, 3)}"></span><i class="fg-lv">${lvTag(g)}</i></button>`).join('');
   const sum = { mats: /** @type {Record<string, number>} */ ({}), coins: 0 };
   list.filter(g => pick.has(g.id)).forEach(g => { const r = salvageGain(g); sum.coins += r.coins; for (const [k, n] of Object.entries(r.mats)) sum.mats[k] = (sum.mats[k] || 0) + n; });
   const gain = pick.size ? `會拿到：🪙 ${sum.coins} 字元${Object.entries(sum.mats).map(([k, n]) => `、${sq(k)}${esc((MAT_INFO[k] || [k])[0])} ×${n}`).join('')}` : '點選要分解的裝備。身上穿著的、初心武器不能分解。';

@@ -69,7 +69,7 @@ const seed = {
 
   await p.click('[data-act="bagopen"]'); await p.waitForTimeout(300);
   ok(await p.isVisible('#nw-bag'), '背包打得開');
-  ok((await p.textContent('#nw-bag')).includes('現在的武器'), '背包的裝備頁看得到武器');
+  ok((await p.$$('#nw-bag [data-gear-cells] [data-equip]')).length >= 1 && !!(await p.$('#nw-bag [data-slot=weapon]')), '背包的裝備頁看得到武器（裝備格與武器欄；「現在的武器」說明 2026-12-17 拿掉了）');
   await p.screenshot({ path: OUT + '/nw1-bag.png' });
   await p.click('[data-bag-tab="dex"]'); await p.waitForTimeout(200);
   ok(((await p.textContent('#nw-bag')).match(/🔒/g) || []).length === 5, '圖鑑裡 5 把武器鎖著');

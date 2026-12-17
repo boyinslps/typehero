@@ -3,7 +3,7 @@
    觸控沒有「移上去」；點一下開面板還是直接穿上，老師還沒決定（HANDOFF-GEAR-LOOP §3），這裡只做滑鼠與鍵盤焦點。 */
 import { compareToWorn } from '../core/gear/compare.js';
 import { gearDef, gearItem, itemName, itemPower, itemText, valueText } from '../core/gear/items.js';
-import { COLOR_HEX, COLOR_NAME } from '../data/mats.js';
+import { COLOR_HEX, COLOR_NAME } from '../data/mats.js'; import { lvTag } from '../core/gear/show-lv.js';
 
 const MARK = { 1: ['▲', '#ff6b5e'], '-1': ['▼', '#6fcf6f'], 0: ['＝', '#aab0d8'] };
 const mark = d => { const [m, c] = MARK[d]; return `<b style="color:${c}">${m}</b>`; };
@@ -19,7 +19,7 @@ export function compareHtml(nw, it, esc) {
   return `<div class="text-sm mt-1" data-compare style="color:#e8e8f0">比身上的「${esc(itemName(c.worn))}」：${esc(valueText(c.slot, c.value.to))} ${mark(c.value.dir)}　戰力 ${c.power.to} ${mark(c.power.dir)}</div>`;
 }
 /** @param {any} nw @param {any} it @param {(s: string) => string} esc */
-export const tipHtml = (nw, it, esc) => `<b class="px-title">${esc(itemName(it))}</b> <span class="px-chip" style="color:${COLOR_HEX[it.c]}">${COLOR_NAME[it.c] || ''}</span><br><span class="px-text" style="font-weight:800">${esc(itemText(it))}　戰力 ${itemPower(it)}</span>${compareHtml(nw, it, esc)}`;
+export const tipHtml = (nw, it, esc) => `<b class="px-title">${esc(itemName(it))}</b> <span class="px-chip" style="color:${COLOR_HEX[it.c]}">${COLOR_NAME[it.c] || ''}</span> <small style="color:#aab0d8">${lvTag(it)}</small><br><span class="px-text" style="font-weight:800">${esc(itemText(it))}　戰力 ${itemPower(it)}</span>${compareHtml(nw, it, esc)}`;
 
 /**
  * 在背包整張面板上掛滑鼠與鍵盤焦點的說明面板（事件委派，格子重畫也不用重掛）。
