@@ -38,7 +38,7 @@ export function checkMissions(nw) {
 }
 /* ── 解鎖任務（docs/SPEC-UNLOCK-ROUTE.md B）：等級不夠時任務自己變成「打倒 N 隻」。
    完成條件永遠是「等級到了（或老師解開）」；畫面上的「打倒 N 隻」只是告訴孩子要做什麼，打什麼都算經驗，所以一定解得開 ── */
-const bldOf = id => VILLAGE.buildings.find(b => b.id === id);
+const bldOf = id => VILLAGE.buildings.concat(VILLAGE.hiddenBuildings || []).find(b => b.id === id);
 /**
  * @param {NwSave} nw
  * @param {any} q

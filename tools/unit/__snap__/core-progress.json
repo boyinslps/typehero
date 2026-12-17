@@ -19,10 +19,6 @@
  ],
  "lvBuildings": [
   [
-   "rooms",
-   1
-  ],
-  [
    "star",
    12
   ],
@@ -48,11 +44,6 @@
   ]
  ],
  "buildingOpen/Locked": [
-  [
-   "rooms",
-   true,
-   false
-  ],
   [
    "star",
    false,
@@ -100,14 +91,12 @@
   ]
  ],
  "syncUnlocks": [
-  "rooms",
   "rank",
   "shop",
   "forge",
   "storage"
  ],
  "grantUnlock": [
-  "rooms",
   "rank",
   "shop",
   "forge",
@@ -118,11 +107,8 @@
   "need": 0
  },
  "unlockedNames": [
+  [],
   [
-   "組隊酒館"
-  ],
-  [
-   "組隊酒館",
    "榮譽碑",
    "商店",
    "鐵匠鋪",

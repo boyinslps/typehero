@@ -58,7 +58,7 @@ const rectsOverlap = (a, b) => a.left < b.right && a.right > b.left && a.top < b
     const p = await open(b);
     const V = D.VILLAGE;
     ok(V.cols === 32 && V.rows === 22, '地圖 32×22 格');
-    ok((await p.$$('.vb')).length === 12, '10 棟建築＋傳送門＋郵筒都有熱區');
+    ok((await p.$$('.vb')).length === 11, '9 棟建築（組隊酒館 2026-12-17 收起來）＋傳送門＋郵筒都有熱區');
 
     /* 地圖資料：走得到、不重疊、出生點三步內 */
     const geo = await p.evaluate(async () => {
@@ -85,8 +85,8 @@ const rectsOverlap = (a, b) => a.left < b.right && a.right > b.left && a.top < b
     ok(geo.door.board <= 3 && geo.door.notice <= 3, `出生點走到委託板 ${geo.door.board} 步、佈告欄 ${geo.door.notice} 步（不超過 3）`);
     ok(!geo.overlap.length, '建築、門口、郵筒、傳送門互不重疊：' + geo.overlap.join(','));
     const zoneOk = await p.evaluate(async () => { const V = (await import('./nw-data.js')).VILLAGE; const zs = Object.fromEntries(V.zones.map(z => [z.id, z])); const inZ = (b, z) => b.x >= z.x0 && b.x + 2 <= z.x1 && b.y >= z.y0 && b.y + 2 <= z.y1; const g = id => V.buildings.find(b => b.id === id);
-      return inZ(g('rooms'), zs.plateau) && inZ(g('star'), zs.plateau) && inZ(g('rank'), zs.plateau) && inZ(g('academy'), zs.learn) && ['shop', 'armor', 'forge', 'storage'].every(i => inZ(g(i), zs.market)) && V.start[1] > V.plaza.y && V.gate.approach[1] > V.start[1]; });
-    ok(zoneOk, '分區：高台（星圖台、榮譽碑、組隊酒館）、學習區（教學大樓）、市集（四家店）、出生點在廣場偏南、傳送門在更南');
+      return inZ(g('star'), zs.plateau) && inZ(g('rank'), zs.plateau) && inZ(g('academy'), zs.learn) && ['shop', 'armor', 'forge', 'storage'].every(i => inZ(g(i), zs.market)) && V.start[1] > V.plaza.y && V.gate.approach[1] > V.start[1]; });
+    ok(zoneOk, '分區：高台（星圖台、榮譽碑）、學習區（教學大樓）、市集（四家店）、出生點在廣場偏南、傳送門在更南');
 
     /* 熱區標籤彼此不重疊、也沒壓到別的熱區 */
     const labelCheck = async tag => {
@@ -102,7 +102,7 @@ const rectsOverlap = (a, b) => a.left < b.right && a.right > b.left && a.top < b
         });
         return { n: labels.length, bad };
       });
-      ok(r.n === 12 && !r.bad.length, `${tag}：${r.n} 個名牌互不重疊、沒壓到別的熱區 ${r.bad.join(',')}`);
+      ok(r.n === 11 && !r.bad.length, `${tag}：${r.n} 個名牌互不重疊、沒壓到別的熱區 ${r.bad.join(',')}`);
     };
     await labelCheck('桌機（倍率 3）');
 

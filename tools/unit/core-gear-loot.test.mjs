@@ -68,8 +68,10 @@ test('只掉落的裝備不會出現在打造清單、圖鑑來源、圖紙名�
   const items = buildItemIndex();
   assert.ok(!items.some(it => LOOT_DEFS[it.key] || LOOT_WEAPONS[it.key]), '圖鑑索引沒有掉落專用裝備');
   assert.ok(Object.keys(MAT_INFO).every(id => !Object.keys(LOOT_DEFS).some(k => id === 'bp_' + k)), '沒有它們的圖紙');
-  assert.equal(giveGear(nw, 'coo_f_hat', 'green', 0, 1), null, '老師送裝備清單不含它們（顏色選不出來就不給）');
-  assert.equal(giftGearOk({ key: 'coo_f_hat', c: 'green', p: 0 }), false);
+  assert.equal(giveGear(nw, 'coo_f_hat', 'green', 0, 1), null, '任務獎勵這類呼叫沒做得出的顏色就不給');
+  assert.equal(giftGearOk({ key: 'coo_f_hat', c: 'green', p: 0 }), true, '老師 2026-12-17 起信箱可以送掉落專用裝備');
+  const gg = giveGear(nw, 'coo_f_hat', 'gold', 2, 1, 1, { lv: 9 });
+  assert.deepEqual([gg.k, gg.c, gg.p, gg.lv], ['coo_f_hat', 'gold', 2, 9], '信箱送：任何顏色、指定 Lv');
   assert.equal(doCraft(nw, 'coo_f_hat', 'gray'), null);
 });
 

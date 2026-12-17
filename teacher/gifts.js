@@ -9,7 +9,7 @@
    teacher/nw.js 是各分頁共用的入口、目前有別人在改；新加的幾個名稱先直接從 nw-data.js 拿（見下面第二個 import）。 */
 import { GIFT_KINDS } from '../data/rewards.js';
 import { GIFT_WEAPONS, ITEM_DEFS, WORDS, WORD_GROUPS, MONSTERS, REGIONS, weaponInfo, ownedWeapons } from './nw.js';
-import { MAIN_QUESTS, SIDE_QUESTS, CHAPTERS, SIDE_KINDS, MAT_INFO, isBpId, TUT_LESSONS, COLOR_NAME, GEAR_DEFS, GEAR_SLOTS, GEAR_MAX_P, gearDef, defColors, giftGearOk, itemName, lvBuildings, stageOpen } from '../nw-data.js';
+import { MAIN_QUESTS, SIDE_QUESTS, CHAPTERS, SIDE_KINDS, MAT_INFO, isBpId, TUT_LESSONS, COLOR_NAME, GEAR_DEFS, GEAR_SLOTS, GEAR_MAX_P, gearDef, defColors, giftGearOk, GEAR_COLORS, gearShowLv, itemName, lvBuildings, stageOpen } from '../nw-data.js'; import { LV_BY_COLOR, GIFT_LV_MAX, LOOT_GEAR } from '../data/gear-loot.js';
 
 /* 材料與圖紙的名稱（顯示用，含圖紙）；每次現查 MAT_INFO，資料表之後加東西不用重開 */
 const matName = id => (MAT_INFO[id] || [id])[0];
@@ -42,7 +42,7 @@ const GIFT_FN = {
   item: { pick: () => Object.entries(ITEM_DEFS).filter(([k]) => k !== 'potion').map(([k, d]) => ({ value: k, label: d.name, hint: d.desc })), big: it => it.key === 'renameCard' && it.n > 5 },
   mat: { pick: pickMats, big: it => it.n > 50 },
   bp: { pick: pickBps },
-  gear: { pick: () => Object.entries(GEAR_DEFS).map(([k, d]) => ({ value: k, label: d.name, group: (GEAR_SLOTS.find(s => s[0] === d.slot) || ['', '其他'])[1] })) },
+  gear: { pick: () => Object.entries({ ...GEAR_DEFS, ...LOOT_GEAR }).map(([k, d]) => ({ value: k, label: d.name, group: (GEAR_SLOTS.find(s => s[0] === d.slot) || ['', '其他'])[1] })) },
   word: { pick: () => WORDS.map(w => ({ value: w.id, label: w.w, group: w.g, hint: w.how })) },
   hr: { big: it => it.n > 15 },
   zone: { pick: () => regionsOpen().map(([k, r]) => ({ value: k, label: `${r.icon} ${r.name}` })), big: it => it.n >= 5 },
@@ -86,17 +86,16 @@ export function newItem(type) {
   const g = giftType(type), it = { type };
   if (g.pick) it.key = g.pick()[0].value;
   if (g.qty) it.n = g.def;
-  if (g.gear) { it.c = defColors(gearDef(it.key))[0]; it.p = 0; }
+  if (g.gear) { it.c = defColors(gearDef(it.key))[0] || 'gray'; it.p = 0; it.lv = LV_BY_COLOR[it.c] || 1; }
   return it;
 }
-/* 裝備列多出來的兩個下拉（顏色、強化）；換了裝備，顏色要重新對到那件做得出來的顏色 */
-export function fixGear(it) {
+/* 裝備列的顏色、Lv、強化三個下拉。老師 2026-12-17：全部裝備、顏色、Lv 都能送 */ export function fixGear(it) {
   if (!it || it.type !== 'gear') return;
-  const cols = defColors(gearDef(it.key));
-  if (!cols.includes(it.c)) it.c = cols[0];
+  if (!GEAR_COLORS.includes(it.c)) it.c = defColors(gearDef(it.key))[0] || 'gray';
   if (!Number.isInteger(it.p) || it.p < 0 || it.p > GEAR_MAX_P) it.p = 0;
+  if (!Number.isInteger(it.lv) || it.lv < 1 || it.lv > GIFT_LV_MAX) it.lv = LV_BY_COLOR[it.c] || 1;
 }
-export const gearFieldsHtml = (it, i, ac, ap, esc) => `<select class="inp" ${ac}="${i}" aria-label="顏色">${defColors(gearDef(it.key)).map(c => `<option value="${c}" ${c === it.c ? 'selected' : ''}>${esc(COLOR_NAME[c])}色</option>`).join('')}</select><select class="inp" ${ap}="${i}" aria-label="強化">${Array.from({ length: GEAR_MAX_P + 1 }, (_, p) => `<option value="${p}" ${p === it.p ? 'selected' : ''}>+${p}</option>`).join('')}</select>`;
+export const gearFieldsHtml = (it, i, ac, ap, esc, al) => `<select class="inp" ${ac}="${i}" aria-label="顏色">${GEAR_COLORS.map(c => `<option value="${c}" ${c === it.c ? 'selected' : ''}>${esc(COLOR_NAME[c])}色</option>`).join('')}</select><select class="inp" ${al}="${i}" aria-label="等級">${Array.from({ length: GIFT_LV_MAX }, (_, k) => k + 1).map(l => `<option value="${l}" ${l === it.lv ? 'selected' : ''}>Lv${gearShowLv({ lv: l })}</option>`).join('')}</select><select class="inp" ${ap}="${i}" aria-label="強化">${Array.from({ length: GEAR_MAX_P + 1 }, (_, p) => `<option value="${p}" ${p === it.p ? 'selected' : ''}>+${p}</option>`).join('')}</select>`;
 
 /* 跟學生信箱的 itemLabel() 同樣的字（quest／elite 漏過，預覽會顯示「新東西」，test: teacher-gift-label） */
 export const itemLabel = it => !it ? '' : ({
@@ -108,7 +107,7 @@ export const itemLabel = it => !it ? '' : ({
   zone: () => `🗺 ${zoneName(it.key)} ★${it.n} 以下都算過關`, dex: () => `📖 圖鑑：${monName(it.key)}`,
   tut: () => `🏫 教學大樓：${lessonName(it.key)}課學會了`,
   unl: () => `🔓 直接解鎖：${it.key === '*' ? '全部（已允許的）' : (lvBuildings().find(b => b.id === it.key) || { name: '新地方' }).name}`,
-  gear: () => `🛡 ${(gearDef(it.key) || { name: '新裝備' }).name}${it.p ? ' +' + it.p : ''}`,
+  gear: () => `🛡 ${(gearDef(it.key) || { name: '新裝備' }).name}${it.p ? ' +' + it.p : ''}${it.lv ? ' Lv' + gearShowLv(it) : ''}`,
   quest: () => `📌 補發任務：${(MAIN_QUESTS.find(q => q.id === it.key) || SIDE_QUESTS.find(q => q.id === it.key) || { t: '一個任務' }).t}`, elite: () => `👑 補發菁英獎勵 ×${it.n}`
 }[it.type] || (() => '❓ 新東西'))();
 
@@ -117,7 +116,7 @@ export function itemError(it) {
   const g = giftType(it.type);
   if (!g) return '不認得的禮物種類';
   if (g.pick && !g.pick().some(o => o.value === it.key)) return `${g.label}：請選一個`;
-  if (g.gear && !giftGearOk(it)) return `${g.label}：顏色或強化不對`;
+  if (g.gear && !giftGearOk(it)) return `${g.label}：顏色、等級或強化不對`;
   const lo = g.min || 1, hi = g.max || 100000;
   if (g.qty && !(Number.isInteger(it.n) && it.n >= lo && it.n <= hi)) return `${g.label}：數量要是 ${lo}～${hi} 的整數`;
   return '';

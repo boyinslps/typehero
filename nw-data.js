@@ -35,7 +35,7 @@ export { bugCoins, dayStep, giveRenameCard, huntCoins, huntExp, lessonCoins, rew
 export { buildingLocked, buildingOpen, doorTile, grantUnlock, lvBuildings, lvOk, nextLock, syncUnlocks, unlockedNames } from './core/progress/unlocks.js';
 export { cleanGear, syncLegacy } from './core/gear/legacy.js';
 export { colorRank, defColors, defTopColor, equippedItem, gearDef, gearItem, gearKeys, gearPowerOf, itemName, itemPower, itemText, itemValue, slotValue, valueText } from './core/gear/items.js';
-export { craftCheck, craftList, doCraft, doEquip, doUpgrade, forgeHint, gearPower, giftGearOk, giveClothBps, giveGear, newGearId, powerGain, rollBlueprints, setStarter, upCheck, upCost } from './core/gear/forge.js';
+export { craftCheck, craftList, doCraft, doEquip, doUpgrade, forgeHint, gearPower, giftGearOk, giveClothBps, giveGear, newGearId, powerGain, rollBlueprints, setStarter, upCheck, upCost } from './core/gear/forge.js'; export { gearShowLv } from './core/gear/show-lv.js';
 export { curWeapon, weaponBase, weaponInfo } from './core/gear/weapons.js';
 export { defaultNw, normalizeBoard, normalizeElite, normalizeNw, normalizeShop, normalizeSide } from './core/save/normalize.js';
 export { eliteName } from './core/combat/elite.js';

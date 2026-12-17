@@ -75,7 +75,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   ok(same(D.giveClothBps(n), D.CLOTH_BPS) && same(D.giveClothBps(n), []) && n.forge.gift === 1, '布裝圖紙只送一次');
 
   /* 11. 信箱 gear：顏色上限、強化範圍、滿 60 件 */
-  ok(D.giftGearOk({ key: 'coo_hat', c: 'green', p: 3 }) && !D.giftGearOk({ key: 'coo_hat', c: 'blue', p: 0 }) && !D.giftGearOk({ key: 'cloth_hat', c: 'green', p: 0 }) && !D.giftGearOk({ key: 'coo_hat', c: 'green', p: 6 }) && !D.giftGearOk({ key: 'coo_hat', c: 'green', p: 1.5 }) && !D.giftGearOk({ key: 'nope', c: 'gray', p: 0 }), '信箱 gear：顏色不能高於那件做得出來的、強化 0～5 整數、key 要存在');
+  ok(D.giftGearOk({ key: 'coo_hat', c: 'green', p: 3 }) && D.giftGearOk({ key: 'coo_hat', c: 'blue', p: 0 }) && D.giftGearOk({ key: 'cloth_hat', c: 'gold', p: 0, lv: 10 }) && !D.giftGearOk({ key: 'cloth_hat', c: 'green', p: 0, lv: 11 }) && !D.giftGearOk({ key: 'coo_hat', c: 'green', p: 6 }) && !D.giftGearOk({ key: 'coo_hat', c: 'green', p: 1.5 }) && !D.giftGearOk({ key: 'nope', c: 'gray', p: 0 }), '信箱 gear：任何顏色（2026-12-17 起）、Lv 1～10、強化 0～5 整數、key 要存在');
   n = D.normalizeNw({ starter: 'staff' });
   const g1 = D.giveGear(n, 'coo_hat', 'green', 2, 5);
   ok(g1 && g1.c === 'green' && g1.p === 2 && n.gear.length === 2, '收到裝備：放進背包');

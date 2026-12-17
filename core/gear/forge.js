@@ -1,11 +1,11 @@
 import { BP_PITY, BP_RATE } from '../../data/rewards.js'; import { upMaterial } from './up-mat.js'; import { ustFill } from './ust.js'; import { lootOn } from './formula.js';
-import { CLOTH_BPS, COLOR_MUL, GEAR_DEFS, GEAR_MAX, GEAR_MAX_P, UP_COINS, UP_MATS } from '../../data/gear.js';
+import { CLOTH_BPS, COLOR_MUL, GEAR_COLORS, GEAR_DEFS, GEAR_MAX, GEAR_MAX_P, UP_COINS, UP_MATS } from '../../data/gear.js';
 import { COLOR_NAME, MAT_INFO } from '../../data/mats.js';
 import { MONSTERS } from '../../data/monsters.js';
 import { defColors, equippedItem, gearDef, gearItem, itemPower } from './items.js';
 import { gearStats } from './stats.js';
 import { bpKnown, pickAny } from './materials.js';
-import { syncLegacy } from './legacy.js';
+import { syncLegacy } from './legacy.js'; import { GIFT_LV_MAX } from '../../data/gear-loot.js';
 import { gearFields } from './fields.js';
 /** @typedef {import('../save/types.js').NwSave} NwSave */
 /** @typedef {import('../save/types.js').GearItem} GearItem */
@@ -220,7 +220,7 @@ export function setStarter(nw, wk) {
   else s.k = 'w_' + wk;
   syncLegacy(nw);
 }
-/* 老師送的裝備（信箱 gear）：顏色不能高於那件做得出的最高色、強化 0～5。滿了回 'full'，不認得回 null */
+/* 老師送的裝備（信箱 gear）：強化 0～5，滿了回 'full'、不認得回 null。2026-12-17 起帶 gift（{ lv }）的＝信箱送的，顏色不限做得出的、lv 照給；其他呼叫（任務獎勵、起手禮）顏色仍限制在做得出的清單 */
 /**
  * @param {NwSave} nw
  * @param {string} key
@@ -230,12 +230,12 @@ export function setStarter(nw, wk) {
  * @param {number} [now]
  * @returns {GearItem|string|null}
  */
-export function giveGear(nw, key, c, p, t, now = Date.now()) {
+export function giveGear(nw, key, c, p, t, now = Date.now(), gift) {
   const d = Object.prototype.hasOwnProperty.call(GEAR_DEFS, key) ? GEAR_DEFS[key] : gearDef(key);
   if (!d) return null;
   if ((nw.gear || []).length >= GEAR_MAX) return 'full';
-  const cols = defColors(d), col = cols.includes(c) ? c : cols[0]; if (!col) return null;   // 只掉落的裝備沒有做得出來的顏色，老師送它要等步驟 D 加等級選項
-  const it = gearFields({ id: newGearId(nw), k: key, c: col, p: Math.max(0, Math.min(GEAR_MAX_P, p | 0)), t: t || now });
+  const cols = defColors(d), col = gift && GEAR_COLORS.includes(c) ? c : cols.includes(c) ? c : cols[0]; if (!col) return null;
+  const it = gearFields({ id: newGearId(nw), k: key, c: col, p: Math.max(0, Math.min(GEAR_MAX_P, p | 0)), t: t || now, ...(gift && gift.lv ? { lv: gift.lv } : {}) });
   nw.gear.push(it);
   return it;
 }
@@ -243,4 +243,4 @@ export function giveGear(nw, key, c, p, t, now = Date.now()) {
  * @param {any} r
  * @returns {boolean}
  */
-export const giftGearOk = r => !!r && typeof r.key === 'string' && !!gearDef(r.key) && defColors(gearDef(r.key)).includes(r.c) && Number.isInteger(r.p) && r.p >= 0 && r.p <= GEAR_MAX_P;
+export const giftGearOk = r => !!r && typeof r.key === 'string' && !!gearDef(r.key) && GEAR_COLORS.includes(r.c) && Number.isInteger(r.p) && r.p >= 0 && r.p <= GEAR_MAX_P && (r.lv === undefined || (Number.isInteger(r.lv) && r.lv >= 1 && r.lv <= GIFT_LV_MAX));

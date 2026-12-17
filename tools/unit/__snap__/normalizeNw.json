@@ -111,9 +111,7 @@
   "titleParts": [],
   "tm": {},
   "tut": {},
-  "unl": {
-   "rooms": 2
-  },
+  "unl": {},
   "unlV": 1,
   "used": {},
   "v": 1,
@@ -482,9 +480,7 @@
   "titleParts": [],
   "tm": {},
   "tut": {},
-  "unl": {
-   "rooms": 2
-  },
+  "unl": {},
   "unlV": 1,
   "used": {},
   "v": 1,
@@ -618,9 +614,7 @@
   "titleParts": [],
   "tm": {},
   "tut": {},
-  "unl": {
-   "rooms": 2
-  },
+  "unl": {},
   "unlV": 1,
   "used": {},
   "v": 1,
@@ -767,7 +761,6 @@
   "tut": {},
   "unl": {
    "forge": 2,
-   "rooms": 2,
    "storage": 2
   },
   "unlV": 1,
@@ -916,7 +909,6 @@
   "tut": {},
   "unl": {
    "forge": 2,
-   "rooms": 2,
    "storage": 2
   },
   "unlV": 1,
@@ -1052,9 +1044,7 @@
   "titleParts": [],
   "tm": {},
   "tut": {},
-  "unl": {
-   "rooms": 2
-  },
+  "unl": {},
   "unlV": 1,
   "used": {},
   "v": 1,
@@ -1188,9 +1178,7 @@
   "titleParts": [],
   "tm": {},
   "tut": {},
-  "unl": {
-   "rooms": 2
-  },
+  "unl": {},
   "unlV": 1,
   "used": {},
   "v": 1,
@@ -1324,9 +1312,7 @@
   "titleParts": [],
   "tm": {},
   "tut": {},
-  "unl": {
-   "rooms": 2
-  },
+  "unl": {},
   "unlV": 1,
   "used": {},
   "v": 1,
@@ -5930,7 +5916,6 @@
   "tut": {},
   "unl": {
    "forge": 2,
-   "rooms": 2,
    "storage": 2
   },
   "unlV": 1,
@@ -6070,7 +6055,6 @@
    "armor": 2,
    "forge": 2,
    "rank": 2,
-   "rooms": 2,
    "shop": 2,
    "star": 2,
    "storage": 2

@@ -262,7 +262,10 @@ test('forge：打造、強化、穿上、配方清單、提示', async () => {
   gv.gear = Array.from({ length: 60 }, (_, i) => ({ id: 'x' + i, k: 'w_staff', c: 'gray', p: 0 }));
   assert.equal(F.giveGear(gv, 'coo_hat', 'gray', 0), 'full');
   assert.equal(F.giftGearOk({ key: 'coo_hat', c: 'green', p: 2 }), true);
-  assert.equal(F.giftGearOk({ key: 'coo_hat', c: 'blue', p: 2 }), false);
+  assert.equal(F.giftGearOk({ key: 'coo_hat', c: 'blue', p: 2 }), true, '信箱可以送任何顏色');
+  assert.equal(F.giftGearOk({ key: 'coo_hat', c: 'rainbow', p: 2 }), false);
+  assert.equal(F.giftGearOk({ key: 'coo_hat', c: 'gold', p: 2, lv: 11 }), false);
+  assert.equal(F.giftGearOk({ key: 'coo_hat', c: 'gold', p: 2, lv: 10 }), true);
   assert.equal(F.giftGearOk({ key: 'coo_hat', c: 'green', p: 6 }), false);
   assert.equal(F.giftGearOk(null), false);
 });

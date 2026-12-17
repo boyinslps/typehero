@@ -5,7 +5,7 @@ import { checkFields, isStr, isNum, isStage, uniqueIds, has } from './kit.js';
 export function validate(D, bad) {
   const MATS = D.MAT_INFO;
   const wordIds = new Set(D.WORD_ROWS.map(w => w.id));
-  const buildings = D.VILLAGE.buildings;
+  const buildings = D.VILLAGE.buildings.concat(D.VILLAGE.hiddenBuildings || []);
 
   const rewardRefs = (table, id, r = {}) => {
     for (const i of Object.keys(r.items || {})) if (!has(D.ITEM_DEFS, i)) bad(table, id, `獎勵道具 ${i} 不在 ITEM_DEFS`);

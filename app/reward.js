@@ -9,7 +9,7 @@ import { isMatId, isBpId } from '../core/gear/materials.js';
 import { wordById, checkWords } from '../core/progress/words.js';
 import { BP_DUP_COINS } from '../data/rewards.js';
 import { stageOpen } from '../core/util/flags.js';
-import { gearDef, itemName, itemText } from '../core/gear/items.js';
+import { gearDef, itemName, itemText } from '../core/gear/items.js'; import { gearShowLv } from '../core/gear/show-lv.js';
 import { GEAR_MAX } from '../data/gear.js';
 import { HR_MAX } from '../data/balance.js';
 import { REGIONS, ZONE_STAR_MAX } from '../data/regions.js';
@@ -105,12 +105,12 @@ export function installReward(X) {
     gear: {
       known: r => giftGearOk(r),
       apply: r => {
-        const it = giveGear(X.nw, r.key, r.c, r.p, X.now()), d = gearDef(r.key);
+        const it = giveGear(X.nw, r.key, r.c, r.p, X.now(), undefined, { lv: r.lv }), d = gearDef(r.key);
         if (!it || it === 'full') return { icon: '🛡', title: '裝備放不下了', note: `裝備已經 ${GEAR_MAX} 件了。` };
         const base = d.slot === 'weapon' ? { weapon: d.wk, dark: !!GIFT_WEAPONS[d.wk] } : { gear: r.key };
         return Object.assign(base, { title: itemName(it), note: `${itemText(it)}。到背包的裝備格點一下就能穿上。` });
       },
-      label: r => `🛡 ${(gearDef(r.key) || { name: '新裝備' }).name}${r.p ? ' +' + r.p : ''}`,
+      label: r => `🛡 ${(gearDef(r.key) || { name: '新裝備' }).name}${r.p ? ' +' + r.p : ''}${r.lv ? ' Lv' + gearShowLv(r) : ''}`,
       full: n => X.nw.gear.length + n > GEAR_MAX
     },
     /* 直接升到某個獵人等級（只往上）。星星跟著等級走（addHrExp 每升一級給一顆）。

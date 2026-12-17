@@ -111,13 +111,13 @@ const me = ['id:' + ID5];
     await p.selectOption('[data-addgift]', 'gear');
     const gi = order.length;
     const gearVals = await optVals(p, `[data-key="${gi}"]`);
-    ok(Object.keys(D.GEAR_DEFS).every(k => gearVals.includes(k)) && gearVals.length === Object.keys(D.GEAR_DEFS).length, `裝備清單涵蓋 GEAR_DEFS 全部 ${Object.keys(D.GEAR_DEFS).length} 件`);
+    ok(Object.keys(D.GEAR_DEFS).every(k => gearVals.includes(k)) && gearVals.length > Object.keys(D.GEAR_DEFS).length, `裝備清單涵蓋 GEAR_DEFS 全部 ${Object.keys(D.GEAR_DEFS).length} 件，加上掉落專用裝備共 ${gearVals.length} 件`);
     await p.selectOption(`[data-key="${gi}"]`, 'coo_hat'); await p.waitForTimeout(150);
-    ok(JSON.stringify(await optVals(p, `[data-gc="${gi}"]`)) === JSON.stringify(['green']) && JSON.stringify(await optVals(p, `[data-gp="${gi}"]`)) === JSON.stringify(['0', '1', '2', '3', '4', '5']), '咕咕帽：顏色只有綠色、強化 +0～+5');
+    ok(JSON.stringify(await optVals(p, `[data-gc="${gi}"]`)) === JSON.stringify(['gray', 'green', 'blue', 'purple', 'orange', 'gold']) && JSON.stringify(await optVals(p, `[data-gl="${gi}"]`)) === JSON.stringify(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10']) && JSON.stringify(await optVals(p, `[data-gp="${gi}"]`)) === JSON.stringify(['0', '1', '2', '3', '4', '5']), '咕咕帽：6 種顏色、Lv 1～10、強化 +0～+5');
     await p.selectOption(`[data-gp="${gi}"]`, '3'); await p.waitForTimeout(150);
     ok((await p.textContent('[data-pv]')).includes('咕咕帽 +3'), '預覽：「🛡 咕咕帽 +3」');
     await p.selectOption(`[data-key="${gi}"]`, 'w_dagger'); await p.waitForTimeout(150);
-    ok(JSON.stringify(await optVals(p, `[data-gc="${gi}"]`)) === JSON.stringify(['gray', 'green']), '換成小刀：顏色換成灰、綠（舊的強化與顏色重新對過）');
+    ok(JSON.stringify(await optVals(p, `[data-gc="${gi}"]`)).includes('gold') && (await p.textContent('[data-pv]')).includes('小刀'), '換成小刀：顏色仍是全部 6 種、預覽改成小刀');
     ok(JSON.stringify(await optVals(p, `[data-key="${ix('bp')}"]`)).includes('bp_cloth_hat') && (await p.$$eval(`[data-key="${ix('bp')}"] optgroup`, g => g.map(x => x.label))).includes('鐵匠送的布裝'), '圖紙清單有布裝圖紙（放在「鐵匠送的布裝」）');
     await p.click(`[data-del="${gi}"]`); await p.waitForTimeout(150);   // 拿掉這一列，後面「寄出 12 種」的檢查不要被多的一列影響
     ok(JSON.stringify(await optVals(p, `[data-key="${ix('item')}"]`)) === JSON.stringify(Object.keys(D.ITEM_DEFS).filter(k => k !== 'potion')), '道具清單＝ITEM_DEFS（回復藥有專屬種類）');

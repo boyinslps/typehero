@@ -167,15 +167,11 @@ const S3A = ['1', '2b', '3a'];
     await p.close();
   }
   {
-    /* 村莊的酒館：3a 開了、等級夠就點得進去，直接停在房間分頁；3a 沒開就維持灰色 */
+    /* 村莊的酒館 2026-12-17 關掉了（房間走委託板的房間分頁）：地圖上沒有這棟，3a 開了也不會有 */
     const p = await open(b, { nw: NW, rot: true, stages: S3A, docs: SEED() });
-    await p.waitForSelector('.vb[data-bld="rooms"]'); await p.click('.vb[data-bld="rooms"]'); await p.waitForTimeout(900);
-    ok(await p.$('#nwbd-board') !== null && await p.$('.nwbd-room') !== null, '點酒館：進委託板的房間分頁');
+    await p.waitForSelector('.vb[data-bld]'); await p.waitForTimeout(300);
+    ok(await p.$('.vb[data-bld="rooms"]') === null, '村莊沒有組隊酒館這棟');
     await p.close();
-    const q = await open(b, { nw: NW, rot: true, stages: ['1', '2b'], docs: SEED() });
-    await q.waitForSelector('.vb[data-bld="rooms"]'); await q.click('.vb[data-bld="rooms"]'); await q.waitForTimeout(600);
-    ok(await q.$('#nwbd-board') === null, '3a 沒開：酒館點了不會進去');
-    await q.close();
   }
   {
     /* 菁英可以多人：隊友加入房主的菁英房，血量用房主的倍率，自己不用有菁英卡 */

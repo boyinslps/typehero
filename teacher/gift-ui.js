@@ -10,7 +10,7 @@ function rowHtml(it, i, q) {
   const g = giftType(it.type), all = g.pick ? g.pick() : null, opts = all ? filterOpts(all, q) : null;
   /* 搜尋後沒有目前選的那個，還是要留著它，不然下拉會偷偷換成別的 */
   const shown = opts && all.find(o => o.value === it.key) && !opts.some(o => o.value === it.key) ? [all.find(o => o.value === it.key)].concat(opts) : opts;
-  const sel = shown ? `${g.search && all.length > 6 ? `<input class="inp" type="search" data-gq="${i}" value="${esc(q || '')}" placeholder="搜尋…" style="width:120px" aria-label="搜尋${esc(g.label)}">` : ''}<select class="inp" data-gkey="${i}">${optionsHtml(g, shown, it.key, esc)}</select>${g.gear ? gearFieldsHtml(it, i, 'data-ggc', 'data-ggp', esc) : ''}` : '';
+  const sel = shown ? `${g.search && all.length > 6 ? `<input class="inp" type="search" data-gq="${i}" value="${esc(q || '')}" placeholder="搜尋…" style="width:120px" aria-label="搜尋${esc(g.label)}">` : ''}<select class="inp" data-gkey="${i}">${optionsHtml(g, shown, it.key, esc)}</select>${g.gear ? gearFieldsHtml(it, i, 'data-ggc', 'data-ggp', esc, 'data-ggl') : ''}` : '';
   const hint = hintText(it);
   return `<div class="gift-row" data-grow="${i}"><select class="inp" data-gtype="${i}" aria-label="禮物種類">${eventTypes().map(x => `<option value="${x.type}" ${x.type === it.type ? 'selected' : ''}>${x.label}</option>`).join('')}</select>${sel}
     ${g.qty ? `${g.unit ? `<span class="dim">${esc(g.unit)}</span>` : ''}<input class="inp" type="number" min="${g.min || 1}" ${g.max ? `max="${g.max}"` : ''} step="1" data-gn="${i}" value="${it.n === undefined || Number.isNaN(it.n) ? '' : it.n}" style="width:90px" aria-label="數量">` : ''}
@@ -28,7 +28,7 @@ export function mountItems(el, items, onChange = () => {}, { disabled = false } 
     if (t.matches('[data-gadd]')) { if (t.value) { items.push(newItem(t.value)); paint(); onChange(); } }
     else if (t.matches('[data-gtype]')) { const i = +t.dataset.gtype; items[i] = newItem(t.value); qs[i] = ''; paint(); onChange(); }
     else if (t.matches('[data-gkey]')) { fixGear(Object.assign(items[+t.dataset.gkey], { key: t.value })); paint(); onChange(); }
-    else if (t.matches('[data-ggc]')) { items[+t.dataset.ggc].c = t.value; onChange(); }
+    else if (t.matches('[data-ggc]')) { items[+t.dataset.ggc].c = t.value; onChange(); } else if (t.matches('[data-ggl]')) { items[+t.dataset.ggl].lv = +t.value; onChange(); }
     else if (t.matches('[data-ggp]')) { items[+t.dataset.ggp].p = +t.value; onChange(); }
   });
   el.addEventListener('input', e => {

@@ -28,7 +28,6 @@ export const VILLAGE = {
     [[27, 14], [27, 19], [29, 19]], [[27, 18], [25, 18]]
   ],
   buildings: [
-    { id: 'rooms', kind: 'rooms', x: 5, y: 2, name: '組隊酒館', act: 'rooms', wip: '3a', lv: 1, uq: '2-1u', text: '開房間或加入同學的房間，最多 4 個人一起打大魔物。' },
     { id: 'star', kind: 'star', x: 15, y: 2, name: '星圖台', wip: '5', lv: 12, uq: '3-0u', text: '升級拿到的星星，可以在這裡點亮，讓閃避和防禦變得更強。' },
     { id: 'rank', kind: 'rank', x: 25, y: 2, name: '榮譽碑', act: 'rank', wip: '2a', lv: 7, uq: '2-0u', text: '看看誰是最強獵人。' },
     { id: 'academy', kind: 'academy', x: 3, y: 12, name: '教學大樓', act: 'academy', text: '閃避、防禦、攻擊的教學都在這裡，跟著做一遍就會了！' },
@@ -39,6 +38,7 @@ export const VILLAGE = {
     { id: 'forge', kind: 'forge', x: 24, y: 15, name: '鐵匠鋪', act: 'forge', wip: '2b', lv: 3, uq: '1-1u', text: '用打到的材料，打造、強化自己的武器和裝備！' },
     { id: 'storage', kind: 'storage', x: 28, y: 16, name: '倉庫', act: 'storage', wip: '2b', lv: 2, text: '所有材料和圖紙都放在這裡，一目了然。' }
   ],
+  hiddenBuildings: [{ id: 'rooms', kind: 'rooms', x: 5, y: 2, name: '組隊酒館', act: 'rooms', wip: '3a', lv: 1, uq: '2-1u', text: '開房間或加入同學的房間，最多 4 個人一起打大魔物。' }],   // 組隊酒館 2026-12-17 收起來（地圖不畫、不能進），留這裡是因主線 2-1u 要看它開了沒；房間改走委託板「🚪 房間」分頁
   /* 郵筒（k:'mailbox'）也寫在 decor：村莊程式用 k 找它。站的位置是它正下方一格 */
   decor: [
     { k: 'mailbox', x: 12, y: 11, b: 1 },

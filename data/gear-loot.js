@@ -10,6 +10,7 @@
 export const OBTAIN_COLORS = ['gray', 'green', 'blue'];
 
 /* 沒有 lv 的舊裝備，等級照顏色估（SPEC §2.5：灰 1、綠 3、藍 6；紫、橙、金是起點，步驟 D 照公式重定）；r 取中間值 */
+/** 老師信箱能送的裝備等級上限（裝備存的 lv，1～10＝草原 ★1～森林 ★5） */ export const GIFT_LV_MAX = 10;
 export const LV_BY_COLOR = { gray: 1, green: 3, blue: 6, purple: 8, orange: 10, gold: 12 };
 export const R_MID = 50;
 export const AFFIX_MAX = 3;
