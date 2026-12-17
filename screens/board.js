@@ -4,7 +4,7 @@ import { COLOR_HEX, COLOR_NAME } from '../data/mats.js';
 import { BIGMAP } from '../data/bigmap.js';
 import { BOARD } from '../data/board.js';
 import { boardQuests } from '../core/board/quests.js';
-import { fillRecords } from './board-rec.js';
+import { fillRecords } from './board-rec.js'; import { dropList } from '../core/gear/drop-list.js'; import { dropIcons, dropItems } from './drop-icons.js'; import { lootOn } from '../core/gear/formula.js';
 /* R6：nw-data.js 新增的 export 這版先不跨檔 import（Pages 快取讓新舊檔混搭），以下是 nw-data.js 同名函式的本地複本；下一版改回 import 並刪掉 */
 const plainRegion = rk => !!(REGIONS[rk] && REGIONS[rk].plain);
 const statusOf = (atk, rk, elite) => (plainRegion(rk) && !elite ? undefined : atk && atk.status);
@@ -251,13 +251,13 @@ export function mountBoard(host, env) {
     updateSwap();
     if (!q || q.locked) { info.innerHTML = '<span style="color:#aab0d8">選一張委託單，這裡會顯示魔物住在哪裡。</span>'; go.disabled = true; return; }
     const m = MONSTERS[q.mk], sp = spotOf(q), hits = [...new Set(m.attacks.map(a => statusOf(a, q.rk)).filter(Boolean).map(k => STATUS[k]))];
-    const drops = m.drops.map(d => `<span style="color:${COLOR_HEX[d[2]]}">■</span>${d[1]}`).join('　');
     info.innerHTML = `<div class="px-title" style="font-size:1.2em">${m.name} ${ELEM[m.elem]} <span style="font-size:.8em;color:#aab0d8">Lv ${q.lv}・${'★'.repeat(q.star)}</span></div>
       ${rot ? `<div class="nwbd-role" data-role>${ROLE[q.role][0]} ${ROLE[q.role][1]}：${env.cleared && q.role === 'hard' ? '還沒打贏過的強敵，打贏看看！' : ROLE[q.role][2]}${q.tag ? `<br>${q.tag === 'event' ? '🎪 活動要打這張' : q.tag === 'path' ? '📌 往任務前進' : '📌 任務要打這張'}` : ''}</div>` : ''}
       <div>📍 ${REGIONS[q.rk].name}・${sp ? sp[2] : ''}　打：<b>${m.ask === 'zhuyin' ? '注音' : '詞語'}</b></div>
       <div>${m.lean}　打中你會：${hits.length ? hits.join('、') : '沒有特別的'}</div>
       <div style="color:#ffd98a">${monSp(q.mk, q.rk)}</div>
-      <div style="font-size:.88em">會掉：${drops}</div><div data-rec style="font-size:.88em;margin-top:4px"></div>`;
+      <div style="font-size:.88em">會掉：<span style="color:#aab0d8">（圖案是最高品質的樣子，小字是會出現的品質）</span><div data-dropbox style="margin-top:4px"></div></div><div data-rec style="font-size:.88em;margin-top:4px"></div>`;
+    const dl = dropList(q.mk, q.rk); if (!lootOn()) dl.gear = []; info.querySelector('[data-dropbox]').appendChild(dropIcons(dropItems(dl), true));   // 掉裝備還沒開就只列材料
     go.disabled = !!q.wait; fillRecords(info, q, env, () => qOf(sel) === q);
     /* 這節剩不到 3 分鐘：只提醒，不擋（SPEC-BALANCE-V2 §6.3）。沒有下課時間的資料就不顯示 */
     const left = env.classLeft ? env.classLeft() : null;

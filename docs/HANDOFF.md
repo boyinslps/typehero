@@ -2,6 +2,14 @@
 
 > **在別的雲端（只讀得到 GitHub）接手的 Claude，先讀 [HANDOFF-CLOUD.md](HANDOFF-CLOUD.md)，提示詞在 [PROMPT-CLOUD.md](PROMPT-CLOUD.md)。**
 
+## 2026-12-17 v3.18.15：魔物掉落物改畫圖案＋品質範圍
+
+- 圖鑑魔物卡、委託板的「會掉」改成圖案：框與光用最高品質色，小字寫範圍（「灰～藍」）。資料從 `core/gear/drop-list.js`（`dropList`、`rangeText`）現算；畫在 `screens/drop-icons.js`。
+- 圖鑑魔物卡拿掉「屬性」「生命」兩列（老師 12-17）；掉裝備開著時不列稀有圖紙。
+- 測試：`nw60`（圖鑑）、`nw49`（委託板、旗標開）、`nw14`（旗標關）、`tools/unit/core-gear-drop-list.test.mjs`。
+- 沒做：背包圖鑑 dexinfo 本來就沒掉落清單；圖鑑「裝備」頁（`wiki-items.js`）還寫打造來源，是舊的。
+- 合併提醒：與 3.18.14 同改版本檔、`NOTICES`、`VERSION_LOG`、`CHANGELOG`、importmap 戳記，後合併者重跑 `npm run release:stamp`、`npm run docs:index`。
+
 ## 2026-12-16 v3.18.12：組隊酒館不鎖等級（老師要求）
 
 ## 2026-12-16 v3.18.10＋v3.18.11 上 main（老師同意；分支 `claude/fix-party-forge`）

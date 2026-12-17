@@ -75,6 +75,19 @@ const hunt = (p, id, over) => { const [rk, mk, star] = id.split(':'); return p.e
   ok(atk >= 96 && atk <= 100, `旗標開：灰色初心武器（Lv1、r=50）新公式攻擊力 ${atk}（96～100）`);
   await p.keyboard.press('b'); await p.waitForTimeout(500);
   ok(await p.evaluate(() => !!document.querySelector('#nw-bag [data-equip]')), '旗標開：背包畫得出裝備格');
+  /* 委託板「會掉」（旗標開）：材料＋裝備都有圖案與品質範圍；小螢幕「狩獵」鈕不被擠出畫面（v3.18.15） */
+  await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+  await p.click('.vb[data-bld="board"]'); await p.waitForSelector('#nwbd-board'); await p.click('.qs'); await p.waitForTimeout(300);
+  for (const [w, h] of [[1200, 900], [1024, 640]]) {
+    await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(300);
+    const d = await p.$$eval('#nwbd-info [data-drop]', c => c.map(x => ({ kind: x.dataset.kind, art: !!x.querySelector('img,canvas,span'), range: x.querySelector('[data-range]').textContent })));
+    ok(d.some(x => x.kind === 'mat') && d.some(x => x.kind === 'gear') && d.every(x => x.art && /^[灰綠藍紫橙金]/.test(x.range)), `${w}×${h} 委託板：旗標開，材料與裝備都有圖案與品質範圍（${d.length} 項）`);
+    if (w < 1200) { await p.screenshot({ path: path.join(OUT, `nw49-board-${w}.png`) }); continue; }   // 小螢幕本來就要捲動，只看圖案
+    const go = await p.$eval('[data-go]', e => { const r = e.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, vh: innerHeight }; });
+    ok(go.top >= 0 && go.bottom <= go.vh, `${w}×${h} 委託板：「狩獵」鈕在畫面內，不用捲動（${Math.round(go.top)}～${Math.round(go.bottom)} / ${go.vh}）`);
+    await p.screenshot({ path: path.join(OUT, `nw49-board-${w}.png`) });
+  }
+  await p.setViewportSize({ width: 1200, height: 900 }); await p.click('text=回獵人村'); await p.waitForSelector('.vb[data-bld="forge"]'); await p.waitForTimeout(300);
   /* 拆解分頁（旗標開才有）：勾掉到的那件、拆掉、字元增加、背包少一件 */
   await p.keyboard.press('Escape'); await p.waitForTimeout(300);
   for (let i = 0; i < 6 && await p.$('#nw-unlock, #nw-gift, #nw-intro'); i++) { await p.evaluate(() => { const bt = document.querySelector('#nw-unlock button, #nw-gift [data-ok], #nw-intro button'); if (bt) bt.click(); }); await p.waitForTimeout(250); }

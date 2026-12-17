@@ -5,13 +5,28 @@ import { MONSTERS } from '../data/monsters.js';
 import { REGIONS, ZONE_STAR_MAX } from '../data/regions.js';
 import { VILLAGE } from '../data/village.js';
 import { attacksFor, regionLv } from '../core/combat/monsters.js';
-import { MAT_INFO } from '../data/mats.js'; import { lootOn } from '../core/gear/formula.js';
-import { card, ELEM_NAME, esc, grid, isOpen, lockedCard, matName, pxArt, rarHex, rarName, section, table } from './wiki-ui.js';
+import { lootOn } from '../core/gear/formula.js';
+import { dropList } from '../core/gear/drop-list.js';
+import { dropIcons, dropItems } from './drop-icons.js';
+import { card, ELEM_NAME, esc, grid, isOpen, lockedCard, matName, pxArt, section, table } from './wiki-ui.js';
 
 /* 招式代號 → 學生看得懂的名字（代號本身是戰鬥程式用的；怎麼閃在新手指南講） */
 const ATTACK_NAME = { single: '單線攻擊', pair: '夾擊', sweep: '橫掃', fake: '假動作', slam: '重壓' };
 const ATTACK_DODGE = { single: '換到沒紅色的線', pair: '站到沒紅色的那條', sweep: '紅線一條接一條，連續換線', fake: '紅線會騙人，看清楚再動', slam: '整排藍色，按 Alt 舉盾' };
-const elemName = e => (ELEM_NAME[e] || e) + (e === 'none' ? '' : '屬性');
+/* 掉落物清單（圖案畫最高品質，小字寫品質範圍）。裝備只列「那一區現在開放」的；沒有就不放那一列 */
+const REGION_LABEL = { grass: '草原的裝備', forest: '森林的裝備' };
+function dropRows(mk) {
+  const l = dropList(mk), html = items => dropIcons(dropItems({ mats: [], gear: [], ...items })).outerHTML;
+  const rows = [['掉落材料', l.mats.length ? html({ mats: l.mats }) : '—']];
+  if (!lootOn()) return rows;
+  const open = r => !r || (REGIONS[r] && isOpen(REGIONS[r].wip));
+  for (const r of ['grass', 'forest', null]) {
+    const g = l.gear.filter(x => x.region === r && open(r));
+    if (g.length) rows.push([r ? REGION_LABEL[r] : '武器', html({ gear: g })]);
+  }
+  rows.push(['圖案說明', '圖案畫的是「最高品質」的樣子，小字是這個東西會出現的品質。']);
+  return rows;
+}
 const regionsOf = mk => Object.entries(REGIONS).filter(([, r]) => isOpen(r.wip) && (r.mons || []).includes(mk)).map(([, r]) => r.name);
 
 export function monstersSection() {
@@ -20,13 +35,14 @@ export function monstersSection() {
     if (!isOpen(m.wip)) return lockedCard(m.name);
     const atk = [...new Set(Array.from({ length: ZONE_STAR_MAX }, (_, i) => attacksFor(mk, i + 1)).flat())];
     const names = (list, f) => list.map(f).join('、');
-    const rare = names(m.rare || [], d => esc(matName(d[0])));
+    const rare = lootOn() ? '' : names(m.rare || [], d => esc(matName(d[0])));   // 掉裝備開了之後，圖紙不再掉
     return card({
       uid: `mon:${mk}`, name: m.name, art: () => pxArt('monster', mk, 6, '👾'),
       rows: [
-        ['屬性', esc(elemName(m.elem))], ...(lootOn() ? [] : [['怕', ELEM_NAME[m.fear] || '—'], ['不怕', ELEM_NAME[m.resist] || '—']]),
-        ['生命', `×${m.hpMul}`], ['招式', atk.length ? table(['招式', '怎麼躲'], atk.map(a => [esc(ATTACK_NAME[a] || a), esc(ATTACK_DODGE[a] || '')])) : '不會攻擊'],
-        ['出沒', regionsOf(mk).map(esc).join('、') || '—'], ['掉落', (m.drops || []).length ? table(['材料', '數量', '稀有度'], m.drops.map(d => { const c = MAT_INFO[d[0]] ? MAT_INFO[d[0]][1] : 'gray'; return [esc(d[1]), `${d[3]}～${d[4]}`, `<b style="color:${rarHex(c)}">${rarName(c)}</b>`]; })) : '—'],
+        ...(lootOn() ? [] : [['怕', ELEM_NAME[m.fear] || '—'], ['不怕', ELEM_NAME[m.resist] || '—']]),
+        ['招式', atk.length ? table(['招式', '怎麼躲'], atk.map(a => [esc(ATTACK_NAME[a] || a), esc(ATTACK_DODGE[a] || '')])) : '不會攻擊'],
+        ['出沒', regionsOf(mk).map(esc).join('、') || '—'],
+        ...dropRows(mk),
         rare ? ['稀有圖紙', rare] : null
       ]
     });
