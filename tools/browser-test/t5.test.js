@@ -94,9 +94,9 @@ const me = ['id:' + ID5];
     const p = await teacher(b, tseed());
     await tab(p, 'mail');
     const types = await optVals(p, '[data-addgift]');
-    ok(['weapon', 'coins', 'potion', 'exp', 'item', 'mat', 'bp', 'gear', 'word', 'hr', 'zone', 'dex', 'tut'].every(t => types.includes(t)), '禮物種類涵蓋所有學生端 type：' + types.join(','));
+    ok(['weapon', 'coins', 'potion', 'exp', 'item', 'mat', 'gear', 'word', 'hr', 'zone', 'dex', 'tut'].every(t => types.includes(t)) && !types.includes('bp'), '禮物種類涵蓋所有學生端 type（圖紙 2026-12-17 起不能送）：' + types.join(','));
     /* 一次加 12 種各一列，index 照 types 順序 */
-    const order = ['weapon', 'coins', 'potion', 'exp', 'item', 'mat', 'bp', 'word', 'hr', 'zone', 'dex', 'tut'];
+    const order = ['weapon', 'coins', 'potion', 'exp', 'item', 'mat', 'word', 'hr', 'zone', 'dex', 'tut'];
     for (const t of order) await p.selectOption('[data-addgift]', t);
     const ix = t => order.indexOf(t);
     const wordVals = await optVals(p, `[data-key="${ix('word')}"]`);
@@ -118,15 +118,11 @@ const me = ['id:' + ID5];
     ok((await p.textContent('[data-pv]')).includes('咕咕帽 +3'), '預覽：「🛡 咕咕帽 +3」');
     await p.selectOption(`[data-key="${gi}"]`, 'w_dagger'); await p.waitForTimeout(150);
     ok(JSON.stringify(await optVals(p, `[data-gc="${gi}"]`)).includes('gold') && (await p.textContent('[data-pv]')).includes('小刀'), '換成小刀：顏色仍是全部 6 種、預覽改成小刀');
-    ok(JSON.stringify(await optVals(p, `[data-key="${ix('bp')}"]`)).includes('bp_cloth_hat') && (await p.$$eval(`[data-key="${ix('bp')}"] optgroup`, g => g.map(x => x.label))).includes('鐵匠送的布裝'), '圖紙清單有布裝圖紙（放在「鐵匠送的布裝」）');
     await p.click(`[data-del="${gi}"]`); await p.waitForTimeout(150);   // 拿掉這一列，後面「寄出 12 種」的檢查不要被多的一列影響
     ok(JSON.stringify(await optVals(p, `[data-key="${ix('item')}"]`)) === JSON.stringify(Object.keys(D.ITEM_DEFS).filter(k => k !== 'potion')), '道具清單＝ITEM_DEFS（回復藥有專屬種類）');
     const dropIds = Object.values(D.MONSTERS).flatMap(m => m.drops.map(d => d[0])).concat(['ust_gray', 'ust_green', 'ust_blue']);   // v3.18.11 強化石：老師也送得了
     const matVals = await optVals(p, `[data-key="${ix('mat')}"]`);
     ok(dropIds.every(i => matVals.includes(i)) && matVals.length === dropIds.length && !matVals.some(v => v.startsWith('bp_')), '材料清單＝魔物 drops＋強化石，沒有混進圖紙');
-    const bpIds = [...Object.values(D.MONSTERS).flatMap(m => m.rare.map(r => r[0])), ...Object.keys(D.STARTERS).map(k => 'bp_' + k), ...D.CLOTH_BPS];
-    const bpVals = await optVals(p, `[data-key="${ix('bp')}"]`);
-    ok(bpIds.every(i => bpVals.includes(i)) && bpVals.length === bpIds.length, '圖紙清單＝魔物 rare＋初心武器圖紙＋鐵匠送的布裝圖紙');
     const regs = Object.keys(D.REGIONS).filter(k => !D.REGIONS[k].wip);
     ok(JSON.stringify(await optVals(p, `[data-key="${ix('zone')}"]`)) === JSON.stringify(regs), '區域清單只有已開放的區域：' + regs.join(','));
     ok(JSON.stringify(await optVals(p, `[data-key="${ix('dex')}"]`)) === JSON.stringify(Object.keys(D.MONSTERS)), '圖鑑清單＝MONSTERS');
@@ -153,11 +149,11 @@ const me = ['id:' + ID5];
     /* 摘要與標籤跟學生端同樣的字 */
     await p.fill(`[data-n="${ix('hr')}"]`, '8'); await p.fill(`[data-n="${ix('zone')}"]`, '3');
     await p.selectOption(`[data-key="${ix('zone')}"]`, 'grass'); await p.selectOption(`[data-key="${ix('dex')}"]`, 'frog'); await p.selectOption(`[data-key="${ix('tut')}"]`, 'attack');
-    await p.selectOption(`[data-key="${ix('bp')}"]`, 'bp_coo_hat'); await p.selectOption(`[data-key="${ix('word')}"]`, 'staff2');
+    await p.selectOption(`[data-key="${ix('word')}"]`, 'staff2');
     await p.check('input[name="mode"][value="stu"]'); await p.fill('[data-q]', '小明'); await p.click(`[data-add="${ID5}"]`);
     await p.fill('[data-title]', '全部種類');
     const chips = await p.$$eval('[data-preview-card] .chip', c => c.map(x => x.textContent.trim()));
-    ok(chips.includes('📜 圖紙「咕咕帽圖紙」') && chips.includes('⭐ 獵人等級升到 8') && chips.includes('🗺 新芽草原 ★3 以下都算過關') && chips.includes('📖 圖鑑：泡泡蛙') && chips.includes('🏫 教學大樓：打字課學會了') && chips.includes('🏅 稱號詞條「賢者」'), '預覽的禮物標籤（學生看到的字）：' + chips.join('｜'));
+    ok(chips.includes('⭐ 獵人等級升到 8') && chips.includes('🗺 新芽草原 ★3 以下都算過關') && chips.includes('📖 圖鑑：泡泡蛙') && chips.includes('🏫 教學大樓：打字課學會了') && chips.includes('🏅 稱號詞條「賢者」'), '預覽的禮物標籤（學生看到的字）：' + chips.join('｜'));
 
     /* 防呆：區域星數超出範圍、等級太高要再確認 */
     await p.fill(`[data-n="${ix('zone')}"]`, '6'); await p.click('[data-submit]');
@@ -179,7 +175,7 @@ const me = ['id:' + ID5];
     const ms = (await fsKeys(p, 'mg_mail/')).map(k => k);
     const sent = ms.length ? await fsDoc(p, ms[0]) : null;
     const it = t => (sent && sent.items.find(x => x.type === t)) || {};
-    ok(sent && sent.items.length === 12 && it('hr').n === 8 && it('zone').key === 'grass' && it('zone').n === 3 && it('dex').key === 'frog' && it('tut').key === 'attack' && it('bp').key === 'bp_coo_hat' && it('word').key === 'staff2', '寄出：12 種禮物的欄位都對 ' + JSON.stringify(sent && sent.items.slice(6)));
+    ok(sent && sent.items.length === 11 && it('hr').n === 8 && it('zone').key === 'grass' && it('zone').n === 3 && it('dex').key === 'frog' && it('tut').key === 'attack' && it('word').key === 'staff2', '寄出：11 種禮物的欄位都對 ' + JSON.stringify(sent && sent.items.slice(6)));
     ok(sent && JSON.stringify(sent.aud) === JSON.stringify(me), '收件人是小明一個人');
     noErr(p); await p.close();
   }
@@ -196,7 +192,7 @@ const me = ['id:' + ID5];
       D.GIFT_WEAPONS.zzblade = { name: '假之刃', kind: '黑刃', fam: '測試', base: 'dagger', desc: '測試' };
       D.MAT_INFO.zz_ore = ['假礦石', 'blue']; D.MAT_INFO.bp_zz = ['假圖紙', 'green'];
     });
-    for (const t of ['word', 'item', 'weapon', 'mat', 'bp']) await p.selectOption('[data-addgift]', t);
+    for (const t of ['word', 'item', 'weapon', 'mat']) await p.selectOption('[data-addgift]', t);
     const w = await optVals(p, '[data-key="0"]');
     ok(w.includes('zz_fake') && w.includes('zz_fake2'), '新增稱號詞條到資料表：清單自動出現（教師頁沒改）');
     const wg = await p.$$eval('[data-key="0"] optgroup', gs => gs.map(g => [g.label, [...g.querySelectorAll('option')].map(o => o.value)]));
@@ -206,9 +202,8 @@ const me = ['id:' + ID5];
     ok((await optVals(p, '[data-key="1"]')).includes('zzCard'), '新增道具：清單自動出現');
     ok((await optVals(p, '[data-key="2"]')).includes('zzblade'), '新增禮物武器：清單自動出現');
     ok((await optVals(p, '[data-key="3"]')).includes('zz_ore') && !(await optVals(p, '[data-key="3"]')).includes('bp_zz'), '新增材料：出現在材料清單，圖紙不會混進來');
-    ok((await optVals(p, '[data-key="4"]')).includes('bp_zz'), '新增圖紙：出現在圖紙清單');
     await p.selectOption('[data-key="3"]', 'zz_ore'); await p.selectOption('[data-key="1"]', 'zzCard');
-    ok((await p.$$eval('[data-gifts] .gift-row', r => r.length)) === 5, '五列都在');
+    ok((await p.$$eval('[data-gifts] .gift-row', r => r.length)) === 4, '四列都在');
     await p.check('input[name="mode"][value="all"]');
     const chips = await p.$$eval('[data-preview-card] .chip', c => c.map(x => x.textContent.trim()));
     ok(chips.includes('📦 假礦石 ×1') && chips.includes('🎴 假道具卡 ×1') && chips.includes('🏅 稱號詞條「假稱號」'), '預覽顯示新東西的名字：' + chips.join('｜'));
@@ -372,8 +367,7 @@ const me = ['id:' + ID5];
     /* 背包看得到 */
     await p.click('#nw-mail [data-close]').catch(() => {}); await p.waitForTimeout(100);
     await p.click('[data-act="bagopen"]'); await p.waitForTimeout(400);
-    await p.click('#nw-bag [data-bag-tab="bp"]'); await p.waitForTimeout(200);
-    ok((await p.textContent('#nw-bag')).includes('咕咕帽圖紙') && (await p.textContent('#nw-bag')).includes('學徒木杖圖紙'), '背包「圖紙」分頁看得到');
+    ok(!(await p.$('#nw-bag [data-bag-tab="bp"]')), '背包沒有「圖紙」分頁（2026-12-17 起，掉裝備旗標開時收起來）');
     ok(!(await p.evaluate(() => window.__WRITES.some(w => w.path.startsWith('mg_mail')))), '學生端沒有寫過 mg_mail');
     noErr(p); await p.close();
   }

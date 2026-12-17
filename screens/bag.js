@@ -110,7 +110,7 @@ export function installBag(X) {
 
   function openBackpack(tab) {
     closeBag(); const qp = /** @type {any} */ (document.getElementById('nw-quests')); if (qp && qp._close) qp._close();
-    const TABS = [['equip', '⚔', '裝備背包'], ['items', '🧪', '道具'], ['mats', '📦', '材料'], ['bp', '📜', '圖紙'], ['dex', '📖', '圖鑑'], ['mail', '✉', '信箱']];
+    const TABS = [['equip', '⚔', '裝備背包'], ['items', '🧪', '道具'], ['mats', '📦', '材料'], ['bp', '📜', '圖紙'], ['dex', '📖', '圖鑑'], ['mail', '✉', '信箱']].filter(t => !(lootOn() && t[0] === 'bp'));   // 掉裝備旗標開（預設）＝沒有打造，圖紙沒用了（老師 2026-12-17）
     const sheet = document.createElement('div');
     sheet.id = 'nw-bag'; sheet.className = 'nw-sheet fixed inset-0 z-[75] overflow-y-auto'; sheet.style.background = 'rgba(9,8,18,.9)';
     sheet.innerHTML = `<style>

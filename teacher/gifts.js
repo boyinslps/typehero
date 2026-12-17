@@ -9,7 +9,7 @@
    teacher/nw.js 是各分頁共用的入口、目前有別人在改；新加的幾個名稱先直接從 nw-data.js 拿（見下面第二個 import）。 */
 import { GIFT_KINDS } from '../data/rewards.js';
 import { GIFT_WEAPONS, ITEM_DEFS, WORDS, WORD_GROUPS, MONSTERS, REGIONS, weaponInfo, ownedWeapons } from './nw.js';
-import { MAIN_QUESTS, SIDE_QUESTS, CHAPTERS, SIDE_KINDS, MAT_INFO, isBpId, TUT_LESSONS, COLOR_NAME, GEAR_DEFS, GEAR_SLOTS, GEAR_MAX_P, gearDef, defColors, giftGearOk, GEAR_COLORS, gearShowLv, itemName, lvBuildings, stageOpen } from '../nw-data.js'; import { LV_BY_COLOR, GIFT_LV_MAX, LOOT_GEAR } from '../data/gear-loot.js';
+import { MAIN_QUESTS, SIDE_QUESTS, CHAPTERS, SIDE_KINDS, MAT_INFO, isBpId, TUT_LESSONS, COLOR_NAME, GEAR_DEFS, GEAR_SLOTS, GEAR_MAX_P, gearDef, defColors, giftGearOk, GEAR_COLORS, gearShowLv, itemName, lvBuildings, stageOpen } from '../nw-data.js'; import * as TNW from './nw.js'; import { LV_BY_COLOR, GIFT_LV_MAX, LOOT_GEAR } from '../data/gear-loot.js';
 
 /* 材料與圖紙的名稱（顯示用，含圖紙）；每次現查 MAT_INFO，資料表之後加東西不用重開 */
 const matName = id => (MAT_INFO[id] || [id])[0];
@@ -53,7 +53,8 @@ const GIFT_FN = {
   },
   tut: { pick: () => TUT_LESSONS.map(([k, n]) => ({ value: k, label: `${n}課` })) }
 };
-export const GIFT_TYPES = GIFT_KINDS.map(r => Object.assign({}, r, GIFT_FN[r.type]));
+/* 掉裝備旗標開（預設）＝沒有打造，圖紙不能再送（老師 2026-12-17）；用命名空間，Pages 快取到舊的 nw.js 時只是不過濾 */
+export const GIFT_TYPES = GIFT_KINDS.map(r => Object.assign({}, r, GIFT_FN[r.type])).filter(g => !(g.type === 'bp' && typeof TNW.lootOn === 'function' && TNW.lootOn()));
 export const giftType = t => GIFT_TYPES.find(x => x.type === t);
 
 /* 下拉要分幾組：選項有 group 就依出現順序分組；稱號固定照 WORD_GROUPS 的順序（等級、武器、成就） */

@@ -18,7 +18,9 @@ function gemCanvas(color, scale) {
 /* 畫不出來（資料表新增了但還沒畫圖）就用 emoji 頂著，清單不能整個壞掉 */
 function picture(it) {
   try {
-    const c = it.kind === 'mat' ? gemCanvas(COLOR_HEX[it.hi] || COLOR_HEX.gray, 4) : PX.canvas(it.kind, it.k, 4, false);
+    /* 材料有畫的用專屬圖（art/mats.js），新材料還沒畫就先用寶石頂著 */
+    let c = null; try { c = PX.canvas(it.kind === 'mat' ? 'mat' : it.kind, it.k, 4, false); } catch (e) { /* 這個材料還沒有圖 */ }
+    if (!c && it.kind === 'mat') c = gemCanvas(COLOR_HEX[it.hi] || COLOR_HEX.gray, 4);
     /* 轉成 <img>：圖鑑的詳細資料是用 HTML 字串組的，canvas 放進字串會變空白 */
     if (c) { const im = document.createElement('img'); im.src = c.toDataURL(); im.alt = it.name; return im; }
   } catch (e) { /* 沒有這張圖 */ }

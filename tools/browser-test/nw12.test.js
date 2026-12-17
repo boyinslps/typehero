@@ -264,10 +264,10 @@ const heroSig = (p, sel) => p.evaluate(s => { const c = document.querySelector(s
   /* ───── 信箱：圖紙（已經會的換 30 字元）、裝備（顏色上限、滿 60 件整封不領） ───── */
   {
     const T = Date.now(), mail = (id, items) => ['mg_mail/' + id, { aud: ['id:' + ID], title: '信 ' + id, body: '', items, from: '老師', sendAt: T - 1000, expireAt: 0, t: T - 1000, src: 'manual' }];
-    const seed = Object.fromEntries([mail('g1', [{ type: 'gear', key: 'coo_hat', c: 'green', p: 2 }]), mail('b1', [{ type: 'bp', key: 'bp_coo_hat' }]), mail('b2', [{ type: 'bp', key: 'bp_wolf_mail' }]), mail('bad', [{ type: 'gear', key: 'coo_hat', c: 'blue', p: 0 }]), mail('w1', [{ type: 'gear', key: 'flame_dagger', c: 'blue', p: 1 }]), mail('w2', [{ type: 'gear', key: 'cloth_hat', c: 'gray', p: 0 }])]);
+    const seed = Object.fromEntries([mail('g1', [{ type: 'gear', key: 'coo_hat', c: 'green', p: 2 }]), mail('b1', [{ type: 'bp', key: 'bp_coo_hat' }]), mail('b2', [{ type: 'bp', key: 'bp_wolf_mail' }]), mail('bad', [{ type: 'gear', key: 'coo_hat', c: 'rainbow', p: 0 }]), mail('w1', [{ type: 'gear', key: 'flame_dagger', c: 'blue', p: 1 }]), mail('w2', [{ type: 'gear', key: 'cloth_hat', c: 'gray', p: 0 }])]);
     const q = await open(b, { seed });
     await q.evaluate(() => window.__NWV.teleport('mail')); await q.waitForTimeout(250); await q.click('.vb[data-bld="mail"]'); await q.waitForSelector('#nw-mail'); await q.waitForTimeout(500);
-    ok((await q.$$('#nw-mail [data-claim]')).length === 5 && !(await q.$('#nw-mail [data-mail="bad"] [data-claim]')) && (await q.textContent('#nw-mail [data-mail="bad"]')).includes('不認得'), '信箱：顏色超過上限的裝備（咕咕帽藍色）整封不能領，其他 5 封可以');
+    ok((await q.$$('#nw-mail [data-claim]')).length === 5 && !(await q.$('#nw-mail [data-mail="bad"] [data-claim]')) && (await q.textContent('#nw-mail [data-mail="bad"]')).includes('不認得'), '信箱：顏色不認得的裝備（咕咕帽彩虹色）整封不能領，其他 5 封可以');
     const labels = await q.$$eval('#nw-mail [data-mail] .px-chip', els => els.map(e => e.textContent));
     ok(labels.some(l => l.includes('咕咕帽 +2')) && labels.some(l => l.includes('炎牙刀 +1')) && labels.some(l => l.includes('圖紙「炎狼皮甲圖紙」')), `信上的標籤：${labels.join('、')}`);
     const c0 = (await nwOf(q)).coins;
