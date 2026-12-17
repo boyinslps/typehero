@@ -3,6 +3,21 @@ export const LAYOUT_CSS = `
 /* 寬版畫面：app/nw.js 的 setView 對 hub、board 用 .nwv-wide 取代 max-w-5xl */
 #nw-root>.nwv-wide{max-width:1600px;margin:0 auto;padding:10px 12px 8px}
 #nw-root>.nwv-wide[data-view="board"]{max-width:1500px}
+/* 村莊：整頁鎖住不捲動，標題列＋任務條照原高，地圖吃掉剩下的高度，隨視窗縮放（老師 2026-12-17） */
+#nw-root:has(>.nwv[data-view="hub"]){overflow:hidden}
+#nw-root>.nwv-wide[data-view="hub"]{height:100%;box-sizing:border-box;display:flex;flex-direction:column}
+.nwv-wide[data-view="hub"] .nwh-stage{flex:1 1 auto;min-height:0}
+.nwv-wide[data-view="hub"] #vmap{position:absolute!important;inset:0;height:auto!important}
+/* 委託板：同樣整頁鎖住。左邊木板只有委託單區往內捲，右邊說明欄自己往內捲 */
+#nw-root:has(>.nwv[data-view="board"]){overflow:hidden}
+#nw-root>.nwv-wide[data-view="board"]{height:100%;box-sizing:border-box;display:flex;flex-direction:column}
+.nwv-wide[data-view="board"]>#board{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+.nwv-wide[data-view="board"] #board>.nwbd-wrap{flex:1 1 auto;min-height:0;width:100%}
+.nwv-wide[data-view="board"] .nwbd-wrap{grid-template-rows:minmax(0,1fr);align-items:stretch}
+.nwv-wide[data-view="board"] .nwbd-board{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.nwv-wide[data-view="board"] .nwbd-sheets{flex:1 1 auto;min-height:0;overflow-y:auto;align-content:flex-start}
+.nwv-wide[data-view="board"] .nwbd-side{position:static;min-height:0;overflow-y:auto}
+@media (max-width:860px){.nwv-wide[data-view="board"] .nwbd-wrap{overflow-y:auto;grid-template-rows:none}.nwv-wide[data-view="board"] .nwbd-board{overflow:visible}}
 /* HUD */
 .nwh-hud{display:flex;align-items:center;gap:12px;padding:6px 12px!important;white-space:nowrap}
 .nwh-hud [data-hero]{background:#0e0b16;padding:2px;border:3px solid #0a0714}
