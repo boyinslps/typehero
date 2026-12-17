@@ -33,9 +33,9 @@ test('filterRecruits：只留徵召中、開著、沒滿、同年級、不是自
   assert.deepEqual(filterRecruits(rooms, me()).map(r => r.id), ['a']);
 });
 
-test('filterRecruits：partyOn 關著、戰力不夠、partyRooms 沒通過、按過 ✕ 都不顯示', () => {
+test('filterRecruits：partyOn 關著、partyRooms 沒通過、按過 ✕ 都不顯示；戰力不夠照樣顯示', () => {
   assert.deepEqual(filterRecruits([room('a')], me({ partyOn: false })), []);
-  assert.deepEqual(filterRecruits([room('a', { low: true })], me()), []);
+  assert.deepEqual(filterRecruits([room('a', { low: true })], me()).map(r => r.id), ['a']);
   assert.deepEqual(filterRecruits([room('a'), room('b')], me({ okIds: new Set(['b']) })).map(r => r.id), ['b']);
   assert.deepEqual(filterRecruits([room('a'), room('b')], me({ hidden: new Set(['a']) })).map(r => r.id), ['b']);
 });

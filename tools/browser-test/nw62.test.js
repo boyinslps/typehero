@@ -131,6 +131,16 @@ const cnt = async p => p.evaluate(() => { const e = document.querySelector('[dat
   ok(await waitBar(B, '同學9'), '回獵人村後徵召條再出現（✕ 只關一次）');
   ok(await B.evaluate(() => window.__NW_RECRUIT && window.__NW_RECRUIT.active()), '回獵人村後重新監聽');
 
+  /* 戰力不夠的房間照樣顯示，點加入跳「戰力還不夠」、不進房 */
+  hub.put('mg_rooms/五年級1班_23號', { host: '強房同學', cls: '五年級1班', mk: 'coo', rk: 'grass', star: 5, lv: 99, state: 'open', n: 1, rc: true, msg: 4, t: Date.now() });
+  ok(await waitBar(B, '強房同學'), '戰力不夠的房間也出現在徵召條');
+  await B.click('[data-recruit="五年級1班_23號"] [data-recruit-join]'); await B.waitForTimeout(900);
+  const toastText = await B.evaluate(() => document.getElementById('toast-body').textContent);
+  ok(toastText.includes('戰力還不夠'), '點加入跳戰力還不夠：' + toastText);
+  ok(await B.evaluate(() => !document.querySelector('[data-slots]')), '戰力不夠沒有進房');
+  hub.send(null, 'mg_rooms/五年級1班_23號', null);
+  ok(await waitBar(B, '同學9'), '強房清掉後，房主那條還在');
+
   /* 點加入進同一房 */
   await B.click('[data-recruit-join]'); await B.waitForTimeout(1200);
   ok(await B.evaluate(() => !!document.querySelector('[data-slots]')), '點加入後進到等待室');

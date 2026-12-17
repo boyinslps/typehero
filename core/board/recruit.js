@@ -1,5 +1,6 @@
 /* 世界頻道徵召：哪些房間要出現在獵人村的徵召條（docs/SPEC-RECRUIT.md §3.3）。
    純函式，畫面（screens/recruit.js）先用 partyRooms() 篩掉進不去的，再把通過的房號傳進來；
+   戰力不夠（low）的房間照樣顯示，點加入時 joinRoom 會擋並跳「戰力還不夠」（夜黎 2026-12-17）。
    這裡只判斷「要不要顯示」，不碰畫面與 Firebase，所以單元測試直接測這支。 */
 
 /** 同年級判斷，照 screens/party.js 的 gradeOf：「五年級3班」→「五年級」。party.js 那支沒有 export，
@@ -22,7 +23,6 @@ export function filterRecruits(rooms, me) {
   return rooms
     .filter(r => r && r.rc === true && r.state === 'open' && (r.n || 1) < 4
       && r.id !== me.myId && !r.me && recruitGrade(r.cls) === myGrade
-      && !r.low
       && (!me.okIds || me.okIds.has(r.id))
       && !(me.hidden && me.hidden.has(r.id))
       && (!me.now || (r.t || 0) > me.now - 5 * 60 * 1000))
