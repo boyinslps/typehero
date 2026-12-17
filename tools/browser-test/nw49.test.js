@@ -1,4 +1,5 @@
-/* 掉裝備（步驟 D 的第一塊，旗標 window.__NW_LOOT__）：旗標關＝完全不掉、不動保底；旗標開＝打贏才骰、掉的裝備有 lv／r 並寫進存檔、沒贏不累進保底。 */
+/* 掉裝備（步驟 D 的第一塊，旗標 window.__NW_LOOT__）：旗標關＝完全不掉、不動保底；旗標開＝打贏才骰、掉的裝備有 lv／r 並寫進存檔、沒贏不累進保底。
+   Math.random 固定種子（見 open 的 addInitScript）：掉落、材料數量每次骰一樣，這支不再偶爾失敗。 */
 const { chromium } = require('playwright'); const fs = require('fs');
 const path = require('path'); const M = path.join(__dirname, 'mock') + '/'; const OUT = process.argv[2] || require('os').tmpdir();
 const css = require('./tw.js')(OUT);
@@ -17,6 +18,7 @@ async function open(browser, o = {}) {
     nw: Object.assign({ v: 1, savedAt: 5, look: { style: 1, hair: 2, skin: 1 }, starter: 'dagger', hunts: 5, hr: 9, unl: { rooms: 2 }, quest: { done: ['1-0', '1-0a'] }, zone: { grass: 5 }, dex: { coo: 1, frog: 1, shroom: 1 }, tm: { m_dodge: 1, m_defend: 1, m_attack: 1 }, intro: { hub: 1, notice: 1 }, seenNotice: NOTICE_ID, nameSet: 1, nameNote: 1 }, o.nw || {}) } };
   await p.addInitScript(a => {
     window.__FS = a.s; window.__RULES = true; localStorage.clear(); localStorage.setItem('mg_nw_fast', '1');
+    let _seed = 20261217; Math.random = () => { _seed |= 0; _seed = _seed + 0x6D2B79F5 | 0; let t = Math.imul(_seed ^ _seed >>> 15, 1 | _seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };   // mulberry32 固定種子
     window.__NW_CODE_HASH__ = a.hash; localStorage.setItem('mg_nw_code', a.hash); window.__NW_NOGIFT__ = true; window.__NW_NOINTRO__ = true;
     window.confetti = () => {}; window.html2canvas = async () => document.createElement('canvas');
     window.__NW_STAGES__ = ['1', '2b']; window.__NW_ELITE__ = false; if (typeof a.v2 === 'boolean') window.__NW_V2__ = a.v2; window.__BOARD_ROT__ = a.rot;
