@@ -96,7 +96,8 @@ const MAIN_FN = {
   '1-1': { test: nw => (nw.dex.frog || 0) > 0 },
   '1-5': { hold: nw => lootOn() || !buildingOpen(nw, bldOf('forge')), test: nw => ((nw.forge && nw.forge.made) || 0) >= 1 },
   '1-2': { test: nw => (nw.dex.coo || 0) > 0 },
-  '1-3': { hold: () => !attacksOn(), test: nw => nw.stat.dodgeOk >= 5 && nw.stat.defOk >= 5, prog: nw => `閃避 ${Math.min(5, nw.stat.dodgeOk)}/5　防禦 ${Math.min(5, nw.stat.defOk)}/5` },
+  '1-3': { hold: () => !attacksOn(), /* 算「遇到幾次」不算「成功幾次」：學生舉盾一直沒擋成功（防禦成功 0 次）就卡死整條主線，所以只要試過就算 */
+    test: nw => nw.stat.dodgeAll >= 5 && nw.stat.defAll >= 5, prog: nw => `閃避 ${Math.min(5, nw.stat.dodgeAll)}/5　防禦 ${Math.min(5, nw.stat.defAll)}/5` },
   '1-4': { test: nw => (nw.zone.grass || 0) >= 3 },
   '1-6': { hold: nw => !buildingOpen(nw, bldOf('forge')), test: nw => ((nw.forge && nw.forge.ups) || 0) >= 1 },
   '1-7': { test: nw => (nw.zone.grass || 0) >= 5 },

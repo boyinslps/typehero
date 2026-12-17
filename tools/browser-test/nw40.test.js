@@ -117,6 +117,12 @@ const cur = p => nw(p, 'nw => nw.quest.done.join(",")');
   ok(lo.done && lo.w, `低等級、計數達標：1-3＝${lo.done}、見習＝${lo.w}`);
   await p.close();
 
+  /* 四、成功 0 次、只有遇到各 5 次（學生舉盾一直沒擋成功）：也要完成 1-3，不能卡住主線 */
+  p = await open(b, { nw: { stat: { dodgeOk: 0, dodgeAll: 5, defOk: 0, defAll: 5, accN: 0, accSum: 0, wins: 3, fails: 0, flowWin: 0 } } });
+  const z = await nw(p, 'nw => ({ done: nw.quest.done.includes("1-3"), w: nw.words.includes("rookie") })');
+  ok(z.done && z.w, `成功 0 次、遇到各 5 次：1-3＝${z.done}、見習＝${z.w}`);
+  await p.close();
+
   await b.close();
   console.log(fails ? `\n${fails} 個失敗` : '\n全部通過'); process.exit(fails ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

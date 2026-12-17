@@ -17,7 +17,7 @@ export const MAIN_QUEST_ROWS = [
   { id: '1-2u', unlock: 'shop', lv: 4, stage: '3s', ch: 1 },
   /* early：它前面有「讓鐵匠鋪（Lv3）／商店（Lv4）開張」這種要等級的任務。以前 1-3 排在它們後面又不是 soft，
    等級沒到時計數滿了也不算（checkQuests 在擋路任務就 break）、畫面也看不到進度（mainBody 只列到第一個擋路的任務）。不用 soft：委託板挑目標（nw-board-rot.js goalCards）也看 soft，會讓目標跳過 1-3，學生就覺得「閃避、防禦做完了沒稱號、主線卡住」 */
-  { id: '1-3', ch: 1, early: true, t: '閃避成功 5 次、防禦成功 5 次', hint: '狩獵時多試試閃避和防禦', rewardText: '稱號詞條「見習」', reward: {} },
+  { id: '1-3', ch: 1, early: true, t: '閃避 5 次、防禦 5 次', hint: '魔物出招的時候，左右 Ctrl 換線閃避、Alt 舉盾防禦，各試 5 次就好，不用一定成功', rewardText: '稱號詞條「見習」', reward: {} },
   {
     id: '1-4',
     ch: 1,

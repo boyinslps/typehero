@@ -20,7 +20,7 @@ export const SHORT_CHANTS = [
 
 export const WORD_ROWS = [
   { id: 'novice', w: '新手', g: '等級', how: '一開始就有' },
-  { id: 'rookie', w: '見習', g: '等級', how: '完成主線「閃避成功 5 次、防禦成功 5 次」' },
+  { id: 'rookie', w: '見習', g: '等級', how: '完成主線「閃避 5 次、防禦 5 次」' },
   { id: 'skilled', w: '熟練', g: '等級', how: '獵人等級 5' },
   { id: 'senior', w: '資深', g: '等級', how: '獵人等級 10' },
   { id: 'ace', w: '王牌', g: '等級', how: '獵人等級 20' },

@@ -1,13 +1,12 @@
-/* 教師管理頁入口：登入（SPEC §1.4）、檢查老師身分、分頁切換。 */
+/* 教師管理頁入口：登入（SPEC §1.4）、檢查老師身分、分頁切換。分頁程式（tabs.js 與所有 tab-*.js）驗證老師身分後才動態載入，沒登入的人連後台程式都不會抓。 */
 import { auth, db, onAuthStateChanged, setPersistence, signInWithEmailAndPassword, signOut, browserLocalPersistence, browserSessionPersistence, fb } from './fb.js';
 import * as P from '../svc/paths.js';
 import { injectUi } from '../nw-ui.js';
-import { TABS } from './tabs.js';
 import { $, $$, esc, toast } from './util.js';
 
 injectUi();
 const show = (id, on) => $('#' + id).classList.toggle('hidden', !on);
-let loginErr = '', started = false, leave = null, navToken = 0, pendingParams = null, user = null;
+let TABS = [], loginErr = '', started = false, leave = null, navToken = 0, pendingParams = null, user = null;
 
 /* ── 登入 ── */
 function showLogin() {
@@ -50,6 +49,7 @@ onAuthStateChanged(auth, async u => {
     await signOut(auth);   // 之後會再收到一次 u = null，showLogin() 會把上面這行顯示出來
     return;
   }
+  try { TABS = (await import('./tabs.js')).TABS; } catch (e) { console.warn('載入分頁失敗', e); loginErr = '載入管理頁失敗，請重新整理'; await signOut(auth); return; }
   user = u; started = true;
   $('#who').textContent = u.email || '老師';
   show('login', false); show('app', true);
