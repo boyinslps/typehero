@@ -4,7 +4,7 @@
 import { doSalvage, salvageGain } from '../core/gear/salvage.js';
 import { itemName, itemText } from '../core/gear/items.js'; import { lvTag } from '../core/gear/show-lv.js';
 import { COLOR_HEX, COLOR_NAME, MAT_INFO } from '../data/mats.js';
-import { mountSprites } from '../art/card.js';
+import { mountSprites } from '../art/card.js'; import { matIco } from './mat-icon.js';
 
 /**
  * @param {{ host: HTMLElement, head: () => string, ctx: any, st: any, spriteOf: (k: string, n?: number) => string }} o  st.salv＝已勾的 id 陣列；spriteOf 由 forge.js 傳進來（反過來 import 會循環）
@@ -25,7 +25,7 @@ export function renderSalvage(o) {
     <div style="margin-top:8px"><button class="px-btn gold" data-do-salv style="padding:12px 28px;font-size:1.1em" ${pick.size ? '' : 'disabled'}>${pick.size ? `♻ 分解 ${pick.size} 件` : '先選裝備'}</button></div>
     <p class="text-xs mt-2" style="color:#aab0d8">分解了就拿不回來，要想清楚。</p>${st.msg ? `<p class="text-sm mt-2" style="color:#ffb0a0">${esc(st.msg)}</p>` : ''}</div></div></div>`;
   mountSprites(ctx.PX, host);
-  function sq(/** @type {string} */ k) { const c = (MAT_INFO[k] || [k, 'gray'])[1]; return `<span style="color:${COLOR_HEX[c]}" title="${COLOR_NAME[c] || ''}">■</span>`; }
+  function sq(/** @type {string} */ k) { return matIco(k, (MAT_INFO[k] || [k, 'gray'])[1]); }
   if (!host.dataset.salv) {
     host.dataset.salv = '1';
     host.addEventListener('click', async e => {

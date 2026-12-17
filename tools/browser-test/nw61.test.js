@@ -53,6 +53,13 @@ async function open(browser, o = {}) {
   ok(!txt.includes('現在的武器'), '背包裝備頁沒有「現在的武器」');
   ok((await p.$$('#nw-bag [data-body] .px-panel.in')).length === 0, '背包裝備頁沒有下方的裝備說明框');
   await p.screenshot({ path: path.join(OUT, 'nw61-bag.png') });
+  /* 材料頁用專屬圖（2026-12-17）：每種有畫的材料一格圖，點開詳細也有圖 */
+  await p.evaluate(() => { Object.assign(window.__NWG.nw.mats, { coo_feather: 2, wolf_fang: 1, ust_gray: 1, shroom_cap: 3 }); });
+  await p.click('#nw-bag [data-bag-tab="mats"]'); await p.waitForTimeout(300);
+  ok((await p.$$('#nw-bag .fg-mat canvas')).length === 4, '背包材料頁：4 種材料都畫專屬圖，不是顏色方塊');
+  await p.click('#nw-bag [data-mat="wolf_fang"]'); await p.waitForTimeout(200);
+  ok((await p.$$('#nw-bag [data-body] .px-title canvas')).length === 1, '點開材料詳細：標題也有圖');
+  await p.screenshot({ path: path.join(OUT, 'nw61-mats.png') });
   ok(p.errs.length === 0, '沒有 JS 錯誤 ' + p.errs.join('|'));
   await p.close(); await b.close();
   console.log(fails ? `\n${fails} 個失敗` : '\n全部通過'); process.exit(fails ? 1 : 0);
