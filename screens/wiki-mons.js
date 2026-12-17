@@ -13,7 +13,6 @@ import { card, ELEM_NAME, esc, grid, isOpen, lockedCard, matName, pxArt, section
 /* 招式代號 → 學生看得懂的名字（代號本身是戰鬥程式用的；怎麼閃在新手指南講） */
 const ATTACK_NAME = { single: '單線攻擊', pair: '夾擊', sweep: '橫掃', fake: '假動作', slam: '重壓' };
 const ATTACK_DODGE = { single: '換到沒紅色的線', pair: '站到沒紅色的那條', sweep: '紅線一條接一條，連續換線', fake: '紅線會騙人，看清楚再動', slam: '整排藍色，按 Alt 舉盾' };
-const elemName = e => (ELEM_NAME[e] || e) + (e === 'none' ? '' : '屬性');
 /* 掉落物清單（圖案畫最高品質，小字寫品質範圍）。裝備只列「那一區現在開放」的；沒有就不放那一列 */
 const REGION_LABEL = { grass: '草原的裝備', forest: '森林的裝備' };
 function dropRows(mk) {
@@ -40,8 +39,8 @@ export function monstersSection() {
     return card({
       uid: `mon:${mk}`, name: m.name, art: () => pxArt('monster', mk, 6, '👾'),
       rows: [
-        ['屬性', esc(elemName(m.elem))], ...(lootOn() ? [] : [['怕', ELEM_NAME[m.fear] || '—'], ['不怕', ELEM_NAME[m.resist] || '—']]),
-        ['生命', `×${m.hpMul}`], ['招式', atk.length ? table(['招式', '怎麼躲'], atk.map(a => [esc(ATTACK_NAME[a] || a), esc(ATTACK_DODGE[a] || '')])) : '不會攻擊'],
+        ...(lootOn() ? [] : [['怕', ELEM_NAME[m.fear] || '—'], ['不怕', ELEM_NAME[m.resist] || '—']]),
+        ['招式', atk.length ? table(['招式', '怎麼躲'], atk.map(a => [esc(ATTACK_NAME[a] || a), esc(ATTACK_DODGE[a] || '')])) : '不會攻擊'],
         ['出沒', regionsOf(mk).map(esc).join('、') || '—'],
         ...dropRows(mk),
         rare ? ['稀有圖紙', rare] : null

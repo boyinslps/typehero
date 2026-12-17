@@ -29,27 +29,28 @@ function picture(it) {
  * @param {{ kind: 'mat'|'gear'|'weapon', k: string, name: string, lo: string, hi: string, count?: string }[]} items
  * @returns {HTMLElement}
  */
-export function dropIcons(items) {
+export function dropIcons(items, compact = false) {   // compact＝委託板窄欄用：格子小一點、不寫數量，免得把「狩獵」鈕擠出畫面
+  const W = compact ? 58 : 76, B = compact ? 40 : 52, A = compact ? 30 : 42;
   ensureGlowCss();
   const root = document.createElement('div');
   root.setAttribute('data-drops', '');
-  root.style.cssText = 'display:flex;flex-wrap:wrap;gap:10px 8px;align-items:flex-start';
+  root.style.cssText = 'display:flex;flex-wrap:wrap;gap:' + (compact ? '6px 4px' : '10px 8px') + ';align-items:flex-start';
   items.forEach(it => {
     const hex = COLOR_HEX[it.hi] || COLOR_HEX.gray;
     const cell = document.createElement('div');
     cell.setAttribute('data-drop', it.k); cell.setAttribute('data-kind', it.kind === 'mat' ? 'mat' : 'gear');   // 材料 shroom_cap 與頭盔 shroom_cap 同名，要靠 kind 分
     cell.setAttribute('data-hi', it.hi);
-    cell.style.cssText = 'width:76px;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center';
+    cell.style.cssText = `width:${W}px;display:flex;flex-direction:column;align-items:center;gap:1px;text-align:center`;
     const box = document.createElement('div');
     box.className = it.hi === 'gray' ? '' : `gl-${it.hi}`;
-    box.style.cssText = `width:52px;height:52px;display:flex;align-items:center;justify-content:center;background:#14102a;border:3px solid ${hex};box-sizing:border-box`;
+    box.style.cssText = `width:${B}px;height:${B}px;display:flex;align-items:center;justify-content:center;background:#14102a;border:3px solid ${hex};box-sizing:border-box`;
     const art = picture(it);
-    art.style.cssText = 'max-width:42px;max-height:42px;width:auto;height:auto;image-rendering:pixelated;position:relative;z-index:1';
+    art.style.cssText = `max-width:${A}px;max-height:${A}px;width:auto;height:auto;image-rendering:pixelated;position:relative;z-index:1`;
     box.appendChild(art);
-    const name = document.createElement('div'); name.textContent = it.name; name.style.cssText = 'font-size:.78rem;font-weight:800;line-height:1.2;overflow-wrap:anywhere';
+    const name = document.createElement('div'); name.textContent = it.name; name.style.cssText = `font-size:${compact ? '.68rem' : '.78rem'};font-weight:800;line-height:1.2;overflow-wrap:anywhere`;
     const note = document.createElement('div'); note.setAttribute('data-range', ''); note.textContent = rangeText(it.lo, it.hi); note.style.cssText = `font-size:.72rem;font-weight:800;color:${hex}`;
     cell.append(box, name);
-    if (it.count) { const c = document.createElement('div'); c.textContent = it.count; c.style.cssText = 'font-size:.7rem;opacity:.85'; cell.appendChild(c); }
+    if (it.count && !compact) { const c = document.createElement('div'); c.textContent = it.count; c.style.cssText = 'font-size:.7rem;opacity:.85'; cell.appendChild(c); }
     cell.appendChild(note);
     root.appendChild(cell);
   });

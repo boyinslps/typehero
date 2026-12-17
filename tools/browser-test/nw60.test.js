@@ -10,9 +10,9 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   await p.goto(BASE + '/wiki.html#mon'); await p.waitForSelector('.wk-sec.on .wk-tile');
   /* 預期值：每隻魔物的材料與裝備，最高色與範圍 */
   const exp = await p.evaluate(async () => {
-    const { MONSTERS } = await import('./data/monsters.js'); const { dropList, rangeText } = await import('./core/gear/drop-list.js');
+    const { MONSTERS } = await import('./data/monsters.js'); const { stageOpen } = await import('./core/util/flags.js'); const { dropList, rangeText } = await import('./core/gear/drop-list.js');
     const { COLOR_HEX } = await import('./data/mats.js');
-    return Object.keys(MONSTERS).filter(mk => !MONSTERS[mk].wip || true).map(mk => { const l = dropList(mk); return { mk, name: MONSTERS[mk].name,
+    return Object.keys(MONSTERS).filter(mk => MONSTERS[mk].wip == null || stageOpen(MONSTERS[mk].wip)).map(mk => { const l = dropList(mk); return { mk, name: MONSTERS[mk].name,
       items: [...l.mats.map(m => ({ kind: 'mat', k: m.id, hi: m.hi, range: rangeText(m.lo, m.hi), hex: COLOR_HEX[m.hi] })), ...l.gear.map(g => ({ kind: 'gear', k: g.k, hi: g.hi, range: rangeText(g.lo, g.hi), hex: COLOR_HEX[g.hi], region: g.region }))] }; });
   });
   ok(exp.length >= 4 && exp.every(e => e.items.length > 0), '掉落表算得出每隻魔物的掉落物（' + exp.map(e => e.name + e.items.length).join('、') + '）');

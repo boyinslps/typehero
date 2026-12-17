@@ -257,7 +257,7 @@ export function mountBoard(host, env) {
       <div>${m.lean}　打中你會：${hits.length ? hits.join('、') : '沒有特別的'}</div>
       <div style="color:#ffd98a">${monSp(q.mk, q.rk)}</div>
       <div style="font-size:.88em">會掉：<span style="color:#aab0d8">（圖案是最高品質的樣子，小字是會出現的品質）</span><div data-dropbox style="margin-top:4px"></div></div><div data-rec style="font-size:.88em;margin-top:4px"></div>`;
-    const dl = dropList(q.mk, q.rk); if (!lootOn()) dl.gear = []; info.querySelector('[data-dropbox]').appendChild(dropIcons(dropItems(dl)));   // 掉裝備還沒開就只列材料
+    const dl = dropList(q.mk, q.rk); if (!lootOn()) dl.gear = []; info.querySelector('[data-dropbox]').appendChild(dropIcons(dropItems(dl), true));   // 掉裝備還沒開就只列材料
     go.disabled = !!q.wait; fillRecords(info, q, env, () => qOf(sel) === q);
     /* 這節剩不到 3 分鐘：只提醒，不擋（SPEC-BALANCE-V2 §6.3）。沒有下課時間的資料就不顯示 */
     const left = env.classLeft ? env.classLeft() : null;

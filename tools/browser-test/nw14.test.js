@@ -45,7 +45,7 @@ const goHunt = async (p, region, mon, star) => {
   await p.click('.vb[data-bld="board"]'); await p.waitForSelector('#nwbd-board');
   await p.click(`.qs[data-q="${region}:${mon}:${star || 1}"]`);
   /* 委託板「會掉」：每一項是圖案＋品質範圍（v3.18.15） */
-  if (!goHunt.chk) { goHunt.chk = 1; const n = await p.$$eval('#nwbd-info [data-drop]', c => c.filter(x => x.querySelector('img,canvas,span') && /^[灰綠藍紫橙金]/.test(x.querySelector('[data-range]').textContent)).length); console.log((n >= 2 ? 'PASS ' : 'FAIL ') + `委託板：會掉的東西有圖案與品質範圍（${n} 項）`); await p.screenshot({ path: require('path').join(process.argv[2] || require('os').tmpdir(), 'nw14-board-drops.png') }); }
+  if (!goHunt.chk) { goHunt.chk = 1; const n = await p.$$eval('#nwbd-info [data-drop]', c => c.filter(x => x.querySelector('img,canvas,span') && /^[灰綠藍紫橙金]/.test(x.querySelector('[data-range]').textContent)).length); ok(n >= 2, `委託板：會掉的東西有圖案與品質範圍（${n} 項）`); await p.screenshot({ path: require('path').join(process.argv[2] || require('os').tmpdir(), 'nw14-board-drops.png') }); }
   await p.click('[data-go]'); await p.waitForSelector('[data-view="room"]');
   await p.click('[data-act="startroom"]'); await p.waitForTimeout(80);
 };
