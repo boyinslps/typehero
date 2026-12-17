@@ -230,7 +230,7 @@ export function setStarter(nw, wk) {
  * @param {number} [now]
  * @returns {GearItem|string|null}
  */
-export function giveGear(nw, key, c, p, t, now = Date.now(), gift) {
+export function giveGear(nw, key, c, p, t, now = Date.now(), gift = undefined) {
   const d = Object.prototype.hasOwnProperty.call(GEAR_DEFS, key) ? GEAR_DEFS[key] : gearDef(key);
   if (!d) return null;
   if ((nw.gear || []).length >= GEAR_MAX) return 'full';
