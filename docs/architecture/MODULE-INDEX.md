@@ -1,6 +1,6 @@
 # 模組索引（自動產生，不要手改）
 
-> 由 `node tools/architecture/module-index.mjs`（`npm run docs:index`）從檔頭註解、實際 import／export、`tools/architecture/map.json` 產生；共 242 個檔。
+> 由 `node tools/architecture/module-index.mjs`（`npm run docs:index`）從檔頭註解、實際 import／export、`tools/architecture/map.json` 產生；共 243 個檔。
 > 改了檔就重跑一次；`npm run docs:index -- --check` 會在索引過期時失敗。**說明不對，請改該檔的檔頭註解，不要改這份。**
 > 用法：先在這裡找職責，只開列出的檔；大檔不要整個讀，用 `grep -n` 找函式。改完用 `node tools/architecture/impact.mjs <檔>` 查該跑的測試。
 
@@ -34,7 +34,7 @@
 | 檔 | 行 | 說明（檔頭） | 對外 export | import | 被誰用 | 測試 |
 |---|---|---|---|---|---|---|
 | `data/balance.js` | 86 | 戰鬥與成長的平衡參數（BAL、層級、V2、流派）。公式（monMaxHp、castTime、rewardRatio…）在 nw-data.js；數字要調先用 tools/nw-sim 驗，不憑感覺。 | BAL、CHANT_MAX、FLOWS、FLOW_INFO、HP_PLAYERS、HP_TIER、HR_MAX、LANE_W…（共 10） | — | app/reward.js、core/combat/monsters.js、core/progress/hr.js、core/save/normalize.js、core/util/flags.js…（共 13） | nw1、nw7、nw12、nw13、nw14、nw15…（共 17）；unit:core-progress |
-| `data/bigmap.js` | 11 | 世界地圖（大地圖）的點位：區域、魔物定位與名字。 | BIGMAP | — | nw-data.js、screens/board.js | nw1、nw7、nw12、nw13、nw14、nw15…（共 17） |
+| `data/bigmap.js` | 11 | 世界地圖（大地圖）的點位：區域、魔物定位與名字。 | BIGMAP | — | nw-data.js、screens/board-map.js、screens/board.js | nw1、nw7、nw12、nw13、nw14、nw15…（共 17） |
 | `data/board.js` | 16 | 委託板參數。純函式在 nw-board-rot.js，存檔整理（normalizeBoard）在 nw-data.js。 | BOARD | — | core/board/rot-goal.js、core/save/boards.js、screens/board.js | nw1、nw7、nw12、nw13、nw14、nw15…（共 17）；unit:core-board-regions、core-board |
 | `data/events.js` | 34 | 活動的預設值與教師頁「新增活動」的範本。 | EVENT_DEFAULTS、EVENT_TEMPLATES、IMPROVE_SANE_MAX | — | core/ranking/events.js、nw-data.js、svc/events-io.js | nw1、nw7、nw12、nw13、nw14、nw15…（共 17） |
 | `data/gear-loot.js` | 75 | 「只掉落」的裝備與武器（刷寶改版，docs/SPEC-GEAR-LOOP.md、docs/research/GEAR-KEY-MAP.md）。 為什麼獨立成一個檔、不放進 GEAR_DEFS／EXTRA_WEAPONS：那兩張表是「打造」用的——craftList、鐵匠鋪、圖鑑來源、教師頁圖紙清單 都是逐列走過它們。… | AFFIX_MAX、LOOT_DEFS、LOOT_GEAR、LOOT_WEAPONS、LV_BY_COLOR、OBTAIN_COLORS、R_MID | — | core/gear/fields.js、core/gear/items.js、core/gear/look.js、core/gear/loot-table.js、core/gear/weapons.js…（共 7） | nw1、nw7、nw12、nw13、nw14、nw15…（共 17）；unit:core-gear-formula、core-gear-loot-look、core-gear-loot、student-text |
@@ -243,9 +243,10 @@
 | `screens/bag.js` | 198 | 背包視窗：裝備、道具、材料、圖紙、圖鑑分頁，以及稱號編輯。按 B 開關背包的鍵盤監聽也在這裡。 plainRegion／monSp 是 R6 時留的本地複本（舊 Pages 快取混搭用），行為跟 core/combat/monsters.js 同名函式一樣，這裡維持原樣。 | installBag | core/gear/weapons.js、screens/forge.js、core/util/flags.js、data/shop.js、data/monsters.js、data/weapons.js…（共 11） | app/nw.js | nw1、nw2、nw4、nw5、nw7、nw8…（共 25）；unit:student-text |
 | `screens/battle-party.js` | 132 | 組隊戰鬥接進 battle.js 的接口（GDD §17.3、§23.3）。 為什麼獨立一檔：battle.js 有行數上限、只准減不准增；… | EMOTES、partyHooks | data/balance.js、core/gear/weapons.js | screens/battle.js、screens/party.js | — |
 | `screens/battle.js` | 794 | R6：nw-data.js 新增的 export 這版先不跨檔 import（Pages 快取讓新舊檔混搭），以下是 nw-data.js 同名函式的本地複本；下一版改回 import 並刪掉 | startBattle | data/balance.js、data/monsters.js、data/weapons.js、core/gear/weapons.js、core/combat/monsters.js、core/gear/stats.js…（共 14） | nw-battle.js、screens/guild.js | nw2、nw14、nw15、nw19、nw20、nw21…（共 8） |
+| `screens/board-map.js` | 43 | 委託板大地圖的「點地圖選區域」。獨立一檔：board.js 是行數只准降不准升的舊大檔。 老師 2026-12-17：是點地圖篩選魔物，不是點魔物去切地圖；所以地圖固定看全圖，選中的區域用金色框標出來。 | drawRegionFrame、pickFromEvent、regionAt、regionBox | data/bigmap.js | screens/board.js | — |
 | `screens/board-rec.js` | 25 | 委託板魔物資訊的「紀錄保持人」：同年級前三名。即時查 mg_scores 的 nw.fastMk（svc/fast-records.js），讀不到就不顯示、不擋選單。 | fillRecords、loadRecords | screens/rank.js、svc/fast-records.js、core/util/flags.js | screens/board.js、screens/guild.js | — |
 | `screens/board-tabs.js` | 26 | 委託板的區域分頁（每區一塊板，docs/SPEC-BOARD-ROTATION.md §11）。獨立一檔：guild.js 是行數只准降不准升的舊大檔。 開放兩區以上才有分頁；目標任務的單子不在這一區時，提醒在哪一區的板子上。 | bindRegionTabs、regionTabsHtml | data/regions.js | screens/guild.js | unit:screens-board-tabs、student-text |
-| `screens/board.js` | 333 | R6：nw-data.js 新增的 export 這版先不跨檔 import（Pages 快取讓新舊檔混搭），以下是 nw-data.js 同名函式的本地複本；下一版改回 import 並刪掉 | mountBoard | data/monsters.js、data/regions.js、data/mats.js、data/bigmap.js、data/board.js、core/board/quests.js…（共 10） | nw-board.js、screens/guild.js | nw25、nw27 |
+| `screens/board.js` | 333 | R6：nw-data.js 新增的 export 這版先不跨檔 import（Pages 快取讓新舊檔混搭），以下是 nw-data.js 同名函式的本地複本；下一版改回 import 並刪掉 | mountBoard | data/monsters.js、data/regions.js、data/mats.js、data/bigmap.js、data/board.js、core/board/quests.js…（共 11） | nw-board.js、screens/guild.js | nw25、nw27 |
 | `screens/creator.js` | 134 | 角色造型與第一把武器的選擇畫面（含選武器時的動畫預覽）。 | installCreator | data/look.js、core/gear/look.js、core/gear/weapons.js、data/weapons.js、core/gear/forge.js | app/nw.js | nw1、nw2、nw4、nw5、nw7、nw8…（共 25） |
 | `screens/drop-icons.js` | 67 | 魔物掉落物的圖案清單：每一項畫「最高品質」的樣子（框與發光用最高色），旁邊小字寫品質範圍。 為什麼獨立一檔：圖鑑（wiki-mons）與委託板（board）都要畫同一種清單，各畫各的會對不上； 只吃 core/gear/drop-list.js 算好的清單，掉落表改了這裡不用改。 材料沒有專屬像素圖，用小點陣寶石（顏色跟著品質）；… | dropIcons、dropItems | data/mats.js、core/gear/drop-list.js | screens/board.js、screens/wiki-mons.js | — |
 | `screens/events-ui.js` | 206 | 佈告欄裡的「活動」分頁與詳情頁、抓蟲大作戰頁（卡片、榜單、規則說明）。資料與領獎在 svc/events-io.js。 | installEventsUi | screens/notice.js、core/progress/words.js、core/ranking/events.js | app/nw.js | nw1、nw2、nw4、nw5、nw7、nw8…（共 25） |
