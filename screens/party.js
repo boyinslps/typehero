@@ -106,12 +106,14 @@ export function installParty(X) {
           <div class="grid gap-2" data-slots style="grid-template-columns:repeat(auto-fill,minmax(120px,1fr))"></div>
           <p class="text-sm mt-3 px-text" data-hint></p>
           <div class="flex gap-2 flex-wrap mt-2" data-emotes>${EMOTES.map((t, i) => `<button class="px-btn" data-emo="${i}">${t}</button>`).join('')}</div>
+          ${host ? '<div class="flex gap-2 flex-wrap items-center mt-3" data-recruit-box></div>' : ''}
           <div class="mt-4 flex gap-3 flex-wrap">${host ? '<button class="px-btn gold" style="padding:12px 28px;font-size:1.15em" data-pstart>⚔ 開始討伐</button>' : ''}
             <button class="px-btn" data-act="leaveroom">離開房間</button></div>
         </div></div></div>`, el => {
       el.querySelector('[data-ink]').replaceChildren(q.elite ? PX.elite(q.mk, 4, 0, true) : PX.ink('monster', q.mk, 4));
       const draw = () => paint(el);
       el.querySelector('[data-emotes]').onclick = e => { const b = e.target.closest('[data-emo]'); if (b) emote(+b.dataset.emo); };
+      if (host && X.mountRecruitControls) X.mountRecruitControls(el.querySelector('[data-recruit-box]'), S.id);   // 徵召按鈕與短語（screens/recruit.js）
       if (host) writeMine().catch(e => console.warn('房主登記失敗', e));
       S.unM = C.fb.onSnap(C.db, C.fb.col(C.db, membersPath(S.id)), snap => {
         if (!S) return;   // 自己退出之後才送到的名單

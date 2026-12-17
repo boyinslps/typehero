@@ -2,6 +2,12 @@
 
 > **在別的雲端（只讀得到 GitHub）接手的 Claude，先讀 [HANDOFF-CLOUD.md](HANDOFF-CLOUD.md)，提示詞在 [PROMPT-CLOUD.md](PROMPT-CLOUD.md)。**
 
+## 2026-12-17 v3.18.23：世界頻道徵召（分支 `muse/recruit`，待檢查、老師決定合併）
+
+- 照 `producer/roadmap-recruit` 的 `docs/SPEC-RECRUIT.md`：房主等待室「📢 徵召」＋固定短語（房間文件 `rc`／`msg`，merge 寫入），獵人村徵召條最多 2 條、點加入走現有 `joinRoom`，離開村莊取消監聽。沒有自由打字／聊天／私訊，不改規則與數值。
+- 新檔：`data/recruit.js`、`core/board/recruit.js`、`screens/recruit.js`；`hub.js` 只加一行掛鉤。
+- 測試：單元 `tools/unit/core-recruit.test.mjs`、瀏覽器 `nw62`。pcclass 入口頁訊息等老師決定，沒動。
+
 ## 2026-12-17 v3.18.15：魔物掉落物改畫圖案＋品質範圍
 
 - 圖鑑魔物卡、委託板的「會掉」改成圖案：框與光用最高品質色，小字寫範圍（「灰～藍」）。資料從 `core/gear/drop-list.js`（`dropList`、`rangeText`）現算；畫在 `screens/drop-icons.js`。
