@@ -76,6 +76,25 @@ const sumB = bs => Object.fromEntries(Object.entries(bs || {}).map(([k, v]) => [
   ok(g0 === JSON.stringify(sumB(await p.evaluate(() => JSON.parse(JSON.stringify(window.__NWG.nw.boards)))).forest), '在草原打贏：森林的板不動');
   await p.click('[data-act="hub"]'); await toBoard(p);
   ok(await p.$eval('[data-rgn="forest"]', e => e.getAttribute('aria-pressed')) === 'true' || await p.$eval('[data-rgn="grass"]', e => e.getAttribute('aria-pressed')) === 'true', '重新進看板仍有一個分頁被選中');
+  /* 點地圖選區域（老師 2026-12-17）：點地圖篩單子、點單子不切地圖、刷新只補目前這一區 */
+  const mapClick = async rk => { const [sx, sy] = [{ grass: [60, 128], forest: [108, 96] }[rk]][0], bb = await p.$eval('#nwbd-cv', c => { const r = c.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; }); await p.mouse.click(bb.x + sx / 240 * bb.w, bb.y + sy / 180 * bb.h); await p.waitForTimeout(400); };
+  const regionNow = () => p.$eval('[data-rgn][aria-pressed="true"]', e => e.dataset.rgn);
+  await mapClick('grass');
+  ok(await regionNow() === 'grass' && (await cardsOf(p)).length > 0 && (await cardsOf(p)).every(c => c.id.startsWith('grass:')), '點地圖上的草原：單子只剩草原魔物');
+  await mapClick('forest'); await p.screenshot({ path: path.join(OUT, 'nw48-map-region.png') });
+  ok(await regionNow() === 'forest' && (await cardsOf(p)).length > 0 && (await cardsOf(p)).every(c => c.id.startsWith('forest:')), '點地圖上的森林：單子只剩森林魔物');
+  const cs = await cardsOf(p); await p.click(`.qs[data-q="${cs[cs.length - 1].id}"]`); await p.waitForTimeout(500);
+  ok(await regionNow() === 'forest' && (await cardsOf(p)).every(c => c.id.startsWith('forest:')), '點單子不切地圖／不換區域');
+  ok(await p.$eval('#nwbd-cv', c => c.width > 0), '地圖仍在（選中的區域用金色框標出）');
+  const before = await p.evaluate(() => JSON.parse(JSON.stringify(window.__NWG.nw.boards)));
+  await mapClick('grass');
+  const swapTxt = await p.textContent('[data-swap]');
+  if (!await p.$eval('[data-swap]', e => e.disabled)) {
+    await p.click('[data-swap]'); await p.waitForTimeout(500); if (await p.$('[data-ask-yes]')) { await p.click('[data-ask-yes]'); await p.waitForTimeout(500); }
+    const after = await p.evaluate(() => JSON.parse(JSON.stringify(window.__NWG.nw.boards))), gc = await cardsOf(p);
+    ok(gc.length === 4 && gc.every(c => c.id.startsWith('grass:')), '在草原按刷新：補滿 4 張而且都是草原 ' + gc.length);
+    ok(JSON.stringify(sumB(before).forest) === JSON.stringify(sumB(after).forest), '刷新沒有動森林的板');
+  } else ok(/今天刷新完了|沒有可以換|字元/.test(swapTxt), '沒得刷新時有說明：' + swapTxt.trim());
   ok(p.errs.length === 0, '沒有錯誤 ' + p.errs.join('|'));
   await b.close();
   console.log(fails ? `\n${fails} 項失敗` : '\n全部通過'); process.exit(fails ? 1 : 0);

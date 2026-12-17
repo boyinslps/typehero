@@ -4,7 +4,7 @@ import { COLOR_HEX, COLOR_NAME } from '../data/mats.js';
 import { BIGMAP } from '../data/bigmap.js';
 import { BOARD } from '../data/board.js';
 import { boardQuests } from '../core/board/quests.js';
-import { fillRecords } from './board-rec.js'; import { dropList } from '../core/gear/drop-list.js'; import { dropIcons, dropItems } from './drop-icons.js'; import { lootOn } from '../core/gear/formula.js';
+import { fillRecords } from './board-rec.js'; import { drawRegionFrame, pickFromEvent } from './board-map.js'; import { dropList } from '../core/gear/drop-list.js'; import { dropIcons, dropItems } from './drop-icons.js'; import { lootOn } from '../core/gear/formula.js';
 /* R6：nw-data.js 新增的 export 這版先不跨檔 import（Pages 快取讓新舊檔混搭），以下是 nw-data.js 同名函式的本地複本；下一版改回 import 並刪掉 */
 const plainRegion = rk => !!(REGIONS[rk] && REGIONS[rk].plain);
 const statusOf = (atk, rk, elite) => (plainRegion(rk) && !elite ? undefined : atk && atk.status);
@@ -132,7 +132,7 @@ export function mountBoard(host, env) {
         <div class="nwbd-sheets${rot ? ' rot' : ''}" id="nwbd-list"></div>
       </div>
       <div class="px-panel nwbd-side">
-        <div class="px-title" style="font-size:1.1em;margin-bottom:6px">🗺 狩獵地點</div>
+        <div class="px-title" style="font-size:1.1em;margin-bottom:6px">🗺 狩獵地點${rot && env.onRegion ? '（點地圖選地方）' : ''}</div>
         <div class="nwbd-mapbox"><canvas id="nwbd-cv"></canvas></div>
         <div class="nwbd-info px-text" id="nwbd-info"></div>
         <div class="px-text" id="nwbd-bell" style="display:none;margin-bottom:6px;color:#ffd98a">⏰ 快下課了，這場可能打不完喔！打不完也會照打掉的血給獎勵。</div>
@@ -140,7 +140,7 @@ export function mountBoard(host, env) {
       </div>
     </div>`;
   const list = host.querySelector('#nwbd-list'), info = host.querySelector('#nwbd-info'), go = host.querySelector('[data-go]');
-  const cv = host.querySelector('#nwbd-cv'), g = cv.getContext('2d');
+  const cv = host.querySelector('#nwbd-cv'), g = cv.getContext('2d'); if (env.onRegion) cv.style.cursor = 'pointer';
   const cw = Math.max(1, Math.floor((cv.parentElement.clientWidth || 420) / BIGMAP.w)) * BIGMAP.w;
   cv.width = cw; cv.height = Math.round(cw * BIGMAP.h / BIGMAP.w);
   g.imageSmoothingEnabled = false;
@@ -269,7 +269,7 @@ export function mountBoard(host, env) {
   function frame(now) {
     if (!alive || !host.isConnected) return;
     const q = qOf(sel), sp = q && !q.locked ? spotOf(q) : null, t = now / 1000;
-    const tz = sp ? 2 : 1, tcx = sp ? sp[0] : BIGMAP.w / 2, tcy = sp ? sp[1] : BIGMAP.h / 2;
+    const zm = sp && !env.region, tz = zm ? 2 : 1, tcx = zm ? sp[0] : BIGMAP.w / 2, tcy = zm ? sp[1] : BIGMAP.h / 2;   // 有區域篩選時地圖固定看全圖：點單子不切地圖
     view.z += (tz - view.z) * .1; view.cx += (tcx - view.cx) * .1; view.cy += (tcy - view.cy) * .1;
     const vw = BIGMAP.w / view.z, vh = BIGMAP.h / view.z;
     const vx = Math.max(0, Math.min(BIGMAP.w - vw, view.cx - vw / 2)), vy = Math.max(0, Math.min(BIGMAP.h - vh, view.cy - vh / 2));
@@ -283,14 +283,14 @@ export function mountBoard(host, env) {
       const mk = key.split(':')[1], on = sp && x === sp[0] && y === sp[1], ic = ink(mk, 1), w = 22 * k / 2 * (on ? 1.25 : 1), h = w * 32 / 40;
       g.globalAlpha = on ? 1 : .55; g.drawImage(ic, X(x) - w / 2, Y(y) - h - 2 * k, w, h); g.globalAlpha = 1;
     });
-    if (env.elite && env.elite.state === 'on') {
+    if (env.region) drawRegionFrame(g, env.region, X, Y, k, t); if (env.elite && env.elite.state === 'on') {
       const ep = BIGMAP.spots[env.elite.rk + ':' + env.elite.mk];
       if (ep) { g.font = `${Math.max(12, 8 * k)}px sans-serif`; g.textAlign = 'center'; g.fillStyle = '#fff'; g.fillText('👑', X(ep[0]), Y(ep[1]) - 12 * k - Math.abs(Math.sin(t * 3)) * 2 * k); }
     }
     if (sp) {
       const sx = X(sp[0]), sy = Y(sp[1]);
       const grd = g.createRadialGradient(sx, sy, 16 * k, sx, sy, 60 * k); grd.addColorStop(0, 'rgba(0,0,0,0)'); grd.addColorStop(1, 'rgba(0,0,0,.5)');
-      g.fillStyle = grd; g.fillRect(0, 0, cv.width, cv.height);
+      if (zm) { g.fillStyle = grd; g.fillRect(0, 0, cv.width, cv.height); }
       for (let i = 0; i < 3; i++) { const p = ((t * .8 + i / 3) % 1); g.strokeStyle = `rgba(255,210,74,${1 - p})`; g.lineWidth = Math.max(2, 1.5 * k); g.beginPath(); g.arc(sx, sy, (4 + p * 20) * k, 0, 7); g.stroke(); }
       g.strokeStyle = '#ff6a4a'; g.lineWidth = Math.max(2, k); g.setLineDash([3 * k, 3 * k]); g.lineDashOffset = -t * 6 * k; g.beginPath(); g.arc(sx, sy, 14 * k, 0, 7); g.stroke(); g.setLineDash([]);
       const bob = Math.abs(Math.sin(t * 4)) * 3 * k, pw = 9 * k * .9, ph = 11 * k * .9;
@@ -307,7 +307,7 @@ export function mountBoard(host, env) {
     if (tab === 'rooms') renderRooms();
   }
 
-  host.addEventListener('click', e => {
+  host.addEventListener('click', e => { if (env.onRegion && e.target === cv) { const r = pickFromEvent(cv, e, env.openRegions || []); if (r && r !== env.region) env.onRegion(r); return; }
     const t = e.target.closest('[data-tab]');
     if (t) { tab = t.dataset.tab; renderSheets(); if (tab === 'rooms') refreshRooms(); return; }
     const q = e.target.closest('[data-q]');
