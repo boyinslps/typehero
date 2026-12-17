@@ -31,7 +31,7 @@ export { addHrExp, expTotal, hrNeed } from './core/progress/hr.js';
 export { attackingMons, elemMulOf, gearMul, gearStats, monShortName, slotNote } from './core/gear/stats.js';
 export { boardQuests } from './core/board/quests.js';
 export { bpKnown, isBpId, isMatId, pickAny, usedText } from './core/gear/materials.js';
-export { bugCoins, dayStep, giveRenameCard, huntCoins, huntExp, lessonCoins, rewardRatio } from './core/economy/rewards.js';
+export { bugRewardItems, bugRewardText } from './core/economy/bug-reward.js'; export { bugCoins, dayStep, giveRenameCard, huntCoins, huntExp, lessonCoins, rewardRatio } from './core/economy/rewards.js';
 export { buildingLocked, buildingOpen, doorTile, grantUnlock, lvBuildings, lvOk, nextLock, syncUnlocks, unlockedNames } from './core/progress/unlocks.js';
 export { cleanGear, syncLegacy } from './core/gear/legacy.js';
 export { colorRank, defColors, defTopColor, equippedItem, gearDef, gearItem, gearKeys, gearPowerOf, itemName, itemPower, itemText, itemValue, slotValue, valueText } from './core/gear/items.js';

@@ -2,6 +2,12 @@
    跟 CHANGELOG.md 是同一份資料，改一邊也要記得改另一邊。版本號本身在 config/version.js。 */
 
 export const VERSION_LOG = [
+  { v:'3.18.22', date:'2026-12-17', title:'抓蟲獎勵改成照進度隨機給',
+    added: [],
+    changed: [
+      '幫忙抓蟲的獎勵，改成照你的進度隨機送材料、強化石或字元（不再只有字元）'
+    ],
+    fixed: [] },
   { v:'3.18.21', date:'2026-12-17', title:'材料說明改成現在的玩法',
     added: [],
     changed: [

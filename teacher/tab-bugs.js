@@ -14,7 +14,7 @@
 import { db, deleteField, fb } from './fb.js';
 import * as P from '../svc/paths.js';
 import { loadScores, loadBoard, loadFlags, invalidate } from './data.js';
-import { clsShort, toMs, bugCmp, bugCoins, BUG_REWARD_MAX } from './nw.js';
+import { clsShort, toMs, bugCmp, bugCoins, bugRewardItems, bugRewardText, MAT_INFO, BUG_REWARD_MAX } from './nw.js';
 import { boardCalc, approvedCount, bugText, putReport, dropReport, publicBoard, SEV_NAME, clampSev, planBulk } from './bug-calc.js';
 import { mountBugExport, loadSugg, saveSugg, dropSugg, clearSugg, VERDICT_NAME } from './export-bugs.js';
 import { MAIL_BUG_TITLE, MAIL_AWARD_TITLE } from './migrate.js';
@@ -103,15 +103,15 @@ export default async function mount(el, ctx) {
     const before = approvedCount(rs0.filter(r => r.id !== f.id)), coins = before < BUG_REWARD_MAX;
     /* 已經算過的回報（兩個分頁同時按、畫面沒更新）：只補寫 flag 的狀態，分數、信都不動 */
     const sev = already ? clampSev(already.sev) : clampSev(sevIn), reply = already ? String(already.reply || '') : replyIn;
-    const b = fb.batch(db), n = bugCoins(sev);
+    const b = fb.batch(db), items = coins ? bugRewardItems((sOf(f.docId) || {}).nw, sev) : [], txt = bugRewardText(items, k => (MAT_INFO[k] || [k])[0]);
     flagWrite(b, f, { status: 'approved', sev, reply, dupOf: deleteField() });
     if (!already) {
       b.set(P.bugboard(f.docId), boardPatch(f.docId, f, cur, putReport(rs0, { id: f.id, st: 'approved', sev, reply, t: f.t || 0 }), null, notes), { merge: true });
       if (!(await mailExists('bug_' + f.id))) b.set(P.mail('bug_' + f.id), mailDoc(f, MAIL_BUG_TITLE,
-        quoteLine(f) + (coins ? `老師確認了，幫了大忙！依問題大小，送你 ${n} 字元。` : '老師確認了，幫了大忙，謝謝你！') + replyLine(reply),
-        coins ? [{ type: 'coins', n }] : []));
+        quoteLine(f) + (coins ? `老師確認了，幫了大忙！照你的進度，送你 ${txt}。` : '老師確認了，幫了大忙，謝謝你！') + replyLine(reply),
+        items));
     }
-    await log('確認回報', f.id, `${flagWho(f)}：嚴重度${SEV_NAME[sev]}${already ? '（補寫，沒有重複加分）' : coins ? `，寄 ${n} 字元` : '，只寄感謝'}`, b);
+    await log('確認回報', f.id, `${flagWho(f)}：嚴重度${SEV_NAME[sev]}${already ? '（補寫，沒有重複加分）' : coins ? `，寄 ${txt}` : '，只寄感謝'}`, b);
     await b.commit();
     dropSugg(f.id); sugg = loadSugg();
     return { already: !!already, sev };
@@ -153,7 +153,7 @@ export default async function mount(el, ctx) {
         <div style="margin-top:8px"><b>嚴重度</b><div class="row" data-sev>${[1, 2, 3].map(v => `<label class="chk"><input type="radio" name="sev" value="${v}" ${v === clampSev(already ? already.sev : pre ? pre.sev : 1) ? 'checked' : ''}> ${SEV_NAME[v]}（${v} 分）</label>`).join('')}</div></div>
         <div style="margin-top:8px"><b>回覆（可以不寫）</b><input class="inp" data-reply maxlength="60" style="width:100%" value="${esc(pre ? pre.reply || '' : DEFAULT_REPLY)}" placeholder="一句話，例如：謝謝你，這個問題我修好了">
           <div class="warn" data-replywarn style="font-size:.9em">回覆所有同學都可能看到，不要寫名字。（另外會寄一封信給他本人，信裡會引用他寫的內容。）</div></div>
-        <div class="note" data-mailinfo>${already ? '' : coins ? `會寄信：🪙 字元（小 ${bugCoins(1)}／中 ${bugCoins(2)}／大 ${bugCoins(3)}，照你選的嚴重度；這位學生的第 ${before + 1} 個，前 ${BUG_REWARD_MAX} 個有字元）` : `會寄感謝信，沒有字元（這位學生已經有 ${before} 個被確認，超過 ${BUG_REWARD_MAX} 個只寄感謝）`}</div>` });
+        <div class="note" data-mailinfo>${already ? '' : coins ? `會寄信：照他的進度隨機給材料、強化石、字元（不發武器；小抽 1 種、中 2 種、大 3 種，照你選的嚴重度；這位學生的第 ${before + 1} 個，前 ${BUG_REWARD_MAX} 個有獎勵）` : `會寄感謝信，沒有字元（這位學生已經有 ${before} 個被確認，超過 ${BUG_REWARD_MAX} 個只寄感謝）`}</div>` });
     if (r !== 'ok') return;
     const res = await commitConfirm(f, $('input[name="sev"]:checked', box).value, $('[data-reply]', box).value.trim());
     await refresh(); paintAll(); toast(res.already ? '已補寫（沒有重複加分）' : `已確認，加 ${res.sev} 分，獎勵信寄出了`);
