@@ -64,7 +64,8 @@ export function build(root = ROOT) {
   const g = scan(root);
   const map = JSON.parse(fs.readFileSync(path.join(HERE, 'map.json'), 'utf8'));
   const unitDir = path.join(root, 'tools/unit');
-  const units = fs.existsSync(unitDir) ? fs.readdirSync(unitDir).filter(f => f.endsWith('.mjs')).map(f => ({ f, text: fs.readFileSync(path.join(unitDir, f), 'utf8') })) : [];
+  /* 排序：readdirSync 的順序跟著作業系統走，不排的話 Windows 與 Linux 產生的索引會來回翻，check 在一邊過、另一邊不過。 */
+  const units = fs.existsSync(unitDir) ? fs.readdirSync(unitDir).filter(f => f.endsWith('.mjs')).sort().map(f => ({ f, text: fs.readFileSync(path.join(unitDir, f), 'utf8') })) : [];
   const files = listSources(root);
   const byLayer = {};
   const missing = [];
