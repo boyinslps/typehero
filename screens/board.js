@@ -145,7 +145,7 @@ export function mountBoard(host, env) {
   cv.width = cw; cv.height = Math.round(cw * BIGMAP.h / BIGMAP.w);
   g.imageSmoothingEnabled = false;
 
-  const changed = env.changed || {};
+  const changed = env.changed || {}, dropped = new Set();   // 「新的」掉下來的動畫只播一次：點單子會整排重畫，changed 又一直留著，不記的話每點一下全部新單子都再跳一次
   const TAG = { quest: '📌 任務目標', path: '📌 往任務前進', event: '🎪 活動' };
   const sealOf = () => {
     const c = document.createElement('canvas'); c.width = 6; c.height = 6; c.className = 'qs-seal'; c.setAttribute('aria-hidden', 'true');
@@ -183,7 +183,7 @@ export function mountBoard(host, env) {
       if (isGoal(q)) { wrap.classList.add('goal'); const tg = document.createElement('div'); tg.className = 'qs-goal'; tg.textContent = rot ? TAG[q.tag] + (q.both ? '＋🎪 活動' : '') : '📌 任務目標'; wrap.appendChild(tg); }
       if (rot && q.role === 'hard' && !q.locked) { b.appendChild(sealOf()); }
       if (rot && changed[q.key]) {
-        wrap.classList.add('new');
+        if (!dropped.has(q.key)) { dropped.add(q.key); wrap.classList.add('new'); }
         const nt = document.createElement('div'); nt.className = 'qs-newtag'; nt.textContent = changed[q.key] === 'ladder' ? '🪜 換一隻比較好打的' : '✨ 新的！'; wrap.appendChild(nt);
       }
       list.appendChild(wrap);

@@ -1,9 +1,9 @@
 /* 第一次進各建築與功能的白話導覽視窗（INTROS 文字表＋introOnce）。看過就記在 nw.intro，不再跳。 */
-import { lootOn } from '../core/gear/formula.js'; import { FORGE_INTRO_LOOT } from '../data/intro-loot.js';
+import { lootOn } from '../core/gear/formula.js'; import { FORGE_INTRO_LOOT } from '../data/intro-loot.js'; import { monIntros } from './intro-mon.js';
 /** @param {import('../app/ctx.js').NwContext} X */
 export function installIntro(X) {
 
-  const INTROS = {
+  const INTROS = { ...monIntros(),
     hub: [
       { icon: '🏘', title: '歡迎來到獵人村', text: '這裡是新世界的大廳。用 W A S D 或方向鍵走路，也可以用滑鼠點想去的地方。想進房子：點一下房子，或站在門口按 Enter。灰色的房子還在施工中。' },
       { icon: '📌', title: '任務系統', text: '上面金色的「📌」那一行就是你現在的任務，做完會有獎勵。按「📍 帶我去」會直接送你到要去的地方，地上黃色的箭頭也會帶路。按 J 或「📜 任務」看全部任務：主線、每週、支線，做完的會收到「完成了」。現在的第一個任務：到教學大樓學會三堂課！' },

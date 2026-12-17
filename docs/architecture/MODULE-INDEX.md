@@ -1,6 +1,6 @@
 # 模組索引（自動產生，不要手改）
 
-> 由 `node tools/architecture/module-index.mjs`（`npm run docs:index`）從檔頭註解、實際 import／export、`tools/architecture/map.json` 產生；共 239 個檔。
+> 由 `node tools/architecture/module-index.mjs`（`npm run docs:index`）從檔頭註解、實際 import／export、`tools/architecture/map.json` 產生；共 240 個檔。
 > 改了檔就重跑一次；`npm run docs:index -- --check` 會在索引過期時失敗。**說明不對，請改該檔的檔頭註解，不要改這份。**
 > 用法：先在這裡找職責，只開列出的檔；大檔不要整個讀，用 `grep -n` 找函式。改完用 `node tools/architecture/impact.mjs <檔>` 查該跑的測試。
 
@@ -12,7 +12,7 @@
 
 | 檔 | 行 | 說明（檔頭） | 對外 export | import | 被誰用 | 測試 |
 |---|---|---|---|---|---|---|
-| `index.html` | 1109 | 樣式分兩份：app.css 是預編的 Tailwind（tools/css/build.mjs），game.css 是遊戲自己的。… | — | app/main.js | — | seg0、nw、nw3、nw3b、nw6、ow1…（共 8） |
+| `index.html` | 1110 | 樣式分兩份：app.css 是預編的 Tailwind（tools/css/build.mjs），game.css 是遊戲自己的。… | — | app/main.js | — | seg0、nw、nw3、nw3b、nw6、ow1…（共 8） |
 | `teacher.html` | 174 | 教師管理頁（docs/SPEC-TEACHER-ADMIN.md §2）。入口 teacher/main.js，每個分頁一個檔 teacher/tab-*.js。 不用 Tailwind：管理頁沒有要給學生看，少一個 CDN 依賴，雲端測試環境也不用另外編 CSS。 | — | teacher/main.js | — | — |
 
 ## config
@@ -45,7 +45,7 @@
 | `data/look.js` | 8 | 人物外觀選項（不是遊戲數值）。 | DEFAULT_LOOK、LOOK | — | core/gear/look.js、nw-data.js、screens/creator.js | nw1、nw7、nw12、nw13、nw14、nw15…（共 17） |
 | `data/loot-balance.js` | 28 | 掉裝備旗標（__NW_LOOT__）開了才用的平衡數字（BALANCE-GEAR-LOOP §6.1、§6.2，N=200 模擬的建議值，老師還沒同意）。 獨立一檔：data/std-secs.js 是行數只准降不准升的舊檔。 | FOREST5_HP_LOOT、GEAR_CAP_LOOT、GEAR_CAP_LOOT_DEFAULT、GEAR_KEEP_MAX、STD_SECS_LOOT、nearFull | — | core/combat/monsters.js、core/gear/legacy.js、core/gear/stats.js、screens/forge.js、screens/result-loot.js | nw1、nw7、nw12、nw13、nw14、nw15…（共 17）；unit:core-gear-formula |
 | `data/mats.js` | 22 | 材料與圖紙的名稱表（由魔物、初心武器、裝備導出，不手寫）與顏色。 | COLOR_HEX、COLOR_NAME、MAT_INFO | data/monsters.js、data/weapons.js、data/gear.js、data/ust.js | core/gear/forge.js、core/gear/look.js、core/gear/materials.js、core/gear/up-mat.js、core/save/normalize.js…（共 18） | nw1、nw7、nw12、nw13、nw14、nw15…（共 17）；unit:core-gear-loot、core-gear-ust、gear-manual、items |
-| `data/monsters.js` | 63 | 魔物資料表：屬性、招式、掉落（drops／rare 是材料與圖紙的來源，MAT_INFO 由它導出）、招式倍率、攻擊表（V2）。 spKeyOf／statusOf／attacksFor 等函式在 nw-data.js。 | ATTACKS_V2、ATTACK_DMG、ATTACK_FROM、ELEM、MONSTERS、STATUS、TEST_TAGS | — | app/reward.js、core/board/rot-goal.js、core/board/rot.js、core/combat/elite.js、core/combat/monsters.js…（共 31） | nw1、nw7、nw12、nw13、nw14、nw15…（共 17）；unit:core-gear-formula、gear-manual、items |
+| `data/monsters.js` | 63 | 魔物資料表：屬性、招式、掉落（drops／rare 是材料與圖紙的來源，MAT_INFO 由它導出）、招式倍率、攻擊表（V2）。 spKeyOf／statusOf／attacksFor 等函式在 nw-data.js。 | ATTACKS_V2、ATTACK_DMG、ATTACK_FROM、ELEM、MONSTERS、STATUS、TEST_TAGS | — | app/reward.js、core/board/rot-goal.js、core/board/rot.js、core/combat/elite.js、core/combat/monsters.js…（共 32） | nw1、nw7、nw12、nw13、nw14、nw15…（共 17）；unit:core-gear-formula、gear-manual、items |
 | `data/notices.js` | 131 | 改版公告資料。 | NOTICES | — | nw-data.js、screens/notice-ui.js | nw1、nw7、nw12、nw13、nw14、nw15…（共 17） |
 | `data/quest-cats.js` | 9 | 任務面板左邊的分類。要加一類：這裡加一列，再到 screens/quest-panel.js 的 BODY／BADGE 各加一個同 k 的函式。 side: true＝支線功能（SIDE_ON）關著時整類不出現 | QUEST_CATS | — | screens/quest-panel.js | nw1、nw7、nw12、nw13、nw14、nw15…（共 17） |
 | `data/quests.js` | 77 | 主線任務的資料欄位（文字、獎勵、目標）。要讀存檔的判斷（test／hold／prog）留在 nw-data.js 的 MAIN_FN，以 id 對上； 解鎖任務（unlock）由 nw-data.js 的 unlockQuest 依這一列產生。 | CHAPTERS、MAIN_QUEST_ROWS、TESTER_MISSION_ROWS、TUT_LESSONS | — | app/reward.js、core/progress/quests.js、core/ranking/rank-lv.js、data/items.js、nw-data.js…（共 7） | nw1、nw7、nw12、nw13、nw14、nw15…（共 17）；unit:core-quest-gear |
@@ -57,7 +57,7 @@
 | `data/std-secs.js` | 13 | 各區域、各魔物的標準時間與最快討伐下限（秒）。改血量、攻擊表、裝備數值後要用 tools/nw-sim/curves.mjs 重算。 | FASTEST_FLOOR、STD_SECS | — | core/combat/monsters.js、core/ranking/events.js、core/ranking/records.js、nw-data.js、svc/fast-records.js | nw1、nw7、nw12、nw13、nw14、nw15…（共 17） |
 | `data/title-fx.js` | 8 | 稱號詞條的特效階級（0＝沒有特效，所以抓蟲新手不在表裡）。 放在 data/ 是因為 art/（畫特效）與 core/progress/title-fx.js（判斷）都要讀，而 art 只准依賴 data。 數字越大越華麗：1～3 是 glitch 由輕到重，4（職業除錯師）是「駭客任務」代碼雨。… | TITLE_FX_MAX、TITLE_FX_RANK | — | core/progress/title-fx.js | nw1、nw7、nw12、nw13、nw14、nw15…（共 17）；unit:core-title-fx |
 | `data/ust.js` | 11 | 強化石（萬用的強化材料，老師 2026-12-16）：每個顏色一種，存在 nw.mats 裡（ID 固定 ust_顏色）。 拿法：商店買（灰、綠）、分解綠色以上的裝備多掉一顆「低一階」的。用法與上限的規則在 core/gear/ust.js。… | UST_CAP、UST_COLORS、UST_ID、UST_NAME、UST_SHOP | — | core/gear/ust.js、data/items.js、data/mats.js、screens/shop.js | nw1、nw7、nw12、nw13、nw14、nw15…（共 17）；unit:core-gear-ust |
-| `data/versions.js` | 492 | 版本紀錄：首頁右下角那顆 v 按鈕點開看到的內容。 跟 CHANGELOG.md 是同一份資料，改一邊也要記得改另一邊。版本號本身在 config/version.js。 | VERSION_LOG | — | oldworld/verlog.js | nw1、nw7、nw12、nw13、nw14、nw15…（共 17） |
+| `data/versions.js` | 502 | 版本紀錄：首頁右下角那顆 v 按鈕點開看到的內容。 跟 CHANGELOG.md 是同一份資料，改一邊也要記得改另一邊。版本號本身在 config/version.js。 | VERSION_LOG | — | oldworld/verlog.js | nw1、nw7、nw12、nw13、nw14、nw15…（共 17） |
 | `data/village.js` | 61 | 村莊 32×22 的格子、建築、裝飾與村民。doorTile、buildingOpen 等函式在 nw-data.js。 | VILLAGE | — | app/reward.js、core/progress/quests.js、core/progress/side-data.js、core/progress/unlocks.js、data/items.js…（共 13） | nw1、nw7、nw12、nw13、nw14、nw15…（共 17）；unit:core-progress |
 | `data/weapons.js` | 23 | 武器資料表：初心武器、老師送的武器、打造才有的武器，以及還沒開放的武器預告。weaponInfo／weaponBase 在 nw-data.js。 | EXTRA_WEAPONS、GIFT_WEAPONS、LOCKED_WEAPONS、STARTERS | — | app/reward.js、core/gear/items.js、core/gear/legacy.js、core/gear/weapons.js、core/progress/quest-gear.js…（共 15） | nw1、nw7、nw12、nw13、nw14、nw15…（共 17）；unit:core-gear-formula、core-gear-loot |
 | `data/words.js` | 74 | 稱號詞條與短咒語。條件判斷（test）留在 nw-data.js 的 WORD_FN，以 id 對上；武器稱號用 wk／n 描述，由 wword() 產生。 | SHORT_CHANTS、WORD_GROUPS、WORD_ROWS | — | core/progress/title-fx.js、core/progress/words.js、data/items.js、nw-data.js、screens/bag.js…（共 7） | nw1、nw7、nw12、nw13、nw14、nw15…（共 17）；unit:core-title-fx |
@@ -258,7 +258,8 @@
 | `screens/hud.js` | 23 | 村莊上方的資訊列（HUD）：頭像、等級、資源、主要按鈕。主要按鈕（任務、背包、佈告欄）金色在前；次要的（序號、手冊、回報、舊世界）小一號在後。 data-act 的名字跟舊版一樣（測試與教學導覽 missions.js 都靠它們）。任務條在 quest-panel.js。 | hudHtml | core/progress/hr.js、data/balance.js | screens/hub.js | — |
 | `screens/hunt-rec.js` | 27 | 破紀錄獎勵：打贏、擠進同年級榜單前三名就發字元。榜是即時查 mg_scores（svc/fast-records.js），學生端驗不了真偽， 所以只在名次變好時補差額（core/ranking/records.js）；老師端的待審（fast／sum）一樣不給。 | recordReward | data/monsters.js、core/util/flags.js、core/ranking/records.js、data/rank.js、screens/rank.js、svc/fast-records.js…（共 8） | screens/hunt.js | unit:hunt-rec |
 | `screens/hunt.js` | 149 | 打完一場之後：算獎勵與存檔（finishHunt）、依序跳出的視窗（afterHunt）。獎勵數字的公式在 core/economy/rewards.js。 | installHunt | core/combat/monsters.js、data/monsters.js、core/gear/weapons.js、core/util/flags.js、core/board/rot.js、core/board/regions.js…（共 18） | app/nw.js | nw1、nw2、nw4、nw5、nw7、nw8…（共 25） |
-| `screens/intro.js` | 56 | 第一次進各建築與功能的白話導覽視窗（INTROS 文字表＋introOnce）。看過就記在 nw.intro，不再跳。 | installIntro | core/gear/formula.js、data/intro-loot.js | app/nw.js | nw1、nw2、nw4、nw5、nw7、nw8…（共 25） |
+| `screens/intro-mon.js` | 15 | 第一次打某隻魔物前跳的「特性說明」頁（introOnce 的 INTROS 會併入）。文字直接用 MONSTERS 的 sp（圖鑑也是同一句），新魔物不用另外寫。 | monIntros | data/monsters.js | screens/intro.js | — |
+| `screens/intro.js` | 56 | 第一次進各建築與功能的白話導覽視窗（INTROS 文字表＋introOnce）。看過就記在 nw.intro，不再跳。 | installIntro | core/gear/formula.js、data/intro-loot.js、screens/intro-mon.js | app/nw.js | nw1、nw2、nw4、nw5、nw7、nw8…（共 25） |
 | `screens/layout-css.js` | 91 | 寬版村莊、任務條、背包、委託板與全螢幕面板的版面 CSS。放在這裡是因為只蓋版面、不動各畫面自己的檔。 | LAYOUT_CSS、ensureLayoutCss | — | screens/frame.js、screens/quest-panel.js | — |
 | `screens/loading.js` | 55 | 進新世界的載入畫面：整頁蓋一張傳送門動畫，讀完存檔才掀開，不讓學生看到舊世界跟新世界切來切去。 同時間只會有一張；讀失敗時退回舊世界營地（從登入頁直接進來時，後面什麼畫面都沒有）。 | throughPortal | — | app/nw.js | — |
 | `screens/login-css.js` | 88 | 登入畫面的樣式。為什麼放 JS 字串而不是 game.css：跟 app/css.js 一樣，樣式跟著畫面走， 舊的 #screen-login／#login-form 規則已從 game.css 刪掉，這裡是唯一來源；色碼全部取自 UI-ART-SPEC §2 調色盤。 | LOGIN_CSS | — | screens/login.js | — |

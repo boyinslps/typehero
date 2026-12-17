@@ -172,7 +172,7 @@ export function installGuild(X) {
       if (!c || c.id !== q.id) { toast('這隻菁英已經走了，下次再挑戰！', 3000); closeRoom(); viewBoard(); return; }
       elite = { hm: X.nw.elite.hm, am: X.nw.elite.am, s: X.nw.elite.s, name: eliteName(q.mk) };
     }
-    X.stopAnims();
+    (q.guest ? Promise.resolve() : X.introOnce('mon_' + q.mk)).then(() => { X.stopAnims();   // 第一次打這隻魔物先跳特性說明；隊友（guest）不跳，免得跟房主開戰對不上
     if (!q.guest) writeRoom({ state: 'fighting', t: Date.now() }, true);
     show('nw-root', false);
     const t0 = X.now();
@@ -181,7 +181,7 @@ export function installGuild(X) {
       res.team = X.partyTeam && X.partyTeam(); closeRoom(); if (X.partyOn && X.partyOn()) X.viewBoard();   // 房間已經關了：結算與回饋視窗後面不能還是那間空的等待室（單人打完才回「你的房間」）
       res.t0 = t0;
       X.afterHunt(res);
-    });
+    }); });
   }
 
   Object.assign(X, { closeRoom, boardT, boardEvents, viewBoard, launch });

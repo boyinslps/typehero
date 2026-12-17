@@ -45,7 +45,7 @@ const WEEKLY_FN = {
   w1: { t: c => `打贏 ${c.need} 場`, need: (nw, phi) => phi > 1.6 ? 2 : 3, on: { run: e => !!e.win } },
   w2: { t: () => '打贏 1 場 ★3 以上，正確率 95% 以上', on: { run: e => winRun(e) && e.accuracy >= .95 } },
   w3: { t: () => '用 2 種不同的武器各打贏 1 場', on: { run: e => e.win ? { bit: Math.max(0, WEAPON_BIT.indexOf(e.weapon)) + (WEAPON_BIT.includes(e.weapon) ? 0 : 4) } : false } },
-  w4: { t: c => `打倒 2 隻「${c.mon}」（本週魔物）`, on: { run: (e, nw, c) => !!e.win && e.mk === c.monKey } },
+  w4: { t: c => `打倒 2 隻「${c.mon}」（本週魔物，板上沒有就按「換一張」找）`, on: { run: (e, nw, c) => !!e.win && e.mk === c.monKey } },
   w5: { t: () => '在商店買 1 次東西', on: { buy: () => true } },
   w6: { t: () => '到鐵匠鋪強化 1 次', on: { up: () => true } },
   w8: { t: () => '打倒 1 隻 👑 菁英魔物', on: { elite: e => !!e.win } }

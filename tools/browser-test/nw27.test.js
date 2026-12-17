@@ -203,6 +203,12 @@ const NOW = Date.now(), HOUR = 3600e3;
     await p.click('[data-swap]'); await p.waitForTimeout(400);
     await toBoard(p);
     await p.click('[data-swap]'); await p.waitForTimeout(600);   // 第 2 次也免費
+    /* 刷新後點單子：整排重畫，但「新的」掉下來的動畫不能再播（學生回報：刷新後點一張，全部單子都會跳） */
+    const nTag = await p.$$eval('.qs-newtag', e => e.length), n0 = await p.$$eval('.qs-wrap.new', e => e.length);
+    ok(nTag > 0 && n0 > 0, `刷新後有新單子：標籤 ${nTag}、動畫 ${n0}`);
+    await p.click('.qs[data-q]:not(.lock)'); await p.waitForTimeout(250);
+    const n1 = await p.$$eval('.qs-wrap.new', e => e.length), nTag1 = await p.$$eval('.qs-newtag', e => e.length);
+    ok(n1 === 0 && nTag1 === nTag, `點單子重畫後不再播動畫（動畫 ${n0}→${n1}，標籤 ${nTag}→${nTag1}）`);
     await toBoard(p);
     const c0 = await p.evaluate(() => window.__NWG.nw.coins);
     /* 第 3 次（要錢）：確認框「換新」連點 5 下 */
