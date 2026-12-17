@@ -2,6 +2,13 @@
    跟 CHANGELOG.md 是同一份資料，改一邊也要記得改另一邊。版本號本身在 config/version.js。 */
 
 export const VERSION_LOG = [
+  { v:'3.18.23', date:'2026-12-17', title:'可以徵召同學一起打了',
+    added: [
+      '開房間後可以按「📢 徵召」，同年級的同學在獵人村看得到，點「加入」就進房',
+      '徵召時可以選一句固定短語，像「新手歡迎」'
+    ],
+    changed: [],
+    fixed: [] },
   { v:'3.18.22', date:'2026-12-17', title:'抓蟲獎勵改成照進度隨機給',
     added: [],
     changed: [

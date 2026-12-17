@@ -5,6 +5,15 @@
 
 ---
 
+## v3.18.23 — 2026-12-17 — 世界頻道徵召
+
+> 照 `producer/roadmap-recruit` 分支的 `docs/SPEC-RECRUIT.md` 實作（分支 `muse/recruit`，待檢查與老師決定合併）。
+
+- 加：`data/recruit.js`（固定短語表 `RECRUIT_MSGS`）、`core/board/recruit.js`（篩選純函式 `filterRecruits`）、`screens/recruit.js`（獵人村徵召條＋等待室徵召按鈕與短語下拉）。
+- 房間文件新增選用欄位 `rc`（徵召中）與 `msg`（短語編號 0～4），merge 寫入；不改 Firestore 規則、不新增集合、不動數值與存檔格式。
+- 獵人村用 `onSnap` 監聽 `t` 在 5 分鐘內的房間（最多 8 筆），最多顯示 2 條、可按 ✕ 暫時關掉、點加入走現有 `joinRoom`；離開獵人村取消監聽。`hub.js` 只加一行掛鉤。
+- 測試：單元 `tools/unit/core-recruit.test.mjs`、瀏覽器 `nw62`（房主徵召→同年級看到→加入同一房；不同年級／滿房看不到、關掉消失、離開取消監聽、1024×600 無整頁捲軸）。
+
 ## v3.18.22 — 2026-12-17 — 抓蟲獎勵照進度隨機給
 
 > 老師 2026-12-17：確認的回報，獎勵改成符合他現在進度的強化石、材料等，隨機，不發武器。

@@ -56,6 +56,7 @@ export function installHub(X) {
         start: X.nw.posV === POS_V && X.nw.pos ? X.nw.pos : VILLAGE.start, scroller: X.root, fast: FAST, onEnter: enterBuilding, onTp: () => X.sideEv('tp'), guide: guideBuilding(), mailN: () => X.mailCount, noticeBang: () => X.nflags.any, forgeFx: () => craftList(X.nw).some(x => x.can)
       });
       if (location.hostname === 'localhost') window.__NWV = X.village;   // 瀏覽器測試用（讀位置、傳送、走路）
+      X.mountRecruit(el);   // 世界頻道徵召條（screens/recruit.js），離開村莊它自己取消監聽
       caught.forEach((q, i) => setTimeout(() => toast(`任務完成：${q.t}　獎勵：${q.rewardText}`, 3600), 600 + i * 3800));
       setTimeout(X.flushPending, 500);
       hubStart();
