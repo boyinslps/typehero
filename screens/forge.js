@@ -339,19 +339,19 @@ export function matsTab(ctx, sel) {
   if (!stageOpen('2b')) {
     const rows0 = Object.entries(nw.mats).filter(([, n]) => n > 0).map(([id, n]) => { const [nm, c] = MAT_INFO[id] || [id, 'gray']; return `<div class="px-panel in flex justify-between"><span>${matIco(id, c)} ${esc(nm)}</span><b>×${n}</b></div>`; });
     return `<h3 class="text-lg mb-2">材料</h3>${rows0.length ? `<div class="grid gap-2" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">${rows0.join('')}</div>` : '<p class="px-text">還沒有材料。打倒魔物就會掉。</p>'}
-        <p class="text-xs mt-3" style="color:#aab0d8">鐵匠鋪開張就能用來打造武器和裝備。</p>`;
+        <p class="text-xs mt-3" style="color:#aab0d8">${lootOn() ? '鐵匠鋪開張就能用來強化裝備。' : '鐵匠鋪開張就能用來打造武器和裝備。'}</p>`;
   }
   const rows = Object.entries(nw.mats).filter(([, n]) => n > 0).sort((a, b) => colorRank(MAT_INFO[b[0]] ? MAT_INFO[b[0]][1] : 'gray') - colorRank(MAT_INFO[a[0]] ? MAT_INFO[a[0]][1] : 'gray'));
   const cells = rows.map(([id, n]) => { const [nm, c] = MAT_INFO[id] || [id, 'gray']; return `<button class="px-panel in fg-mat" data-mat="${id}" style="display:flex;justify-content:space-between;gap:8px;text-align:left;color:#fff;font-weight:800;cursor:pointer;${sel === id ? 'outline:3px solid #ffd24a' : ''}"><span>${matIco(id, c, 3)} ${esc(nm)}</span><b>×${n}</b></button>`; }).join('');
-  let detail = '<p class="text-sm mt-3 px-text" style="color:#aab0d8">點一下材料，看哪裡掉、可以做什麼。</p>';
+  let detail = `<p class="text-sm mt-3 px-text" style="color:#aab0d8">點一下材料，看哪裡掉、${lootOn() ? '用來做什麼' : '可以做什麼'}。</p>`;
   if (sel && MAT_INFO[sel]) {
     const [nm, c] = MAT_INFO[sel], s = matSources(sel);
     detail = `<div class="px-panel in mt-3"><b class="px-title">${matIco(sel, c, 3)} ${esc(nm)}</b>（${COLOR_NAME[c]}色材料）<br>
       <span class="text-sm px-text">哪裡掉：${isUst(sel) ? '商店（灰、綠）、分解綠色以上的裝備' : s.from.length ? esc(s.from.join('、')) : '老師的禮物'}</span><br>
-      <span class="text-sm px-text">${isUst(sel) ? '強化時可以代替一部分材料（同色以上的裝備；+5 那一步不行）' : `可以做：${s.uses.length ? esc(s.uses.join('、')) : '強化裝備'}（強化用同色以上的任何材料）`}</span></div>`;
+      <span class="text-sm px-text">${isUst(sel) ? '強化時可以代替一部分材料（同色以上的裝備；+5 那一步不行）' : lootOn() ? '強化裝備時會用到（同色以上的材料可以互相代替）' : `可以做：${s.uses.length ? esc(s.uses.join('、')) : '強化裝備'}（強化用同色以上的任何材料）`}</span></div>`;
   }
   return `<h3 class="text-lg mb-2">材料</h3>${rows.length ? `<div class="grid gap-2" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">${cells}</div>` : '<p class="px-text">還沒有材料。打倒魔物就會掉。</p>'}${detail}
-    <p class="text-xs mt-3" style="color:#aab0d8">材料沒有上限。到鐵匠鋪用它們打造、強化裝備。</p>`;
+    <p class="text-xs mt-3" style="color:#aab0d8">材料沒有上限。${lootOn() ? '到鐵匠鋪用它們強化裝備。' : '到鐵匠鋪用它們打造、強化裝備。'}</p>`;
 }
 /* 圖紙分頁：學會的亮、沒學會的灰＋哪裡拿 */
 export function bpTab(ctx) {

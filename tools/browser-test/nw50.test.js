@@ -134,7 +134,7 @@ const openForge = async p => { await p.keyboard.press('Escape').catch(() => {});
   const teacher = async (seed, loot) => {
     const tp = await b.newPage({ viewport: { width: 1280, height: 900 } }); const errs = []; tp.errs = errs;
     tp.on('pageerror', e => errs.push('pageerror: ' + e.message)); tp.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|Missing or insufficient|permission/.test(m.text())) errs.push('console: ' + m.text()); });
-    await tp.addInitScript(a => { window.__FS = a.s; window.__RULES = true; localStorage.clear(); window.__ADMIN_PRESIGNED = { uid: 'T1', email: 'teacher@example.test' }; if (a.loot) window.__NW_LOOT__ = true; }, { s: seed, loot });
+    await tp.addInitScript(a => { window.__FS = a.s; window.__RULES = true; localStorage.clear(); window.__ADMIN_PRESIGNED = { uid: 'T1', email: 'teacher@example.test' }; window.__NW_LOOT__ = !!a.loot;   /* 掉落預設開（2026-12-14）：旗標關的情境要明寫 false，不寫會變成開 */ }, { s: seed, loot });
     await route(tp); await tp.goto((process.env.TH_BASE || 'http://localhost:8765') + '/teacher.html');
     await tp.waitForSelector('#app:not(.hidden)', { timeout: 8000 }); await tp.click('#nav [data-tab="mail"]'); await tp.waitForSelector('[data-manual-box]', { timeout: 8000 }); await tp.waitForTimeout(200);
     return tp;
