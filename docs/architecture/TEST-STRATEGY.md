@@ -3,7 +3,7 @@
 > 原則（老師 2026-12-04 定）：**只測改過的區塊與直接連動的項目。**用 `impact.mjs` 的「跑法（平常）」；改到共用核心才加跑間接那串；全套只在老師要求時跑（§3 以這條為準）。
 > 這頁是「選哪些測試」的對照表；怎麼跑、怎麼判斷過了沒，看 [`TESTING-GUIDE.md`](../development/TESTING-GUIDE.md)。
 > 不確定時先問工具：`node tools/architecture/impact.mjs <改過的檔…>`（或 `--git` 抓工作樹的改動），它會依 `tools/architecture/map.json` 列出「必跑的測試」。
-> 之後 `impact.mjs --fast` 會直接印出下表的局部指令（ROADMAP 項目 `T-impact-fast`，還沒做）。
+> `impact.mjs --fast <檔…>` 直接印出一行 test_fast 指令（golden／validate-data／rules／sim＋要不要全套，ROADMAP `T-impact-fast` 已完成）。
 
 ## 1. 三種速度
 

@@ -13,7 +13,7 @@ import { SHORT_CHANTS } from '../data/words.js';
 import { strikeDamage } from '../core/combat/damage.js';
 import { laneStep, laneRelease } from '../core/combat/lane-keys.js';
 import { NW_V2, v2On } from '../core/util/flags.js';
-import { REGIONS } from '../data/regions.js'; import { partyHooks } from './battle-party.js';
+import { REGIONS } from '../data/regions.js'; import { difficultyOf } from '../data/difficulty.js'; import { partyHooks } from './battle-party.js';
 /* R6：nw-data.js 新增的 export 這版先不跨檔 import（Pages 快取讓新舊檔混搭），以下是 nw-data.js 同名函式的本地複本；下一版改回 import 並刪掉 */
 const plainRegion = rk => !!(REGIONS[rk] && REGIONS[rk].plain);
 const spKeyOf = (mk, rk, elite) => (plainRegion(rk) && !elite ? '' : (MONSTERS[mk] && MONSTERS[mk].spKey) || '');
@@ -77,7 +77,7 @@ export function startBattle(env, cfg, done) {
   const { C, PX } = env;
   const NW = env.NW();
   const mon0 = MONSTERS[cfg.mk], SPK = spKeyOf(cfg.mk, cfg.rk, !!cfg.elite);   // 草原的一般魔物沒有特殊能力，菁英有
-  const EL = cfg.elite || null, MNAME = EL ? `👑 ${EL.name}` : mon0.name;   // 菁英：血量 ×hm、招式倍率 ×am，出招頻率、題目長度不變
+  const EL = cfg.elite || null, DIFF = difficultyOf(cfg.diff), MNAME = EL ? `👑 ${EL.name}` : mon0.name;   // 菁英：血量 ×hm、招式倍率 ×am，出招頻率、題目長度不變
   const lv = regionLv(cfg.rk, cfg.star);
   const tier = env.tier();
   /* V2：血量、預警秒數、出招節奏都不看層級（SPEC-BALANCE-V2 §1.1）；tier 只剩記進 res。沒開 V2 時 tierE＝tier，行為不變 */
@@ -163,7 +163,7 @@ export function startBattle(env, cfg, done) {
 
   const T0 = nowS();
   const S = {
-    over: false, hitsTaken: 0, T0, mon: { hp: Math.round(nwMaxHp(cfg.mk, lv, tier, cfg.players || 1, V2) * (EL ? EL.hm : 1)), max: Math.round(nwMaxHp(cfg.mk, lv, undefined, cfg.players || 1, V2) * (EL ? EL.hm : 1)), angry: false, flashUntil: 0, lungeAt: -9 },
+    over: false, hitsTaken: 0, T0, mon: { hp: Math.round(nwMaxHp(cfg.mk, lv, tier, cfg.players || 1, V2) * (EL ? EL.hm : 1) * DIFF.hpMul), max: Math.round(nwMaxHp(cfg.mk, lv, undefined, cfg.players || 1, V2) * (EL ? EL.hm : 1) * DIFF.hpMul), angry: false, flashUntil: 0, lungeAt: -9 },
     me: { hp: BAL.playerHp + GS.hp, max: BAL.playerHp + GS.hp, down: false, downUntil: 0, downs: 0, hitAt: -9, x: 0, atkAt: -9 },
     st: { burn: 0, poison: [], ice: 0, lastTick: T0 },
     cast: null, nextCast: T0 + 6, lane: 1, hx: LANE_C[1] - 2, shieldUntil: 0, laneFlash: [],
@@ -180,7 +180,7 @@ export function startBattle(env, cfg, done) {
   }; const P = cfg.party ? partyHooks(S, cfg, { finish, banner, root, PX, floatText }) : null;   // 組隊：共用血條與倒下次數，細節在 battle-party.js
   host.dataset.mode = mode;
 
-  $q('nwb-mname').textContent = `${MNAME} Lv ${lv}`;
+  $q('nwb-mname').textContent = `${MNAME} Lv ${lv}${DIFF.id === 'hard' ? '・困難' : ''}`;
   $q('nwb-wlabel').textContent = weapon === 'staff' ? '下一次詠唱' : weapon === 'bow' ? '力量條' : weapon === 'dagger' ? '下一次連環斬' : '彈匣';
   $q('nwb-hint').innerHTML = enabled.length ? '紅色的線出現：<b style="color:#ffd98a">左 Ctrl／右 Ctrl</b> 換線躲開、<b style="color:#ffd98a">Alt</b> 舉盾' : '這隻魔物還不會攻擊，專心打字打倒牠！';
 
@@ -483,7 +483,7 @@ export function startBattle(env, cfg, done) {
     else if (kind === 'pair') { const safe = rl(); strikes = [0, 1, 2].filter(l => l !== safe).map(l => ({ lane: l, warn: H - W - B, hit: H, mul: 1 })); }
     else if (kind === 'sweep') { const o = Math.random() < .5 ? [0, 1, 2] : [2, 1, 0]; strikes = o.map((l, i) => ({ lane: l, warn: H + i * .7 - W * .8 - B, hit: H + i * .7, mul: .5 })); }
     else { const a = rl(), b = (a + 1 + Math.floor(Math.random() * 2)) % 3; strikes = [{ lane: a, warn: H - W - B, hit: H, cancel: H - W * .5, mul: 1 }, { lane: b, warn: H - W * .5 - B, hit: H + .4, mul: 1 }]; }
-    return { kind, strikes, base: monDmg(lv, atk.mul * attackMul(cfg.mk, V2) * (EL ? EL.am : 1)), hurt: false };
+    return { kind, strikes, base: monDmg(lv, atk.mul * attackMul(cfg.mk, V2) * (EL ? EL.am : 1) * DIFF.dmgMul), hurt: false };
   }
   function castStart(T) {
     const usable = mon0.attacks.filter(a => a.type === 'defend' ? enabled.includes('slam') : enabled.some(k => k !== 'slam'));
@@ -768,7 +768,7 @@ export function startBattle(env, cfg, done) {
     const frac = win ? 1 : clamp(1 - S.mon.hp / S.mon.max, 0, 1), fEff = clamp((S.dmgType + NW_V2.escFlow * S.dmgFlow) / S.mon.max, 0, 1);
     const act = S.qLog.reduce((a, x) => a + x[2], 0) / 1000;   // 各題作答時間加總（秒）；cpm＝打對的字 ÷ act × 60
     const res = {
-      rk: cfg.rk, mk: cfg.mk, star: cfg.star, result, secs, accuracy: acc, answered: S.answered,
+      rk: cfg.rk, mk: cfg.mk, star: cfg.star, diff: DIFF.id, result, secs, accuracy: acc, answered: S.answered,
       dodgeOk: S.dodgeOk, dodgeAll: S.dodgeAll, defOk: S.defOk, defAll: S.defAll,
       maxCombo: S.maxCombo, flags: S.flags, tier, weapon, wk: wkey, atk: GS.atk, pw: GS.pw,
       valid: win || S.answered >= 3,

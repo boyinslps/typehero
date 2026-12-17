@@ -1,8 +1,7 @@
 /* 裝備資料表：格子、顏色、每格數字、戰力、每一種裝備的配方（GEAR_DEFS）。公式（slotValue、gearStats…）與 gearDef 在 nw-data.js。
    2026-11-24 起的數值是 docs/SPEC-BALANCE-V2.md §9（下一色 +0 ＝ 上一色 +5）。 */
-export const GEAR_SLOTS = [['weapon', '武器'], ['helm', '頭盔'], ['armor', '盔甲'], ['gloves', '護手'], ['boots', '護腳']];
-export const GEAR_MAX = 60;          // 裝備最多幾件（存檔大小的保險；分解要第 3 段才開）
-export const GEAR_MAX_P = 5;
+import { GEAR_EXTRA } from './gear-extra.js'; export const GEAR_SLOTS = [['weapon', '武器'], ['helm', '頭盔'], ['armor', '盔甲'], ['gloves', '護手'], ['boots', '護腳']];
+export const GEAR_MAX = 60; export const GEAR_MAX_P = 5;   // GEAR_MAX＝裝備最多幾件（存檔大小保險）
 export const GEAR_COLORS = ['gray', 'green', 'blue', 'purple', 'orange', 'gold'];   // 存檔認得的顏色。現在拿得到的只有灰綠藍（OBTAIN_COLORS，data/gear-loot.js）；紫橙金的數字是佔位，步驟 D 照新公式重算
 /* 每一格的數字：[灰, 綠, 藍]、每 +1 加多少（SPEC-BALANCE-V2 §9.1）。
    色階規則「下一色 +0 ＝ 上一色 +5」：強化到頂再換顏色不吃虧、換了還能繼續長。護腳不動（模擬看不出效果，等遙測） */
@@ -36,7 +35,8 @@ export const GEAR_DEFS = {
   frog_boots: { name: '泡泡靴', slot: 'boots', bp: 'bp_frog_boots', ver: { green: MATS([['frog_skin', 3], ['frog_slime', 3]], 120) }, look: { color: '#3e9a96' } },
   frog_vest: { name: '蛙皮背心', slot: 'armor', bp: 'bp_frog_vest', ver: { green: MATS([['frog_skin', 3], ['frog_slime', 4]], 120) }, look: { color: '#3e9a96' } },
   shroom_cap: { name: '蘑菇帽', slot: 'helm', bp: 'bp_shroom_cap', ver: { green: MATS([['shroom_spore', 3], ['shroom_cap', 3]], 120) }, look: { helm: 'shroom', color: '#c0392b' } },
-  wolf_mail: { name: '炎狼皮甲', slot: 'armor', bp: 'bp_wolf_mail', ver: { blue: MATS([['wolf_fang', 3], ['wolf_fur', 4]], 250) }, look: { color: '#b8502a' } }
+  wolf_mail: { name: '炎狼皮甲', slot: 'armor', bp: 'bp_wolf_mail', ver: { blue: MATS([['wolf_fang', 3], ['wolf_fur', 4]], 250) }, look: { color: '#b8502a' } },
+  ...GEAR_EXTRA
 };
 
 /* 這件能做成哪幾種顏色。算法放在 data/ 而不在 core/gear：data/mats.js 蓋材料表要用它，而 data/ 不能 import core/ */

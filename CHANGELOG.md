@@ -5,6 +5,21 @@
 
 ---
 
+## v3.18.24 — 2026-12-18 — batch-1 大範圍修正
+
+> 分支 `muse/batch-1`（基底：PR #5 徵召合併後的 main）。困難模式旗標預設關、新魔物與新裝備 wip 暫代不上場，等老師定稿。
+
+- 徵召：戰力不夠的房間也顯示在徵召條，點加入跳「戰力還不夠」不進房（判斷走 `joinRoom`）。
+- P2-sim-import：模擬器改直接 import 遊戲資料，新增 sim-parity 守門。
+- P4-ctx-contract：`docs/architecture/C-CONTRACT.md` + ctx-check。
+- T-impact-fast：`impact.mjs --fast` 一行指令。
+- O-test-hygiene：已完成項目複驗（nw4 三跑全過）。
+- P1x：旗標預設守門複驗、新增 docs-sync 並接進 arch 測試。
+- A 困難模式：`data/difficulty.js`（血 ×1.5、傷 ×1.3、獎勵 ×1.5、主線通關解鎖）、公會選擇入口、`DIFFICULTY_ON` 預設關。
+- C 更多怪物：8 隻暫代 wip（每區預定、沿用既有像素圖），委託板不上。
+- D 更多素材武器：8 件暫代 wip（灰綠藍各階），圖紙未掛掉落、鐵匠鋪不上。
+- B 教師後台：老師說先不做，跳過。
+
 ## v3.18.23 — 2026-12-17 — 世界頻道徵召
 
 > 照 `producer/roadmap-recruit` 分支的 `docs/SPEC-RECRUIT.md` 實作（分支 `muse/recruit`，待檢查與老師決定合併）。

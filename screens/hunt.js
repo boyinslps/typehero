@@ -1,6 +1,6 @@
 /* 打完一場之後：算獎勵與存檔（finishHunt）、依序跳出的視窗（afterHunt）。獎勵數字的公式在 core/economy/rewards.js。 */
 import { regionLv, stdSecs } from '../core/combat/monsters.js';
-import { MONSTERS } from '../data/monsters.js';
+import { MONSTERS } from '../data/monsters.js'; import { difficultyOf } from '../data/difficulty.js';
 import { weaponBase, curWeapon } from '../core/gear/weapons.js';
 import { v2On, boardRotOn, NW_V2, stageOpen, sideOn } from '../core/util/flags.js';
 import { band, parseId, frontier } from '../core/board/rot.js'; import { scopeNw, afterRegionRun, setRegionBoard } from '../core/board/regions.js';   // 每區一塊板
@@ -82,8 +82,8 @@ export function installHunt(X) {
         X.nw.day = dayR.day; sum.full = dayR.full; sum.dayN = dayR.day.n; sum.newStar = !EL && sum.win && res.star > zoneBefore;
       }
       const eWin = EL && sum.win;
-      sum.exp = Math.round(huntExp(lv, true) * ratio * evr.boost.exp * (eWin ? ELITE.expMul : 1));
-      sum.coins = Math.round(huntCoins(lv, true) * ratio * evr.boost.coins);   // 字元不隨一天場數減半：字元的出口等老師決定（SPEC-BALANCE-V2 §2.7）
+      const diffMul = difficultyOf(res.diff).rewardMul; sum.exp = Math.round(huntExp(lv, true) * ratio * evr.boost.exp * (eWin ? ELITE.expMul : 1) * diffMul);
+      sum.coins = Math.round(huntCoins(lv, true) * ratio * evr.boost.coins * diffMul);   // 字元不隨一天場數減半：字元的出口等老師決定（SPEC-BALANCE-V2 §2.7）
       sum.hr0 = X.nw.hr; sum.exp0 = X.nw.hrExp;
       sum.ups = addHrExp(X.nw, sum.exp);
       X.nw.coins += sum.coins;

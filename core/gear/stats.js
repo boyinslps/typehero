@@ -17,7 +17,7 @@ export const monShortName = k => (MONSTERS[k] ? MONSTERS[k].name.replace(/（.*?
 /**
  * @returns {string[]}
  */
-export const attackingMons = () => { const T = v2On() ? ATTACKS_V2 : ATTACKS_OPEN; return Object.keys(T).filter(k => MONSTERS[k] && T[k].length); };
+export const attackingMons = () => { const T = v2On() ? ATTACKS_V2 : ATTACKS_OPEN; return Object.keys(T).filter(k => MONSTERS[k] && !MONSTERS[k].wip && T[k].length); };
 /* 防具／武器的一句話說明；防具一律多一行「對會攻擊的魔物才有用」 */
 /**
  * @param {string} slot

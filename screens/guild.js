@@ -1,5 +1,5 @@
 /* 冒險者公會：委託板、房間（mg_rooms）、菁英魔物詢問視窗、出發打怪。 */
-import { v2On, NW_V2, eliteOn, sideOn, boardRotOn } from '../core/util/flags.js';
+import { v2On, NW_V2, eliteOn, sideOn, boardRotOn, difficultyOn } from '../core/util/flags.js';
 import { BAL } from '../data/balance.js';
 import { hash32 } from '../core/board/rot.js'; import { boardRegions, topBoardRegion, ensureRegionBoard, setRegionBoard, regionBoardView, regionSwapState, regionRefill } from '../core/board/regions.js';   // 每區一塊板
 import { eliteRoll, eliteCard, eliteName } from '../core/combat/elite.js';
@@ -10,7 +10,7 @@ import { mountBoard } from './board.js'; import { regionTabsHtml, bindRegionTabs
 import { PX } from '../art/px.js';
 import { twDay } from '../core/util/time.js';
 import { MONSTERS } from '../data/monsters.js';
-import { ELITE } from '../data/side.js';
+import { ELITE } from '../data/side.js'; import { diffBar, diffBind, diffUnlocked } from './guild-diff.js';
 import { newStarLocked } from '../core/progress/zones.js';
 import { startBattle } from './battle.js';
 import { flowOf } from '../core/combat/monsters.js';
@@ -20,7 +20,7 @@ import { loadRecords } from './board-rec.js';
 /** @param {import('../app/ctx.js').NwContext} X */
 export function installGuild(X) {
   const { C, show, toast, escHtml, ME } = X;
-  let boardSel = null;
+  let boardSel = null, diffSel = 'normal';   // 困難模式選擇（只記在這次開啟，不進存檔；旗標關時永遠 normal）
   let boardTok = 0, boardRk = null;
   /* 房間搬出 mg_config：正式規則 mg_config 只有老師能寫，學生開不了房 */
   const roomId = () => ME.docId;
@@ -84,7 +84,7 @@ export function installGuild(X) {
   }
   function viewBoard(noSync) {
     if (!boardRotOn()) {
-      X.setView('board', `${X.topbar('📜 冒險者公會', 'hub')}<div id="board"></div>`, el => {
+      X.setView('board', `${X.topbar('📜 冒險者公會', 'hub')}${diffBar(difficultyOn(), diffSel, diffUnlocked(X.nw))}<div id="board"></div>`, el => { diffBind(el, d => { diffSel = d; viewBoard(true); });
         X.village = mountBoard(el.querySelector('#board'), { PX, NW: X.nw, today: twDay(X.now()), classLeft, goal: goalOf(X.nw), selected: boardSel, loadRooms, joinNote: () => (X.partyNote ? X.partyNote() : ''), loadRecords: () => loadRecords(C, ME), onSelect: id => { boardSel = id; }, onHunt: q => openRoom(q), onJoin: X.partyOn && X.partyOn() ? r => X.joinRoom(r) : null, onQuick: r => X.quickJoin(r), ...eliteEnv() });
       });
       return;
@@ -97,7 +97,7 @@ export function installGuild(X) {
     if (e.why !== 'new') e.changed.forEach(k => { changed[k] = changed[k] || 'new'; });
     const bv = regionBoardView(X.nw, rk, evs.list, T, twDay(X.now()));
     const keyOf = id => (bv.cards.find(c => c.id === id) || {}).key;
-    X.setView('board', `${X.topbar('📜 冒險者公會', 'hub')}${regionTabsHtml(open, rk, goalOf(X.nw), bv.cards, escHtml)}<div id="board"></div>`, el => {
+    X.setView('board', `${X.topbar('📜 冒險者公會', 'hub')}${diffBar(difficultyOn(), diffSel, diffUnlocked(X.nw))}${regionTabsHtml(open, rk, goalOf(X.nw), bv.cards, escHtml)}<div id="board"></div>`, el => { diffBind(el, d => { diffSel = d; viewBoard(true); });
       bindRegionTabs(el, rk, r => { boardRk = r; boardSel = null; viewBoard(true); });
       X.village = mountBoard(el.querySelector('#board'), { PX, NW: X.nw, today: twDay(X.now()), classLeft, goal: goalOf(X.nw), selected: boardSel, loadRooms, joinNote: () => (X.partyNote ? X.partyNote() : ''), loadRecords: () => loadRecords(C, ME), onSelect: id => { boardSel = id; }, onHunt: q => openRoom(q), onJoin: X.partyOn && X.partyOn() ? r => X.joinRoom(r) : null, onQuick: r => X.quickJoin(r), ...eliteEnv(),
         region: rk, openRegions: open, onRegion: r => { boardRk = r; boardSel = null; viewBoard(true); }, cards: bv.cards, locks: bv.locks, notes: bv.notes, cleared: bv.cleared, evAny: evs.any, changed,
@@ -176,7 +176,7 @@ export function installGuild(X) {
     if (!q.guest) writeRoom({ state: 'fighting', t: Date.now() }, true);
     show('nw-root', false);
     const t0 = X.now();
-    startBattle(X.env(), { rk: q.rk, mk: q.mk, star: q.star, flow: flowOf(X.nw), elite, ...(X.partyCfg ? X.partyCfg() : {}) }, res => {
+    startBattle(X.env(), { rk: q.rk, mk: q.mk, star: q.star, diff: difficultyOn() && diffUnlocked(X.nw) ? diffSel : 'normal', flow: flowOf(X.nw), elite, ...(X.partyCfg ? X.partyCfg() : {}) }, res => {
       show('nw-root', true);
       res.team = X.partyTeam && X.partyTeam(); closeRoom(); if (X.partyOn && X.partyOn()) X.viewBoard();   // 房間已經關了：結算與回饋視窗後面不能還是那間空的等待室（單人打完才回「你的房間」）
       res.t0 = t0;

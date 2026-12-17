@@ -55,7 +55,7 @@ cd tools/rules-test && npm test                                      # 規則測
 `tools/run-tests.sh` 就是照這張表判斷的。
 
 ## 4. 哪些測試對應哪些模組
-每個檔對應哪些測試：看 [`MODULE-INDEX.md`](../architecture/MODULE-INDEX.md) 該檔的「測試」欄，或直接 `node tools/architecture/impact.mjs <檔>`（資料來源 `tools/architecture/map.json`，人維護）。常用的：
+每個檔對應哪些測試：看 [`MODULE-INDEX.md`](../architecture/MODULE-INDEX.md) 該檔的「測試」欄，或直接 `node tools/architecture/impact.mjs <檔>`（資料來源 `tools/architecture/map.json`，人維護）；只要一行 test_fast 指令用 `--fast <檔…>`。常用的：
 | 改了… | 至少跑 |
 |---|---|
 | `data/*.js`（資料表）、`core/*`（純函式） | `npm run unit`、`node tools/architecture/validate-data.mjs`、`nw13 nw18 nw24`（純 node，幾秒）＋用到那份資料的畫面測試；`bash tools/golden/check.sh` |

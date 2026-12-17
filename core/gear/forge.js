@@ -155,7 +155,7 @@ export const gearPower = nw => gearStats(nw).pw;
 export function craftList(nw) {
   const out = [];
   for (const [key, d] of Object.entries(GEAR_DEFS)) {
-    if (!bpKnown(nw, d)) continue;
+    if (d.wip || !bpKnown(nw, d)) continue;   // wip 裝備（batch-1 D 暫代）不上鐵匠鋪
     const vers = defColors(d).map(c => ({ c, ck: craftCheck(nw, key, c) }));
     out.push({ key, def: d, vers, can: vers.some(v => v.ck.ok) });
   }

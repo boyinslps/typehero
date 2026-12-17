@@ -100,4 +100,4 @@ MT.wolf_fang = () => {
   return outline(s, OL);
 };
 
-export { MT };
+import { MT_EXTRA } from './mats-extra.js'; Object.assign(MT, MT_EXTRA); export { MT };
