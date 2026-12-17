@@ -2,17 +2,11 @@
 import { CHANT_TIER_BY_NAME, chantTierOf } from './battle.js';
 import { BOSSES } from './bosses.js';
 import { PERSONAL_MONSTERS } from './monsters.js';
-import { BANK, S } from './state.js';
+import { BANK, DEFAULT_BANK, POOL_KEYS, S } from './state.js';
 import { VIEWMODEL, WEAPONS, FX } from './tuning.js';
 
-/* ══════════════════════════════════════════════════════════════
-   外部美術素材載入器
-   讀得到 assets/ 就用外部的，讀不到就用上面內建的那份。
-   （用 file:// 直接開啟網頁時，瀏覽器會擋掉本機 fetch，這時就走內建。）
-   ══════════════════════════════════════════════════════════════ */
-
+/* 外部美術素材載入器：讀得到 assets/ 就用外部的，讀不到（例如 file:// 擋 fetch）就用內建的那份。 */
 let ASSET_SOURCE = '內建';
-
 
 export async function loadAssets() {
   const base = 'assets/';
@@ -23,8 +17,7 @@ export async function loadAssets() {
   };
 
   let mf;
-  try {
-    mf = JSON.parse(await grab('manifest.json'));
+  try { mf = JSON.parse(await grab('manifest.json'));
   } catch (e) {
     console.info('[美術] 沒有讀到 assets/manifest.json，改用內建美術。', e.message || e);
     return;
@@ -96,6 +89,13 @@ export async function loadAssets() {
 /* ── 題庫：assets/banks/*.json ─────────────────────────
    三把武器的題庫完全獨立（法杖出標點、弓箭出難字、匕首出短詞），
    所以是九個檔案分開放。讀不到或格式錯就用內建的那一池。 */
+/* 外部題庫沒讀到的池，才抓內建題庫 banks.js（57KB）補上；五池全讀到就不抓，首屏少一個大檔 */
+async function fillDefaultBanks() {
+  if (POOL_KEYS.every(k => BANK[k] && BANK[k].length)) return;
+  const b = await import('./banks.js');
+  const d = { common_normal: b.BANK_COMMON_NORMAL, common_fine: b.BANK_COMMON_FINE, common_epic: b.BANK_COMMON_EPIC, common_legend: b.BANK_COMMON_LEGEND, special_staff: b.BANK_SPECIAL_STAFF };
+  POOL_KEYS.forEach(k => { DEFAULT_BANK[k] = d[k]; if (!BANK[k] || !BANK[k].length) BANK[k] = d[k].slice(); });
+}
 export async function loadBanks() {
   const base = 'assets/banks/';
   let idx;
@@ -105,9 +105,8 @@ export async function loadBanks() {
     idx = await r.json();
   } catch (e) {
     console.info('[題庫] 沒有讀到 assets/banks/index.json，改用內建題庫。', e.message || e);
-    return;
+    await fillDefaultBanks(); return;
   }
-
   const pools = (idx && idx['池']) || {};
   let okCount = 0, bad = [];
   await Promise.all(Object.entries(pools).map(async ([key, file]) => {
@@ -144,6 +143,7 @@ export async function loadBanks() {
     }
   }));
 
+  await fillDefaultBanks();
   if (bad.length) console.warn('[題庫] 有問題的題目（已跳過）：\n  ' + bad.join('\n  '));
   if (okCount) { S.BANK_SOURCE = 'assets/banks'; console.info(`[題庫] 已套用外部題庫，共 ${okCount} 池`); }
 }

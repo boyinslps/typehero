@@ -136,13 +136,13 @@ export function installGuild(X) {
       ${X.topbar('🚪 你的房間', 'leaveroom', '← 離開房間')}
       <div class="px-panel">
         <div class="flex gap-5 flex-wrap">
-          <div class="px-panel in text-center" style="background:#e8d8b0!important;color:#3a2814;min-width:170px">
+          <div class="px-panel in text-center" style="background:#e8d8b0!important;color:#3a2814;min-width:min(170px,100%)">
             <div style="color:#9a2a1a;font-weight:900">${'★'.repeat(q.star)}<span style="color:#b8a888">${'☆'.repeat(5 - q.star)}</span></div>
             <div class="px-img" data-ink style="display:inline-block;margin:4px 0"></div>
             <div style="font-weight:900;font-size:1.15em">${q.elite ? '👑 ' + escHtml(eliteName(q.mk)) : '討伐 ' + m.name}</div>
             <div style="font-size:.85em">Lv ${q.lv}・${r.name}</div>
           </div>
-          <div class="flex-1" style="min-width:260px">
+          <div class="flex-1" style="min-width:min(260px,100%)">
             <div class="label mb-2">隊伍（最多 4 人）</div>
             <div class="grid gap-2" style="grid-template-columns:repeat(auto-fill,minmax(120px,1fr))">
               <div class="px-panel in text-center"><div class="px-img" data-me style="display:inline-block"></div><div class="font-bold">${escHtml(ME.name)}</div><div class="px-chip" style="color:#ffd98a">房主</div></div>
@@ -172,7 +172,7 @@ export function installGuild(X) {
       if (!c || c.id !== q.id) { toast('這隻菁英已經走了，下次再挑戰！', 3000); closeRoom(); viewBoard(); return; }
       elite = { hm: X.nw.elite.hm, am: X.nw.elite.am, s: X.nw.elite.s, name: eliteName(q.mk) };
     }
-    (q.guest ? Promise.resolve() : X.introOnce('mon_' + q.mk)).then(() => { X.stopAnims();   // 第一次打這隻魔物先跳特性說明；隊友（guest）不跳，免得跟房主開戰對不上
+    (q.guest ? Promise.resolve() : X.introOnce('battle').then(() => X.introOnce('mon_' + q.mk))).then(() => { X.stopAnims();   // 第一次進戰鬥先跳白話提示、第一次打這隻魔物再跳特性說明；隊友（guest）不跳，免得跟房主開戰對不上
     if (!q.guest) writeRoom({ state: 'fighting', t: Date.now() }, true);
     show('nw-root', false);
     const t0 = X.now();

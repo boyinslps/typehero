@@ -1,8 +1,6 @@
 /* 舊世界啟動點：綁定畫面事件，然後 boot()。 */
 import { doAdminLogin, closeAdminLogin, switchTab, startRound, stopRound, resetRound, previewResult, saveConfig, tgAdd, tgDel } from '../oldworld/admin.js';
-import { togglePolyFilter, exportProofSheet } from '../oldworld/adminproof.js';
-import { loadScores, exportScoresExcel, clearScores, renderScores } from '../oldworld/adminscores.js';
-import { renderViz, buildViz, VIZ } from '../oldworld/adminviz.js';
+import { registerCache } from '../svc/cache.js';
 import { doLogin, scheduleHistoryLookup, gotoLogin, onLoginEvent } from '../oldworld/auth.js';
 import { onInput, submitAttack, skipQuestion } from '../oldworld/battle.js';
 import { fitMonsterArt } from '../oldworld/battledraw.js';
@@ -40,6 +38,7 @@ export function wireEvents() {
 
   /* 版本紀錄 */
   $('btn-verlog').addEventListener('click', openVerlog);
+  $('btn-verlog').addEventListener('pointerenter', () => import('../data/versions.js').catch(() => {}), { once: true });   // 移上去先偷抓，點開不用等
   $('verlog-close').addEventListener('click', () => show('verlog-modal', false));
 
   /* 武器詳細 */
@@ -150,24 +149,27 @@ export function wireEvents() {
   $('tc-save-cfg').addEventListener('click', saveConfig);
   $('tg-add').addEventListener('click', tgAdd);
   $('tg-list').addEventListener('click', e => { const d = e.target.closest('[data-del]'); if (d) tgDel(d.dataset.del); });
-  $('proof-only-poly').addEventListener('click', togglePolyFilter);
-  $('proof-export').addEventListener('click', exportProofSheet);
-  $('sc-refresh').addEventListener('click', loadScores);
-  $('sc-export').addEventListener('click', exportScoresExcel);
-  $('sc-clear').addEventListener('click', clearScores);
+  /* 教師三個分頁（校對／成績／數據圖，共約 35KB）學生用不到，按下去才載該模組 */
+  const onProof = fn => () => import('../oldworld/adminproof.js').then(m => m[fn]()).catch(() => toast('這個分頁現在打不開，等一下再試一次！', 3200));
+  const onScores = fn => () => import('../oldworld/adminscores.js').then(m => m[fn]()).catch(() => toast('這個分頁現在打不開，等一下再試一次！', 3200));
+  const onViz = fn => () => import('../oldworld/adminviz.js').then(m => m[fn]()).catch(() => toast('這個分頁現在打不開，等一下再試一次！', 3200));
+  $('proof-only-poly').addEventListener('click', onProof('togglePolyFilter'));
+  $('proof-export').addEventListener('click', onProof('exportProofSheet'));
+  $('sc-refresh').addEventListener('click', onScores('loadScores'));
+  $('sc-export').addEventListener('click', onScores('exportScoresExcel'));
+  $('sc-clear').addEventListener('click', onScores('clearScores'));
   /* 成績管理的篩選列：任何一個動了就重畫，不用按套用 */
   ['sc-filter', 'sc-tier', 'sc-sort'].forEach(id =>
-    $(id).addEventListener('change', renderScores));
-  $('sc-search').addEventListener('input', renderScores);
+    $(id).addEventListener('change', onScores('renderScores')));
+  $('sc-search').addEventListener('input', onScores('renderScores'));
 
   /* 班級數據圖：篩選列上的每個控制項都重畫同一份資料 */
-  $('viz-class').addEventListener('change', renderViz);
-  $('viz-refresh').addEventListener('click', () => { S.scoreCache = []; buildViz(); });
+  $('viz-class').addEventListener('change', onViz('renderViz'));
+  $('viz-refresh').addEventListener('click', () => { S.scoreCache = []; onViz('buildViz')(); });
   const segPick = (wrapId, key) => [...$(wrapId).children].forEach(b =>
     b.addEventListener('click', () => {
-      VIZ[key] = b.dataset.m || b.dataset.s;
       [...$(wrapId).children].forEach(x => x.setAttribute('aria-pressed', x === b));
-      renderViz();
+      import('../oldworld/adminviz.js').then(m => { m.VIZ[key] = b.dataset.m || b.dataset.s; m.renderViz(); }).catch(() => toast('這個分頁現在打不開，等一下再試一次！', 3200));
     }));
   segPick('viz-metric', 'metric');
   segPick('viz-scope', 'scope');
@@ -179,4 +181,5 @@ export function wireEvents() {
   });
 }
 
+registerCache();   // 旗標 CACHE_ON 預設關，關著時什麼都不做（svc/cache.js）
 boot();

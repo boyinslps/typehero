@@ -1,75 +1,25 @@
-import { BAL, CHANT_MAX, FLOWS } from '../data/balance.js';
+/* 戰鬥主流程：狀態 S、打字判定、傷害、魔物出招、倒下與結算。
+   畫面與周邊拆在同目錄：battle-css.js（樣式與骨架）、battle-questions.js（出題）、
+   battle-draw.js（畫布）、battle-ui.js（HUD）、battle-party.js（組隊）、battle-fx.js（回饋與音效）。
+   為什麼拆：這一檔有行數上限（baseline 只准下降），規則留在這裡、畫面搬出去，行為不變。 */
+import { BAL, FLOWS } from '../data/balance.js';
 import { MONSTERS, STATUS } from '../data/monsters.js';
 import { GIFT_WEAPONS } from '../data/weapons.js';
 import { weaponBase, curWeapon } from '../core/gear/weapons.js';
 import {
-  hpPlayersMul, MAX_CHARS, regionLv, monMaxHp, monDmg, atkInterval, castTime, nwMaxHp, nwTier, nwLaneW,
-  stdSecs, attacksFor, attackMul
+  hpPlayersMul, regionLv, monMaxHp, monDmg, atkInterval, castTime, nwMaxHp, nwTier, nwLaneW,
+  stdSecs, attacksFor, attackMul, spKeyOf, statusOf
 } from '../core/combat/monsters.js';
 import { gearStats, gearMul } from '../core/gear/stats.js';
 import { RANK_MIN_ACC, SUS } from '../data/rank.js';
 import { qBand } from '../core/ranking/sus.js';
-import { SHORT_CHANTS } from '../data/words.js';
 import { strikeDamage } from '../core/combat/damage.js';
 import { laneStep, laneRelease } from '../core/combat/lane-keys.js';
 import { NW_V2, v2On } from '../core/util/flags.js';
-import { REGIONS } from '../data/regions.js'; import { difficultyOf } from '../data/difficulty.js'; import { partyHooks } from './battle-party.js';
-/* R6：nw-data.js 新增的 export 這版先不跨檔 import（Pages 快取讓新舊檔混搭），以下是 nw-data.js 同名函式的本地複本；下一版改回 import 並刪掉 */
-const plainRegion = rk => !!(REGIONS[rk] && REGIONS[rk].plain);
-const spKeyOf = (mk, rk, elite) => (plainRegion(rk) && !elite ? '' : (MONSTERS[mk] && MONSTERS[mk].spKey) || '');
-const statusOf = (atk, rk, elite) => (plainRegion(rk) && !elite ? undefined : atk && atk.status);
+import { difficultyOf } from '../data/difficulty.js'; import { partyHooks } from './battle-party.js'; import { submitFeedback, soundOn, setSoundOn, playFeedback } from './battle-fx.js';
+import { BATTLE_CSS, battleHtml } from './battle-css.js'; import { createQuestionPicker } from './battle-questions.js';
+import { createBattleDraw, LANE_C } from './battle-draw.js'; import { createBattleUi } from './battle-ui.js';
 
-const CSS = `
-#nwb-root{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;background:#000;color:var(--ink);font-size:clamp(13px,1.5vmin + 7px,21px);font-weight:700}
-.nwb3-stage{position:relative;flex:1;min-height:0;overflow:hidden}
-.nwb3-cvw{position:absolute;bottom:0;left:50%;transform:translateX(-50%)}
-.nwb3-cvw canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges}
-.nwb2-ov{position:absolute;inset:0;pointer-events:none}
-.nwb3-hud{position:absolute;left:0;right:0;top:0;padding:10px 12px;display:flex;gap:10px;align-items:flex-start;pointer-events:none}
-.nwb3-hud>*{pointer-events:auto}
-.nwb3-plate{flex:1;max-width:560px;margin:0 auto;padding:6px 14px!important}
-.nwb3-time{flex:none;text-align:center;padding:6px 14px!important}
-.nwb2-cast{position:absolute;left:50%;top:84px;transform:translateX(-50%);min-width:min(520px,80%);text-align:center;font-weight:900;display:none;
-  background:#1b1738;border:4px solid #ff8a6a;box-shadow:inset 0 0 0 2px #0a0714;padding:6px 12px;z-index:3}
-.nwb2-cast.defend{border-color:#9fd8ff}
-.nwb2-cast .bar{height:14px;background:#0a0714;border:2px solid #0a0714;margin-top:4px;padding:1px}
-.nwb2-cast .bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,#d83a3a 0 6px,transparent 6px 8px)}
-.nwb2-cast.defend .bar i{background:repeating-linear-gradient(90deg,#3a7ad8 0 6px,transparent 6px 8px)}
-.nwb2-cast small{display:block;font-weight:800;color:#ffd98a;margin-top:2px}
-.nwb2-float{position:absolute;transform:translate(-50%,0);font-weight:900;white-space:nowrap;text-shadow:2px 2px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000;animation:nwbRise 1s steps(8) forwards}
-@keyframes nwbRise{0%{opacity:0;margin-top:6px}15%{opacity:1}100%{opacity:0;margin-top:-34px}}
-.nwb2-banner{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-weight:900;font-size:2.2em;color:#fff;
-  text-shadow:4px 4px 0 #000,-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000;animation:nwbBan 1.1s steps(10) forwards;white-space:nowrap}
-@keyframes nwbBan{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}100%{opacity:0;transform:translate(-50%,-70%) scale(1)}}
-.nwb2-down{position:absolute;inset:0;display:none;place-items:center;background:rgba(10,8,18,.6);font-weight:900;font-size:1.6em;text-align:center;z-index:4}
-.nwb3-dock{margin:0!important;display:grid;grid-template-columns:minmax(150px,1fr) minmax(0,3fr) minmax(150px,1fr);gap:14px;align-items:center;padding:10px 16px!important;flex:none}
-@media (max-width:760px){.nwb3-dock{grid-template-columns:1fr;gap:6px}}
-.nwb2-q{font-weight:900;min-height:2.4em;display:flex;flex-wrap:wrap;gap:.1em .15em;align-items:flex-start;transform-origin:left top}
-#nwb-in{width:100%;margin-top:6px;padding:8px 12px;background:#0a0714;border:3px solid #6a5ab0;color:var(--ink);font-weight:800;font-family:inherit}
-#nwb-in:focus{border-color:#ffd98a;outline:none}
-#nwb-in:disabled{opacity:.45}
-.nwb-stance{margin-top:6px;padding:4px 8px 6px;background:#0a0714;border:3px solid #3a3070;--sc:#7b6ac8}
-.nwb-stance[data-state="dodge"]{border-color:#9fd8ff}
-.nwb-stance[data-state="defend"]{border-color:#ffd24a}
-.nwb-stance[data-state="danger"]{border-color:#ff5a5a;--sc:#ff5a5a;animation:nwbGo .45s steps(2) infinite}
-.nwb-stance[data-state="go"]{border-color:#8ec96b;--sc:#8ec96b;animation:nwbGo .45s steps(2) infinite}
-.nwb-stance[data-state="wait"]{--sc:#7b6ac8}
-@keyframes nwbGo{50%{background:#16301c}}
-.nwb-stance .row{display:flex;justify-content:space-between;gap:8px;font-weight:900;flex-wrap:wrap}
-.nwb-stance .row small{font-weight:700;color:#aab0d8}
-.nwb-stance .bar{position:relative;height:16px;margin-top:4px;background:#14102a;border:2px solid #6a5ab0}
-.nwb-stance .bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--sc) 0 6px,transparent 6px 8px)}
-.nwb-stance .bar b{position:absolute;top:-5px;width:4px;height:23px;background:#ff4a4a;border:1px solid #fff;transform:translateX(-2px);display:none}
-.nwb2-spore{transform:scale(.62)}
-.nwb2-nozy .zy-bpmf{visibility:hidden}
-.nwb2-bubbles{position:absolute;inset:0;pointer-events:none;display:none;overflow:hidden}
-.nwb2-bubbles i{position:absolute;width:2.2em;height:2.2em;border-radius:50%;border:3px solid #bfe8ff;background:rgba(191,232,255,.25)}
-.nwb2-chip{display:inline-block;padding:0 8px;font-size:.8em;font-weight:800;background:#0a0714;border:2px solid currentColor}
-.nwb3-lbl{font-size:.8em;color:#aab0d8;font-weight:800}
-`;
-
-const TIER_KEYS = ['normal', 'fine', 'epic', 'legend'];
-const LANE_C = [27, 80, 133];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const rnd = arr => arr[Math.floor(Math.random() * arr.length)];
 
@@ -95,48 +45,12 @@ export function startBattle(env, cfg, done) {
   const nowS = () => performance.now() / 1000;
 
   if (!document.getElementById('nwb-style')) {
-    const st = document.createElement('style'); st.id = 'nwb-style'; st.textContent = CSS; document.head.appendChild(st);
+    const st = document.createElement('style'); st.id = 'nwb-style'; st.textContent = BATTLE_CSS; document.head.appendChild(st);
   }
-
 
   const root = document.createElement('div');
   root.id = 'nwb-root';
-  root.innerHTML = `
-    <div class="nwb3-stage" id="nwb-stage">
-      <div class="nwb3-cvw" id="nwb-cvw">
-        <canvas id="nwb-cv"></canvas>
-        <div class="nwb2-ov" id="nwb-ov"></div>
-      </div>
-      <div class="nwb3-hud">
-        <button id="nwb-quit" class="px-btn" style="font-size:.8em;padding:6px 12px">撤退</button>
-        <div class="px-panel nwb3-plate"><div class="flex justify-between gap-2 px-text"><span id="nwb-mname"></span><span id="nwb-mflag"></span></div>
-          <div class="px-bar" style="margin-top:4px"><i id="nwb-mhp"></i></div></div>
-        <div class="px-panel nwb3-time"><div class="nwb3-lbl" id="nwb-tl">時間</div><div id="nwb-time" class="mono px-text" style="color:#ffd98a">5:00</div><div class="nwb3-lbl" id="nwb-std" style="display:none"></div></div>
-      </div>
-      <div class="nwb2-cast" id="nwb-cast"><div id="nwb-cast-t" class="px-text"></div><div class="bar"><i id="nwb-cast-i"></i></div><small id="nwb-cast-h"></small></div>
-      <div class="nwb2-down" id="nwb-down"></div>
-    </div>
-    <div class="px-panel nwb3-dock">
-      <div>
-        <div class="nwb3-lbl">❤ 生命 <b id="nwb-hpt" class="px-text"></b> <span id="nwb-st"></span></div>
-        <div class="px-bar ok" style="margin-top:3px"><i id="nwb-hp"></i></div>
-        <div class="nwb3-lbl" style="margin-top:5px" id="nwb-wlabel"></div>
-        <div style="display:flex;gap:8px;align-items:center"><div class="px-bar xp" style="flex:1"><i id="nwb-wg" style="width:0"></i></div>
-          <span class="nwb3-lbl">連擊 <b id="nwb-combo" class="mono px-text" style="color:#ffd98a">0</b></span></div>
-      </div>
-      <div style="position:relative;min-width:0">
-        <div class="nwb2-q px-text" id="nwb-q"></div>
-        <div class="nwb2-bubbles" id="nwb-bub"></div>
-        <div class="nwb-stance" id="nwb-stance" data-state="idle">
-          <div class="row px-text"><span id="nwb-st-name">姿態：沒有</span><small id="nwb-st-hint"></small></div>
-          <div class="bar"><i id="nwb-st-i"></i><b id="nwb-st-mark"></b></div>
-        </div>
-        <input id="nwb-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="打字攻擊，按 Enter 送出">
-        <div class="nwb3-lbl" style="margin-top:4px" id="nwb-hint"></div>
-        <div class="nwb3-lbl px-text" style="margin-top:2px;display:none" id="nwb-flow"></div>
-      </div>
-      <div class="nwb3-lbl" id="nwb-side" style="line-height:1.5"></div>
-    </div>`;
+  root.innerHTML = battleHtml();   // 骨架在 battle-css.js
   document.body.appendChild(root);
   const $q = id => root.querySelector('#' + id);
   const cvs = $q('nwb-cv'), g = cvs.getContext('2d');
@@ -149,7 +63,7 @@ export function startBattle(env, cfg, done) {
   cvw.style.width = LW * sc + 'px'; cvw.style.height = (96 + EXTRA) * sc + 'px';
   stage.style.background = SKY;
   g.imageSmoothingEnabled = false;
-  const inp = $q('nwb-in'), host = $q('nwb-q'), ov = $q('nwb-ov');
+  const inp = $q('nwb-in'), host = $q('nwb-q'), ov = $q('nwb-ov'); let snd = soundOn(env.ME && env.ME.docId); const paintSnd = () => { $q('nwb-snd').textContent = snd ? '🔊 音效開' : '🔇 音效關'; $q('nwb-snd').setAttribute('aria-pressed', snd); }; paintSnd(); const showFb = fb => { const e = $q('nwb-fb'); e.textContent = fb.text; e.style.color = fb.color; root.dataset.fb = fb.kind; };
 
   const RM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   const whiteOf = c => { const w = document.createElement('canvas'); w.width = c.width; w.height = c.height; const x = w.getContext('2d'); x.drawImage(c, 0, 0); x.globalCompositeOperation = 'source-atop'; x.fillStyle = '#fff'; x.fillRect(0, 0, w.width, w.height); return w; };
@@ -178,6 +92,8 @@ export function startBattle(env, cfg, done) {
     lastCorrectAt: T0, lastSubmitAt: T0, accT: T0, vineT: T0, vineN: 0, vineAcc: 0, firstOk: false, afkHinted: false, downAt: 0, qOk: 0, live: 0, dmgType: 0, dmgFlow: 0, guards: 0, vines: 0, dodgeReal: 0, react: [],
     flags: { fast: 0, paste: 0, wrong: 0 }, fx: [], hits: [], volley: null, bubUntil: 0, sporeUntil: 0, lastUi: 0
   }; const P = cfg.party ? partyHooks(S, cfg, { finish, banner, root, PX, floatText }) : null;   // 組隊：共用血條與倒下次數，細節在 battle-party.js
+  const picker = createQuestionPicker({ S, pool: name => C.q.pool(name), lv, star: cfg.star, weapon, chantEvery: CE });   // 出題在 battle-questions.js
+  const { draw } = createBattleDraw({ g, S, art, SKY, LW, OX, EXTRA, RM, wmod, P, nowS, clamp });   // 畫布繪圖在 battle-draw.js
   host.dataset.mode = mode;
 
   $q('nwb-mname').textContent = `${MNAME} Lv ${lv}${DIFF.id === 'hard' ? '・困難' : ''}`;
@@ -186,44 +102,14 @@ export function startBattle(env, cfg, done) {
 
   $q('nwb-side').innerHTML = '<b class="px-text">操作</b><br>Enter 送出<br>Esc 換題<br>' + (weapon === 'crossbow' ? '空白 Enter＝連射' : enabled.length ? 'Ctrl 換線／Alt 舉盾' : '');
 
-  const tierIdx = () => Math.min(3, (lv < 10 ? 0 : lv < 20 ? 1 : 2) + (S.mon.angry ? 1 : 0));
-  const maxChars = MAX_CHARS(cfg.star);
-  const fits = p => p.filter(q => [...q.t].length <= maxChars);
-  function wordPool() {
-    for (let i = tierIdx(); i >= 0; i--) { const f = fits(C.q.pool('common_' + TIER_KEYS[i])); if (f.length) return f; }
-    return C.q.pool('common_normal');
-  }
-  /* 只擋「上一題」會一直撞到重複（詞庫約 100 個、一場要打幾十題）：改成近 30 題不重複，
-     池子比 30 小就只擋池子的一半，免得沒題可選 */
-  function pickWord() {
-    const p = wordPool();
-    S.recent = S.recent || [];
-    const keep = Math.min(30, Math.floor(p.length / 2));
-    let q, n = 0;
-    do { q = rnd(p); n++; } while (p.length > 1 && S.recent.includes(q.t) && n < 40);
-    S.recent.push(q.t); if (S.recent.length > keep) S.recent.splice(0, S.recent.length - keep);
-    S.lastT = q.t; return { t: q.t, z: q.z, sp: null };
-  }
-  function pickChant() {
-    const short = C.q.pool('special_staff').filter(q => [...q.t].length <= CHANT_MAX);
-    const q = rnd(short.length ? short : SHORT_CHANTS);
-    return { t: q.t, z: q.z, sp: 'chant' };
-  }
-  function pickFlurry() {
-    const p = wordPool(), pick = [];
-    let chars = 0;
-    for (let i = 0; i < 3; i++) { const q = rnd(p); const n = [...q.t].length; if (pick.length && chars + n > Math.max(6, maxChars + 2)) break; pick.push(q); chars += n; }
-    return { t: pick.map(q => q.t).join(''), z: pick.map(q => q.z).join(' '), sp: 'flurry' };
-  }
   function nextQuestion() {
     if (S.over) return;
     S.qCount++;
-    const every = S.qCount % CE === 0;
-    S.q = (weapon === 'staff' && every) ? pickChant() : (weapon === 'dagger' && every) ? pickFlurry() : pickWord();
+    S.q = picker.pick(S.qCount);
     S.units = C.q.questionUnits(S.q, mode);
     renderUnits();
     S.qAt = nowS();
-    inp.value = ''; S.committed = ''; S.qKeys = 0; S.qOk = 0;
+    inp.value = ''; S.committed = ''; S.qKeys = 0; S.qOk = 0; S.prevLen = 0;
     inp.style.fontSize = clamp(Math.floor(((inp.clientWidth || 600) - 40) / Math.max(1, S.units.length)), 16, 30) + 'px';
     if (S.q.sp === 'chant') banner('✨ 詠唱！全部打對傷害變 3 倍', '#c9a6ff', true);
     if (S.q.sp === 'flurry') banner('🗡 連環斬！越快越痛', '#ffd24a', true);
@@ -297,17 +183,9 @@ export function startBattle(env, cfg, done) {
 
   S.dark = [];
   function darkBurst() { const T = nowS(); for (let i = 0; i < 12; i++) S.dark.push({ x: 80 + (Math.random() - .5) * 30, y: 30 + (Math.random() - .5) * 18, vx: (Math.random() - .5) * 1.6, vy: -.4 - Math.random() * 1.2, t0: T, life: .6 + Math.random() * .4 }); }
-  function drawDark(T, hx, hy) {
-    if (Math.random() < .55) S.dark.push({ x: hx + 8 + Math.random() * 8, y: hy - 24 + Math.random() * 14, vx: (Math.random() - .5) * .3, vy: -.2 - Math.random() * .3, t0: T, life: .8 + Math.random() * .5 });
-    S.dark = S.dark.filter(p => T - p.t0 < p.life).slice(-80);
-    S.dark.forEach(p => {
-      const k = (T - p.t0) / p.life, x = Math.round(p.x + p.vx * (T - p.t0) * 40), y = Math.round(p.y + p.vy * (T - p.t0) * 40);
-      g.fillStyle = `rgba(14,6,24,${1 - k})`; g.fillRect(x - 1, y - 1, 3, 3);
-      g.fillStyle = `rgba(170,100,240,${(1 - k) * .9})`; g.fillRect(x, y, 1, 1);
-    });
-  }
   /* 流派的「有在打字」：要真的打對過字（出發就站著不動的 40 秒寬限只給獎勵的 live，不給流派），而且兩個期限都沒過 */
   const flowActive = T => S.firstOk && !S.me.down && T <= S.lastCorrectAt + NW_V2.afkWin && T <= S.lastSubmitAt + NW_V2.submitWin;
+  const { updateUi } = createBattleUi({ $q, S, root, nowS, V2, CAP, STD, banner, FD, flow, flowActive, weapon, CE, enabled, clamp });   // HUD 更新在 battle-ui.js
   /* 藤蔓每秒的傷害（已乘 g）累積到 1 點才扣：只算 [vineT, T] 裡還「有在打字」的那一段，所以打字停了 40 秒藤蔓就停，打對字又接著算。
      每次改期限前一定先呼叫（advance 會呼叫它），不然停了很久的空檔會被新的打字補成有效 */
   function vineAdvance(T) {
@@ -365,14 +243,14 @@ export function startBattle(env, cfg, done) {
     if (S.qLog.length < SUS.qMax) S.qLog.push([[...S.q.t].length, S.qKeys, Math.round((T - S.qAt) * 1000), res.correct]);
     if (res.wrong >= S.units.length * BAL.wrongRatio) {
       S.flags.wrong++; S.combo = 0;
-      hurt(BAL.wrongHit, null, '亂打被反擊！');
+      hurt(BAL.wrongHit, null, '亂打被反擊！'); showFb({ kind: 'wrong', text: '打錯太多字了，魔物反擊！慢慢打、打對最重要', color: '#ff8a6a' }); playFeedback('wrong', snd);
       S.mon.lungeAt = T;
       nextQuestion(); updateUi(true); return;
     }
     if (res.correct > 0) { advance(T); S.lastCorrectAt = T; S.firstOk = true; }
     S.combo = res.perfect ? S.combo + 1 : 0;
     S.maxCombo = Math.max(S.maxCombo, S.combo);
-    if (res.perfect) S.perfect++; if (P && P.heal(res)) { nextQuestion(); updateUi(true); return; }   // 組隊：這題拿去拉倒下的隊友
+    { const fb = submitFeedback({ perfect: res.perfect, correct: res.correct, wrong: res.wrong, combo: S.combo }); showFb(fb); playFeedback(fb.kind, snd); if (fb.kind === 'combo') banner(fb.text, '#ffd24a', true); const ce = $q('nwb-combo'); ce.classList.remove('pop'); void ce.offsetWidth; if (res.perfect) ce.classList.add('pop'); } if (res.perfect) S.perfect++; if (P && P.heal(res)) { nextQuestion(); updateUi(true); return; }   // 組隊：這題拿去拉倒下的隊友
     const uw = [...S.q.t].length / Math.max(1, S.units.length);
     let mul = 1, note = '';
     const secs = Math.max(.6, T - S.qAt);
@@ -543,146 +421,6 @@ export function startBattle(env, cfg, done) {
       else if (!S.afkHinted) { S.afkHinted = true; toast('守護成功！不過要一直打字才會反擊喔'); }
     }
   }
-  function laneStance(T, stEl, nm, ht, fl, mkr) {
-    mkr.style.display = 'none';
-    const c = S.cast, shieldLeft = Math.max(0, S.shieldUntil - T);
-    const live = c ? c.strikes.filter(x => !x.done && !(x.cancel && T >= x.cancel) && T >= x.warn) : [];
-    if (c && live.length) {
-      const slam = live.some(x => x.slam), here = live.some(x => x.lane === S.lane);
-      stEl.dataset.state = slam ? 'defend' : here ? 'danger' : 'go';
-      nm.textContent = slam ? '🛡 整排都危險！按 Alt 舉盾' : here ? '⚠ 你這一線危險！用 Ctrl 換線' : '✅ 你這一線安全';
-      ht.textContent = `出手倒數 ${Math.max(0, c.hitAt - T).toFixed(1)} 秒`;
-    } else if (c) {
-      stEl.dataset.state = 'wait'; nm.textContent = '⏳ 魔物在蓄力…先專心打字';
-      ht.textContent = `出手倒數 ${Math.max(0, c.hitAt - T).toFixed(1)} 秒`;
-    } else { stEl.dataset.state = 'idle'; nm.textContent = enabled.length ? '左 Ctrl／右 Ctrl 換線　Alt 舉盾' : '這隻魔物還不會攻擊，專心打字！'; ht.textContent = ''; }
-    if (shieldLeft > 0) ht.textContent += `　🛡 盾 ${shieldLeft.toFixed(1)} 秒`;
-    fl.style.width = c ? (clamp((T - c.start) / c.dur, 0, 1) * 100) + '%' : '0';
-    root.dataset.lane = S.lane; root.dataset.shield = shieldLeft > 0 ? '1' : '0';
-    root.dataset.danger = live.map(x => x.lane).join(','); root.dataset.kind = c ? c.kind : '';
-  }
-
-  function updateUi(force) {
-    const T = nowS();
-    if (!force && T - S.lastUi < .08) return;
-    S.lastUi = T;
-    /* V2 寫「已經打了」往上數、標準時間照著比，不倒數、不變紅（研究：兒童時間壓力；舊的 5:00 倒數維持原樣） */
-    const mmss = x => `${Math.floor(x / 60)}:${String(Math.floor(x % 60)).padStart(2, '0')}`;
-    if (V2) {
-      $q('nwb-tl').textContent = '已經打了'; $q('nwb-time').textContent = mmss(Math.min(CAP, T - S.T0));
-      if (STD) { const sd = $q('nwb-std'); sd.style.display = 'block'; sd.textContent = `⚡ 標準 ${mmss(STD)}`; }
-      if (!S.tired && T - S.T0 >= NW_V2.warnAt && !S.over) { S.tired = true; banner('魔物累了，再 1 分鐘就會逃走', '#ffd98a', true); }
-    } else {
-      const left = Math.max(0, CAP - (T - S.T0));
-      $q('nwb-time').textContent = mmss(left);
-    }
-    $q('nwb-mhp').style.width = (S.mon.hp / S.mon.max * 100) + '%';
-    $q('nwb-hp').style.width = (Math.max(0, S.me.hp) / S.me.max * 100) + '%';
-    $q('nwb-hpt').textContent = `${Math.max(0, Math.round(S.me.hp))}/${S.me.max}`;
-    $q('nwb-combo').textContent = S.combo;
-    if (FD) {
-      const on = flowActive(T), fe = $q('nwb-flow'), wilt = flow === 'vine' && S.vineN > 0 && !on;
-      fe.style.display = 'block'; fe.style.color = wilt || !on ? '#e5a95f' : '#8ec96b';
-      fe.textContent = flow === 'guard' ? `🛡 守護流　反擊 ×${S.guards}${on ? '' : '　（要一直打字才會反擊）'}`
-        : S.vineN ? (wilt ? '🥀 藤蔓枯了　（打對字就恢復）' : `🌿 藤蔓 ${S.vineN} 根　每題全對種一根`) : '🌿 藤蔓流　每題全部打對就種一根藤蔓';
-      root.dataset.flow = flow; root.dataset.guards = S.guards; root.dataset.vines = S.vineN; root.dataset.wilt = wilt ? '1' : '0';
-    }
-    const stIcons = [];
-    if (S.st.burn > T) stIcons.push('🔥'); if (S.st.poison.some(u => u > T)) stIcons.push('☠'.repeat(S.st.poison.filter(u => u > T).length)); if (S.st.ice > T) stIcons.push('❄');
-    $q('nwb-st').textContent = stIcons.join(' ');
-    let wg = 0, wl = '';
-    if (weapon === 'staff') { const k = S.qCount % CE; wg = k / CE * 100; wl = `詠唱還要 ${CE - k} 題`; }
-    else if (weapon === 'bow') { wg = S.sharp > 0 ? 100 : S.gauge; wl = S.sharp > 0 ? `神射手！還有 ${S.sharp} 題` : '力量條'; }
-    else if (weapon === 'dagger') { const k = S.qCount % CE; wg = k / CE * 100; wl = `連環斬還要 ${CE - k} 題`; }
-    else { wg = S.mag / BAL.magMax * 100; wl = `彈匣 ${S.mag}/${BAL.magMax}　空白時按 Enter 射出`; }
-    $q('nwb-wg').style.width = wg + '%'; $q('nwb-wlabel').textContent = wl;
-    const stEl = $q('nwb-stance'), nm = $q('nwb-st-name'), ht = $q('nwb-st-hint'), fl = $q('nwb-st-i'), mkr = $q('nwb-st-mark');
-    laneStance(T, stEl, nm, ht, fl, mkr);
-    if (S.cast) $q('nwb-cast-i').style.width = (clamp((T - S.cast.start) / S.cast.dur, 0, 1) * 100) + '%';
-    if (S.me.down) {
-      const d = $q('nwb-down'); d.style.display = 'grid';
-      d.innerHTML = `<div>倒下了…<div style="font-size:.7em;color:var(--dim)">${Math.ceil(S.me.downUntil - T)} 秒後起來（${S.me.downs}/${BAL.downMax}）</div></div>`;
-    } else $q('nwb-down').style.display = 'none';
-  }
-
-  function drawLanes(T) {
-    g.save(); g.translate(OX, EXTRA);
-    g.fillStyle = 'rgba(0,0,0,.2)'; [1, 54, 107, 159].forEach(x => g.fillRect(x, 52, 1, 44));
-    if (S.cast) S.cast.strikes.forEach(st => {
-      if (st.done || T < st.warn || (st.cancel && T >= st.cancel)) return;
-      const k = clamp((T - st.warn) / (st.hit - st.warn), 0, 1);
-      const a = .38 + .5 * k * (Math.sin(T * 22) > 0 ? 1 : .6);
-      g.fillStyle = st.slam ? `rgba(80,140,255,${a})` : `rgba(255,50,50,${a})`;
-      g.fillRect(LANE_C[st.lane] - 25, 52, 50, 44);
-    });
-    S.laneFlash = S.laneFlash.filter(f => T - f.t0 < .25);
-    S.laneFlash.forEach(f => { g.fillStyle = `rgba(255,255,255,${(1 - (T - f.t0) / .25) * .8})`; g.fillRect(LANE_C[f.lane] - 25, 52, 50, 44); });
-    g.restore();
-  }
-  function draw(T) {
-    g.fillStyle = SKY; g.fillRect(0, 0, LW, 96 + EXTRA);
-    g.drawImage(art.bg, 0, EXTRA);
-    drawLanes(T);
-    g.save(); g.translate(OX, EXTRA);
-    g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(80, 61, 32, 4, 0, 0, 7); g.fill();
-    const lunge = T - S.mon.lungeAt < .35 ? Math.sin((T - S.mon.lungeAt) / .35 * Math.PI) * 9 : 0;
-    const jit = T < (S.mon.shakeUntil || 0) ? Math.round(Math.sin(T * 90) * 3 * ((S.mon.shakeUntil - T) / .28)) : 0;
-    const mx = 40 + (S.mon.angry ? Math.round(Math.sin(T * 30)) : 0) + jit, my = -2 + Math.round(Math.sin(T * 2) * 1) + Math.round(lunge);
-    g.drawImage(art.monE && !RM && Math.floor(nowS() / 0.8) % 2 ? art.monE[S.mon.angry ? 1 : 0] : (S.mon.angry ? art.monA : art.mon), mx, my);
-    if (T < S.mon.flashUntil) g.drawImage(art.monW, mx, my);
-
-    const hy = 88;
-    S.hx += (LANE_C[S.lane] - 2 - S.hx) * .35;
-    const hx = S.hx, offs = 0, shielding = S.shieldUntil > T;
-    S.me.x = 0;
-    g.fillStyle = 'rgba(0,0,0,.4)'; g.beginPath(); g.ellipse(hx + offs, hy, 8, 2, 0, 0, 7); g.fill();
-    const blink = T - S.me.hitAt < .4 && Math.floor(T * 20) % 2 === 0;
-    const atk = T - S.me.atkAt < .18 ? -2 : 0;
-    if (S.me.down) {
-      g.save(); g.globalAlpha = .6; g.filter = 'grayscale(1)';
-      g.translate(hx + offs, hy - 6); g.rotate(Math.PI / 2); g.drawImage(art.hero, -13, -15);
-      g.restore();
-    } else if (!blink) {
-      g.drawImage(art.hero, Math.round(hx - 11 + offs), hy - 30 + atk + (Math.sin(T * 4) > 0 ? 0 : 1));
-      g.fillStyle = '#ffd24a'; g.fillRect(Math.round(hx - 8), hy + 4, 20, 2);
-      if (shielding) {
-        g.fillStyle = '#3a6ea5'; g.fillRect(hx - 24, hy - 26, 12, 15); g.fillStyle = '#e8b64c'; g.fillRect(hx - 24, hy - 26, 12, 2);
-        g.fillStyle = '#f0f4f8'; g.fillRect(hx - 19, hy - 23, 2, 9); g.fillRect(hx - 22, hy - 19, 8, 2);
-        g.strokeStyle = 'rgba(159,216,255,.8)'; g.lineWidth = 1; g.beginPath(); g.arc(hx, hy - 16, 18 + Math.sin(T * 12), 0, 7); g.stroke();
-      }
-    }
-    if (wmod && wmod.dark) drawDark(T, hx, hy); if (P) P.draw(g, T);   // 組隊：隊友固定站位
-    S.fx = S.fx.filter(f => T - f.t0 < f.dur);
-    S.fx.forEach(f => {
-      const p = (T - f.t0) / f.dur, sx = hx + 20 + S.me.x, sy = hy - 24;
-      g.lineWidth = 1;
-      if (f.kind === 'bolt') { g.strokeStyle = '#c9a6ff'; g.lineWidth = f.w; g.beginPath(); g.moveTo(sx, sy); g.lineTo(sx + (80 - sx) * p, sy + (34 - sy) * p); g.stroke(); g.strokeStyle = '#fff'; g.lineWidth = 1; g.stroke(); }
-      if (f.kind === 'arrow') { const ax = sx + (84 - sx) * p, ay = sy + (36 - sy) * p; g.strokeStyle = f.gold ? '#ffd24a' : '#dfe6ec'; g.lineWidth = f.gold ? 2 : 1; g.beginPath(); g.moveTo(ax - 9, ay + 3 * p); g.lineTo(ax, ay); g.stroke(); }
-      if (f.kind === 'slash') for (let i = 0; i < f.n; i++) { const tp = clamp(p * f.n - i, 0, 1); if (tp > 0 && tp < 1) { g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.moveTo(66 + i * 8, 14 + i * 6); g.lineTo(96 - i * 8, 40 + i * 4); g.stroke(); } }
-      if (f.kind === 'mg') {
-        const tx = 80, ty = 30 + f.jy, ax = sx + (tx - sx) * p, ay = sy + (ty - sy) * p;
-        g.strokeStyle = '#ffe9a0'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(ax - 10 * (1 - p * .3), ay + (sy - ty) * .02); g.lineTo(ax, ay); g.stroke();
-        g.fillStyle = '#fff'; g.fillRect(Math.round(ax) - 1, Math.round(ay) - 1, 2, 2);
-      }
-      if (f.kind === 'muzzle') { g.fillStyle = '#fff6c0'; g.fillRect(sx - 1, sy - 2, 5, 4); g.fillStyle = '#ffb030'; g.fillRect(sx + 3, sy - 3, 3, 6); g.fillRect(sx + 1, sy - 4, 2, 2); g.fillRect(sx + 1, sy + 2, 2, 2); }
-      if (f.kind === 'cslash') {
-        const q = Math.min(1, .55 + p * 2.4);   // 停格那一幀 p≈0 就要看得到斬擊，所以不從 0 開始
-        [[62, 8, 98, 52], [98, 8, 62, 52]].forEach(([x0, y0, x1, y1], i) => {
-          const e = clamp(q * 2 - i * .5, 0, 1), ex = x0 + (x1 - x0) * e, ey = y0 + (y1 - y0) * e;
-          g.strokeStyle = `rgba(27,23,56,${1 - p * .5})`; g.lineWidth = 8; g.beginPath(); g.moveTo(x0, y0); g.lineTo(ex, ey); g.stroke();   // 深色外框：魔物閃白時斬擊才看得到
-          g.strokeStyle = `rgba(80,170,255,${1 - p * .6})`; g.lineWidth = 5; g.beginPath(); g.moveTo(x0, y0); g.lineTo(ex, ey); g.stroke();
-          g.strokeStyle = `rgba(255,255,255,${1 - p * .5})`; g.lineWidth = 2; g.stroke();
-        });
-        const r = 6 + p * 22;
-        g.fillStyle = `rgba(255,246,192,${1 - p})`;
-        for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4 + .4; g.fillRect(Math.round(80 + Math.cos(a) * r) - 1, Math.round(30 + Math.sin(a) * r) - 1, 3, 3); }
-      }
-      if (f.kind === 'cflash') { g.fillStyle = `rgba(255,255,255,${(1 - p) * .4})`; g.fillRect(-OX, -EXTRA, LW, 96 + EXTRA); }
-      if (f.kind === 'spark') { g.fillStyle = '#fff'; g.fillRect(f.x, f.y - 2, 1, 5); g.fillRect(f.x - 2, f.y, 5, 1); g.fillStyle = '#ffd24a'; g.fillRect(f.x - 1, f.y - 1, 3, 3); }
-    });
-    g.restore();
-  }
-
   let raf = 0;
   function tick() {
     if (S.over) return;
@@ -720,6 +458,7 @@ export function startBattle(env, cfg, done) {
     paintProgress();
     if (S.over || S.me.down) return;
     const typed = [...(S.composing ? S.committed : inp.value)];
+    if (typed.length > (S.prevLen || 0) && typed.length <= S.units.length) { const i = typed.length - 1, ok = C.q.canon(typed[i]) === C.q.canon(S.units[i].want); if (ok) playFeedback('correct', snd); else { inp.classList.remove('nwb-shake'); void inp.offsetWidth; inp.classList.add('nwb-shake'); showFb({ kind: 'wrong', text: '這個字不對喔，紅色的字改回來就好', color: '#ff8a6a' }); playFeedback('wrong', snd); } } S.prevLen = typed.length;
     let n = 0;
     while (n < typed.length && n < S.units.length && C.q.canon(typed[n]) === C.q.canon(S.units[n].want)) n++;
     if (n > S.qOk) { S.qOk = n; const T = nowS(); advance(T); S.lastCorrectAt = T; S.firstOk = true; }
@@ -750,7 +489,7 @@ export function startBattle(env, cfg, done) {
   inp.addEventListener('compositionend', () => { S.composing = false; onInput(); });
   inp.addEventListener('paste', blockPaste);
   inp.addEventListener('drop', blockPaste);
-  root.addEventListener('click', e => { if (!S.me.down && e.target.id !== 'nwb-quit') inp.focus(); });
+  root.addEventListener('click', e => { if (!S.me.down && e.target.id !== 'nwb-quit' && e.target.id !== 'nwb-snd') inp.focus(); }); $q('nwb-snd').addEventListener('click', () => { snd = !snd; setSoundOn(env.ME && env.ME.docId, snd); paintSnd(); playFeedback('perfect', snd); inp.focus(); });
   $q('nwb-quit').addEventListener('click', () => { if (confirm(V2 ? '要撤退嗎？打掉多少血、認真打了多久，就照比例拿獎勵。' : '要撤退嗎？現在撤退只能拿到一半的獎勵。')) finish('retreat'); });
 
   function finish(result) {
@@ -760,7 +499,7 @@ export function startBattle(env, cfg, done) {
     const tEnd = nowS(), secs = Math.min(CAP, tEnd - S.T0);
     inp.disabled = true;
     const win = result === 'win';
-    banner(win ? '🎉 討伐成功！' : result === 'fail' ? '狩獵失敗…' : result === 'escape' ? '魔物累得逃走了…' : '撤退', win ? '#ffd24a' : '#e5705f');
+    banner(win ? '🎉 討伐成功！' : result === 'fail' ? '狩獵失敗…' : result === 'escape' ? '魔物累得逃走了…' : '撤退', win ? '#ffd24a' : '#e5705f'); playFeedback(win ? 'done' : 'wrong', snd);
     updateUi(true); draw(nowS());
     const acc = S.typed ? S.correct / S.typed : 0;
         if (S.me.down) S.live += Math.max(0, tEnd - S.downAt); else advance(tEnd);

@@ -5,16 +5,7 @@ import { BIGMAP } from '../data/bigmap.js';
 import { BOARD } from '../data/board.js';
 import { boardQuests } from '../core/board/quests.js';
 import { fillRecords } from './board-rec.js'; import { drawRegionFrame, pickFromEvent } from './board-map.js'; import { dropList } from '../core/gear/drop-list.js'; import { dropIcons, dropItems } from './drop-icons.js'; import { lootOn } from '../core/gear/formula.js';
-/* R6：nw-data.js 新增的 export 這版先不跨檔 import（Pages 快取讓新舊檔混搭），以下是 nw-data.js 同名函式的本地複本；下一版改回 import 並刪掉 */
-const plainRegion = rk => !!(REGIONS[rk] && REGIONS[rk].plain);
-const statusOf = (atk, rk, elite) => (plainRegion(rk) && !elite ? undefined : atk && atk.status);
-const monSp = (mk, rk, elite) => {
-  const m = MONSTERS[mk]; if (!m) return '';
-  if (rk) return plainRegion(rk) && !elite ? '沒有特別的能力，專心打字就好。' : m.sp;
-  const rs = Object.keys(REGIONS).filter(k => (REGIONS[k].mons || []).includes(mk));
-  const hasPlain = rs.some(plainRegion), other = rs.find(k => !plainRegion(k));
-  return hasPlain && other ? `${REGIONS.grass.name}：沒有特別的能力。${REGIONS[other].name}：${m.sp}` : m.sp;
-};
+import { monSp, statusOf } from '../core/combat/monsters.js';
 
 const CSS = `
 .nwbd-wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;align-items:start}
@@ -49,8 +40,8 @@ const CSS = `
 .nwbd-info{margin:10px 0;line-height:1.55;font-size:.95em}
 .nwbd-room{display:flex;align-items:center;gap:10px;width:100%;padding:8px 12px;margin-bottom:8px;background:#e8d8b0;color:#3a2814;border:3px solid #1c1008;box-shadow:inset 0 0 0 2px #b89868;font-weight:800;text-align:left}.nwbd-ell{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nwbd-sub{font-size:.82em;color:#5a4128}.nwbd-room.me{background:#f0e0a8;outline:3px solid #ffd24a}
 /* 一次 4 張（BOARD_ROT）：2 欄排好、位置不跳；寬度跟著欄走，手機 390 不橫向捲 */
-.nwbd-sheets.rot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 8px;justify-items:center}
-.nwbd-sheets.rot .qs-wrap{width:100%;max-width:196px;margin:0}
+.nwbd-sheets.rot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 14px;justify-items:center}
+.nwbd-sheets.rot .qs-wrap{width:calc(100% - 16px);max-width:196px;margin:0;transform:rotate(calc(var(--r)*.3)) translateY(calc(var(--dy)*.25))}.nwbd-sheets.rot .qs-wrap:hover{transform:rotate(0) translateY(-4px)}.nwbd-sheets.rot .qs-wrap.on{transform:rotate(0) translateY(-4px) scale(1.02)}
 .nwbd-sheets.rot .qs{width:100%}
 .nwbd-sheets.rot .qs-pic{max-width:100%}
 .qs-role{display:inline-block;margin:0 0 4px -4px;padding:1px 12px 1px 8px;font-size:12px;font-weight:900;border:2px solid #1c1008;color:#2a1a08;white-space:nowrap}
@@ -79,7 +70,7 @@ const CSS = `
 .nwbd-elite .ne-s{font-size:.88em;color:#d9ccff}
 .nwbd-elite .qs-goal{top:3px;left:3px;transform:none}
 .nwbd-elite[data-elite-card]{padding-top:24px}
-@media (max-width:420px){.nwbd-elite{flex-wrap:wrap}.nwbd-elite .px-btn{width:100%}}@media (max-width:520px){.nwbd-sign{left:8px;padding:5px 8px;font-size:.8em}.nwbd-tabs{right:8px;gap:3px}.nwbd-tab{padding:4px 6px;font-size:.8em}}
+@media (max-width:420px){.nwbd-elite{flex-wrap:wrap}.nwbd-elite .px-btn{width:100%}}@media (max-width:520px){.nwbd-sign{left:8px;padding:5px 8px;font-size:.8em}.nwbd-tabs{right:8px;gap:3px}.nwbd-tab{padding:4px 6px;font-size:.8em}.nwbd-board{padding:52px 8px 12px}}@media (max-width:400px){.nwbd-sign{font-size:.68em;padding:4px 5px}.nwbd-tab{font-size:.68em;padding:3px 4px}}
 `;
 
 

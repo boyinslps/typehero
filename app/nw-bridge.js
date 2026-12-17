@@ -1,10 +1,8 @@
 /* 舊世界與新世界的接合處：新世界預告／提名投票、以及交給 newworld.js 的合約物件（C）。 */
-import { initNwPreview } from '../nw-preview.js';
 import { initNewWorld } from '../newworld.js';
 import { ensureAdmin } from '../oldworld/admin.js';
 import { db, auth } from '../oldworld/fb.js'; import { adminPwOk } from '../oldworld/admin-pw.js';
-import { readLocalHist, writeLocalHist } from '../oldworld/hist.js';
-import { gotoLobby } from '../oldworld/lobby.js';
+import { readLocalHist, writeLocalHist } from '../oldworld/hist.js'; import { gotoLobby } from '../oldworld/lobby.js';
 import { paintWho, myBestLevel, setNwTitle } from '../oldworld/profile.js';
 import { questionUnits, judge, canon, splitZhuyin, IS_PUNCT } from '../oldworld/questions.js';
 import { ME, CFG, BANK, DEFAULT_BANK, S } from '../oldworld/state.js';
@@ -14,18 +12,20 @@ import { LS } from '../svc/paths.js';
 import { fb } from '../svc/fb.js';
 import { APP_VERSION } from '../config/version.js';
 
-// 新世界預告＋提名投票的畫面與資料在 nw-preview.js（資料在 mg_config/nw_vote）
 function nwWho() {
-  const cls = ME.className || ($('in-grade').value + $('in-class').value);
-  const seat = ME.seat || normSeat($('in-seat').value);
-  const name = (ME.name || $('in-name').value || '').trim();
+  const cls = ME.className || ($('in-grade').value + $('in-class').value), seat = ME.seat || normSeat($('in-seat').value), name = (ME.name || $('in-name').value || '').trim();
   return (cls && seat && name) ? { cls, seat, name } : null;
 }
 export function initNw() {
-  initNwPreview({
-    $, show, toast, escHtml, setTxt, db, fb, withTimeout,
-    adminDb: ensureAdmin,
-    online: () => S.ONLINE, who: nwWho, adminPw: '', adminPwOk
+  /* 新世界預告＋提名投票（screens/preview.js，31KB）第一次點才載，滑鼠移上去／focus 先偷抓；initNwPreview 自己也會綁 btn-nw，載好由它接手 */
+  const btn = $('btn-nw'); if (!btn) return;
+  let started = false;
+  const load = () => import('../screens/preview.js');
+  btn.addEventListener('pointerenter', () => load().catch(() => {}), { once: true }); btn.addEventListener('focus', () => load().catch(() => {}), { once: true });
+  btn.addEventListener('click', async () => {
+    if (started) return; started = true;
+    try { (await load()).initNwPreview({ $, show, toast, escHtml, setTxt, db, fb, withTimeout, adminDb: ensureAdmin, online: () => S.ONLINE, who: nwWho, adminPw: '', adminPwOk }).open(); }
+    catch (e) { started = false; toast('預告現在打不開，等一下再試一次！', 3200); }
   });
 }
 /* 把舊世界的功能與狀態交給新世界的「合約物件」（C）。獨立成一個函式，是因為原本藏在 wireEvents 開頭，

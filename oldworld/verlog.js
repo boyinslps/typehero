@@ -1,18 +1,18 @@
-/* 版本紀錄視窗。 */
+/* 版本紀錄視窗。紀錄本體 data/versions.js（36KB）點開才載，首屏只畫右下角那顆版本鈕。 */
 import { setTxt, show, $ } from './ui.js';
 import { APP_VERSION } from '../config/version.js';
-import { VERSION_LOG } from '../data/versions.js';
 
 export function paintVerlogButton() {
   setTxt('btn-verlog-num', APP_VERSION);
-  // 一開機停在登入畫面，但 gotoLogin() 這時候還沒被呼叫過（那是「換人／回登入」
-  // 才會走的路徑），所以按鈕要在這裡自己亮出來，不然第一眼看到的登入畫面
-  // 右下角是空的——這個 bug 只有真的開瀏覽器看才發現得了。
+  // 一開機停在登入畫面、gotoLogin() 還沒被呼叫過，所以按鈕要在這裡自己亮出來，不然右下角是空的
   show('btn-verlog', true);
 }
 
-export function openVerlog() {
+export async function openVerlog() {
   const body = $('verlog-body');
+  let VERSION_LOG;
+  try { ({ VERSION_LOG } = await import('../data/versions.js')); }
+  catch (e) { if (body) body.textContent = '版本紀錄現在打不開，等一下再試一次！'; show('verlog-modal', true); return; }
   if (body) body.innerHTML = VERSION_LOG.map((e, i) => `
     <div class="panel-flat p-3 mb-2">
       <div class="flex items-baseline gap-2 mb-1">
