@@ -15,7 +15,7 @@ const ID = '五年級3班_5號', CLS = '五年級3班', DOC = 'mg_scores/' + ID,
 const TODAY = Math.floor((Date.now() + 8 * 3600e3) / 86400e3);
 
 /* 玩家存檔：每個 nw 主要欄位都有值（gear／eq／mats／items／zone／dex／quest／side／elite／shop／unlV…）。
-   board 不放：開著 __BOARD_ROT__ 進村時遊戲自己會排出來。 */
+   board／boards 不放：開著 __BOARD_ROT__ 打開委託板時遊戲自己會排出來（每區一塊 nw.boards）。 */
 const RICH = () => ({
   v: 1, savedAt: 5, look: { style: 1, hair: 2, skin: 1 }, starter: 'dagger', hunts: 12, hr: 5, hrExp: 30, stars: 2, coins: 500, title: '', titleParts: [],
   mats: { coo_feather: 6, shroom_cap: 3, frog_slime: 2, coo_down: 4 }, items: { potion: 2, renameCard: 1 },
@@ -44,7 +44,7 @@ async function open(browser, o = {}) {
     window.__NW_CODE_HASH__ = a.hash; localStorage.setItem('mg_nw_code', a.hash); window.__NW_NOGIFT__ = true; window.__NW_NOINTRO__ = true;
     window.confetti = () => {}; window.html2canvas = async () => document.createElement('canvas');
     window.__NW_STAGES__ = ['1', '2b', '3s']; window.__BOARD_ROT__ = true; window.__NW_LVGATE__ = false; window.__NW_ELITE__ = true; window.__NW_SIDE__ = true;
-    window.__NW_ATTACKS__ = [];
+    window.__NW_ATTACKS__ = []; window.__NW_LOOT__ = false;   /* 這支用打造路徑刪材料：掉落預設開（2026-12-14）時鐵匠鋪沒有打造分頁，要明寫關，測舊路徑 */
   }, { s: o.docs, hash, ls: o.ls || {} });
   await p.route('**/*', r => {
     const u = r.request().url();
@@ -104,7 +104,7 @@ const J = x => JSON.stringify(x, (k, v) => (v && typeof v === 'object' && !Array
     ok(loaded.unlV === 1 && loaded.gearV === 1 && loaded.questV === 1, '覆蓋檢查：unlV／gearV／questV 都是 1');
     await p.click('.vb[data-bld="board"]'); await p.waitForSelector('#nwbd-board'); await p.waitForTimeout(300);   // 委託板是打開時才排單
     if (await p.$('[data-act="hub"]')) { await p.click('[data-act="hub"]'); await p.waitForSelector('.vb[data-bld="board"]'); await p.waitForTimeout(300); }
-    ok((await nwOf(p)).board && (await nwOf(p)).board.slots, '覆蓋檢查：打開委託板後 board 排出來了（BOARD_ROT 開）');
+    ok(Object.values((await nwOf(p)).boards || {}).some(x => x && x.slots), '覆蓋檢查：打開委託板後 boards 排出來了（BOARD_ROT 開，每區一塊）');
     await hunt(p, fakeRes());   // 打贏一場：改 mats／coins／dex／zone／hr…，並觸發存檔
     ok(await syncWait(p), '打一場後雲端存檔追上本機（savedAt 相同）');
     const S1 = await nwOf(p), C1 = await cloudNw(p), carried = await carry(p);
@@ -123,7 +123,7 @@ const J = x => JSON.stringify(x, (k, v) => (v && typeof v === 'object' && !Array
       ok(bad.length === 0, `${name}：主要欄位全部相同${bad.length ? '（不同：' + bad.join('、') + '）' : ''}`);
       if (bad.length) console.log('  差異：' + bad.map(k => `${k}: ${J(S1[k]).slice(0, 90)} → ${J(S2[k]).slice(0, 90)}`).join('\n  '));
       const all = Object.keys(Object.assign({}, S1, S2)).filter(k => J(S1[k]) !== J(S2[k]));
-      ok(all.every(k => ['savedAt', 'pos', 'posV', 'day', 'board', 'runQ'].includes(k)), `${name}：其餘欄位也相同（只准 savedAt／pos／day／board 這類進村時會重算的不同；實際不同：${all.join('、') || '無'}）`);
+      ok(all.every(k => ['savedAt', 'pos', 'posV', 'day', 'board', 'boards', 'runQ'].includes(k)), `${name}：其餘欄位也相同（只准 savedAt／pos／day／board 這類進村時會重算的不同；實際不同：${all.join('、') || '無'}）`);
       ok(q.errs.length === 0, `${name}：沒有 JS 錯誤 ` + q.errs.join('|'));
       await q.close();
     }

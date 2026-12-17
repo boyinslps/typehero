@@ -43,7 +43,7 @@ async function open(browser, o = {}) {
     window.__NW_CODE_HASH__ = a.hash; localStorage.setItem('mg_nw_code', a.hash); window.__NW_NOGIFT__ = true; window.__NW_NOINTRO__ = true;
     window.confetti = () => {}; window.html2canvas = async () => document.createElement('canvas');
     window.__NW_STAGES__ = ['1', '2b', '3s']; window.__BOARD_ROT__ = true; window.__NW_LVGATE__ = false; window.__NW_ELITE__ = true; window.__NW_SIDE__ = true;
-    window.__NW_ATTACKS__ = [];
+    window.__NW_ATTACKS__ = []; window.__NW_LOOT__ = false;   /* 這支用打造路徑刪材料：掉落預設開（2026-12-14）時鐵匠鋪沒有打造分頁，要明寫關，測舊路徑 */
   }, { s: o.docs, hash, ls: o.ls || {}, delkeys: o.delkeys });
   await p.route('**/*', r => {
     const u = r.request().url();
