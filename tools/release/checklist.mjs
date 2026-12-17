@@ -31,6 +31,12 @@ for (const page of PAGES) {
     `${page} 的 importmap 戳記是 v${version} 且模組清單最新（不是的話：npm run release:stamp）`);
 }
 
+/* 型別檢查另外明列一項：CI 以前單獨跑 typecheck，本機 check 沒含，出現過本機綠、CI 紅。
+   現在 check 已含 typecheck，這裡再跑一次是發版清單的明示把關，不靠別人記得。 */
+console.log('… 執行 npm run typecheck');
+const tc = spawnSync('npm', ['run', '--silent', 'typecheck'], { cwd: ROOT, stdio: 'inherit' });
+ok(tc.status === 0, 'npm run typecheck 通過');
+
 console.log('… 執行 npm run check');
 const chk = spawnSync('npm', ['run', '--silent', 'check'], { cwd: ROOT, stdio: 'inherit' });
 ok(chk.status === 0, 'npm run check 通過');

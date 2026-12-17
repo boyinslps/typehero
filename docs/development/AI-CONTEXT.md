@@ -53,9 +53,9 @@
 
 ## 5. 怎麼測試（完整版 [`TESTING-GUIDE.md`](TESTING-GUIDE.md)）
 ```bash
-npm run check                              # 語法、邊界、相依、validate-data、題庫、單元測試、戳記（平常開發先跑這個）
+npm run check                              # 語法、邊界、相依、validate-data、題庫、型別檢查、單元測試、戳記（平常開發先跑這個）
 npm run unit                               # tools/unit 單元測試（core、save、items…，node --test）
-npm run typecheck                          # tsc --checkJs（core/ data/ config/ svc/）
+npm run typecheck                          # tsc --checkJs（core/ data/ config/ svc/）；npm run check 已含，單獨跑是只想看型別時
 npm run docs:index                         # 重產 MODULE-INDEX.md（加 -- --check 只檢查）
 bash tools/run-tests.sh [nw12 t1 …]        # 瀏覽器測試（假 Firebase）＋規則測試；TH_PORT=8801 換埠；結尾「FAIL 0」是通過
 node tools/architecture/impact.mjs <檔…>   # 改了這些檔，該跑哪幾支、牽動誰（--git 用工作區變更）
