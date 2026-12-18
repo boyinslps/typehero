@@ -1,9 +1,8 @@
-/* 背包視窗：裝備、道具、材料、圖紙、圖鑑分頁，以及稱號編輯。按 B 開關背包的鍵盤監聽也在這裡。
-   plainRegion／monSp 是 R6 時留的本地複本（舊 Pages 快取混搭用），行為跟 core/combat/monsters.js 同名函式一樣，這裡維持原樣。 */
+/* 背包視窗：裝備、道具、材料、圖紙、圖鑑分頁，以及稱號編輯。按 B 開關背包的鍵盤監聽也在這裡。 */
 import { gearTab, matsTab, bpTab } from './forge.js';
 import { stageOpen } from '../core/util/flags.js';
 import { ITEM_DEFS } from '../data/shop.js';
-import { MONSTERS, ELEM } from '../data/monsters.js';
+import { MONSTERS } from '../data/monsters.js';
 import { STARTERS, LOCKED_WEAPONS } from '../data/weapons.js';
 import { titleFxHtml, ensureTitleFxCss } from '../art/title-fx.js';
 import { titleBadgeHtml, tierOf, CARD_CSS, equipSlotHtml, flowText, EQUIP_LEFT, EQUIP_RIGHT } from '../art/card.js';
@@ -11,18 +10,7 @@ import { PX } from '../art/px.js';
 import { wordById, WORDS, wordOpen, setTitleParts } from '../core/progress/words.js';
 import { WORD_GROUPS } from '../data/words.js';
 import { doEquip } from '../core/gear/forge.js'; import { mountGearTip } from './gear-compare.js'; import { lootOn } from '../core/gear/formula.js'; import './gear-manual.js';
-import { REGIONS } from '../data/regions.js';
-
-/* R6：nw-data.js 新增的 export 這版先不跨檔 import（Pages 快取讓新舊檔混搭），以下是 nw-data.js 同名函式的本地複本；下一版改回 import 並刪掉 */
-const plainRegion = rk => !!(REGIONS[rk] && REGIONS[rk].plain);
-
-const monSp = (mk, rk, elite) => {
-  const m = MONSTERS[mk]; if (!m) return '';
-  if (rk) return plainRegion(rk) && !elite ? '沒有特別的能力，專心打字就好。' : m.sp;
-  const rs = Object.keys(REGIONS).filter(k => (REGIONS[k].mons || []).includes(mk));
-  const hasPlain = rs.some(plainRegion), other = rs.find(k => !plainRegion(k));
-  return hasPlain && other ? `${REGIONS.grass.name}：沒有特別的能力。${REGIONS[other].name}：${m.sp}` : m.sp;
-};
+import { dexInfoHtml } from './dex-info.js'; import { dexProgressText } from '../core/progress/dex.js';
 
 /** @param {import('../app/ctx.js').NwContext} X */
 export function installBag(X) {
@@ -56,13 +44,13 @@ export function installBag(X) {
     if (tab === 'mats') return matsTab(X.forgeCtx(), bagMat);
     if (tab === 'bp') return bpTab(X.forgeCtx());
     const mons = Object.entries(MONSTERS).map(([k, m]) => `<div class="px-panel in text-center" data-dex="${(X.nw.dex[k] || 0) ? k : ''}" style="padding:6px;${(X.nw.dex[k] || 0) ? 'cursor:pointer;' : ''}${bagDex === k ? 'outline:3px solid #e8b64c' : ''}"><div class="px-img" data-sprite="monster:${k}:3" style="${(X.nw.dex[k] || 0) ? '' : 'filter:grayscale(1) brightness(.35)'}"></div>
-      <div class="text-sm font-bold">${(X.nw.dex[k] || 0) ? m.name : '？？？'}</div><div class="text-xs" style="color:#aab0d8">打過 ${X.nw.dex[k] || 0} 次</div></div>`).join('');
+      <div class="text-sm font-bold">${(X.nw.dex[k] || 0) ? m.name : '？？？'}</div><div class="text-xs" style="color:#aab0d8">${dexProgressText(X.nw.dex[k] || 0)}</div></div>`).join('');
     const own = Object.entries(STARTERS).map(([k, st]) => `<div class="px-panel in text-center" style="padding:6px;${k === X.nw.starter ? 'outline:3px solid #e8b64c' : ''}"><div class="px-img" data-sprite="weapon:${k}:3"></div><div class="text-sm font-bold">${st.kind}</div></div>`).join('');
     const locked = LOCKED_WEAPONS.map(([k, n, seg]) => `<div class="px-panel in text-center" style="padding:6px"><div class="px-img" data-sprite="weapon:${k}:3" style="filter:grayscale(1) brightness(.4)"></div><div class="text-sm font-bold" style="color:#aab0b8">🔒 ${n}</div><div class="text-xs" style="color:#aab0d8">施工中</div></div>`).join('');
     const dm = bagDex && MONSTERS[bagDex] && (X.nw.dex[bagDex] || 0) ? MONSTERS[bagDex] : null;
-    const dinfo = dm ? `<div class="px-panel in mt-2" data-dexinfo><b>${dm.name}</b>　${ELEM[dm.elem]}${lootOn() ? '' : `<div class="text-sm mt-1">怕：${ELEM[dm.fear] || '—'}　不怕：${ELEM[dm.resist] || '—'}</div>`}<div class="text-sm">${monSp(bagDex)}</div></div>` : '<p class="text-xs mt-2" style="color:#aab0d8">點一隻打倒過的魔物，看看牠怕什麼。</p>';
-    return `<h3 class="text-lg mb-2">魔物圖鑑</h3><div class="grid gap-2" style="grid-template-columns:repeat(auto-fill,minmax(110px,1fr))">${mons}</div>${dinfo}
-      <h3 class="text-lg mt-4 mb-2">武器圖鑑</h3><div class="grid gap-2" style="grid-template-columns:repeat(auto-fill,minmax(110px,1fr))">${own}${locked}</div>`;
+    const dinfo = dm ? dexInfoHtml(bagDex, X.nw.dex[bagDex] || 0) : '<p class="text-xs mt-2" style="color:#aab0d8">點一隻打倒過的魔物看資料。打倒 1 次開第一層、10 次開第二層、50 次資料全開！</p>';
+    return `<h3 class="text-lg mb-2">魔物圖鑑</h3><div class="grid gap-2" style="grid-template-columns:repeat(auto-fill,minmax(min(110px,100%),1fr))">${mons}</div>${dinfo}
+      <h3 class="text-lg mt-4 mb-2">武器圖鑑</h3><div class="grid gap-2" style="grid-template-columns:repeat(auto-fill,minmax(min(110px,100%),1fr))">${own}${locked}</div>`;
   }
 
   function syncTitle() { if (C.setTitle) C.setTitle(X.nw.title || '', (X.nw.titleParts || []).length); }
@@ -124,7 +112,7 @@ export function installBag(X) {
       <div class="flex items-center justify-between mb-3"><div class="px-title text-2xl">🎒 背包</div><button class="px-btn" data-bag-close>關閉（B）</button></div>
       <div class="flex gap-3 flex-wrap items-start">
         <div class="px-panel in" style="width:340px;max-width:100%;padding:12px" data-card></div>
-        <div class="flex-1" style="min-width:280px"><div class="flex gap-2 flex-wrap mb-2">${TABS.map(([k, i, n]) => `<button class="px-btn" data-bag-tab="${k}" style="position:relative">${i} ${n}${k === 'mail' ? `<i data-bagdot style="display:${X.mailCount > 0 ? 'block' : 'none'};position:absolute;top:-5px;right:-5px;width:14px;height:14px;background:#d83a3a;border:2px solid #0a0714"></i>` : ''}</button>`).join('')}</div>
+        <div class="flex-1" style="min-width:min(280px,100%)"><div class="flex gap-2 flex-wrap mb-2">${TABS.map(([k, i, n]) => `<button class="px-btn" data-bag-tab="${k}" style="position:relative">${i} ${n}${k === 'mail' ? `<i data-bagdot style="display:${X.mailCount > 0 ? 'block' : 'none'};position:absolute;top:-5px;right:-5px;width:14px;height:14px;background:#d83a3a;border:2px solid #0a0714"></i>` : ''}</button>`).join('')}</div>
           <div class="px-panel in" style="min-height:360px" data-body></div></div></div></div></div>`;
     const slot = (k, n) => equipSlotHtml(X.nw, k, n);
     const renderCard = () => {

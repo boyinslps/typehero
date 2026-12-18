@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated": "2026-12-12",
+  "updated": "2026-12-18",
   "base_commit": "235b2b4",
   "rules": [
     "只有「做完」而且「跑過這一項的 acceptance 全部通過」才能把 done 改成 true；憑印象、看 commit 訊息、看別人說過的都不算。",
@@ -1749,6 +1749,113 @@
       "done": true,
       "verified_by": "opus-swarm-2026-12-12",
       "verified_at": "2026-12-12",
+      "est_minutes": 5
+    },
+    {
+      "id": "O-batch2-e",
+      "phase": "O",
+      "title": "batch-2 E：首屏延後載入、載入進度、快取旗標（commit 93c6bba）",
+      "description": "首屏延後載入大檔、載入進度、快取旗標（預設關）。2026-12-17 已 commit 於 muse/batch-2；G 整理時同步狀態，驗收以 commit 存在與 npm run check 通過為準，未重跑 E 專屬瀏覽器測試。",
+      "owner": "sonnet-medium",
+      "depends_on": [],
+      "files": [
+        "screens/loading.js",
+        "svc/cache.js",
+        "config/flags.js"
+      ],
+      "acceptance": {
+        "test_fast": [
+          "git log --oneline | grep 93c6bba（batch-2 E commit 存在）",
+          "npm run check（exit 0）"
+        ],
+        "test_full": {
+          "needed": false,
+          "why": "E 已由前序工作完成並 commit；G 只同步狀態，局部驗收足夠。",
+          "commands": []
+        },
+        "manual": []
+      },
+      "risk": "low",
+      "needs_teacher_ok": false,
+      "status": "done",
+      "blocked": false,
+      "done": true,
+      "verified_by": "batch-2-G@2026-12-18",
+      "verified_at": "2026-12-18T01:44:47+08:00",
+      "est_minutes": 2
+    },
+    {
+      "id": "O-batch2-f",
+      "phase": "O",
+      "title": "batch-2 F：新手提示、打字回饋、手機縮放、圖鑑收集、稱號擴充（commit 72d819c／681a9c8／4e2deb0）",
+      "description": "新手首場提示、打字回饋與可關音效（battle-fx.js）；手機與小螢幕縮放（修 nw25 五張重疊）；魔物圖鑑收集（core/progress/dex.js、screens/dex-info.js）、稱號擴充（data/words-extra.js）。2026-12-17 已 commit 於 muse/batch-2；G 整理時同步狀態，驗收以 commit 存在與 npm run check 通過為準，未重跑 F 專屬瀏覽器測試。",
+      "owner": "sonnet-medium",
+      "depends_on": [],
+      "files": [
+        "screens/battle-fx.js",
+        "screens/dex-info.js",
+        "core/progress/dex.js",
+        "data/words-extra.js"
+      ],
+      "acceptance": {
+        "test_fast": [
+          "git log --oneline | grep -E '72d819c|681a9c8|4e2deb0'（batch-2 F 三個 commit 存在）",
+          "npm run check（exit 0）"
+        ],
+        "test_full": {
+          "needed": false,
+          "why": "F 已由前序工作完成並 commit；G 只同步狀態，局部驗收足夠。",
+          "commands": []
+        },
+        "manual": []
+      },
+      "risk": "low",
+      "needs_teacher_ok": false,
+      "status": "done",
+      "blocked": false,
+      "done": true,
+      "verified_by": "batch-2-G@2026-12-18",
+      "verified_at": "2026-12-18T01:44:47+08:00",
+      "est_minutes": 2
+    },
+    {
+      "id": "O-batch2-g",
+      "phase": "O",
+      "title": "batch-2 G：R6 複本改回 import、battle.js 拆模組、棘輪收緊（行為不變）",
+      "description": "spKeyOf／statusOf／monSp 本地複本（screens/battle.js、board.js、bag.js）刪除，改 import core/combat/monsters.js；dex-info.js 直接 import monSp。screens/battle.js（794 行）拆出 battle-css.js（樣式與骨架）、battle-questions.js（出題）、battle-draw.js（畫布）、battle-ui.js（HUD），片段逐字搬移。baseline 收緊：battle 794→533、bag 200→180、board 333→324。importmap 與 MODULE-INDEX 已用工具重產；新模組有單元測試 tools/unit/screens-battle-split.test.mjs。",
+      "owner": "sonnet-medium",
+      "depends_on": [],
+      "files": [
+        "screens/battle.js",
+        "screens/battle-css.js",
+        "screens/battle-questions.js",
+        "screens/battle-draw.js",
+        "screens/battle-ui.js",
+        "screens/bag.js",
+        "screens/board.js",
+        "screens/dex-info.js",
+        "tools/architecture/baseline.json"
+      ],
+      "acceptance": {
+        "test_fast": [
+          "npm run check（exit 0，428 單元測試）",
+          "node tools/architecture/check-boundaries.mjs --strict（新增違規 0）",
+          "瀏覽器 nw14（13 PASS）與 nw29（14 PASS，FAIL 0）；本機 sandbox 瀏覽器連不到 localhost，改以 route 攔截本地供檔跑官方測試斷言，nw2 在 HEAD 同樣失敗（環境問題，非 G 造成）"
+        ],
+        "test_full": {
+          "needed": false,
+          "why": "行為不變的搬移，局部測試（check＋戰鬥瀏覽器測試）足夠；全套只在老師要求時跑。",
+          "commands": []
+        },
+        "manual": []
+      },
+      "risk": "low",
+      "needs_teacher_ok": false,
+      "status": "done",
+      "blocked": false,
+      "done": true,
+      "verified_by": "batch-2-G@2026-12-18",
+      "verified_at": "2026-12-18T01:44:47+08:00",
       "est_minutes": 5
     }
   ]

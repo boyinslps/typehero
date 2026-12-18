@@ -1,8 +1,5 @@
 /* 舊控制台：分頁切換、老師登入（admin app）、開戰／結束／回營地、序號、存設定、結算預覽。 */
 import { sha256Hex, cleanCode } from '../nw-access.js';
-import { buildProofreader } from './adminproof.js';
-import { loadScores } from './adminscores.js';
-import { buildViz } from './adminviz.js';
 import { runBossSequence } from './boss.js';
 import { adminAuth, adminDb, setPersistence, browserLocalPersistence, browserSessionPersistence, signInWithEmailAndPassword, signOut, db } from './fb.js';
 import { fb } from '../svc/fb.js';
@@ -19,9 +16,10 @@ export function switchTab(name) {
     b.style.background = on ? 'var(--gold)' : 'var(--panel2)';
     b.style.color = on ? '#1b1830' : 'var(--dim)';
   });
-  if (name === 'proof')  buildProofreader();
-  if (name === 'scores') loadScores();
-  if (name === 'viz')    buildViz();
+  /* 三個分頁的模組（共約 35KB）學生用不到，第一次切到該分頁才載 */
+  if (name === 'proof')  import('./adminproof.js').then(m => m.buildProofreader()).catch(() => toast('這個分頁現在打不開，等一下再試一次！', 3200));
+  if (name === 'scores') import('./adminscores.js').then(m => m.loadScores()).catch(() => toast('這個分頁現在打不開，等一下再試一次！', 3200));
+  if (name === 'viz')    import('./adminviz.js').then(m => m.buildViz()).catch(() => toast('這個分頁現在打不開，等一下再試一次！', 3200));
 }
 
 export function updateTeacherBanner() {

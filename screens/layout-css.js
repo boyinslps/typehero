@@ -15,7 +15,7 @@ export const LAYOUT_CSS = `
 .nwv-wide[data-view="board"] #board>.nwbd-wrap{flex:1 1 auto;min-height:0;width:100%}
 .nwv-wide[data-view="board"] .nwbd-wrap{grid-template-rows:minmax(0,1fr);align-items:stretch}
 .nwv-wide[data-view="board"] .nwbd-board{display:flex;flex-direction:column;min-height:0;overflow:hidden}
-.nwv-wide[data-view="board"] .nwbd-sheets{flex:1 1 auto;min-height:0;overflow-y:auto;align-content:flex-start}
+.nwv-wide[data-view="board"] .nwbd-sheets{flex:1 1 auto;min-height:0;overflow-y:auto;align-content:flex-start;overflow-x:hidden}
 .nwv-wide[data-view="board"] .nwbd-side{position:static;min-height:0;overflow-y:auto}
 @media (max-width:860px){.nwv-wide[data-view="board"] .nwbd-wrap{overflow-y:auto;grid-template-rows:none}.nwv-wide[data-view="board"] .nwbd-board{overflow:visible}}
 /* HUD */
@@ -95,6 +95,9 @@ export const LAYOUT_CSS = `
 .nwq-done{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:4px 14px}
 .nwq-drow{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px solid #2a2450}
 .nwq-drow small{color:#8a86b0}
+/* 小螢幕（手機）：村莊資訊列與任務條縮小字與間距、圖例不蓋小地圖，整頁不橫向捲（地圖本身照舊在框裡捲） */
+@media (max-width:699px){#nw-root>.nwv-wide{padding:6px 6px 4px}.nwh-hud{gap:6px;padding:6px 8px!important}.nwh-name{font-size:15px;max-width:42vw}.nwh-lv{font-size:13px}.nwh-lv .px-bar{width:64px}.nwh-res{gap:6px;font-size:13px}.nwh-quest{gap:6px;padding:6px 8px!important}.nwq-title{font-size:16px}.nwh-legend{max-width:46vw;font-size:11px}}
+@media (max-width:420px){.nwh-sec .px-btn{padding:4px 6px;font-size:12px}}
 /* 窄視窗：卡片欄寬的下限不能比內容區寬，不然 390 寬會橫向捲 */
 @media (max-width:699px){.nwq-grid,.nwq-grid3,.nwq-done{grid-template-columns:minmax(0,1fr)}.nwq-chap{flex-wrap:wrap}}
 `;

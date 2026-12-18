@@ -24,12 +24,12 @@ export function installIntro(X) {
     ],
     rank: [{ icon: '🏆', title: '榮譽碑', text: '這裡是榮譽碑。（魔物的最快紀錄在委託板喔！）🌱 進步：跟以前的自己比；⭐ 獵人等級、⚒ 戰力：看誰最強；🎯 神準：夠準就上名單。正確率要 90% 以上才會算喔！' }],
     storage: [{ icon: '📦', title: '倉庫', text: '你的材料和圖紙都放在這裡，一目了然。點一下材料，會告訴你哪裡掉、可以做什麼。做好的裝備放在「裝備背包」。' }], shop: [{ icon: '🛒', title: '商店', text: '用字元買材料和改名卡。灰色材料比較便宜，綠色材料比較貴；每天能買的數量有限，買不了的時候按鈕上會寫原因。' }],
-    gift: [{ icon: '🎁', title: '序號禮物', text: '老師會發序號給你。在這裡輸入（輸入的字會藏起來），就能領禮物，領到會跳出通知。每組序號每個人只能領一次。' }]
+    gift: [{ icon: '🎁', title: '序號禮物', text: '老師會發序號給你。在這裡輸入（輸入的字會藏起來），就能領禮物，領到會跳出通知。每組序號每個人只能領一次。' }], battle: /* 第一次進戰鬥才跳（看過記在 nw.intro.battle，不再吵；可以按「跳過」直接開打） */ [{ icon: '⌨', title: '第一次打魔物', text: '下面的框框會出現題目。照著題目打字，打完按 Enter 送出，就會打到魔物。打對的字會變綠色，打錯的字會變紅色，改回來就好。' }, { icon: '🔥', title: '連續打對有獎勵', text: '一題全部打對，叫做「連擊」。連續好幾題都全對，打得會越來越痛。有一個字打錯，連擊就會從頭算，所以慢慢打、打對最重要。' }, { icon: '🛡', title: '魔物會攻擊你', text: '地上出現紅色的線，就是魔物要打那一條：按左 Ctrl 或右 Ctrl 換到安全的線。整排變藍色時，按 Alt 舉盾擋住。打不贏也沒關係，撤退回村莊，下次再來。' }]
   };
   function introOnce(key) {
     return new Promise(res => {
       const pages = INTROS[key];
-      if (!pages || X.nw.intro[key] || window.__NW_NOINTRO__) { if (!pages && X.nw && !X.nw.intro[key]) X.nw.intro[key] = 1; return res(); }
+      if (!pages || X.nw.intro[key] || window.__NW_NOINTRO__ || (key === 'battle' && X.nw.hunts > 0)) { if (X.nw && !X.nw.intro[key] && (!pages || key === 'battle')) X.nw.intro[key] = 1; return res(); }   // 戰鬥提示只給真的第一次的人：打過場次的老手直接記看過，不吵他
       let i = 0;
       const sheet = document.createElement('div');
       sheet.id = 'nw-intro'; sheet.className = 'nw-sheet fixed inset-0 grid place-items-center p-3'; sheet.style.zIndex = 99; sheet.style.background = 'rgba(9,8,18,.88)';
@@ -40,11 +40,11 @@ export function installIntro(X) {
           <div class="px-title mt-2" style="font-size:1.5em">${p.title}</div>
           <p class="px-text mt-3" style="font-size:1.05em;line-height:1.6;text-align:left">${p.text}</p>
           <div class="flex items-center justify-between mt-4"><span class="px-text text-sm" style="color:#aab0d8">${pages.length > 1 ? `${i + 1} / ${pages.length}` : ''}</span>
-            <button class="px-btn gold" data-next style="padding:8px 26px">${i + 1 < pages.length ? '下一頁 ▶' : '知道了 ✓'}</button></div></div>`;
+            <span>${i + 1 < pages.length ? '<button class="px-btn" data-skip style="padding:8px 14px;margin-right:8px">跳過</button>' : ''}<button class="px-btn gold" data-next style="padding:8px 26px">${i + 1 < pages.length ? '下一頁 ▶' : '知道了 ✓'}</button></span></div></div>`;
       };
       sheet.addEventListener('click', e => {
-        if (!e.target.closest('[data-next]')) return;
-        if (++i < pages.length) { draw(); return; }
+        if (e.target.closest('[data-skip]')) i = pages.length;   // 跳過＝看完了，照樣記起來不再跳
+        else if (!e.target.closest('[data-next]')) return; else if (++i < pages.length) { draw(); return; }
         X.nw.intro[key] = 1; X.saveNw(); sheet.remove(); res();
       });
       draw(); document.body.appendChild(sheet);

@@ -8,10 +8,17 @@ import { EXTRA_WEAPONS, GIFT_WEAPONS, LOCKED_WEAPONS, STARTERS } from '../data/w
 import { ITEM_DEFS } from '../data/shop.js';
 import { WORD_GROUPS, WORD_ROWS } from '../data/words.js';
 import { gearDef, slotValue, valueText } from '../core/gear/items.js';
-import { badgeArt, box, card, ELEM_NAME, esc, gemArt, grid, howText, lockedCard, pxArt, rarHex, rarName, rarRow, scrollArt, section, table } from './wiki-ui.js';
+import { badgeArt, box, card, ELEM_NAME, esc, gemArt, grid, hidden, howText, lockedCard, mysteryCard, pxArt, rarHex, rarName, rarRow, scrollArt, section, table } from './wiki-ui.js';
 import { stageOpen } from '../core/util/flags.js';
+import { MONSTERS } from '../data/monsters.js';
 
 const INDEX = buildItemIndex();
+/* 暫代（wip:true）的裝備，以及「只有暫代魔物會掉的材料」「只能打造暫代裝備的圖紙」：圖鑑一律只給「？？？」 */
+const hiddenGear = k => !!GEAR_DEFS[k] && hidden(GEAR_DEFS[k].wip);
+const hiddenItem = it => it.kind === 'gear' ? hiddenGear(it.key)
+  : it.kind === 'bp' ? (it.makes || []).length > 0 && it.makes.every(hiddenGear)
+  : it.kind === 'mat' ? (() => { const d = (it.sources || []).filter(s => s.type === 'drop'); return d.length > 0 && d.every(s => MONSTERS[s.mk] && hidden(MONSTERS[s.mk].wip)); })()
+  : false;
 const kindOf = kind => INDEX.filter(x => x.kind === kind);
 const WEAPON_TB = { ...STARTERS, ...GIFT_WEAPONS, ...EXTRA_WEAPONS };
 const GEAR_OF_WEAPON = k => Object.entries(GEAR_DEFS).filter(([, d]) => d.slot === 'weapon' && d.wk === k);
@@ -81,6 +88,7 @@ export function gearSection() {
     if (slot === 'weapon') continue;
     const h = document.createElement('h3'); h.textContent = label; root.appendChild(h);
     root.appendChild(grid(kindOf('gear').filter(x => x.slot === slot).map(it => {
+      if (hiddenItem(it)) return mysteryCard(() => pxArt('gear', it.key, 6, '🛡'));
       if (!stageOpen(it.stage)) return lockedCard(it.name);
       const d = GEAR_DEFS[it.key];
       return card({
@@ -92,11 +100,12 @@ export function gearSection() {
   return root;
 }
 
-const NEED_IN = id => Object.values(GEAR_DEFS).filter(d => Object.values(d.ver || {}).some(v => (v.mats || []).some(m => m[0] === id))).map(d => d.name);
+const NEED_IN = id => Object.values(GEAR_DEFS).filter(d => !hidden(d.wip) && Object.values(d.ver || {}).some(v => (v.mats || []).some(m => m[0] === id))).map(d => d.name);
 
 export function matsSection() {
   const root = section('材料與圖紙', '魔物會掉材料。有圖紙才能在鐵匠鋪打造那件裝備。');
   const mk = it => {
+    if (hiddenItem(it)) return mysteryCard(() => it.kind === 'bp' ? scrollArt(rarHex(it.rarity)) : gemArt(rarHex(it.rarity)));
     if (!stageOpen(it.stage)) return lockedCard(it.name);
     const isBp = it.kind === 'bp', use = isBp ? [] : NEED_IN(it.key);
     const makes = (it.makes || []).map(k => esc(GEAR_DEFS[k].name)).join('、');

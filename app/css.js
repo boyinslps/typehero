@@ -1,6 +1,6 @@
 /* 新世界共用的樣式（村莊卡片、色票、地圖圖釘等）。由 app/nw.js 在初始化時注入一次。 */
 export const CSS = `
-#nw-root{position:fixed;inset:0;z-index:60;overflow-y:auto}
+#nw-root{position:fixed;inset:0;z-index:60;overflow-y:auto;overflow-x:hidden}
 #nw-root h2,#nw-root h3{color:#ffd98a;text-shadow:3px 3px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000}
 #nw-root{font-weight:600;font-size:17px}
 #nw-root .text-sm{font-size:15px}

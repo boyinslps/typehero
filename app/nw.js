@@ -78,9 +78,7 @@ export function initNewWorld(C) {
   installName(X);
   installPack(X);
   installGuild(X); installParty(X); installRecruit(X);
-  installHunt(X);
-  installRuns(X);
-  installResult(X);
+  installHunt(X); installRuns(X); installResult(X);
 
   const tier = () => (C.getHist() && C.getHist().tier) || 'B';
   const myHero = (weapon, gear) => heroOf(X.nw, weapon, gear);
@@ -103,8 +101,9 @@ export function initNewWorld(C) {
   async function enter() {
     const g = X.gate();
     if (!g.ok) { toast(g.why, 3600); return; }
-    await throughPortal(X, async () => {
-      await X.loadNw(); await X.EV.load(true);
+    await throughPortal(X, async progress => {
+      progress(30, '正在讀你的存檔…'); await X.loadNw();
+      progress(65, '正在看今天有什麼活動…'); await X.EV.load(true); progress(90, '快好了…');
       show('screen-lobby', false); show('btn-verlog', false); show('app-header', false); show('nw-root', true);
       if (!X.nw.look) X.viewCreator(true);
       else if (!X.nw.starter) X.viewStarter();

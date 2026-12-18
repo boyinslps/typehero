@@ -85,6 +85,17 @@ export const gemArt = color => dotArt(GEM, color, 5);
 export const scrollArt = color => dotArt(SCROLL, color, 5);
 export const badgeArt = tier => { const s = document.createElement('span'); s.innerHTML = PX.badge(tier, 5); return s; };
 
+/* wip:true＝暫代內容（名字、數值都還沒定稿）：只給剪影和「？？？」，不放名字、不放資料；搜尋也搜不到（老師 2026-12-18） */
+export const hidden = wip => wip === true;
+export function mysteryCard(art) {
+  const el = document.createElement('button'); el.type = 'button';
+  el.className = 'px-panel in wk-tile wk-lock'; el.dataset.search = '';
+  const a = document.createElement('div'); a.className = 'wk-art'; a.style.filter = 'grayscale(1) brightness(.35)'; a.appendChild(art());
+  const n = document.createElement('div'); n.className = 'wk-tname'; n.textContent = '？？？';
+  el.append(a, n); el.addEventListener('click', () => toast('還沒開放'));
+  return el;
+}
+
 export function toast(msg) {
   const t = document.createElement('div'); t.className = 'wk-toast'; t.textContent = msg;
   document.body.appendChild(t); setTimeout(() => t.remove(), 1400);

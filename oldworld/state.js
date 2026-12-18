@@ -1,5 +1,5 @@
-/* 舊世界的共享狀態。會被重新指派的變數放在 S（ES 模組的 import 是唯讀的）。 */
-import { BANK_COMMON_NORMAL, BANK_COMMON_FINE, BANK_COMMON_EPIC, BANK_COMMON_LEGEND, BANK_SPECIAL_STAFF } from './banks.js';
+/* 舊世界的共享狀態。會被重新指派的變數放在 S（ES 模組的 import 是唯讀的）。
+   內建題庫 banks.js（57KB）不在這裡 import：首屏用不到，assets.js 讀不到外部題庫時才 dynamic import 補上。 */
 
 /* ── 全域狀態 ───────────────────────────────────────── */
 export const CFG = {
@@ -16,13 +16,8 @@ export const ME = { className: '', seat: '', name: '', docId: '', practice: fals
 export const BANK = {};
 export const POOL_KEYS = ['common_normal', 'common_fine', 'common_epic', 'common_legend', 'special_staff'];
 
-export const DEFAULT_BANK = {
-  common_normal: BANK_COMMON_NORMAL,
-  common_fine:   BANK_COMMON_FINE,
-  common_epic:   BANK_COMMON_EPIC,
-  common_legend: BANK_COMMON_LEGEND,
-  special_staff: BANK_SPECIAL_STAFF     // 只有法杖需要自己的題庫（多標點的長句）
-};
+/* 先空著：boot 的 loadBanks() 會填外部題庫，缺的池才補內建（special_staff 只有法杖需要，多標點的長句） */
+export const DEFAULT_BANK = { common_normal: [], common_fine: [], common_epic: [], common_legend: [], special_staff: [] };
 POOL_KEYS.forEach(k => BANK[k] = DEFAULT_BANK[k].slice());
 
 /* 會被重新指派、又跨模組使用的變數。ES 模組的 import 是唯讀的，所以集中放在 S，一律寫 S.名稱。

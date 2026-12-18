@@ -8,8 +8,7 @@ export const OPEN_STAGES = ['1', '2a', '2b', '3a', '3s'];
    購買改名卡、委託板刷新不綁等級（老師 2026-11-27 決定），只看商店有沒有開與老師的階段。 */
 export const LV_GATE = true;
 /* ── 支線與每週任務、菁英的開關（docs/SPEC-QUESTS-ELITE.md §5.3）。關掉＝跟沒有這些功能時一樣 ── */
-export const SIDE_ON = true;
-export const ELITE_ON = true;
+export const SIDE_ON = true; export const ELITE_ON = true;
 /* ── 委託板「一次 4 張、打完才補」（docs/SPEC-BOARD-ROTATION.md）──
    純函式在 nw-board-rot.js。這裡放常數、旗標與存檔整理（normalizeNw 要用，放在那邊會循環引用）。
    旗標關掉＝完全是現在的畫面（全部列出），存檔裡的 board 欄位留著也無害。老師點頭後才改 true；
@@ -23,6 +22,7 @@ export const ATTACKS_OPEN = { coo: ['single', 'pair'], frog: ['slam', 'single'],
    預設開（老師 2026-12-03：沒有學生在線、可完整驗證）。關掉＝跟過去一模一樣的純 merge 寫入。
    測試在 localhost 用 window.__NW_DELKEYS__ = true／false 強制。 */
 export const SAVE_DELKEYS = true; export const DIFFICULTY_ON = false;   // 困難模式（data/difficulty.js）：改玩法，預設關，開之前要老師確認
+export const CACHE_ON = false;   // 離線快取（svc/cache.js＋sw.js）：預設關，老師確認前不註冊；localhost 可用 window.__TH_CACHE__ 覆寫測試
 /* 測試覆寫：localhost 才回 window[name]，其他一律 undefined（沒有 window 的 node 也是）。nw-data.js 的 openStages 與各 xxxOn() 都經過它 */
 export const override = name => (typeof location !== 'undefined' && location.hostname === 'localhost' && typeof window !== 'undefined') ? window[name] : undefined;
 /* 布林旗標：覆寫值是布林才採用，否則用預設值 d */

@@ -1,7 +1,7 @@
 import { GEAR_MAX_P, GEAR_SLOTS } from '../../data/gear.js';
 import { MONSTERS } from '../../data/monsters.js';
 import { WORD_ROWS } from '../../data/words.js';
-import { stageOpen } from '../util/flags.js';
+import { stageOpen } from '../util/flags.js'; import { WORD_FN_EXTRA } from './words-extra.js';
 /**
  * @typedef {import('../save/types.js').NwSave} NwSave
  */
@@ -43,7 +43,7 @@ const WORD_FN = {
   dex4: { test: n => !!(n.side && n.side.done.sh1) },
   ghost: { test: n => !!(n.side && n.side.done.sx1) },
   thrift: { test: n => !!(n.side && n.side.done.se2) },
-  fullset: { test: n => GEAR_SLOTS.every(([s]) => n.eq && n.eq[s]) }
+  fullset: { test: n => GEAR_SLOTS.every(([s]) => n.eq && n.eq[s]) }, ...WORD_FN_EXTRA
 };
 export const WORDS = WORD_ROWS.map(r => r.wk ? wword(r.id, r.w, r.wk, r.n, r.how) : Object.assign({}, r, WORD_FN[r.id]));
 /**

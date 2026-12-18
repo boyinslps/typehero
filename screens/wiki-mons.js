@@ -8,7 +8,7 @@ import { attacksFor, regionLv } from '../core/combat/monsters.js';
 import { lootOn } from '../core/gear/formula.js';
 import { dropList } from '../core/gear/drop-list.js';
 import { dropIcons, dropItems } from './drop-icons.js';
-import { card, ELEM_NAME, esc, grid, isOpen, lockedCard, matName, pxArt, section, table } from './wiki-ui.js';
+import { card, ELEM_NAME, esc, grid, hidden, isOpen, lockedCard, matName, mysteryCard, pxArt, section, table } from './wiki-ui.js';
 
 /* 招式代號 → 學生看得懂的名字（代號本身是戰鬥程式用的；怎麼閃在新手指南講） */
 const ATTACK_NAME = { single: '單線攻擊', pair: '夾擊', sweep: '橫掃', fake: '假動作', slam: '重壓' };
@@ -32,6 +32,7 @@ const regionsOf = mk => Object.entries(REGIONS).filter(([, r]) => isOpen(r.wip) 
 export function monstersSection() {
   const root = section('魔物', '打字就能打倒牠們。招式不同，要用的閃避、舉盾也不一樣。');
   const cards = Object.entries(MONSTERS).map(([mk, m]) => {
+    if (hidden(m.wip)) return mysteryCard(() => pxArt('monster', mk, 6, '👾'));
     if (!isOpen(m.wip)) return lockedCard(m.name);
     const atk = [...new Set(Array.from({ length: ZONE_STAR_MAX }, (_, i) => attacksFor(mk, i + 1)).flat())];
     const names = (list, f) => list.map(f).join('、');
@@ -60,7 +61,7 @@ export function regionsSection() {
       uid: `region:${rk}`, name: `${r.icon} ${r.name}`, art,
       rows: [
         ['魔物等級', `Lv ${regionLv(rk, 1)}～${regionLv(rk, ZONE_STAR_MAX)}`],
-        ['魔物', (r.mons || []).map(k => esc(MONSTERS[k] ? MONSTERS[k].name : k)).join('、') || '—'],
+        ['魔物', (r.mons || []).map(k => MONSTERS[k] && hidden(MONSTERS[k].wip) ? '？？？' : esc(MONSTERS[k] ? MONSTERS[k].name : k)).join('、') || '—'],
         ['要先通過', r.needs ? esc(REGIONS[r.needs].name) : '不用']
       ]
     });
