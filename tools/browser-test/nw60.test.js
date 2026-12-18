@@ -35,6 +35,17 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   }
   const top = exp.flatMap(e => e.items).find(i => i.hi === 'orange');
   if (top) ok(top.hex !== '#9aa3ad', '最高品質是橙的項目，框不是灰色');
+  /* 暫代（wip:true）的魔物、裝備、材料與圖紙：每個分頁都不能出現名字，魔物頁要有 8 張「？？？」剪影卡 */
+  const tabs = await p.$$eval('#wk-tabs > *', els => els.length), leaks = [];
+  for (let i = 1; i <= tabs; i++) {
+    await p.click(`#wk-tabs > :nth-child(${i})`); await p.waitForTimeout(250);
+    const t = await p.$eval('#wk-main', m => m.innerText); if (/暫代|影爪|麒麟|機械蟹|章魚|熔岩龜|雪羽鶴|天空龍|墨鱗龍|影貓|蟹齒輪|吸盤/.test(t)) leaks.push(i);
+  }
+  ok(leaks.length === 0, '暫代內容的名字沒有漏到圖鑑任何分頁' + (leaks.length ? '（第 ' + leaks.join('、') + ' 個分頁）' : ''));
+  await p.click('#wk-tabs > :has-text("魔物")'); await p.waitForSelector('.wk-sec.on .wk-tile');
+  const wipN = await p.evaluate(async () => { const { MONSTERS } = await import('./data/monsters.js'); return Object.values(MONSTERS).filter(m => m.wip === true).length; });
+  const myst = await p.$$eval('.wk-sec.on .wk-lock', ts => ts.filter(t => t.querySelector('.wk-tname').textContent === '？？？' && t.querySelector('.wk-art canvas, .wk-art img, .wk-art svg, .wk-art span')).length);
+  ok(wipN > 0 && myst === wipN, `魔物頁：${wipN} 隻暫代魔物各有一張「？？？」剪影卡（看到 ${myst} 張）`);
   ok(errs.length === 0, 'no page errors' + (errs.length ? '：' + errs.join(' | ') : ''));
   await b.close(); console.log(fails ? `\n${fails} 個失敗` : '\n全部通過'); process.exit(fails ? 1 : 0);
 })();
