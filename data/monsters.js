@@ -1,6 +1,6 @@
 /* 魔物資料表：屬性、招式、掉落（drops／rare 是材料與圖紙的來源，MAT_INFO 由它導出）、招式倍率、攻擊表（V2）。
    spKeyOf／statusOf／attacksFor 等函式在 nw-data.js。 */
-export const ELEM = { wood: '🌿', water: '💧', fire: '🔥', light: '☀', dark: '🌙', none: '—' };
+import { MONSTERS_EXTRA } from './monsters-extra.js'; export const ELEM = { wood: '🌿', water: '💧', fire: '🔥', light: '☀', dark: '🌙', none: '—' };
 export const STATUS = { burn: '🔥 燃燒', poison: '☠ 中毒', ice: '❄ 寒冰' };
 
 export const MONSTERS = {
@@ -44,8 +44,7 @@ export const MONSTERS = {
     ],
     drops: [['wolf_fur', '狼毛', 'green', 2, 3], ['wolf_fang', '炎牙', 'blue', 1, 2]],
     rare: [['bp_flame_dagger', '📜 炎牙刀圖紙', 'blue'], ['bp_wolf_mail', '📜 炎狼皮甲圖紙', 'blue']]
-  }
-};
+  }, ...MONSTERS_EXTRA };
 
 /* 舊 export 保留（R6：不刪舊 export，舊 newworld.js 可能還在 import）；測試魔物的名稱後綴已拿掉，這張表不再有作用 */
 export const TEST_TAGS = { coo: '閃避測試', frog: '防禦測試', shroom: '攻擊測試' };
@@ -56,7 +55,7 @@ export const ATTACK_DMG = { wolf: 0.5 };
    V2 沒開時用 ATTACKS_OPEN（內容相同，只是不分星級） */
 export const ATTACKS_V2 = {
   coo: ['single', 'pair'], frog: ['slam', 'single'], shroom: ['single', 'slam'],
-  wolf: ['single', 'pair', 'sweep', 'fake', 'slam']
-};
+  wolf: ['single', 'pair', 'sweep', 'fake', 'slam'], cat: ['single', 'pair'], qilin: ['single', 'slam'], crab: ['slam', 'single'], octo: ['pair', 'single'],
+  lava: ['slam', 'sweep'], crane: ['single', 'pair'], dragon: ['single', 'pair', 'sweep'], ink: ['slam', 'pair'] };
 /* 每隻魔物從第幾星開始攻擊；沒寫＝★1 就會（老師 2026-12-03：跳跳菇 ★1 也要攻擊，現在四隻都從 ★1 出招） */
 export const ATTACK_FROM = {};

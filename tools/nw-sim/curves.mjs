@@ -19,8 +19,12 @@
    數字的來源：魔物、傷害、等級、價格公式直接 import nw-data.js（現行程式），所以程式改了這裡跟著變；
    P 裡的是模型假設（速度分布、反應時間、題長…），每一項在 BALANCE-CURVES.md §1 寫了出處或「設計決定」。
    已知近似：每個字獨立打錯、燃燒／中毒／寒冰不算、連擊不算開場爬升、材料只分顏色不分魔物。 */
-import { BAL, TIERS, MONSTERS, REGIONS, regionLv, monMaxHp, monDmg, atkInterval, castTime, HP_TIER,
-  ATTACKS_OPEN, MAX_CHARS, hrNeed, huntExp, huntCoins, HR_MAX, LANE_W, GEAR_TB, POWER_BASE, ELEM_UP, ELEM_DOWN, spKeyOf } from '../../nw-data.js';
+import { regionLv, monMaxHp, monDmg, atkInterval, castTime, HP_TIER,
+  ATTACKS_OPEN, MAX_CHARS, hrNeed, huntExp, huntCoins, HR_MAX, spKeyOf } from '../../nw-data.js';
+import { BAL, TIERS, LANE_W } from '../../data/balance.js';
+import { MONSTERS } from '../../data/monsters.js';
+import { REGIONS } from '../../data/regions.js';
+import { GEAR_TB, POWER_BASE, ELEM_UP, ELEM_DOWN, COLOR_MUL as GEAR_COLOR_MUL, UP_COINS, UP_MATS } from '../../data/gear.js';
 import { readFileSync } from 'node:fs';
 import { DEFAULT_ASSUME } from './sim.mjs';
 import { NW_V2, FLOWS as NW_FLOWS, ATTACK_FROM, ATTACK_DMG, ATTACKS_V2 } from './rules-v2.mjs';   // 遊戲端的 NW_V2／FLOWS 等還沒加時用 rules-v2.mjs 的後備值（同名同值）
@@ -48,7 +52,7 @@ export const P = {
   pick: [0.8, 0.95],                                 // 夾擊選對安全線
   hold: [0.5, 0.9],                                  // 太早舉盾時會再按一次
   actCost: 0.3,                                      // 換線／舉盾打斷打字
-  laneW: { A: 3.0, B: 2.5, C: 2.2, D: 2.0 },        // nw-battle.js 的 LANE_W（沒 export，照抄）
+  laneW: { ...LANE_W },        // data/balance.js 的 LANE_W，直接 import 不手抄
   wolfAttacks: false,                                // true＝「狼也攻擊」（G8）
   dmgMul: 1,                                         // 魔物招式傷害整體倍率（ttd 一節反推用）
   winShrink: 0,                                      // 每升一星，紅線預警時間縮短的比例（提案用；現行 0）
@@ -239,15 +243,13 @@ export function winP(v, a, rk, mk, star, gear = NOGEAR, p = P, tierArg) {
 export const popWin = (rk, mk, star, gear = NOGEAR, p = P) => { const pop = population(p); return pop.reduce((s, x) => s + winP(x.v, x.acc, rk, mk, star, gear, p, x.tier).win, 0) / pop.length; };
 
 /* ───────── 3. 曲線 ───────── */
-export const SLOT = {   // SPEC-STAGE2 §3.2
-  weapon: { gray: 100, green: 105, blue: 110, per: 2 }, helm: { gray: 10, green: 20, blue: 30, per: 2 },
-  armor: { gray: 0.04, green: 0.07, blue: 0.10, per: 0.01 }, gloves: { gray: 0.2, green: 0.3, blue: 0.4, per: 0.04 },
-  boots: { gray: 0.10, green: 0.20, blue: 0.30, per: 0.03 }
-};
+/* 裝備每格數字直接讀 data/gear.js 的 GEAR_TB（灰/綠/藍），不再手抄舊表 */
+export const SLOT = Object.fromEntries(Object.entries(GEAR_TB).map(([k, t]) =>
+  [k, { gray: t.base[0], green: t.base[1], blue: t.base[2], per: t.per }]));
 export const CAP = { g: 1.32, cut: 0.30, hp: 60, shield: 1.0, warn: 0.6 };
-export const COLOR_MUL = { gray: 1, green: 2, blue: 3 };
-export const enhanceCost = (n, color = 'gray') => (2.5 * n * n + 7.5 * n + 10) * COLOR_MUL[color];
-export const enhanceMats = n => [0, 1, 1, 2, 2, 3][n];
+export const COLOR_MUL = { gray: GEAR_COLOR_MUL.gray, green: GEAR_COLOR_MUL.green, blue: GEAR_COLOR_MUL.blue };
+export const enhanceCost = (n, color = 'gray') => (UP_COINS[n - 1] || 0) * COLOR_MUL[color];   // data/gear.js UP_COINS
+export const enhanceMats = n => UP_MATS[n - 1] || 0;   // data/gear.js UP_MATS（n＝升到第幾級）
 export const slotVal = (slot, c, n) => SLOT[slot][c] + SLOT[slot].per * n;
 /* 疊加規則：攻擊＝武器（加法池）×屬性，總和封頂 CAP.g；受傷少 N% 加總，超過 30% 改 d/(1+d) */
 export function gearStats(eq) {   // eq: { weapon:{c,n,elem}, helm:{c,n}, … }
@@ -264,7 +266,7 @@ export const PRESETS = {
   '無': NOGEAR, '灰全身+0': set('gray', 0), '灰全身+3': set('gray', 3), '綠全身+3': set('green', 3), '綠全身+5': set('green', 5),
   '綠武器+5': gearStats({ weapon: { c: 'green', n: 5 } }), '藍火刀+5＋綠+5': set('green', 5, 'blue', 5, 'fire')
 };
-const POW = { gray: 10, green: 20, blue: 30 };   // 戰力：每件 灰 10／綠 20／藍 30，每 +1 再 +2（nw-data.js POWER_BASE）
+const POW = { gray: POWER_BASE.gray, green: POWER_BASE.green, blue: POWER_BASE.blue };   // 戰力直接讀 data/gear.js POWER_BASE
 export const power = eq => Object.values(eq).filter(Boolean).reduce((s, x) => s + POW[x.c] + 2 * x.n, 0);
 function buildPresets() { Object.assign(PRESETS, { '無': NOGEAR, '灰全身+0': set('gray', 0), '灰全身+3': set('gray', 3), '綠全身+3': set('green', 3), '綠全身+5': set('green', 5),
   '綠武器+5': gearStats({ weapon: { c: 'green', n: 5 } }), '藍火刀+5＋綠+5': set('green', 5, 'blue', 5, 'fire') }); }
@@ -618,7 +620,7 @@ const say = s => out.lines.push(s);
 const table = (head, rows) => { say('| ' + head.join(' | ') + ' |'); say('|' + head.map(() => '---').join('|') + '|'); rows.forEach(r => say('| ' + r.join(' | ') + ' |')); say(''); };
 const PERS = p => [['慢', p.persona.slow, p.acc.slow], ['中', p.persona.mid, p.acc.mid], ['快', p.persona.fast, p.acc.fast]];
 const SCEN = [['grass', 'coo', 1], ['grass', 'frog', 3], ['grass', 'shroom', 3], ['grass', 'coo', 5], ['grass', 'shroom', 5], ['forest', 'wolf', 1], ['forest', 'wolf', 3], ['forest', 'wolf', 5]];
-const MN = { coo: '咕咕鳥', frog: '泡泡蛙', shroom: '跳跳菇', wolf: '炎牙狼' };
+const MN = Object.fromEntries(Object.entries(MONSTERS).map(([k, m]) => [k, m.name]));   // 魔物名直接讀 data/monsters.js
 const sn = ([rk, mk, s]) => `${MN[mk]}★${s}(Lv${regionLv(rk, s)})`;
 
 export const SECTIONS = {

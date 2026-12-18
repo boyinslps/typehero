@@ -11,7 +11,11 @@
    戰鬥模型（只用來排「會贏嗎」，不是平衡用）：打完秒數 t＝標準時間 STD_SECS ×(11/v)^1.1 ×e^(0.2·N(0,1))，
    t＞上限就沒贏；炎牙狼 ★3 以上打越久越容易倒下 3 次（250 秒以上，最多 35%）。用 SPEC-BALANCE-V2 §4.2 的表對過，誤差約 ±10pp（輸出最前面有對照）。 */
 import { readFileSync } from 'node:fs';
-import { REGIONS, MAIN_QUESTS, boardQuests, stdSecs, defaultNw, normalizeNw } from '../../nw-data.js';
+import { REGIONS } from '../../data/regions.js';
+import { MAIN_QUESTS } from '../../core/progress/quests.js';
+import { boardQuests } from '../../core/board/quests.js';
+import { stdSecs } from '../../core/combat/monsters.js';
+import { defaultNw, normalizeNw } from '../../core/save/normalize.js';
 
 /* ───────── 規格 §1 的常數 ───────── */
 export const BOARD = {

@@ -78,6 +78,30 @@ const res = {
   testsMustRun: [...testsDirect].sort(), testsAlsoAffected: [...testsIndirect].sort(),
   docs: [...docs].sort(), docsMentioning: [...mentioned].sort(), flags: [...flags].sort(), collections: [...cols].sort(), notes: [...new Set(notes)]
 };
+
+/* --fast（ROADMAP T-impact-fast）：一行可直接執行的 test_fast 指令。
+   規則：純文件只 roadmap-check/docs-sync；規則檔跑 rules；data/config/nw-data 跑
+   golden＋validate-data；map.json sims 對到的模擬器一併提示；共用核心才建議全套。 */
+if (args.includes('--fast')) {
+  const cmds = [], sims = new Set();
+  const docsOnly = targets.every(t => t.endsWith('.md') || t.startsWith('docs/'));
+  if (docsOnly) cmds.push('node tools/architecture/roadmap-check.mjs');
+  if (targets.includes('firestore-rules.txt')) cmds.push('cd tools/rules-test && npm test');
+  if (targets.some(t => t === 'nw-data.js' || t.startsWith('data/') || t.startsWith('config/')))
+    cmds.push('bash tools/golden/check.sh', 'node tools/architecture/validate-data.mjs');
+  for (const t of targets) mapKey(map.sims || {}, t).forEach(x => sims.add(x));
+  const tests = new Set(res.testsMustRun);
+  if (targets.includes('nw-data.js')) ['nw13', 'nw18', 'nw24'].forEach(x => tests.add(x));
+  if (!docsOnly && tests.size) cmds.push('bash tools/run-tests.sh ' + [...tests].sort().join(' '));
+  for (const sim of sims) cmds.push('node ' + sim);
+  const full = targets.some(t => t.startsWith('tools/browser-test/mock/') || t === 'svc/save.js' || t === 'svc/fb.js' || t.startsWith('core/save/'));
+  console.log('[test_fast] ' + (cmds.join(' && ') || 'npm run check'));
+  console.log(full ? '要全套：改到共用核心（存檔／Firebase 轉接／假 Firebase）'
+    : tests.size > 10 ? `不用全套；但挑到 ${tests.size} 支，照 WORKFLOW §4 人工挑真的碰到的`
+    : '不用全套');
+  process.exit(0);
+}
+
 if (args.includes('--json')) { console.log(JSON.stringify(res, null, 2)); process.exit(0); }
 const L = (title, arr) => console.log(`${title}${arr.length ? '\n  ' + arr.join('\n  ') : '：（無）'}`);
 console.log('[impact] 改動：' + targets.join('、'));

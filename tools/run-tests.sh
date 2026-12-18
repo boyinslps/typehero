@@ -131,7 +131,8 @@ fi
 if [ $do_arch -eq 1 ]; then
   # 守門腳本只報告，不影響成敗；數字寫進表格備註
   d=$(node tools/architecture/dependency-scan.mjs 2>&1); b=$(node tools/architecture/check-boundaries.mjs 2>&1); v=$(node tools/architecture/validate-data.mjs 2>&1)
-  printf '%s\n%s\n%s\n' "$d" "$b" "$v" >"$LOGS/arch.log"
+  ds=$(node tools/architecture/docs-sync.mjs 2>&1); sp=$(node tools/architecture/sim-parity.mjs 2>&1); cx=$(node tools/architecture/ctx-check.mjs 2>&1)
+  printf '%s\n%s\n%s\n%s\n%s\n%s\n' "$d" "$b" "$v" "$ds" "$sp" "$cx" >"$LOGS/arch.log"
   cyc=$(printf '%s' "$d" | sed -n 's/.*循環依賴：\([0-9]*\).*/\1/p'); newv=$(printf '%s' "$b" | sed -n 's/.*新增違規：\([0-9]*\).*/\1/p'); dat=$(printf '%s' "$v" | sed -n 's/.*錯誤 \([0-9]*\)、提醒 \([0-9]*\).*/\1錯\2提醒/p')
   add_row arch INFO - - - "循環 ${cyc:-?}；新增越界 ${newv:-?}；資料 ${dat:-?}（只報告）"; echo "  INFO   arch"
 fi

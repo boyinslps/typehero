@@ -3,10 +3,10 @@
    「比標準快」才有 ⚡。改了血量、攻擊表、裝備數值要用 tools/nw-sim 的 curves.mjs v2mc 重算。★1～★5 */
 export const STD_SECS = {
   'grass:coo': [129, 148, 171, 170, 203], 'grass:frog': [147, 171, 196, 203, 245], 'grass:shroom': [139, 168, 197, 205, 244],
-  'forest:shroom': [218, 234, 242, 260, 299], 'forest:coo': [178, 205, 214, 238, 267], 'forest:wolf': [231, 250, 271, 275, 320]
+  'grass:cat': [137, 157, 181, 180, 215], 'forest:shroom': [218, 234, 242, 260, 299], 'forest:coo': [178, 205, 214, 238, 267], 'forest:wolf': [231, 250, 271, 275, 320], 'forest:qilin': [221, 239, 259, 263, 306]
 };
 
 /* 最快討伐的「合理下限」（秒）：最快手速（70 字/分、全對、練熟）穿最強裝備（藍色炎牙刀 +5 ×1.32 加綠全身 +5）在 ★1 的最快秒數 ×0.8（2b-1，tools/nw-sim/gear.mjs G7；沒穿裝備算出來是 13／12／13／17，取較小的，才不會把穿裝備的人誤標 ⚠），
    星級越高魔物越硬，所以每個星級都能用。比這還快的分數，教師頁標 ⚠（SPEC §4.2b）。
    進步獎超過 IMPROVE_SANE_MAX（%）也標 ⚠。 */
-export const FASTEST_FLOOR = { coo: 9, frog: 12, shroom: 12, wolf: 14 };
+export const FASTEST_FLOOR = { coo: 9, frog: 12, shroom: 12, wolf: 14, cat: 10, qilin: 13, crab: 14, octo: 12, lava: 15, crane: 12, dragon: 16, ink: 15 };
